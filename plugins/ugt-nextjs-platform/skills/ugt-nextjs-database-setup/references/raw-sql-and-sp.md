@@ -166,3 +166,28 @@ await prisma.$queryRaw`
 Repeating a fragment in WHERE / ORDER BY is fine — those don't have to match.
 Run a raw query that groups by an expression against a real SQL Server once.
 **Origin.** ugt-hrms (RT-077) · 2026-11-09
+
+## 8. First page after a pause is slow — the mssql pool went cold
+
+**Symptom.** A menu sits on its skeleton for 1–3 s "only sometimes"
+("เปิดเมนูแล้วค้างที่ skeleton นานเป็นบางครั้ง"): clicking around quickly is
+fast, but stop to read a page for half a minute and the next click is slow.
+**Root cause.** The `mssql` pool behind `@prisma/adapter-mssql` defaults to
+`min: 0` and `idleTimeoutMillis: 30000` — every idle connection closes after
+30 s, so the next navigation (layout + page ≈ 20 queries in parallel) opens
+~20 new TLS connections at once. Measured in ugt-hrms: 20 queries on a fresh
+pool 2,181 ms vs a warm pool 528 ms. Not the SQL — the same queries are fast
+once the pool is warm.
+**Fix.** Keep a few connections warm in the adapter config (the kit's
+`assets/lib/prisma.ts` does this; set it once, like `requestTimeout` in §4):
+
+```ts
+pool: { max: 10, min: 2, idleTimeoutMillis: 10 * 60 * 1000 },
+```
+
+Raise `max` only if a page legitimately fans out more queries than that. To
+measure, time the same batch of queries on a new pool and again on the warm
+one — the first query of any run also pays the connection cost, so don't read
+it as a slow query.
+
+**Origin.** ugt-hrms · 2026-11-24
