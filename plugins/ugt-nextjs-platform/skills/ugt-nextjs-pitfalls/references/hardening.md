@@ -186,3 +186,33 @@ it('lib/actions/leave-balance.ts exports no unchecked batch writer', () => {
 ```
 
 **Origin.** ugt-hrms · 2026-11-22
+
+## 10. Switching `update` → `updateMany` (§8) breaks relation writes — `Unknown argument`
+
+**Symptom.** Right after a status-guard refactor (§8) one save path fails on
+every request in production ("กดยื่นแล้วไม่บันทึก", the page bounces back)
+while every unit test is green. Server log: `Unknown argument workSchedule`
+from `tx.x.updateMany`, and the whole interactive transaction rolls back.
+**Root cause.** `update` accepts relation writes in `data`
+(`workSchedule: { connect: { id } }` / `{ disconnect: true }` / nested
+`create`); `updateMany` accepts **scalar columns only**. `tsc` does not catch
+it when `data` is built in a helper and spread in, and a prisma mock accepts
+any argument — so the old test that asserted `{ connect }` kept passing.
+**Fix.** When a write moves to `updateMany` (or `createMany`), go through every
+key of `data`, including spread objects: a relation write becomes its FK column
+(`workScheduleId: id`, `null` for the old `disconnect`). Pin it in the test
+against the real client's scalar enum, not the mock:
+
+```ts
+import { Prisma } from '@prisma/client';
+
+const expectColumnsOnly = (data: Record<string, unknown>) =>
+  expect(Object.keys(data).filter((k) => !(k in Prisma.OTPlanRequestScalarFieldEnum))).toEqual([]);
+
+expectColumnsOnly(vi.mocked(tx.oTPlanRequest.updateMany).mock.calls[0][0].data);
+```
+
+Run a changed submit/approve path once against a real DB inside a
+rolled-back transaction before release — mocks cannot see this class of error.
+
+**Origin.** ugt-hrms · 2026-11-27

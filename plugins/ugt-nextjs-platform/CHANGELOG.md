@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## Unreleased
+
+- **เปลี่ยน `update` → `updateMany` แล้วบันทึกล้มทุกใบ (`Unknown argument <relation>`)** — ทำตาม hardening §8 (guard สถานะ) แล้ว `data` ที่ spread มายังมี relation write (`{ connect }`) ซึ่ง `updateMany`/`createMany` ไม่รับ → transaction ล้มทั้งก้อนบน prod ทั้งที่เทส mock เขียว · เขียนคอลัมน์ FK แทน + เทสตรวจ key ของ `data` กับ `Prisma.<Model>ScalarFieldEnum` · hardening §10 + แถว symptom · origin ugt-hrms · 2026-11-27
+
 ## 4.99.0 (2026-11-23)
 
 - **DataTable บนมือถือโชว์ id คอลัมน์ดิบ ("time") เป็นป้าย** — `mobileLabel()` ใน `ui/data-table.tsx` fallback เป็น `column.id` เมื่อ header เป็น JSX และไม่มี `meta.mobileLabel` → การ์ดมือถือขึ้นชื่อ id · fallback เป็นสตริงว่าง + `references/datatable.md` §Mobile บอกว่าคอลัมน์ header JSX ต้องใส่ `meta.mobileLabel` · origin ugt-hrms · 2026-11-18 · asset: ugt-nextjs-design-setup/assets/ui/data-table.tsx
