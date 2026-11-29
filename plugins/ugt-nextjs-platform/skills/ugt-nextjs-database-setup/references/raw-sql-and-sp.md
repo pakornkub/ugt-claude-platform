@@ -166,3 +166,35 @@ await prisma.$queryRaw`
 Repeating a fragment in WHERE / ORDER BY is fine — those don't have to match.
 Run a raw query that groups by an expression against a real SQL Server once.
 **Origin.** ugt-hrms (RT-077) · 2026-11-09
+
+## 10. A dump SP gets slow for no reason and the SQL Agent job still says "succeeded"
+
+**Symptom.** A summary table stops updating for days (cards show "—" while
+the raw detail is complete); the SQL Agent job history shows every run as
+succeeded.
+**Root cause.** Two things together. (1) A complex inline TVF (window
+functions, correlated subqueries) used as a CTE inside one long
+`INSERT … SELECT` gets expanded by the optimizer at **every** level that
+references the CTE — the function alone ran < 1 s, inside the statement ~280 s
+and ~40 M logical reads, growing each time the function got a new rule.
+(2) When a query over a linked server hits `remote query timeout`, the step
+logs "Query timeout expired" at severity 10 (message 01000), and
+`run_status = 1` (succeeded) anyway.
+**Fix.** Materialize the TVF first, index it, then build the rest of the
+statement on the temp table:
+
+```sql
+SELECT DISTINCT * INTO #Base FROM dbo.fnSomething(@From, @To);
+CREATE CLUSTERED INDEX IX_Base ON #Base (EmpCode, WorkDate);
+WITH Base AS (SELECT * FROM #Base) -- the rest of the long statement unchanged
+INSERT INTO dbo.Summary (...) SELECT ... FROM Base ...;
+```
+
+(276.6 s → 4.8 s in ugt-hrms, same checksum.) After any change to a function
+a scheduled SP calls, read `msdb.dbo.sysjobhistory` for that step —
+`run_duration` and the `message` text for "timeout" — not just `run_status`.
+And an SP that `DELETE`s then `INSERT`s a date range should delete only rows
+its `INSERT` can recreate, or rows whose source is gone (people who left) are
+lost for good.
+
+**Origin.** ugt-hrms · 2026-11-16

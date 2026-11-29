@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## Unreleased
+
+- **SP dump ช้าจนหมดเวลาทุกรอบ แต่ SQL Agent บอก succeeded** — inline TVF ที่ซับซ้อนเป็น CTE ในคำสั่งยาว optimizer แตก function ซ้ำทุกชั้น (เดี่ยว < 1 วิ · ในคำสั่ง ~280 วิ) + linked server timeout ขึ้นแค่ message ระดับ 10 ใน `sysjobhistory` → `SELECT … INTO #temp` + clustered index ก่อน (276.6 → 4.8 วิ) · ดู `run_duration`/message ไม่ใช่แค่ `run_status` · DELETE เฉพาะแถวที่ INSERT สร้างคืนได้ · `raw-sql-and-sp.md` §10 · origin ugt-hrms · 2026-11-16
+
 ## 4.99.0 (2026-11-23)
 
 - **DataTable บนมือถือโชว์ id คอลัมน์ดิบ ("time") เป็นป้าย** — `mobileLabel()` ใน `ui/data-table.tsx` fallback เป็น `column.id` เมื่อ header เป็น JSX และไม่มี `meta.mobileLabel` → การ์ดมือถือขึ้นชื่อ id · fallback เป็นสตริงว่าง + `references/datatable.md` §Mobile บอกว่าคอลัมน์ header JSX ต้องใส่ `meta.mobileLabel` · origin ugt-hrms · 2026-11-18 · asset: ugt-nextjs-design-setup/assets/ui/data-table.tsx
