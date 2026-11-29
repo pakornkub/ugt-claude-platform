@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## Unreleased
+
+- **แก้ข้อมูลจากหน้าอื่นแล้วกลับมาหน้าแก้ไข ฟอร์มยังเป็นค่าเดิม ต้อง refresh** — ฟอร์มที่ prefill ครั้งเดียวจาก React Query เติมจาก cache ตอน mount (แม้ `staleTime: 0`) แล้วตั้ง ref ไว้ ข้อมูลใหม่ที่ refetch กลับมาจึงไม่ถูกเติม · prefill เมื่อ `!isFetching` + `refetchOnMount: 'always'` สำหรับหน้าที่หน้าอื่นแก้ได้ · data-fetching §8 + แถว symptom · origin ugt-hrms · 2026-10-28
+
 ## 4.99.0 (2026-11-23)
 
 - **DataTable บนมือถือโชว์ id คอลัมน์ดิบ ("time") เป็นป้าย** — `mobileLabel()` ใน `ui/data-table.tsx` fallback เป็น `column.id` เมื่อ header เป็น JSX และไม่มี `meta.mobileLabel` → การ์ดมือถือขึ้นชื่อ id · fallback เป็นสตริงว่าง + `references/datatable.md` §Mobile บอกว่าคอลัมน์ header JSX ต้องใส่ `meta.mobileLabel` · origin ugt-hrms · 2026-11-18 · asset: ugt-nextjs-design-setup/assets/ui/data-table.tsx

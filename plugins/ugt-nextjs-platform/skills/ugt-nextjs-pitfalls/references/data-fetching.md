@@ -192,3 +192,34 @@ const rules = await prisma.allowanceRule.findMany({
 Test the `where` itself: evaluate it against fixture rows (undefined keys dropped, as Prisma does) and assert which rows match. A mock `findMany` that returns fixed rows cannot catch this class of bug.
 
 **Origin.** ugt-hrms (RT-058) · 2026-10-08
+
+## 8. An edit form opens with the old values after a save elsewhere — prefilled from cache
+
+**Symptom.** "แก้แล้วกลับมาหน้าแก้ไข ช่องยังเป็นค่าเดิม ต้อง refresh": the
+record was edited (or approved) on another page, the DB is right, but coming
+back to the edit page shows the previous values in the form.
+**Root cause.** A form that prefills **once** from a React Query result
+(`useEffect` → `form.reset(data)`, then a "prefilled" ref so it doesn't
+overwrite typing) runs on mount — and on mount `data` is the **cached** copy,
+returned instantly even with `staleTime: 0` while the refetch runs in the
+background. The fresh data arrives after the ref is set and is never applied.
+A long `staleTime` on a list/calendar that another page can change goes stale
+the same way, because that page invalidates only its own keys.
+**Fix.** Prefill only once the query has settled, and refetch screens other
+pages can change when they mount:
+
+```ts
+const q = useQuery({ queryKey: ['day', empCode, date], queryFn, refetchOnMount: 'always' });
+
+useEffect(() => {
+  if (!q.data || q.isFetching || prefilled.current) return; // wait for the refetch, not the cache
+  form.reset(toFormValues(q.data));
+  prefilled.current = true;
+}, [q.data, q.isFetching, form]);
+```
+
+`refetchOnMount: 'always'` keeps showing the cached data while it loads — no
+blank flash. Pin it with a test that seeds the cache with an old value, mounts
+the form, resolves the fetch with a new one and expects the new value.
+
+**Origin.** ugt-hrms · 2026-10-28
