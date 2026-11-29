@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## Unreleased
+
+- **เปิดเมนูแล้วค้างที่ skeleton นาน "เป็นบางครั้ง" (หยุดอ่านสักพักแล้วคลิกใหม่ถึงช้า)** — pool ของ `mssql` ค่าเริ่มต้น `min: 0` / idle 30 วิ ปิด connection หมดหลังพักสั้น ๆ → หน้าถัดไปเปิด ~20 connection พร้อมกัน (วัด 2,181 vs 528 ms) · `lib/prisma.ts` ตั้ง `pool: { max: 10, min: 2, idleTimeoutMillis: 10 นาที }` · `raw-sql-and-sp.md` §8 · origin ugt-hrms · 2026-11-24 · asset: ugt-nextjs-database-setup/assets/lib/prisma.ts
+
 ## 4.99.0 (2026-11-23)
 
 - **DataTable บนมือถือโชว์ id คอลัมน์ดิบ ("time") เป็นป้าย** — `mobileLabel()` ใน `ui/data-table.tsx` fallback เป็น `column.id` เมื่อ header เป็น JSX และไม่มี `meta.mobileLabel` → การ์ดมือถือขึ้นชื่อ id · fallback เป็นสตริงว่าง + `references/datatable.md` §Mobile บอกว่าคอลัมน์ header JSX ต้องใส่ `meta.mobileLabel` · origin ugt-hrms · 2026-11-18 · asset: ugt-nextjs-design-setup/assets/ui/data-table.tsx
