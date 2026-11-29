@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## Unreleased
+
+- **"ข้อมูลล่าสุด" เร็วกว่าเวลาจริง 7 ชม.** — คอลัมน์ `datetime` ที่ SP/job ของระบบอื่นเขียนด้วย `GETDATE()` เป็นเวลาไทยไม่มี offset แต่ driver อ่านเป็น UTC แล้ว `formatDateTime` บวก +7 ซ้ำ · แปลงใน SQL ด้วย `DATEADD(minute, -DATEPART(TZOFFSET, SYSDATETIMEOFFSET()), col)` ก่อนส่งออก API · ไม่ใช้กับคอลัมน์ Prisma ของแอปเอง · `raw-sql-and-sp.md` §9 · origin ugt-hrms · 2026-09-27
+
 ## 4.99.0 (2026-11-23)
 
 - **DataTable บนมือถือโชว์ id คอลัมน์ดิบ ("time") เป็นป้าย** — `mobileLabel()` ใน `ui/data-table.tsx` fallback เป็น `column.id` เมื่อ header เป็น JSX และไม่มี `meta.mobileLabel` → การ์ดมือถือขึ้นชื่อ id · fallback เป็นสตริงว่าง + `references/datatable.md` §Mobile บอกว่าคอลัมน์ header JSX ต้องใส่ `meta.mobileLabel` · origin ugt-hrms · 2026-11-18 · asset: ugt-nextjs-design-setup/assets/ui/data-table.tsx
