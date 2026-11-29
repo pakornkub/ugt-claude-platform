@@ -105,6 +105,14 @@ screen reader อ่านทุกแถวว่า "checkbox") และใ�
 ไม่ใช่ทั้งชุดข้อมูล · แถวที่ห้ามเลือกส่งผ่าน prop `enableRowSelection` ของตาราง
 ทางเดียว ไม่ตั้งซ้ำในคอลัมน์
 
+**`onRowClick` + a dialog in a cell.** A Dialog / AlertDialog / Popover opened
+from a cell is portaled to `<body>`, but React still bubbles its clicks through
+the row — so clicking the dialog's text or padding fired the row's
+`onRowClick` too (a second dialog on top). The kit ignores any click whose
+target is outside the row's DOM (`!row.contains(target)`); a page that writes
+its own clickable rows needs the same check. When you add `onRowClick` to a
+table with dialogs in its cells, click inside the dialog body as well, not
+only its buttons.
 Row selection alone renders no toolbar of its own. The bulk bar is a
 separate component the page composes — `ui/bulk-action-bar.tsx` — fed by
 the table's `onSelectionChange` and cleared through its `resetSelectionKey`.

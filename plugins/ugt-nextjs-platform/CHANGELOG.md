@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## Unreleased
+
+- **กดข้อความใน dialog ที่เปิดจากเซลล์ตาราง แล้ว `onRowClick` ของแถวทำงานซ้อน (dialog ซ้อน dialog)** — dialog/popover ถูก portal ไป `<body>` แต่ React event ยัง bubble ผ่านแถว · `isInteractiveTarget` ใน `ui/data-table.tsx` ดูแค่ `closest('button, a, …')` ข้อความ/พื้นใน dialog จึงนับเป็นคลิกแถว → คืน true เมื่อเป้าหมายไม่อยู่ใน DOM ของแถว (`!row.contains(target)`) ทั้งแถวตารางและแถวมือถือ · `references/datatable.md` §Row selection · origin ugt-hrms · 2026-11-25 · asset: ugt-nextjs-design-setup/assets/ui/data-table.tsx
+
 ## 4.99.0 (2026-11-23)
 
 - **DataTable บนมือถือโชว์ id คอลัมน์ดิบ ("time") เป็นป้าย** — `mobileLabel()` ใน `ui/data-table.tsx` fallback เป็น `column.id` เมื่อ header เป็น JSX และไม่มี `meta.mobileLabel` → การ์ดมือถือขึ้นชื่อ id · fallback เป็นสตริงว่าง + `references/datatable.md` §Mobile บอกว่าคอลัมน์ header JSX ต้องใส่ `meta.mobileLabel` · origin ugt-hrms · 2026-11-18 · asset: ugt-nextjs-design-setup/assets/ui/data-table.tsx
