@@ -113,6 +113,7 @@ target is outside the row's DOM (`!row.contains(target)`); a page that writes
 its own clickable rows needs the same check. When you add `onRowClick` to a
 table with dialogs in its cells, click inside the dialog body as well, not
 only its buttons.
+
 Row selection alone renders no toolbar of its own. The bulk bar is a
 separate component the page composes — `ui/bulk-action-bar.tsx` — fed by
 the table's `onSelectionChange` and cleared through its `resetSelectionKey`.
