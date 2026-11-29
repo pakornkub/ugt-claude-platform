@@ -91,6 +91,17 @@ Write the **left** column by default — the right one is what SonarQube flags.
   `const required = x > 0; return !required || start >= minStart;`. After any
   Sonar-only rewrite in a services/actions file, run the **whole** test suite,
   not just the touched file — the broken caller lives in another file.
+- **S6819 (`role="group"` → "use `<fieldset>`") — don't swap the tag on a
+  fixed-height flex/grid box.** Chrome lays a `<fieldset>`'s children out in an
+  anonymous box sized to its tallest child, not to the `h-7` on the fieldset, so
+  every input-with-unit (`InputGroup`) in the app drops ~4px out of its border.
+  If the element needs no group semantics, **delete the `role`** — no role, no
+  S6819, no NOSONAR. Then check the rest of the a11y set on that element: a
+  plain `<div>` that keeps an `onClick` (click-to-focus) now raises **S6848**
+  (S6847 / S1082 are its siblings) — drop the handler if a `<label>` already
+  focuses the input. Any Sonar fix that changes the tag of a shared
+  `components/ui/*` primitive: open one page that uses it before merging —
+  unit tests do not measure position.
 
 **Component / type rules:**
 

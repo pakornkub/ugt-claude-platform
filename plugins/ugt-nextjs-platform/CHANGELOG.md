@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## Unreleased
+
+- **แก้ Sonar S6819 ด้วย `<fieldset>` แล้วช่องตัวเลขที่มีหน่วยต่อท้ายเลื่อนหลุดกรอบทั้งแอป** — `InputGroup` เปลี่ยนจาก `<div role="group">` เป็น `<fieldset>` → Chrome จัดลูกของ fieldset ในกล่องที่สูงตามลูก ไม่ใช่ `h-7` · แก้ด้วยการลบ `role` ทิ้ง (ไม่มี role = ไม่มี S6819) แล้วระวัง S6848 จาก `onClick` ที่ค้างบน div · clean-code §1 "Rows people over-apply" · origin ugt-hrms · 2026-11-27
+
 ## 4.99.0 (2026-11-23)
 
 - **DataTable บนมือถือโชว์ id คอลัมน์ดิบ ("time") เป็นป้าย** — `mobileLabel()` ใน `ui/data-table.tsx` fallback เป็น `column.id` เมื่อ header เป็น JSX และไม่มี `meta.mobileLabel` → การ์ดมือถือขึ้นชื่อ id · fallback เป็นสตริงว่าง + `references/datatable.md` §Mobile บอกว่าคอลัมน์ header JSX ต้องใส่ `meta.mobileLabel` · origin ugt-hrms · 2026-11-18 · asset: ugt-nextjs-design-setup/assets/ui/data-table.tsx
