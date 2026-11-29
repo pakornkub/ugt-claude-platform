@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## Unreleased
+
+- **กดบันทึกแล้วเงียบ ไม่มีข้อความ เพราะช่องที่ใส่ค่าด้วย `setValue` ไม่มีที่แสดง error** — ช่อง custom (เช่น `DateRangePicker`) วางนอก `<Controller>`/`<FormField>` แล้ว `form.setValue` → zod ตีตกแต่ error ค้างใน `formState` ไม่มีใครแสดง · ครอบด้วย `<Controller>` + `<FieldError>` ทุกช่องใน schema · เทสข้อความ validation ที่ฟอร์ม ไม่ใช่แค่ `safeParse` · form-validation §5 + แถว symptom · origin ugt-hrms · 2026-11-03
+
 ## 4.99.0 (2026-11-23)
 
 - **DataTable บนมือถือโชว์ id คอลัมน์ดิบ ("time") เป็นป้าย** — `mobileLabel()` ใน `ui/data-table.tsx` fallback เป็น `column.id` เมื่อ header เป็น JSX และไม่มี `meta.mobileLabel` → การ์ดมือถือขึ้นชื่อ id · fallback เป็นสตริงว่าง + `references/datatable.md` §Mobile บอกว่าคอลัมน์ header JSX ต้องใส่ `meta.mobileLabel` · origin ugt-hrms · 2026-11-18 · asset: ugt-nextjs-design-setup/assets/ui/data-table.tsx

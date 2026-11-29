@@ -95,6 +95,38 @@ The `<SelectItem>` children stay as they are — `items` only feeds the trigger'
 text. Shipped in the auth kit (`user-role-select`, `admin-user-actions`,
 `audit-logs-table`) since 4.67.0.
 
+## 5. A field set with `setValue` fails validation silently — no error under it
+
+**Symptom.** Pressing save on a form with the date range empty does nothing —
+no toast, no red text. Other fields show their messages; the schema test for
+"กรุณาเลือกวันที่เริ่ม" passes.
+**Root cause.** The picker (`DateRangePicker`, a custom chip group, a map…) was
+placed in the form bare and written with `form.setValue('effectiveDate', v)`
+instead of through a `<Controller>` / `<FormField>`. Zod rejects the value and
+the error sits in `formState.errors.effectiveDate`, but nothing renders it —
+only fields with their own `<FieldError>` / `<FormMessage>` show anything.
+**Fix.** Every schema field needs a visible error slot, bound or not. Wrap the
+custom control in `<Controller>` (or `<FormField>`) and render its error:
+
+```tsx
+<Controller
+  control={form.control}
+  name="effectiveDate"
+  render={({ field, fieldState }) => (
+    <Field data-invalid={fieldState.invalid}>
+      <FieldLabel>{t('effectiveDate')}</FieldLabel>
+      <DateRangePicker value={field.value} onChange={field.onChange} />
+      <FieldError errors={fieldError(fieldState.error)} />
+    </Field>
+  )}
+/>
+```
+
+Test a changed validation message by rendering the form and finding the text
+on screen — `schema.safeParse` alone passes while the user sees nothing.
+
+**Origin.** ugt-hrms · 2026-11-03
+
 ## Quick table
 
 | DO ✅ | DON'T ❌ |
