@@ -151,7 +151,9 @@ key เก็บที่เดียวกับ `ugt-devops-mcp` (ไม่อ
   เสียงชาย เช่น `Charon`, `Algieba`, `Iapetus` · เสียงหญิง เช่น `Kore`, `Aoede`, `Leda` ·
   ไฟล์บันทึกที่ `~/gemini-tts/` ถ้าไม่ระบุ `output_path`
 - `gemini-image` → `generate_image` (สร้างรูป · เสียเงิน) + `process_image` (ครอป/ย่อ/ลบพื้นหลังในเครื่อง · ฟรี) ·
-  ครั้งแรกที่เปิด `npx` ต้องดาวน์โหลดแพ็กเกจ — ถ้า `/mcp` ขึ้น failed รอบแรก ให้ restart Claude Code อีกครั้ง
+  ครั้งแรกที่เปิด `npx` ต้องดาวน์โหลดแพ็กเกจ — ถ้า `/mcp` ขึ้น failed รอบแรก ให้ restart Claude Code อีกครั้ง ·
+  ถ้ายังขึ้น `CONNECT_TIMEOUT` (รอเกิน 30 วินาที มักเกิดตอนเปิด session ที่ MCP หลายตัวเริ่มพร้อมกัน) ให้เพิ่ม
+  `"env": { "MCP_TIMEOUT": "60000" }` ใน `~/.claude/settings.json` แล้ว restart
 
 **เคยติดตั้งเองด้วย `claude mcp add` หรือสคริปต์** → ลบของเดิมก่อน ไม่งั้น tool ขึ้นซ้ำสองชุด แล้ว restart Claude Code:
 
