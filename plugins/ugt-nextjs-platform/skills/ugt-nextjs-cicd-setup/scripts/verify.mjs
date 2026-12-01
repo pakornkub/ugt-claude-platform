@@ -185,6 +185,24 @@ check('Builds of the same job never overlap (disableConcurrentBuilds)', () => {
     : { ok: false, msg: "no disableConcurrentBuilds() in the top-level options {} — two quick pushes run two Deploy stages at once (migrate + compose up on the same container); add it next to timestamps()" };
 });
 
+check('compose up pins the project name (-p)', () => {
+  if (!jf) return { ok: false, msg: 'No Jenkinsfile' };
+  const ups = jfActive.split('\n').filter((l) => /docker[ -]compose\b.*\bup\b/.test(l));
+  const unpinned = ups.filter((l) => !/\s(-p|--project-name)\s/.test(l));
+  return ups.length && !unpinned.length
+    ? { ok: true }
+    : { ok: false, msg: `compose up without -p: ${unpinned.map((l) => l.trim()).join(' | ') || 'no compose up found'} — the project name then follows the workspace dir, so a build in "<job>@2" fails with 'container name "/<app>" is already in use'; use docker compose -p \${imageName} -f \${composeFile} up -d --no-build` };
+});
+
+check('Shell blocks reading DATABASE_URL turn off xtrace (set +x)', () => {
+  if (!jf) return { ok: false, msg: 'No Jenkinsfile' };
+  const blocks = [...jfActive.matchAll(/("""|''')([\s\S]*?)\1/g)].map((m) => m[2]).filter((b) => /DATABASE_URL\s*=/.test(b));
+  const leaky = blocks.filter((b) => !/^\s*set \+x\b/m.test(b.slice(0, b.search(/DATABASE_URL\s*=/))));
+  return leaky.length
+    ? { ok: false, msg: `${leaky.length} sh block(s) read DATABASE_URL without set +x first — Jenkins runs sh with -x and masks only the credential file path, so the trace prints the connection string (password included) into the console log` }
+    : { ok: true };
+});
+
 check('post block complete (notifications + cleanWs)', () => {
   if (!jf) return { ok: false, msg: 'No Jenkinsfile' };
   const problems = [];
