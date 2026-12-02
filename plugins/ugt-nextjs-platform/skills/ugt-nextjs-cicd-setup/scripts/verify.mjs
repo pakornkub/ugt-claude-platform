@@ -188,7 +188,7 @@ check('Builds of the same job never overlap (disableConcurrentBuilds)', () => {
 check('compose up pins the project name (-p)', () => {
   if (!jf) return { ok: false, msg: 'No Jenkinsfile' };
   const ups = jfActive.split('\n').filter((l) => /docker[ -]compose\b.*\bup\b/.test(l));
-  const unpinned = ups.filter((l) => !/\s(-p|--project-name)\s/.test(l));
+  const unpinned = ups.filter((l) => !/\s(-p\s|--project-name[\s=])/.test(l));
   return ups.length && !unpinned.length
     ? { ok: true }
     : { ok: false, msg: `compose up without -p: ${unpinned.map((l) => l.trim()).join(' | ') || 'no compose up found'} — the project name then follows the workspace dir, so a build in "<job>@2" fails with 'container name "/<app>" is already in use'; use docker compose -p \${imageName} -f \${composeFile} up -d --no-build` };
