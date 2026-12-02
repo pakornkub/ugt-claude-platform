@@ -25,7 +25,7 @@
     },
     "gemini-image": {
       "command": "npx",
-      "args": ["-y", "@jimothy-snicket/gemini-image-mcp@0.6.2"],
+      "args": ["--prefer-offline", "-y", "@jimothy-snicket/gemini-image-mcp@0.6.2"],
       "env": {
         "GEMINI_API_KEY": "${user_config.gemini_api_key}",
         "NODE_USE_SYSTEM_CA": "1"

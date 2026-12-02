@@ -1,5 +1,9 @@
 # Changelog — ugt-gemini-media
 
+## Unreleased
+
+- **`gemini-image` ขึ้น `CONNECT_TIMEOUT` ตอนเปิด session** — pilot: `/mcp` ขึ้น failed "connection timed out after 30000ms" แม้มี cache แล้ว เพราะ MCP หลายตัว (บางตัวผ่าน `npx`) เริ่มพร้อมกันจนเกินเพดาน 30 วินาที · แก้: เพิ่ม `--prefer-offline` ให้ `npx` ใช้ cache โดยไม่เช็ก registry ก่อน (วัด warm ได้ ~2.5 วินาที จาก ~3–4 วินาที) + README บอกวิธีตั้ง `MCP_TIMEOUT=60000` ใน `~/.claude/settings.json` · origin rea-access-monitor · 2026-11-30
+
 ## 0.1.0 (2026-11-24)
 
 - **plugin ใหม่ (ไม่บังคับ ใช้ได้ทุก stack)** — MCP 2 ตัวที่ใช้ Gemini API key เดียวกัน:
