@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## Unreleased
+
+- **`next build` ล้ม `Can't resolve 'net'` ทั้งที่ tsc/lint/test ผ่าน** — ไฟล์ `'use client'` import ค่าคงที่จากไฟล์ที่หัวไฟล์บอกว่า "pure" แต่ import ต่อไปถึง `lib/prisma.ts` → bundler ลาก Prisma/`tedious` เข้า browser bundle · พังที่ `next build` อย่างเดียว (และ worktree มัก build ไม่ได้ จึงหลุดไปถึง Jenkins) · แก้: ค่าคงที่ที่ใช้สองฝั่งวางไฟล์ `lib/` ที่ไม่มี import ฝั่ง server · client ห้าม import `lib/services/*` · เทส BFS ตาม value import จากทุกไฟล์ client (หยุดที่ `'use server'`) แทน build check · pitfalls `hardening.md` §11 + แถว symptom · origin ugt-hrms RT-111 · 2026-12-03
+
 ## 4.99.1 (2026-12-02)
 
 - **Jenkinsfile ที่ copy ไปก่อน 4.89.0 Deploy ชนกันใน `@2` (ก่อน 4.64.0 ยังรั่ว DATABASE_URL ด้วย) — verify.mjs ไม่เคยจับได้** — template แก้ครบแล้ว (`set +x` 4.64.0 · `disableConcurrentBuilds()` 4.74.0 · `compose -p` 4.89.0) แต่ kit-sync ไม่ครอบ Jenkinsfile และ verify ตรวจแค่ `disableConcurrentBuilds` → โปรเจคจาก 4.63.0 deploy build #15 ล้ม `The container name "/<app>" is already in use` (รันคู่กับ #14 ใน workspace `@2`) และ log ของทุก build มีรหัส `sa` · **verify.mjs** +2 ข้อ: `docker compose … up` ทุกบรรทัดต้องมี `-p` · ทุก `sh """…"""` ที่อ่าน `DATABASE_URL=` ต้องมี `set +x` ก่อน (ทดสอบ: template ✔ · 4.63.0 ✘✘ · 4.74.0/4.88.0 ✘ เฉพาะ `-p` · โปรเจคก่อน/หลังแก้ ✘/✔) · SKILL.md แถวอาการ `container name already in use` · origin ugt-cyber-awareness · 2026-12-01
