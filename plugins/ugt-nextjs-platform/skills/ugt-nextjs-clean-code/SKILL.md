@@ -58,6 +58,9 @@ Write the **left** column by default — the right one is what SonarQube flags.
 | delete the dead expression | `void someExpr;` | S3735 |
 | independent reads → `await Promise.all(items.map((x) => load(x)))` · work that must stay one-at-a-time (writes in one interactive `$transaction`, one mail per recipient, bulk approve guarded on status, company-wide batches) → a named helper such as `mapSequential(items, fn)` holding the single `// NOSONAR typescript:S9382` | `for (const x of items) { await load(x); }` | S9382 |
 | every element a Promise: `filter` first, or `cond ? load(x) : Promise.resolve(null)` | `Promise.all(xs.map((x) => (x ? load(x) : null)))` | S4123 |
+| `a?.id === b.id` (only when the right side can never be `undefined` — `null?.id === undefined` is `true`) | `a && a.id === b.id` | S6582 |
+| a constant used only for lookups → `const PATHS: ReadonlySet<string> = new Set([...])` + `PATHS.has(x)` | `const PATHS = [...]` + `PATHS.includes(x)` | S7776 |
+| pull the inner template into a `const` first, then one flat template | a template literal nested inside another (`` `${fmt(new Date(`${d}T00:00:00Z`))} …` ``) | S4624 |
 | `void promise` when you deliberately don't wait — `void queryClient.invalidateQueries(…)` | a dropped promise: an async call or `.then()` chain with no `await` / `.catch` / `void` | S9383 |
 
 **Rows people over-apply — don't "fix" what the rule already allows:**
@@ -99,6 +102,8 @@ Write the **left** column by default — the right one is what SonarQube flags.
 | S6759 | Wrap every function-component prop type in `Readonly<>` — inline objects, named interfaces, and `React.ComponentProps<…>` alike |
 | S3863 | Never import twice from the same module — merge into one statement |
 | S1874 | No deprecated APIs · Zod v4: `z.flattenError(err)` not `err.flatten()`, `z.iso.datetime()` not `z.string().datetime()` |
+| S4323 | A union written out 2+ times (`'D' \| 'N'` in params, returns and `Record` keys) → one named `type OffSide = 'D' \| 'N'` |
+| S6551 | `String(x)` / `${x}` on a value typed `unknown` or an object type — it would print `[object Object]`; narrow the parameter (`number \| string \| null \| undefined`) instead of stringifying `unknown` |
 | S3776 | Cognitive complexity ≤ 15 — extract helpers from deeply nested/branchy functions |
 
 **S6759 exception**: a TanStack Table cell renderer must use

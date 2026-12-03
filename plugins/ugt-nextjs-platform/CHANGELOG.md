@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## Unreleased
+
+- **clean-code: กฎ Sonar 5 ตัวที่โผล่ซ้ำใน ugt-hrms (แต่ละตัว 2–3 ครั้ง)** — แถว DO/DON'T: S6582 `a?.id === b.id` แทน `a && a.id === b.id` (เฉพาะเมื่อฝั่งขวาไม่มีทาง `undefined`) · S7776 ค่าคงที่ที่ใช้ค้นหาอย่างเดียวเป็น `Set` + `.has()` · S4624 template literal ซ้อน → แยก `const` ก่อน · ตารางชนิด: S4323 union ที่เขียนซ้ำ ≥ 2 ที่ → `type` ชื่อเดียว · S6551 `String()`/template บนค่า `unknown`/object → แคบชนิดพารามิเตอร์ · origin ugt-hrms · 2026-11-05–2026-12-03
+
 ## 4.99.1 (2026-12-02)
 
 - **Jenkinsfile ที่ copy ไปก่อน 4.89.0 Deploy ชนกันใน `@2` (ก่อน 4.64.0 ยังรั่ว DATABASE_URL ด้วย) — verify.mjs ไม่เคยจับได้** — template แก้ครบแล้ว (`set +x` 4.64.0 · `disableConcurrentBuilds()` 4.74.0 · `compose -p` 4.89.0) แต่ kit-sync ไม่ครอบ Jenkinsfile และ verify ตรวจแค่ `disableConcurrentBuilds` → โปรเจคจาก 4.63.0 deploy build #15 ล้ม `The container name "/<app>" is already in use` (รันคู่กับ #14 ใน workspace `@2`) และ log ของทุก build มีรหัส `sa` · **verify.mjs** +2 ข้อ: `docker compose … up` ทุกบรรทัดต้องมี `-p` · ทุก `sh """…"""` ที่อ่าน `DATABASE_URL=` ต้องมี `set +x` ก่อน (ทดสอบ: template ✔ · 4.63.0 ✘✘ · 4.74.0/4.88.0 ✘ เฉพาะ `-p` · โปรเจคก่อน/หลังแก้ ✘/✔) · SKILL.md แถวอาการ `container name already in use` · origin ugt-cyber-awareness · 2026-12-01
