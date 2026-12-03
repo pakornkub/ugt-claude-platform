@@ -1,5 +1,5 @@
-// kit: ugt-nextjs-platform 4.27.0 · ugt-nextjs-design-setup/lib/export.ts
-// kit-hash: 8e85e60d55a7
+// kit: ugt-nextjs-platform unreleased · ugt-nextjs-design-setup/lib/export.ts
+// kit-hash: a2cefae2570e
 // source: merged ugt-hrms app/api/{access-monitor,employee-monitor}/export/route.ts
 // — installed by ugt-nextjs-design-setup (org UI kit)
 //
@@ -11,6 +11,8 @@
 //
 // ใช้จาก Route Handler เท่านั้น (exceljs เป็น node) — ห้ามเรียกจาก Server Action
 // ไฟล์ใหญ่ ๆ ชน bodySizeLimit 1 MB
+
+import { PassThrough } from 'node:stream';
 
 // exceljs โหลดแบบ dynamic: request ที่ขอ CSV จะได้ไม่ต้องแบก parser xlsx ทั้งก้อน
 // และเทส CSV รันได้โดยไม่ต้องมี exceljs ติดตั้ง
@@ -57,27 +59,42 @@ export function toCsv<T>(columns: readonly ExportColumn<T>[], rows: readonly T[]
   return '﻿' + lines.join('\r\n') + '\r\n';
 }
 
-/** Workbook หนึ่งชีต หัวตารางตัวหนาพื้นเทา (แบบเดียวกับที่ HRMS ใช้อยู่) */
+/** Workbook หนึ่งชีต หัวตารางตัวหนาพื้นเทา (แบบเดียวกับที่ HRMS ใช้อยู่)
+ *
+ *  เขียนแบบ streaming (`WorkbookWriter` + `commit()` ทีละแถว): `new ExcelJS.Workbook()`
+ *  เก็บทุก cell เป็น object ไว้ใน memory — HRMS 16,725 แถว × ~20 คอลัมน์ peak ~436 MB
+ *  เกิน container 512M ของ cicd-setup แล้ว process ตาย nginx ตอบ 502 · streaming ~25 MB */
 export async function toXlsx<T>(
   columns: readonly ExportColumn<T>[],
   rows: readonly T[],
   sheetName: string
 ): Promise<ArrayBuffer> {
   const { default: ExcelJS } = await import('exceljs');
-  const workbook = new ExcelJS.Workbook();
+  const chunks: Buffer[] = [];
+  const stream = new PassThrough();
+  stream.on('data', (chunk: Buffer) => chunks.push(chunk));
+  // useStyles: true ต้องมี — ไม่ใส่ ตัวหนา/พื้นหัวตารางหายเงียบ ๆ
+  const workbook = new ExcelJS.stream.xlsx.WorkbookWriter({ stream, useStyles: true });
   // ชื่อชีตยาวเกิน 31 ตัว หรือมี : \ / ? * [ ] แล้ว Excel จะฟ้องว่าไฟล์เสีย
-  const sheet = workbook.addWorksheet(sheetName.replace(/[:\\/?*[\]]/g, ' ').slice(0, 31));
+  const sheet = workbook.addWorksheet(sheetName.replace(/[:\/?*[\]]/g, ' ').slice(0, 31), {
+    views: [{ state: 'frozen', ySplit: 1 }],
+  });
 
-  sheet.columns = columns.map((c, i) => ({ header: c.header, key: String(i), width: c.width ?? 16 }));
-  sheet.getRow(1).font = { bold: true };
-  sheet.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
-  sheet.views = [{ state: 'frozen', ySplit: 1 }];
+  // streaming ตั้งความกว้างหลัง commit แถวแรกไม่ได้ — ต้องตั้งก่อนเขียนแถวใด ๆ
+  sheet.columns = columns.map((c) => ({ width: c.width ?? 16 }));
+  const header = sheet.addRow(columns.map((c) => c.header));
+  header.font = { bold: true };
+  header.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+  header.commit();
 
   for (const row of rows) {
-    sheet.addRow(Object.fromEntries(columns.map((c, i) => [String(i), c.value(row) ?? ''])));
+    sheet.addRow(columns.map((c) => c.value(row) ?? '')).commit();
   }
 
-  return workbook.xlsx.writeBuffer();
+  sheet.commit();
+  await workbook.commit();
+  const file = Buffer.concat(chunks);
+  return file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer;
 }
 
 const CONTENT_TYPE: Record<ExportFormat, string> = {
