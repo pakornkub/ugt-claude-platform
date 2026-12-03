@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## Unreleased
+
+- **ปุ่มที่ข้างในเปลี่ยนตอนกด กดแล้วไม่มีอะไรเกิดใน Chrome (เทส jsdom ผ่าน)** — `onPointerDown` ทำให้ลูกที่รับการกด remount (`key` เปลี่ยน / สลับ icon) → Chrome ไม่ยิง `click` เมื่อ element ที่รับ pointerdown หลุดจาก document · jsdom ยิง click เสมอ · แก้: `pointer-events-none` ที่ลูกที่เปลี่ยน ให้ทุกการกดตกที่ `<button>` เอง หรือเปลี่ยน state ตอน click · pitfalls `ui-rendering.md` §7 + แถว symptom · origin ugt-hrms RT-110 · 2026-12-03
+
 ## 4.99.1 (2026-12-02)
 
 - **Jenkinsfile ที่ copy ไปก่อน 4.89.0 Deploy ชนกันใน `@2` (ก่อน 4.64.0 ยังรั่ว DATABASE_URL ด้วย) — verify.mjs ไม่เคยจับได้** — template แก้ครบแล้ว (`set +x` 4.64.0 · `disableConcurrentBuilds()` 4.74.0 · `compose -p` 4.89.0) แต่ kit-sync ไม่ครอบ Jenkinsfile และ verify ตรวจแค่ `disableConcurrentBuilds` → โปรเจคจาก 4.63.0 deploy build #15 ล้ม `The container name "/<app>" is already in use` (รันคู่กับ #14 ใน workspace `@2`) และ log ของทุก build มีรหัส `sa` · **verify.mjs** +2 ข้อ: `docker compose … up` ทุกบรรทัดต้องมี `-p` · ทุก `sh """…"""` ที่อ่าน `DATABASE_URL=` ต้องมี `set +x` ก่อน (ทดสอบ: template ✔ · 4.63.0 ✘✘ · 4.74.0/4.88.0 ✘ เฉพาะ `-p` · โปรเจคก่อน/หลังแก้ ✘/✔) · SKILL.md แถวอาการ `container name already in use` · origin ugt-cyber-awareness · 2026-12-01

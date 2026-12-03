@@ -225,3 +225,39 @@ is `ugt-nextjs-cicd-setup` `version-skew.md` (`deploymentId`) — this entry onl
 fixes how the error screen looks.
 
 **Origin.** ugt-hrms (RT-085) · 2026-11-19
+
+## 7. A button whose content remounts on press never fires `click` in Chrome — tests still pass
+
+**Symptom.** Clicking a floating button (an animated mascot that "flinches" on
+press) does nothing in the browser — `aria-expanded` stays `false`, no error.
+An event log on prod showed `pointerdown` on an inner SVG `<rect>` →
+`pointerup` on the `<button>` → **no `click`**. The jsdom test that clicks the
+button passes.
+
+**Root cause.** `onPointerDown` set state that changed a `key` on the inner
+SVG group, so React **remounted** it. The element that received `pointerdown`
+was gone from the document before the pointer came up, and Chrome does not
+dispatch `click` when the press target was removed mid-press (the up lands on
+an ancestor, but the down target no longer exists). jsdom dispatches `click`
+regardless, so a unit test cannot see this. Same trap for any button that
+swaps its icon/label on press (a spinner replacing the icon in
+`onPointerDown`, a `key` tied to pressed state).
+
+**Fix.** Make the changing children transparent to the pointer, so every press
+lands on the `<button>` itself — the element that does not remount:
+
+```tsx
+<button type="button" onPointerDown={() => setMood('startled')} onClick={toggle}>
+  {/* key={mood} remounts the art on press — keep it out of hit-testing */}
+  <Mascot key={mood} className="pointer-events-none size-16" />
+</button>
+```
+
+Or change state on `click`/`pointerup` instead of `pointerdown` when the
+content must react to the press.
+
+**How to check.** A button with its own pointer handlers and content that
+changes on press must be clicked in a real browser before it is called done —
+a passing jsdom click test proves nothing here.
+
+**Origin.** ugt-hrms (RT-110) · 2026-12-03
