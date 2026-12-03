@@ -57,6 +57,7 @@ appears.
 | The "เกิดข้อผิดพลาด" error screen is in a system font, unstyled; a sidebar/NavUser error skipped the group's `error.tsx` | `global-error.tsx` replaces the root `<html>` — no `next/font` variable classes, no `globals.css` unless it imports them | ui-rendering |
 | Double-click approve/cancel passes twice (quota deducted twice, email for a rejected request) though the code checks status | `update({ where: { id, status } })` is SELECT + UPDATE on SQL Server and never checks the row count — use `updateMany` + `count === 1` in an interactive `$transaction` | hardening |
 | An internal function exported from a `'use server'` file (cron helper, `_name`) can be triggered by anyone; read actions with no session check | every export of a `'use server'` module is a public Server Action — move unguarded writers to `lib/services/*`, `requireSession()` in every read action, test the exports | hardening |
+| A button that changes its content on press does nothing when clicked in Chrome (no error, jsdom test passes) | `onPointerDown` remounts the inner node that got the press (`key` change, icon swap) — Chrome drops `click` when the press target leaves the document | ui-rendering |
 
 ## Which reference, when
 
@@ -67,7 +68,7 @@ appears.
 | Write a form's submit handler / Server Action error path (a page left open across a deploy) | `references/version-skew.md` |
 | Guard a route/action, build a batch/cron job, shape a DTO, pre-fill an edit form | `references/hardening.md` |
 | Build or change a form, add a validation rule, write the Server Action it submits to | `references/form-validation.md` |
-| Put numbers/codes in `font-mono`, pass `className` size/flex into a kit control, replace a file in `public/`, write `global-error.tsx`, write a hook that reads the window/viewport/storage, link to a `#section` on another page | `references/ui-rendering.md` |
+| Put numbers/codes in `font-mono`, pass `className` size/flex into a kit control, replace a file in `public/`, write `global-error.tsx`, write a hook that reads the window/viewport/storage, link to a `#section` on another page, change a button's content on press | `references/ui-rendering.md` |
 
 Symptom → likely file: date wrong by 1 day / hours → dates-timezones · stale UI
 after save, infinite render loop, prod-only 404 → data-fetching · save fails
