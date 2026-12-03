@@ -32,6 +32,7 @@ scope server-side rather than trust anything in the body.
 | Audit row before the file is built | Export with no trace of who took what |
 | Send the table's current filters in `buildBody` | Export the unfiltered set from a filtered screen |
 | Filename from `Content-Disposition` | A second filename guessed on the client |
+| Excel through `toXlsx` (streaming `WorkbookWriter`, rows committed one by one) | `new ExcelJS.Workbook()` + `writeBuffer()` for staff × days data — HRMS 16,725 rows × ~20 cols peaked ~436 MB, over the 512M container: process killed, nginx 502 |
 
 `lib/export.ts` handles the three things everyone forgets: a UTF-8 **BOM** (no
 BOM = Thai is garbage in Excel on Windows), a `'` in front of `= + - @` (a cell
