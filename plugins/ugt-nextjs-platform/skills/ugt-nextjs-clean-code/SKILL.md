@@ -102,8 +102,8 @@ Write the **left** column by default — the right one is what SonarQube flags.
 | S6759 | Wrap every function-component prop type in `Readonly<>` — inline objects, named interfaces, and `React.ComponentProps<…>` alike |
 | S3863 | Never import twice from the same module — merge into one statement |
 | S1874 | No deprecated APIs · Zod v4: `z.flattenError(err)` not `err.flatten()`, `z.iso.datetime()` not `z.string().datetime()` |
-| S4323 | A union written out 2+ times (`'D' | 'N'` in params, returns and `Record` keys) → one named `type OffSide = 'D' | 'N'` |
-| S6551 | `String(x)` / `${x}` on a value typed `unknown` or an object type — it would print `[object Object]`; narrow the parameter (`number | string | null | undefined`) instead of stringifying `unknown` |
+| A union written out 2+ times (`'D' | 'N'` in params, returns and `Record` keys) → one named `type OffSide = 'D' \| 'N'` |
+| `String(x)` / `${x}` on a value typed `unknown` or an object type — it would print `[object Object]`; narrow the parameter (`number | string \| null \| undefined`) instead of stringifying `unknown` |
 | S3776 | Cognitive complexity ≤ 15 — extract helpers from deeply nested/branchy functions |
 
 **S6759 exception**: a TanStack Table cell renderer must use
