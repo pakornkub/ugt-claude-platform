@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## Unreleased
+
+- **ไทม์ไลน์อนุมัติไม่บอกว่าขั้นไหนถูกข้าม (`ui/approval-timeline`)** — สายหลายขั้นที่ระบบส่งต่อเองเมื่อผู้อนุมัติลา/หาตัวไม่ได้ ไทม์ไลน์กระโดดจากขั้น 1 ไปขั้น 3 ผู้ใช้คิดว่าข้อมูลหาย → state ใหม่ `skipped`: จุดเส้นประ + ไอคอน SkipForward ที่ตำแหน่งเดิม "ขั้น 2 · ข้าม {ชื่อ}" หัวข้อสีจาง · เหตุผลของโปรเจคใส่ `note` (ไม่มี = "ระบบส่งต่อขั้นถัดไปอัตโนมัติ") · คำนวณจากข้อมูล ไม่ต้องเก็บ: ขั้นก่อนขั้นปัจจุบันที่ไม่มีบันทึกอนุมัติของรอบนี้ · ข้อความ `kit.approvalTimeline.skipped*` th/en · DESIGN template บรรทัดการ์ดสถานะการอนุมัติ · origin ugt-hrms (RULE-MC-041) · 2026-12-05 · asset: ugt-nextjs-design-setup/ui/approval-timeline.tsx
+
 ## 4.99.1 (2026-12-02)
 
 - **Jenkinsfile ที่ copy ไปก่อน 4.89.0 Deploy ชนกันใน `@2` (ก่อน 4.64.0 ยังรั่ว DATABASE_URL ด้วย) — verify.mjs ไม่เคยจับได้** — template แก้ครบแล้ว (`set +x` 4.64.0 · `disableConcurrentBuilds()` 4.74.0 · `compose -p` 4.89.0) แต่ kit-sync ไม่ครอบ Jenkinsfile และ verify ตรวจแค่ `disableConcurrentBuilds` → โปรเจคจาก 4.63.0 deploy build #15 ล้ม `The container name "/<app>" is already in use` (รันคู่กับ #14 ใน workspace `@2`) และ log ของทุก build มีรหัส `sa` · **verify.mjs** +2 ข้อ: `docker compose … up` ทุกบรรทัดต้องมี `-p` · ทุก `sh """…"""` ที่อ่าน `DATABASE_URL=` ต้องมี `set +x` ก่อน (ทดสอบ: template ✔ · 4.63.0 ✘✘ · 4.74.0/4.88.0 ✘ เฉพาะ `-p` · โปรเจคก่อน/หลังแก้ ✘/✔) · SKILL.md แถวอาการ `container name already in use` · origin ugt-cyber-awareness · 2026-12-01

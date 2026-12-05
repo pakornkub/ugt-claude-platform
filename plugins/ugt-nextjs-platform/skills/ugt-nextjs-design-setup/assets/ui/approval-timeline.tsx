@@ -1,9 +1,9 @@
-// kit: ugt-nextjs-platform 4.99.0 · ugt-nextjs-design-setup/ui/approval-timeline.tsx
-// kit-hash: ea62e89e1d24
+// kit: ugt-nextjs-platform unreleased · ugt-nextjs-design-setup/ui/approval-timeline.tsx
+// kit-hash: 9af1a68feba1
 // source: ugt-hrms components/ui/approval-timeline.tsx — re-built as a data-in component on the kit DetailSection by ugt-nextjs-design-setup
 // มติ ugt-hrms DESIGN §10 2026-10-28 "การ์ดสถานะการอนุมัติเป็นเส้นเวลาเดียวกันทุก dialog" (แบบ A)
 import * as React from 'react';
-import { Ban, Check, CheckCircle2, Clock, X } from 'lucide-react';
+import { Ban, Check, CheckCircle2, Clock, SkipForward, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { DetailSection } from '@/components/ui/detail-section';
@@ -11,7 +11,12 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { formatDateTime, type AppLocale } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
-export type ApprovalStepState = 'done' | 'waiting' | 'rejected' | 'cancelled';
+/**
+ * `skipped` = the chain moved past this stage without anyone deciding it (approver on leave,
+ * nobody to resolve). Derive it, don't store it: a stage before the current one with no
+ * approval record in this round. Put the project's reason ("ผู้อนุมัติลาวันนั้น") in `note`.
+ */
+export type ApprovalStepState = 'done' | 'waiting' | 'rejected' | 'cancelled' | 'skipped';
 
 /**
  * One dot on the timeline — DATA only; the words are built here from `kit.approvalTimeline`,
@@ -41,15 +46,16 @@ export type ApprovalStep = Readonly<{
   extra?: React.ReactNode;
 }>;
 
-// tones = the StatusBadge set: done emerald · waiting amber · rejected red · cancelled gray
+// tones = the StatusBadge set: done emerald · waiting amber · rejected red · cancelled gray · skipped dashed
 const DOT: Record<ApprovalStepState, string> = {
   done: 'bg-status-emerald/15 text-status-emerald-foreground',
   waiting: 'bg-status-amber/15 text-status-amber-foreground',
   rejected: 'bg-status-red/15 text-status-red-foreground',
   cancelled: 'bg-muted text-muted-foreground',
+  skipped: 'border border-dashed bg-transparent text-muted-foreground',
 };
 
-const STATE_ICON = { done: Check, waiting: Clock, rejected: X, cancelled: Ban } as const;
+const STATE_ICON = { done: Check, waiting: Clock, rejected: X, cancelled: Ban, skipped: SkipForward } as const;
 
 /** `kit.approvalTimeline` key of a decision step: [no name, with {name}] per state × stage */
 const DECISION_KEYS = {
@@ -71,6 +77,7 @@ function stepTitleKey(step: ApprovalStep, name: string) {
   if (step.event === 'cancelled') return name ? 'cancelledBy' : 'cancelled';
   // a decision marked `cancelled` (the item was withdrawn mid-stage) reads as withdrawn
   if (step.state === 'cancelled') return 'cancelled';
+  if (step.state === 'skipped') return name ? 'skippedNamed' : 'skipped';
   return DECISION_KEYS[step.stage ?? 'request'][step.state][name ? 1 : 0];
 }
 
@@ -110,7 +117,8 @@ export function ApprovalTimeline({
               step.event === 'decision' && step.level ? `${t('level', { level: step.level })} · ` : '';
             const title = level + t(stepTitleKey(step, name), { name });
             const filedBy = step.event === 'submitted' && name ? t('filedBy', { name }) : null;
-            const meta = [step.at ? formatDateTime(step.at, locale) : null, filedBy, step.upcoming ? t('upcoming') : null]
+            const skipped = step.state === 'skipped' && !step.note ? t('skippedAuto') : null;
+            const meta = [step.at ? formatDateTime(step.at, locale) : null, filedBy, step.upcoming ? t('upcoming') : null, skipped]
               .filter(Boolean)
               .join(' · ');
             const key = `${step.stage ?? 'request'}-${step.event}-${step.level ?? 0}-${i}`; // NOSONAR typescript:S6479 — steps มี id ไม่ได้และไม่สลับลำดับ
@@ -133,7 +141,9 @@ export function ApprovalTimeline({
                   )}
                 </span>
                 <div className="min-w-0 flex-1 text-sm">
-                  <p className={cn('font-medium', step.upcoming && 'text-muted-foreground')}>{title}</p>
+                  <p className={cn('font-medium', (step.upcoming || step.state === 'skipped') && 'text-muted-foreground')}>
+                    {title}
+                  </p>
                   {meta && <p className="text-xs text-muted-foreground">{meta}</p>}
                   {step.extra}
                   {step.note && (
