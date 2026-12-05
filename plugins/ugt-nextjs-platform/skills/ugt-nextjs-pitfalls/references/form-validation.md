@@ -95,6 +95,52 @@ The `<SelectItem>` children stay as they are — `items` only feeds the trigger'
 text. Shipped in the auth kit (`user-role-select`, `admin-user-actions`,
 `audit-logs-table`) since 4.67.0.
 
+## 5. A field outside react-hook-form — the same error under the field
+
+**Symptom.** An inline editor or a small dialog keeps its fields in `useState`
+(a rule card, an edit-one-row dialog). Typing an invalid value and pressing
+save sends it anyway; the user gets a toast from the Server Action that
+vanishes before it is read, and nothing marks which field is wrong
+("กดบันทึกแล้วเด้ง error แต่ไม่รู้ช่องไหน").
+
+**Root cause.** §1's behaviour (error under the field, nothing sent while
+invalid) comes from RHF + `zodResolver`. A field that never joined `useForm`
+gets none of it — only the server layer (§2) is left, and its answer is a
+toast, not a field error.
+
+**Fix.** Mirror RHF's default behaviour by hand — check with the **same zod
+schema** (§3: never a re-typed range), show errors only after the first save
+attempt, then follow every keystroke, and don't send while anything is invalid:
+
+```tsx
+const [submitted, setSubmitted] = useState(false);
+const monthsError = !paramsSchema.shape.months.safeParse(Number(months)).success;
+const errorId = `months-${row.id}-error`;
+
+function handleSave() {
+  setSubmitted(true);
+  if (monthsError) return; // nothing goes to the action
+  startSave(async () => { /* action(...) — still re-validates (§2) */ });
+}
+
+<Input
+  value={months}
+  onChange={(e) => setMonths(e.target.value)}
+  aria-invalid={submitted && monthsError}
+  aria-describedby={submitted && monthsError ? errorId : undefined}
+/>
+{submitted && monthsError && (
+  <p id={errorId} className="text-xs text-destructive">{t('monthsInvalid')}</p>
+)}
+```
+
+`aria-invalid` gives the red ring (the shadcn inputs style it) and tells a
+screen reader; `aria-describedby` reads the message with the field. The id must
+be unique per row when the editor repeats in a list. A form with more than two
+or three such fields → move it to `useForm` instead of growing this by hand.
+
+**Origin.** ugt-hrms · 2026-12-04 (OT edit dialogs, blackbox rule card)
+
 ## Quick table
 
 | DO ✅ | DON'T ❌ |
@@ -104,4 +150,5 @@ text. Shipped in the auth kit (`user-role-select`, `admin-user-actions`,
 | Limits/enums defined once, imported by both schemas | Two hand-synced copies (the form-passes-save-fails bug) |
 | `z.enum([...])` for choice values | `z.string()` for something with 3 legal values |
 | RHF defaults for `mode`/`reValidateMode` | Restating or overriding them |
+| A `useState` field outside RHF: same schema, error under it after the first save, `aria-invalid` + `aria-describedby`, nothing sent while invalid | Let the action's toast be the only error a non-RHF field ever gets |
 | Action schema narrower than the form's | Action schema looser than the form's |
