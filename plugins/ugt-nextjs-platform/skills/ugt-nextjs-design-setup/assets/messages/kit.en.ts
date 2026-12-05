@@ -1,5 +1,5 @@
-// kit: ugt-nextjs-platform 4.88.0 · ugt-nextjs-design-setup/messages/kit.en.ts
-// kit-hash: e3b631a07728
+// kit: ugt-nextjs-platform unreleased · ugt-nextjs-design-setup/messages/kit.en.ts
+// kit-hash: 6dd2185f5fcf
 // English catalog for the org UI kit. Keys must match kit.th.ts exactly.
 export const kitEn = {
   dataTable: {
@@ -125,5 +125,8 @@ export const kitEn = {
     cancelRejected: 'Cancellation rejected',
     level: 'Step {level}',
     upcoming: 'Not reached yet',
+    skipped: 'Step skipped',
+    skippedNamed: 'Skipped {name}',
+    skippedAuto: 'Moved on to the next step automatically',
   },
 } as const;
