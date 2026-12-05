@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## Unreleased
+
+- **การ์ดตรวจเงื่อนไขก่อนกดส่ง (`ui/condition-checklist`) — ฟอร์มคำขอแต่ละหน้าทำกันเอง** — เงื่อนไขที่ระบบตัดสิน (โควต้า · เพดาน · กำหนดวัน · ใบซ้อน) โผล่เป็น toast หลังกด หรือปุ่ม disabled ไม่บอกเหตุ → kit ใหม่ `ConditionChecklist` ✕ ไม่ผ่าน (ปิดปุ่มส่ง) / ✋ ผู้อนุมัติตรวจ / ⚠ ควรทราบ / ✓ ผ่าน · ป้ายสรุปตามข้อที่แย่ที่สุด · `pendingText` ก่อนมีอะไรให้ตรวจ (list ว่างจะอ่านว่า "ผ่านทุกข้อ") และไม่ทับแถว ✕ · `ConditionList` สำหรับ dialog รายละเอียด · ข้อความ `kit.conditionChecklist` th/en · `form-pages.md` §Pre-submit checks · origin ugt-hrms (ฟอร์มลา + OT 6 หน้า) · 2026-12-05 · asset: ugt-nextjs-design-setup/ui/condition-checklist.tsx
+
 ## 4.99.1 (2026-12-02)
 
 - **Jenkinsfile ที่ copy ไปก่อน 4.89.0 Deploy ชนกันใน `@2` (ก่อน 4.64.0 ยังรั่ว DATABASE_URL ด้วย) — verify.mjs ไม่เคยจับได้** — template แก้ครบแล้ว (`set +x` 4.64.0 · `disableConcurrentBuilds()` 4.74.0 · `compose -p` 4.89.0) แต่ kit-sync ไม่ครอบ Jenkinsfile และ verify ตรวจแค่ `disableConcurrentBuilds` → โปรเจคจาก 4.63.0 deploy build #15 ล้ม `The container name "/<app>" is already in use` (รันคู่กับ #14 ใน workspace `@2`) และ log ของทุก build มีรหัส `sa` · **verify.mjs** +2 ข้อ: `docker compose … up` ทุกบรรทัดต้องมี `-p` · ทุก `sh """…"""` ที่อ่าน `DATABASE_URL=` ต้องมี `set +x` ก่อน (ทดสอบ: template ✔ · 4.63.0 ✘✘ · 4.74.0/4.88.0 ✘ เฉพาะ `-p` · โปรเจคก่อน/หลังแก้ ✘/✔) · SKILL.md แถวอาการ `container name already in use` · origin ugt-cyber-awareness · 2026-12-01
