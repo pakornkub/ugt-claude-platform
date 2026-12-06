@@ -127,7 +127,7 @@ on screen — `schema.safeParse` alone passes while the user sees nothing.
 
 **Origin.** ugt-hrms · 2026-11-03
 
-## 5. A field outside react-hook-form — the same error under the field
+## 6. A field outside react-hook-form — the same error under the field
 
 **Symptom.** An inline editor or a small dialog keeps its fields in `useState`
 (a rule card, an edit-one-row dialog). Typing an invalid value and pressing

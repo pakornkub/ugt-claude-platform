@@ -1,5 +1,5 @@
 // kit: ugt-nextjs-platform unreleased · ugt-nextjs-design-setup/lib/export.ts
-// kit-hash: a2cefae2570e
+// kit-hash: 5d3cc39cfae2
 // source: merged ugt-hrms app/api/{access-monitor,employee-monitor}/export/route.ts
 // — installed by ugt-nextjs-design-setup (org UI kit)
 //
@@ -76,7 +76,7 @@ export async function toXlsx<T>(
   // useStyles: true ต้องมี — ไม่ใส่ ตัวหนา/พื้นหัวตารางหายเงียบ ๆ
   const workbook = new ExcelJS.stream.xlsx.WorkbookWriter({ stream, useStyles: true });
   // ชื่อชีตยาวเกิน 31 ตัว หรือมี : \ / ? * [ ] แล้ว Excel จะฟ้องว่าไฟล์เสีย
-  const sheet = workbook.addWorksheet(sheetName.replace(/[:\/?*[\]]/g, ' ').slice(0, 31), {
+  const sheet = workbook.addWorksheet(sheetName.replace(/[:\\/?*[\]]/g, ' ').slice(0, 31), {
     views: [{ state: 'frozen', ySplit: 1 }],
   });
 

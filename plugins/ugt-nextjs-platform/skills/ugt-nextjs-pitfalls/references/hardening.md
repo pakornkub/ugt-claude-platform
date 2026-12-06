@@ -284,8 +284,11 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-const isClient = (f: string) => /^\s*['"]use client['"]/.test(read(f));
-const isServerActions = (f: string) => /^\s*['"]use server['"]/.test(read(f));
+// the directive may sit below comments — kit files start with a `// kit:` stamp
+const directive = (f: string) =>
+  /^(?:\s*(?:\/\/[^\n]*|\/\*[\s\S]*?\*\/))*\s*['"](use client|use server)['"]/.exec(read(f))?.[1];
+const isClient = (f: string) => directive(f) === 'use client';
+const isServerActions = (f: string) => directive(f) === 'use server';
 
 function chainToPrisma(start: string): string[] | null {
   const prev = new Map<string, string | null>([[start, null]]);

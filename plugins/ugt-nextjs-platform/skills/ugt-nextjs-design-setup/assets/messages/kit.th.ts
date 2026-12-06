@@ -1,7 +1,6 @@
 // kit: ugt-nextjs-platform unreleased · ugt-nextjs-design-setup/messages/kit.th.ts
-// kit-hash: 3949d79cbf81
+// kit-hash: 02ca3fa1c37a
 
-// kit-hash: e089fb9c29d0
 // Thai catalog for the org UI kit. Keys must match kit.en.ts exactly —
 // scripts/check-i18n.mjs fails the build when they drift.
 export const kitTh = {

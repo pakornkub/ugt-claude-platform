@@ -1,7 +1,6 @@
 // kit: ugt-nextjs-platform unreleased · ugt-nextjs-design-setup/messages/kit.en.ts
-// kit-hash: bb810f370d6f
+// kit-hash: 6fdf59fa9948
 
-// kit-hash: 6dd2185f5fcf
 // English catalog for the org UI kit. Keys must match kit.th.ts exactly.
 export const kitEn = {
   dataTable: {
