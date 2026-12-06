@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **ช่องที่ไม่ได้อยู่ใน react-hook-form กดบันทึกค่าผิดได้ เห็นแค่ toast** — inline editor / dialog เล็กที่เก็บค่าใน `useState` ไม่ได้ error ใต้ช่องและไม่ถูกกันก่อนส่ง (ได้แต่ toast จาก Server Action ที่หายก่อนอ่าน) → pitfalls `form-validation.md` §5: เช็คด้วย zod schema ตัวเดียวกัน · แสดง error หลังกดบันทึกครั้งแรกแล้วตามทุกการพิมพ์ · `aria-invalid` + `aria-describedby` · ไม่ส่งขณะยังผิด + แถวในตาราง symptom · origin ugt-hrms · 2026-12-05
+- **ช่องที่ไม่ได้อยู่ใน react-hook-form กดบันทึกค่าผิดได้ เห็นแค่ toast** — inline editor / dialog เล็กที่เก็บค่าใน `useState` ไม่ได้ error ใต้ช่องและไม่ถูกกันก่อนส่ง (ได้แต่ toast จาก Server Action ที่หายก่อนอ่าน) → pitfalls `form-validation.md` §6 (§5 จอง PR #93): เช็คด้วย zod schema ตัวเดียวกัน · แสดง error หลังกดบันทึกครั้งแรกแล้วตามทุกการพิมพ์ · `aria-invalid` + `aria-describedby` · ไม่ส่งขณะยังผิด + แถวในตาราง symptom · origin ugt-hrms · 2026-12-05
 
 ## 4.99.1 (2026-12-02)
 

@@ -95,7 +95,7 @@ The `<SelectItem>` children stay as they are — `items` only feeds the trigger'
 text. Shipped in the auth kit (`user-role-select`, `admin-user-actions`,
 `audit-logs-table`) since 4.67.0.
 
-## 5. A field outside react-hook-form — the same error under the field
+## 6. A field outside react-hook-form — the same error under the field
 
 **Symptom.** An inline editor or a small dialog keeps its fields in `useState`
 (a rule card, an edit-one-row dialog). Typing an invalid value and pressing
