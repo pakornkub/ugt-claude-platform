@@ -119,7 +119,7 @@ const FILE_RULES = [
     id: 'WINDOW-IN-RENDER',
     name: 'state initializer / render body reads window/matchMedia/storage — server and first client render differ (React #418)',
     re: /useState\s*(?:<[^()]*?>)?\s*\(\s*(?:\(\)\s*=>)?[^;]*?\b(?:typeof window|window\.|matchMedia|innerWidth|localStorage|sessionStorage|navigator\.)|^\s*const\s+\w+\s*=\s*typeof window\s*!==?\s*['"]undefined['"]\s*&&/gm,
-    fix: 'useSyncExternalStore(subscribe, getSnapshot, () => false) or read it in an effect — first render must match the server (references/ui-rendering.md §4)',
+    fix: 'useSyncExternalStore(subscribe, getSnapshot, () => false) or read it in an effect — first render must match the server (references/browser-runtime.md §2)',
   },
 ];
 // Comments → blanks with their newlines kept (line numbers stay right): /* */, {/* */}, // after whitespace

@@ -171,29 +171,7 @@ A cheap guard that keeps this from coming back: a test that scans `app/` +
 `start…(() => router.refresh())`.
 **Origin.** ugt-hrms (RT-078) · 2026-11-11
 
-## 7. `?? undefined` in a Prisma filter matches every row
-
-**Symptom.** A rule written for one position applies to people who have no position: the filter that should narrow returns every row, the higher-priority position-specific rule wins, and nothing errors. A unit test that mocks `findMany` with fixed rows still passes.
-
-**Root cause.** `where: { OR: [{ positionCode: null }, { positionCode: employee.positionCode ?? undefined }] }` — when `positionCode` is missing, the second branch becomes `{ positionCode: undefined }`. Prisma drops `undefined` keys, so that branch is `{}`, and `{}` matches every row. `undefined` means "no condition", not "empty value".
-
-**Fix.** Branch explicitly; never let `undefined` stand in for "no value" inside a filter you mean to narrow:
-
-```ts
-const positionScope: Prisma.RuleWhereInput[] = employee.positionCode
-  ? [{ positionCode: null }, { positionCode: employee.positionCode }]
-  : [{ positionCode: null }];
-
-const rules = await prisma.allowanceRule.findMany({
-  where: { IsActive: true, OR: positionScope },
-});
-```
-
-Test the `where` itself: evaluate it against fixture rows (undefined keys dropped, as Prisma does) and assert which rows match. A mock `findMany` that returns fixed rows cannot catch this class of bug.
-
-**Origin.** ugt-hrms (RT-058) · 2026-10-08
-
-## 8. An edit form opens with the old values after a save elsewhere — prefilled from cache
+## 7. An edit form opens with the old values after a save elsewhere — prefilled from cache
 
 **Symptom.** "แก้แล้วกลับมาหน้าแก้ไข ช่องยังเป็นค่าเดิม ต้อง refresh": the
 record was edited (or approved) on another page, the DB is right, but coming
@@ -223,37 +201,3 @@ blank flash. Pin it with a test that seeds the cache with an old value, mounts
 the form, resolves the fetch with a new one and expects the new value.
 
 **Origin.** ugt-hrms · 2026-10-28
-
-## 9. "Empty or X" written as `in: [null, 'X']` — Prisma rejects it, mocked tests pass
-
-**Symptom.** "Not requested yet, or requested and rejected" written as one
-`in` passes every unit test (they mock `findFirst` / `updateMany`), but the
-real call fails on every request — `PrismaClientValidationError: Argument in:
-Invalid value provided. Expected Null, provided (Null, String)`. If the action
-catches errors into a generic result, the user only sees "not pending" /
-"เกิดข้อผิดพลาด" with nothing in the field.
-
-**Root cause.** A `null` inside `in` / `notIn` is not a value Prisma accepts:
-the generated type is `in?: string[] | null` (so `tsc` flags it — vitest does
-not type-check), and the client refuses it at run time before any SQL is
-built (checked on Prisma 7.4.2 + `@prisma/adapter-mssql`). A mock accepts any
-argument, so only `tsc`/`next build` or a real query can see it.
-
-**Fix.** Split the null out — a bare `null` is the one form Prisma turns into
-`IS NULL` (generated SQL: `WHERE (CancelStatus IS NULL OR CancelStatus = @P1)`):
-
-```ts
-await prisma.leaveRequest.updateMany({
-  where: { id, OR: [{ cancelStatus: null }, { cancelStatus: 'REJECTED' }] },
-  data: { cancelStatus: 'PENDING' },
-});
-```
-
-Run `tsc --noEmit` before calling a Prisma change done — a mocked test proves
-nothing about the `where`. In raw SQL (`$queryRaw`, an SP) the same idea fails
-silently instead: `Col IN (NULL, 'X')` never matches the NULL rows (`NULL = NULL`
-is UNKNOWN) and `NOT IN (NULL, …)` matches no row at all — write
-`Col IS NULL OR Col = 'X'` there too.
-
-**Origin.** ugt-hrms (RT-113) · 2026-12-05 — caught in review before merge;
-Prisma behaviour re-checked against ugt-hrms's client 2026-12-06

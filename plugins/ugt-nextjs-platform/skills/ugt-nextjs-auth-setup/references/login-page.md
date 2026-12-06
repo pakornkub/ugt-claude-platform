@@ -121,7 +121,7 @@ a broken image. If the project wants a photo:
    one every user loads first (on a phone too now), often on a slow
    branch-office link.
 4. **Changing the photo later**: the name is fixed, so browsers and the `next/image`
-   cache keep the old one for hours (pitfalls `ui-rendering.md` §3) — after a swap,
+   cache keep the old one for hours (pitfalls `browser-runtime.md` §1) — after a swap,
    tell users to hard-refresh or expect the old photo until the cache expires.
 
 ## 4. Preserve mode / a project keeping its own form (§5.7)

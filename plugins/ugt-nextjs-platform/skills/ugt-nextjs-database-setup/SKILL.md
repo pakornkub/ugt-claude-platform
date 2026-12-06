@@ -232,7 +232,7 @@ procedure and traps → `references/prototype-migration.md`; the shape:
 
 Mandatory pattern: **sanitize before parameterize, always**; call SPs with
 `` $executeRaw`EXEC usp_Name ${p1}, ${p2}` ``; linked server = SELECT-only →
-`references/raw-sql-and-sp.md`
+`references/raw-sql-and-sp.md` · a menu slow only after a pause (cold pool), another system's `GETDATE()` timestamps 7 h off, a SQL Agent job "succeeded" but stale → `references/sql-server-ops.md`
 
 ## Quick Rules
 

@@ -1,5 +1,5 @@
 // kit: ugt-nextjs-platform unreleased · ugt-nextjs-database-setup/lib/prisma.ts
-// kit-hash: 76bb56ad3274
+// kit-hash: eee8a4fd27bb
 // lib/prisma.ts — Prisma singleton for SQL Server via @prisma/adapter-mssql.
 // Deps: @prisma/client, @prisma/adapter-mssql (mssql is a transitive dep — type-only import below).
 import { PrismaClient } from '@prisma/client';
@@ -36,7 +36,7 @@ function parseSqlServerUrl(url: string): sql.config {
     // Remove or lower if the project never calls SPs (mssql default is 15s).
     requestTimeout: 5 * 60 * 1000,
     // mssql default min 0 / idle 30 s closes every connection after a short pause — the next
-    // page then reopens ~20 connections at once (~2 s). Keep a few warm. raw-sql-and-sp.md §8
+    // page then reopens ~20 connections at once (~2 s). Keep a few warm. sql-server-ops.md §1
     pool: { max: 10, min: 2, idleTimeoutMillis: 10 * 60 * 1000 },
   };
 }

@@ -46,9 +46,9 @@ appears.
 | Select crashes on an empty value | `<SelectItem value="">` — empty is the "not selected" sentinel | Quick Rules (below) |
 | Select shows an id / `__none__` instead of the label after choosing | Base UI `<SelectValue>` renders the raw value unless the root gets `items` | form-validation |
 | Ticking one table row selects a different one ("ติ๊กแถวนึงได้อีกแถว") | selection riding on row index, no `getRowId` | data-fetching |
-| A filter that should narrow returns every row — a position-specific rule applies to people with no position, no error ("กรองแล้วได้ทุกแถว") | `?? undefined` in a Prisma `where`: Prisma drops the key, the branch becomes `{}` and matches all rows; mock-based tests pass | data-fetching §7 |
-| Edit form shows the old values after the record was changed on another page ("กลับมาหน้าแก้ไขแล้วยังเป็นค่าเดิม ต้อง refresh"); DB is right | one-time prefill ran on the cached query data before the background refetch — wait for `!isFetching`, `refetchOnMount: 'always'` | data-fetching §8 |
-| "Not set yet, or X" filter fails on every real request (`PrismaClientValidationError` … `Expected Null, provided (Null, String)`) while mocked tests pass | `{ in: [null, 'X'] }` — Prisma accepts no `null` inside `in`/`notIn` (tsc flags it, vitest doesn't type-check); split into `OR` | data-fetching §9 |
+| A filter that should narrow returns every row — a position-specific rule applies to people with no position, no error ("กรองแล้วได้ทุกแถว") | `?? undefined` in a Prisma `where`: Prisma drops the key, the branch becomes `{}` and matches all rows; mock-based tests pass | prisma-queries §1 |
+| Edit form shows the old values after the record was changed on another page ("กลับมาหน้าแก้ไขแล้วยังเป็นค่าเดิม ต้อง refresh"); DB is right | one-time prefill ran on the cached query data before the background refetch — wait for `!isFetching`, `refetchOnMount: 'always'` | data-fetching §7 |
+| "Not set yet, or X" filter fails on every real request (`PrismaClientValidationError` … `Expected Null, provided (Null, String)`) while mocked tests pass | `{ in: [null, 'X'] }` — Prisma accepts no `null` inside `in`/`notIn` (tsc flags it, vitest doesn't type-check); split into `OR` | prisma-queries §2 |
 | Form passes validation but is rejected at save ("ฟอร์มผ่านแต่บันทึกไม่ได้") | client Zod schema and Server Action schema drifted apart | form-validation |
 | Save does nothing and shows no message — one custom field (date range, chip group) is empty; its schema test passes | the control is written with `setValue` and has no `<FieldError>`/`<FormMessage>` — the zod error sits in `formState` unrendered | form-validation §5 |
 | Invalid value in an inline editor / small dialog is sent anyway, only a toast says no ("ไม่รู้ช่องไหนผิด") | the field lives in `useState`, outside RHF — no field error, no client stop | form-validation §6 |
@@ -56,15 +56,15 @@ appears.
 | Code edits not showing in the browser while the file on disk is correct ("แก้โค้ดแล้วหน้าไม่เปลี่ยน") | stale `.next` dev cache | Quick Rules (below) |
 | Thai text garbled next to digits in a mono cell ("ตัวไทยเพี้ยน") | `font-mono` has no Thai glyphs — per-character fallback | ui-rendering |
 | Same kit control shorter on one page ("ช่องเตี้ยกว่าหน้าอื่น") though its class still says `h-7` | caller passed `flex-1` into a control inside a `flex-col` — `flex-basis: 0%` replaces height | ui-rendering |
-| A replaced image/file in `public/` still shows the old version after deploy ("เปลี่ยนรูปแล้วยังเห็นรูปเก่า") | same file name = same URL; proxy/image/browser caches key on the URL | ui-rendering |
-| React #418 / "Hydration failed" on every page, only on narrow screens | a hook (`useIsMobile`) read `window`/`matchMedia` during the first render | ui-rendering |
-| A link to `/page#section` from another page lands at the top though the URL has the hash ("กดลิงก์แล้วไม่เลื่อนไปหัวข้อ") | Next scrolled while the route’s `loading.tsx` skeleton was up — the id did not exist yet | ui-rendering |
-| The "เกิดข้อผิดพลาด" error screen is in a system font, unstyled; a sidebar/NavUser error skipped the group's `error.tsx` | `global-error.tsx` replaces the root `<html>` — no `next/font` variable classes, no `globals.css` unless it imports them | ui-rendering |
-| Double-click approve/cancel passes twice (quota deducted twice, email for a rejected request) though the code checks status | `update({ where: { id, status } })` is SELECT + UPDATE on SQL Server and never checks the row count — use `updateMany` + `count === 1` in an interactive `$transaction` | hardening |
-| One save path fails on every request right after switching to `updateMany` ("กดยื่นแล้วไม่บันทึก", `Unknown argument <relation>`) while tests pass | `updateMany`/`createMany` take scalar columns only — a spread `data` still carries `{ connect }`; write the FK column (`xxxId`) and test `data` keys against `Prisma.<Model>ScalarFieldEnum` | hardening §10 |
-| An internal function exported from a `'use server'` file (cron helper, `_name`) can be triggered by anyone; read actions with no session check | every export of a `'use server'` module is a public Server Action — move unguarded writers to `lib/services/*`, `requireSession()` in every read action, test the exports | hardening |
-| `next build` fails `Can't resolve 'net'` / `'tls'` in `tedious` from a `[Client Component Browser]` trace; tsc, lint and tests all pass | a `'use client'` file imports a constant from a file whose import chain reaches `lib/prisma.ts` | hardening §11 |
-| A button that changes its content on press does nothing when clicked in Chrome (no error, jsdom test passes) | `onPointerDown` remounts the inner node that got the press (`key` change, icon swap) — Chrome drops `click` when the press target leaves the document | ui-rendering |
+| A replaced image/file in `public/` still shows the old version after deploy ("เปลี่ยนรูปแล้วยังเห็นรูปเก่า") | same file name = same URL; proxy/image/browser caches key on the URL | browser-runtime §1 |
+| React #418 / "Hydration failed" on every page, only on narrow screens | a hook (`useIsMobile`) read `window`/`matchMedia` during the first render | browser-runtime §2 |
+| A link to `/page#section` from another page lands at the top though the URL has the hash ("กดลิงก์แล้วไม่เลื่อนไปหัวข้อ") | Next scrolled while the route’s `loading.tsx` skeleton was up — the id did not exist yet | browser-runtime §3 |
+| The "เกิดข้อผิดพลาด" error screen is in a system font, unstyled; a sidebar/NavUser error skipped the group's `error.tsx` | `global-error.tsx` replaces the root `<html>` — no `next/font` variable classes, no `globals.css` unless it imports them | ui-rendering §3 |
+| Double-click approve/cancel passes twice (quota deducted twice, email for a rejected request) though the code checks status | `update({ where: { id, status } })` is SELECT + UPDATE on SQL Server and never checks the row count — use `updateMany` + `count === 1` in an interactive `$transaction` | prisma-queries §3 |
+| One save path fails on every request right after switching to `updateMany` ("กดยื่นแล้วไม่บันทึก", `Unknown argument <relation>`) while tests pass | `updateMany`/`createMany` take scalar columns only — a spread `data` still carries `{ connect }`; write the FK column (`xxxId`) and test `data` keys against `Prisma.<Model>ScalarFieldEnum` | prisma-queries §4 |
+| An internal function exported from a `'use server'` file (cron helper, `_name`) can be triggered by anyone; read actions with no session check | every export of a `'use server'` module is a public Server Action — move unguarded writers to `lib/services/*`, `requireSession()` in every read action, test the exports | module-boundaries §1 |
+| `next build` fails `Can't resolve 'net'` / `'tls'` in `tedious` from a `[Client Component Browser]` trace; tsc, lint and tests all pass | a `'use client'` file imports a constant from a file whose import chain reaches `lib/prisma.ts` | module-boundaries §2 |
+| A button that changes its content on press does nothing when clicked in Chrome (no error, jsdom test passes) | `onPointerDown` remounts the inner node that got the press (`key` change, icon swap) — Chrome drops `click` when the press target leaves the document | browser-runtime §4 |
 
 ## Which reference, when
 
@@ -73,16 +73,23 @@ appears.
 | Bind a date/time into `$queryRaw`/an SP, format a DB date, show a Thai year | `references/dates-timezones.md` |
 | Fetch or mutate data shown in a table/list, add a filter, call an API or a Server Action from the client | `references/data-fetching.md` |
 | Write a form's submit handler / Server Action error path (a page left open across a deploy) | `references/version-skew.md` |
-| Guard a route/action, build a batch/cron job, shape a DTO, pre-fill an edit form, import a shared constant into a `'use client'` file | `references/hardening.md` |
+| Guard a route/action, build a batch/cron job, shape a DTO, pre-fill an edit form | `references/hardening.md` |
+| Write a Prisma `where` (optional filter, "empty or X") or a status-guarded / `updateMany` write | `references/prisma-queries.md` |
+| Export from a `'use server'` file, import a shared constant into a `'use client'` file | `references/module-boundaries.md` |
 | Build or change a form, add a validation rule, write the Server Action it submits to | `references/form-validation.md` |
-| Put numbers/codes in `font-mono`, pass `className` size/flex into a kit control, replace a file in `public/`, write `global-error.tsx`, write a hook that reads the window/viewport/storage, link to a `#section` on another page, change a button's content on press | `references/ui-rendering.md` |
+| Put numbers/codes in `font-mono`, pass `className` size/flex into a kit control, write `global-error.tsx` | `references/ui-rendering.md` |
+| Replace a file in `public/`, write a hook that reads the window/viewport/storage, link to a `#section` on another page, change a button's content on press | `references/browser-runtime.md` |
 
 Symptom → likely file: date wrong by 1 day / hours → dates-timezones · stale UI
 after save, infinite render loop, prod-only 404 → data-fetching · save fails
 only on a tab opened before a deploy → version-skew · a user seeing
-another user's rows, a cron wiping data early → hardening · the screen draws
-wrong while the code looks right (glyphs, heights, stale images, hydration
-#418, error screen fonts) → ui-rendering.
+another user's rows, a cron wiping data early → hardening · a filter matching
+every row, a guard passing twice, mocked tests green but the real query fails →
+prisma-queries · an internal server function callable by anyone, `next build`
+failing on a client import → module-boundaries · the screen draws wrong while
+the code looks right (glyphs, heights, error screen fonts) → ui-rendering ·
+works in tests, breaks only in a real browser (stale images, hydration #418,
+hash scroll, a click that never fires) → browser-runtime.
 
 ## Quick Rules — DO / DON'T
 
@@ -100,8 +107,8 @@ upstream library docs.
 | Log-and-rethrow in DB helpers; check `response.ok` before `.json()` | `catch { return []; }` — masks schema/connection errors as "no data" |
 | `'use no memo'` first line inside every `useReactTable` component | Assume React Compiler handles TanStack Table |
 | Pass `getRowId` (real id) to any selectable table | Let selection ride on row index — wrong rows selected after a data swap |
-| Branch a Prisma filter explicitly (build the `OR` from real conditions) or use `null` for "no position" | `?? undefined` in a filter — `undefined` means no condition, so the filter matches every row (data-fetching §7) |
-| `OR: [{ col: null }, { col: 'X' }]` for "empty or X" | `{ col: { in: [null, 'X'] } }` — Prisma rejects a `null` inside `in` at run time (data-fetching §9) |
+| Branch a Prisma filter explicitly (build the `OR` from real conditions) or use `null` for "no position" | `?? undefined` in a filter — `undefined` means no condition, so the filter matches every row (prisma-queries §1) |
+| `OR: [{ col: null }, { col: 'X' }]` for "empty or X" | `{ col: { in: [null, 'X'] } }` — Prisma rejects a `null` inside `in` at run time (prisma-queries §2) |
 | Invalidate React Query with **prefix** keys (`['feature']`) | Specific keys captured in stale `useCallback` closures |
 | Reset state on prop change with the render-phase compare pattern (react.dev) | `useEffect` + `setState` — blocked by `react-hooks/set-state-in-effect` anyway |
 | Tailwind v4: `bg-linear-to-*`, config in CSS only | `bg-gradient-to-*` / adding `tailwind.config.ts` |
