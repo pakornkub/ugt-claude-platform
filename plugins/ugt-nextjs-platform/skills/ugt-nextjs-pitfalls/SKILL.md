@@ -13,7 +13,8 @@ description: >
   showing ("แก้โค้ดแล้วหน้าไม่เปลี่ยน"), a form open across a deploy that can't
   save ("ส่งข้อมูลไม่ได้หลัง deploy", `Server Action … was not found`), React
   #418 only on phones, Thai text garbled in font-mono, a replaced public/ image
-  still old, a control shorter than on other pages ("ช่องเตี้ยกว่าหน้าอื่น").
+  still old, a control shorter than on other pages ("ช่องเตี้ยกว่าหน้าอื่น"),
+  `next build` failing "Can't resolve 'net'" from a client component.
   Not for SonarQube violations (→ ugt-nextjs-clean-code) or installing infra
   (→ ugt-nextjs-*-setup).
 paths:
@@ -60,6 +61,7 @@ appears.
 | Double-click approve/cancel passes twice (quota deducted twice, email for a rejected request) though the code checks status | `update({ where: { id, status } })` is SELECT + UPDATE on SQL Server and never checks the row count — use `updateMany` + `count === 1` in an interactive `$transaction` | hardening |
 | One save path fails on every request right after switching to `updateMany` ("กดยื่นแล้วไม่บันทึก", `Unknown argument <relation>`) while tests pass | `updateMany`/`createMany` take scalar columns only — a spread `data` still carries `{ connect }`; write the FK column (`xxxId`) and test `data` keys against `Prisma.<Model>ScalarFieldEnum` | hardening §10 |
 | An internal function exported from a `'use server'` file (cron helper, `_name`) can be triggered by anyone; read actions with no session check | every export of a `'use server'` module is a public Server Action — move unguarded writers to `lib/services/*`, `requireSession()` in every read action, test the exports | hardening |
+| `next build` fails `Can't resolve 'net'` / `'tls'` in `tedious` from a `[Client Component Browser]` trace; tsc, lint and tests all pass | a `'use client'` file imports a constant from a file whose import chain reaches `lib/prisma.ts` | hardening §11 |
 
 ## Which reference, when
 
@@ -68,7 +70,7 @@ appears.
 | Bind a date/time into `$queryRaw`/an SP, format a DB date, show a Thai year | `references/dates-timezones.md` |
 | Fetch or mutate data shown in a table/list, add a filter, call an API or a Server Action from the client | `references/data-fetching.md` |
 | Write a form's submit handler / Server Action error path (a page left open across a deploy) | `references/version-skew.md` |
-| Guard a route/action, build a batch/cron job, shape a DTO, pre-fill an edit form | `references/hardening.md` |
+| Guard a route/action, build a batch/cron job, shape a DTO, pre-fill an edit form, import a shared constant into a `'use client'` file | `references/hardening.md` |
 | Build or change a form, add a validation rule, write the Server Action it submits to | `references/form-validation.md` |
 | Put numbers/codes in `font-mono`, pass `className` size/flex into a kit control, replace a file in `public/`, write `global-error.tsx`, write a hook that reads the window/viewport/storage, link to a `#section` on another page | `references/ui-rendering.md` |
 
