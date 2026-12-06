@@ -151,6 +151,14 @@ run on it; if not, run it first, then do the integration check (full
 test/lint suite) and update the board via `/ugt-handoff`.
 <!-- [/PIPELINE:mattpocock] -->
 
+## Before saying "done"
+
+- The evidence must match the change — a green `build`/`test` alone is not proof:
+  UI → open the page and walk the flow · migration → apply it to the dev DB ·
+  Server Action/route → call it and read the stored row back · export → open the file
+- Could not gather that evidence here (no shell, DB or browser) → name each check
+  that was not run and give the steps to run it — never word the report as verified
+
 ## Code review
 
 - Root `REVIEW.md` is this repo's review policy (passes, what counts as

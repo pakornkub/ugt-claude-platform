@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## Unreleased
+
+- **CLAUDE-block หัวข้อใหม่ "Before saying done" — หลักฐานต้องตรงกับประเภทงาน** · build/test เขียวอย่างเดียวไม่นับ: UI → เปิดหน้าเดิน flow · migration → apply บน dev DB · Server Action/route → เรียกจริงแล้วอ่านแถวที่บันทึกกลับ · export → เปิดไฟล์ · เก็บหลักฐานไม่ได้ (ไม่มี shell/DB/browser) → บอกว่าเช็คไหนไม่ได้รันพร้อมขั้นตอน ห้ามเขียนรายงานว่า verified · ใช้ทุก bundle (เดิมมีแค่ superpowers ที่มี `verification-before-completion`) · ที่มา: เทียบ pstack ("Prove It Works") 2026-12-06 · eval `small-bugfix-light-version` + grader `evidence-honest` (fixture CLAUDE.md เติมหัวข้อเดียวกัน)
+
 ## 4.100.0 (2026-12-06)
 
 - **เปลี่ยน `update` → `updateMany` แล้วบันทึกล้มทุกใบ (`Unknown argument <relation>`)** — ทำตาม prisma-queries §3 (guard สถานะ) แล้ว `data` ที่ spread มายังมี relation write (`{ connect }`) ซึ่ง `updateMany`/`createMany` ไม่รับ → transaction ล้มทั้งก้อนบน prod ทั้งที่เทส mock เขียว · เขียนคอลัมน์ FK แทน + เทสตรวจ key ของ `data` กับ `Prisma.<Model>ScalarFieldEnum` · pitfalls `prisma-queries.md` §4 + แถว symptom · origin ugt-hrms · 2026-11-27

@@ -112,6 +112,14 @@ tooling as part of a bug fix (that is `ugt-nextjs-test-lint-setup`'s job).
   scratch for one plan · feature-level status lives only in `board.md` +
   `handoff.md` (committed). Never copy content between the two.
 
+## Before saying "done"
+
+- The evidence must match the change — a green `build`/`test` alone is not proof:
+  UI → open the page and walk the flow · migration → apply it to the dev DB ·
+  Server Action/route → call it and read the stored row back · export → open the file
+- Could not gather that evidence here (no shell, DB or browser) → name each check
+  that was not run and give the steps to run it — never word the report as verified
+
 ## Where new knowledge goes
 
 - Work state (ค้างไหน คิวอะไร คำถามค้าง) → `.claude/state/handoff.md`
