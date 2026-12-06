@@ -10,6 +10,9 @@
 ## Unreleased
 
 - **กดข้อความใน dialog ที่เปิดจากเซลล์ตาราง แล้ว `onRowClick` ของแถวทำงานซ้อน (dialog ซ้อน dialog)** — dialog/popover ถูก portal ไป `<body>` แต่ React event ยัง bubble ผ่านแถว · `isInteractiveTarget` ใน `ui/data-table.tsx` ดูแค่ `closest('button, a, …')` ข้อความ/พื้นใน dialog จึงนับเป็นคลิกแถว → คืน true เมื่อเป้าหมายไม่อยู่ใน DOM ของแถว (`!row.contains(target)`) ทั้งแถวตารางและแถวมือถือ · `references/datatable.md` §Row selection · origin ugt-hrms · 2026-11-25 · asset: ugt-nextjs-design-setup/assets/ui/data-table.tsx
+## Unreleased
+
+- **แก้ Sonar S6819 ด้วย `<fieldset>` แล้วช่องตัวเลขที่มีหน่วยต่อท้ายเลื่อนหลุดกรอบทั้งแอป** — `InputGroup` เปลี่ยนจาก `<div role="group">` เป็น `<fieldset>` → Chrome จัดลูกของ fieldset ในกล่องที่สูงตามลูก ไม่ใช่ `h-7` · แก้ด้วยการลบ `role` ทิ้ง (ไม่มี role = ไม่มี S6819) แล้วระวัง S6848 จาก `onClick` ที่ค้างบน div · clean-code §1 "Rows people over-apply" · origin ugt-hrms · 2026-11-27
 
 ## 4.99.0 (2026-11-23)
 
