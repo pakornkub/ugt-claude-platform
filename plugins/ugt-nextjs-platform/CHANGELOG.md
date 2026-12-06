@@ -22,6 +22,9 @@
 ## Unreleased
 
 - **SP dump ช้าจนหมดเวลาทุกรอบ แต่ SQL Agent บอก succeeded** — inline TVF ที่ซับซ้อนเป็น CTE ในคำสั่งยาว optimizer แตก function ซ้ำทุกชั้น (เดี่ยว < 1 วิ · ในคำสั่ง ~280 วิ) + linked server timeout ขึ้นแค่ message ระดับ 10 ใน `sysjobhistory` → `SELECT … INTO #temp` + clustered index ก่อน (276.6 → 4.8 วิ) · ดู `run_duration`/message ไม่ใช่แค่ `run_status` · DELETE เฉพาะแถวที่ INSERT สร้างคืนได้ · `raw-sql-and-sp.md` §10 · origin ugt-hrms · 2026-11-16
+## Unreleased
+
+- **แก้ข้อมูลจากหน้าอื่นแล้วกลับมาหน้าแก้ไข ฟอร์มยังเป็นค่าเดิม ต้อง refresh** — ฟอร์มที่ prefill ครั้งเดียวจาก React Query เติมจาก cache ตอน mount (แม้ `staleTime: 0`) แล้วตั้ง ref ไว้ ข้อมูลใหม่ที่ refetch กลับมาจึงไม่ถูกเติม · prefill เมื่อ `!isFetching` + `refetchOnMount: 'always'` สำหรับหน้าที่หน้าอื่นแก้ได้ · data-fetching §8 + แถว symptom · origin ugt-hrms · 2026-10-28
 
 ## 4.99.0 (2026-11-23)
 
