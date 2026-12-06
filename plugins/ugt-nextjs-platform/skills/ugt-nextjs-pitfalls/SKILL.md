@@ -48,6 +48,7 @@ appears.
 | Ticking one table row selects a different one ("ติ๊กแถวนึงได้อีกแถว") | selection riding on row index, no `getRowId` | data-fetching |
 | A filter that should narrow returns every row — a position-specific rule applies to people with no position, no error ("กรองแล้วได้ทุกแถว") | `?? undefined` in a Prisma `where`: Prisma drops the key, the branch becomes `{}` and matches all rows; mock-based tests pass | data-fetching §7 |
 | Edit form shows the old values after the record was changed on another page ("กลับมาหน้าแก้ไขแล้วยังเป็นค่าเดิม ต้อง refresh"); DB is right | one-time prefill ran on the cached query data before the background refetch — wait for `!isFetching`, `refetchOnMount: 'always'` | data-fetching §8 |
+| "Not set yet, or X" filter fails on every real request (`PrismaClientValidationError` … `Expected Null, provided (Null, String)`) while mocked tests pass | `{ in: [null, 'X'] }` — Prisma accepts no `null` inside `in`/`notIn` (tsc flags it, vitest doesn't type-check); split into `OR` | data-fetching §9 |
 | Form passes validation but is rejected at save ("ฟอร์มผ่านแต่บันทึกไม่ได้") | client Zod schema and Server Action schema drifted apart | form-validation |
 | Save does nothing and shows no message — one custom field (date range, chip group) is empty; its schema test passes | the control is written with `setValue` and has no `<FieldError>`/`<FormMessage>` — the zod error sits in `formState` unrendered | form-validation §5 |
 | Invalid value in an inline editor / small dialog is sent anyway, only a toast says no ("ไม่รู้ช่องไหนผิด") | the field lives in `useState`, outside RHF — no field error, no client stop | form-validation §6 |
@@ -100,6 +101,7 @@ upstream library docs.
 | `'use no memo'` first line inside every `useReactTable` component | Assume React Compiler handles TanStack Table |
 | Pass `getRowId` (real id) to any selectable table | Let selection ride on row index — wrong rows selected after a data swap |
 | Branch a Prisma filter explicitly (build the `OR` from real conditions) or use `null` for "no position" | `?? undefined` in a filter — `undefined` means no condition, so the filter matches every row (data-fetching §7) |
+| `OR: [{ col: null }, { col: 'X' }]` for "empty or X" | `{ col: { in: [null, 'X'] } }` — Prisma rejects a `null` inside `in` at run time (data-fetching §9) |
 | Invalidate React Query with **prefix** keys (`['feature']`) | Specific keys captured in stale `useCallback` closures |
 | Reset state on prop change with the render-phase compare pattern (react.dev) | `useEffect` + `setState` — blocked by `react-hooks/set-state-in-effect` anyway |
 | Tailwind v4: `bg-linear-to-*`, config in CSS only | `bg-gradient-to-*` / adding `tailwind.config.ts` |
