@@ -192,3 +192,22 @@ const rules = await prisma.allowanceRule.findMany({
 Test the `where` itself: evaluate it against fixture rows (undefined keys dropped, as Prisma does) and assert which rows match. A mock `findMany` that returns fixed rows cannot catch this class of bug.
 
 **Origin.** ugt-hrms (RT-058) · 2026-10-08
+
+## 8. `in: [null, 'X']` never matches the NULL rows
+
+**Symptom.** "Not requested yet, or requested and rejected" written as one `in` finds nothing for the rows that were never requested: a first cancellation request answers "not pending" (`notPending`), no error. Unit tests that mock `findFirst` / `updateMany` pass.
+
+**Root cause.** `where: { cancelStatus: { in: [null, 'REJECTED'] } }` becomes SQL `CancelStatus IN (NULL, 'REJECTED')`. `IN` compares with `=`, and `NULL = NULL` is UNKNOWN, not true — so a row whose column IS NULL never matches. Same for `notIn`: `NOT IN (NULL, …)` matches no row at all.
+
+**Fix.** Split the null out — a bare `null` is the one form Prisma turns into `IS NULL`:
+
+```ts
+await prisma.leaveRequest.updateMany({
+  where: { id, OR: [{ cancelStatus: null }, { cancelStatus: 'REJECTED' }] },
+  data: { cancelStatus: 'PENDING' },
+});
+```
+
+Same class as §7: a `where` that reads right but means something else in SQL. Test it the same way — evaluate the `where` against fixture rows (with SQL's NULL rules), not by checking that the mock was called.
+
+**Origin.** ugt-hrms (RT-113) · 2026-12-05 — caught in review before merge

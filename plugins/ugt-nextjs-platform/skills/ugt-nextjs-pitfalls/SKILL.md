@@ -46,6 +46,7 @@ appears.
 | Select shows an id / `__none__` instead of the label after choosing | Base UI `<SelectValue>` renders the raw value unless the root gets `items` | form-validation |
 | Ticking one table row selects a different one ("ติ๊กแถวนึงได้อีกแถว") | selection riding on row index, no `getRowId` | data-fetching |
 | A filter that should narrow returns every row — a position-specific rule applies to people with no position, no error ("กรองแล้วได้ทุกแถว") | `?? undefined` in a Prisma `where`: Prisma drops the key, the branch becomes `{}` and matches all rows; mock-based tests pass | data-fetching §7 |
+| "Not set yet, or X" finds nothing for the rows never set — first request answers "not pending", no error | `{ in: [null, 'X'] }` → SQL `IN (NULL, 'X')`; `NULL = NULL` is not true, so NULL rows never match | data-fetching |
 | Form passes validation but is rejected at save ("ฟอร์มผ่านแต่บันทึกไม่ได้") | client Zod schema and Server Action schema drifted apart | form-validation |
 | A page open across a deploy fails every Server Action ("ส่งข้อมูลไม่ได้หลัง deploy", `UnrecognizedActionError` + `POST … 409`); refresh fixes it but loses the typed form | action ids change per build; catch `unstable_isUnrecognizedActionError`, keep a read-once draft, offer a reload (deploy half: cicd-setup `version-skew.md`) | version-skew |
 | Code edits not showing in the browser while the file on disk is correct ("แก้โค้ดแล้วหน้าไม่เปลี่ยน") | stale `.next` dev cache | Quick Rules (below) |
@@ -93,6 +94,7 @@ upstream library docs.
 | `'use no memo'` first line inside every `useReactTable` component | Assume React Compiler handles TanStack Table |
 | Pass `getRowId` (real id) to any selectable table | Let selection ride on row index — wrong rows selected after a data swap |
 | Branch a Prisma filter explicitly (build the `OR` from real conditions) or use `null` for "no position" | `?? undefined` in a filter — `undefined` means no condition, so the filter matches every row (data-fetching §7) |
+| `OR: [{ col: null }, { col: 'X' }]` for "empty or X" | `{ col: { in: [null, 'X'] } }` — NULL never matches inside `IN` (data-fetching §8) |
 | Invalidate React Query with **prefix** keys (`['feature']`) | Specific keys captured in stale `useCallback` closures |
 | Reset state on prop change with the render-phase compare pattern (react.dev) | `useEffect` + `setState` — blocked by `react-hooks/set-state-in-effect` anyway |
 | Tailwind v4: `bg-linear-to-*`, config in CSS only | `bg-gradient-to-*` / adding `tailwind.config.ts` |
