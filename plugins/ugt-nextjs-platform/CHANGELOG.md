@@ -25,6 +25,9 @@
 ## Unreleased
 
 - **แก้ข้อมูลจากหน้าอื่นแล้วกลับมาหน้าแก้ไข ฟอร์มยังเป็นค่าเดิม ต้อง refresh** — ฟอร์มที่ prefill ครั้งเดียวจาก React Query เติมจาก cache ตอน mount (แม้ `staleTime: 0`) แล้วตั้ง ref ไว้ ข้อมูลใหม่ที่ refetch กลับมาจึงไม่ถูกเติม · prefill เมื่อ `!isFetching` + `refetchOnMount: 'always'` สำหรับหน้าที่หน้าอื่นแก้ได้ · data-fetching §8 + แถว symptom · origin ugt-hrms · 2026-10-28
+## Unreleased
+
+- **กดบันทึกแล้วเงียบ ไม่มีข้อความ เพราะช่องที่ใส่ค่าด้วย `setValue` ไม่มีที่แสดง error** — ช่อง custom (เช่น `DateRangePicker`) วางนอก `<Controller>`/`<FormField>` แล้ว `form.setValue` → zod ตีตกแต่ error ค้างใน `formState` ไม่มีใครแสดง · ครอบด้วย `<Controller>` + `<FieldError>` ทุกช่องใน schema · เทสข้อความ validation ที่ฟอร์ม ไม่ใช่แค่ `safeParse` · form-validation §5 + แถว symptom · origin ugt-hrms · 2026-11-03
 
 ## 4.99.0 (2026-11-23)
 
