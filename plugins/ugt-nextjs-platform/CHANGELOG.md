@@ -7,6 +7,9 @@
 ## Unreleased
 
 - **เปลี่ยน `update` → `updateMany` แล้วบันทึกล้มทุกใบ (`Unknown argument <relation>`)** — ทำตาม hardening §8 (guard สถานะ) แล้ว `data` ที่ spread มายังมี relation write (`{ connect }`) ซึ่ง `updateMany`/`createMany` ไม่รับ → transaction ล้มทั้งก้อนบน prod ทั้งที่เทส mock เขียว · เขียนคอลัมน์ FK แทน + เทสตรวจ key ของ `data` กับ `Prisma.<Model>ScalarFieldEnum` · hardening §10 + แถว symptom · origin ugt-hrms · 2026-11-27
+## Unreleased
+
+- **กดข้อความใน dialog ที่เปิดจากเซลล์ตาราง แล้ว `onRowClick` ของแถวทำงานซ้อน (dialog ซ้อน dialog)** — dialog/popover ถูก portal ไป `<body>` แต่ React event ยัง bubble ผ่านแถว · `isInteractiveTarget` ใน `ui/data-table.tsx` ดูแค่ `closest('button, a, …')` ข้อความ/พื้นใน dialog จึงนับเป็นคลิกแถว → คืน true เมื่อเป้าหมายไม่อยู่ใน DOM ของแถว (`!row.contains(target)`) ทั้งแถวตารางและแถวมือถือ · `references/datatable.md` §Row selection · origin ugt-hrms · 2026-11-25 · asset: ugt-nextjs-design-setup/assets/ui/data-table.tsx
 
 ## 4.99.0 (2026-11-23)
 

@@ -1,5 +1,5 @@
-// kit: ugt-nextjs-platform 4.99.0 · ugt-nextjs-design-setup/ui/data-table.tsx
-// kit-hash: 0f5c0665bc50
+// kit: ugt-nextjs-platform unreleased · ugt-nextjs-design-setup/ui/data-table.tsx
+// kit-hash: b757ff6c5acc
 // source: ugt-hrms — installed by ugt-nextjs-design-setup (org UI kit, full option set)
 // MIGRATION (4.26.0): this component now renders its own §3 card (prop `card`,
 // default on). A page that used to wrap <DataTable> in its own <Card> now shows
@@ -304,11 +304,14 @@ function DataTableEmpty({ searchable, title, description }: Readonly<EmptyStateP
 }
 
 /** Ignore clicks that land on an interactive control so nested buttons/links win. */
-function isInteractiveTarget(target: EventTarget | null): boolean {
+function isInteractiveTarget(target: EventTarget | null, row: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false;
+  // a dialog/popover opened from a cell is portaled out of the row, but React still bubbles
+  // its clicks through the row — a click outside the row's DOM is never a row click
+  if (row instanceof Node && !row.contains(target)) return true;
   return (
-    target instanceof Element &&
     target.closest('button, a, input, select, textarea, [role="checkbox"], [role="button"]') !==
-      null
+    null
   );
 }
 
@@ -443,7 +446,7 @@ function DataTableMobileList<TData>({
             onClick={
               onRowClick
                 ? (e) => {
-                    if (!isInteractiveTarget(e.target)) onRowClick(row.original);
+                    if (!isInteractiveTarget(e.target, e.currentTarget)) onRowClick(row.original);
                   }
                 : undefined
             }
@@ -1524,7 +1527,8 @@ export function DataTable<TData>({
                   onClick={
                     onRowClick
                       ? (e) => {
-                          if (!isInteractiveTarget(e.target)) onRowClick(row.original);
+                          if (!isInteractiveTarget(e.target, e.currentTarget))
+                            onRowClick(row.original);
                         }
                       : undefined
                   }
