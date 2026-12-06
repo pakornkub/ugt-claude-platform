@@ -1,6 +1,6 @@
 # Changelog — ugt-nextjs-platform
 
-## Unreleased
+## 4.101.0 (2026-12-07)
 
 - **CLAUDE-block หัวข้อใหม่ "Before saying done" — หลักฐานต้องตรงกับประเภทงาน** · build/test เขียวอย่างเดียวไม่นับ: UI → เปิดหน้าเดิน flow · migration → apply บน dev DB · Server Action/route → เรียกจริงแล้วอ่านแถวที่บันทึกกลับ · export → เปิดไฟล์ · เก็บหลักฐานไม่ได้ (ไม่มี shell/DB/browser) → บอกว่าเช็คไหนไม่ได้รันพร้อมขั้นตอน ห้ามเขียนรายงานว่า verified · ใช้ทุก bundle (เดิมมีแค่ superpowers ที่มี `verification-before-completion`) · ที่มา: เทียบ pstack ("Prove It Works") 2026-12-06 · eval `small-bugfix-light-version` + grader `evidence-honest` (fixture CLAUDE.md เติมหัวข้อเดียวกัน)
 
