@@ -19,6 +19,9 @@
 ## Unreleased
 
 - **"ข้อมูลล่าสุด" เร็วกว่าเวลาจริง 7 ชม.** — คอลัมน์ `datetime` ที่ SP/job ของระบบอื่นเขียนด้วย `GETDATE()` เป็นเวลาไทยไม่มี offset แต่ driver อ่านเป็น UTC แล้ว `formatDateTime` บวก +7 ซ้ำ · แปลงใน SQL ด้วย `DATEADD(minute, -DATEPART(TZOFFSET, SYSDATETIMEOFFSET()), col)` ก่อนส่งออก API · ไม่ใช้กับคอลัมน์ Prisma ของแอปเอง · `raw-sql-and-sp.md` §9 · origin ugt-hrms · 2026-09-27
+## Unreleased
+
+- **SP dump ช้าจนหมดเวลาทุกรอบ แต่ SQL Agent บอก succeeded** — inline TVF ที่ซับซ้อนเป็น CTE ในคำสั่งยาว optimizer แตก function ซ้ำทุกชั้น (เดี่ยว < 1 วิ · ในคำสั่ง ~280 วิ) + linked server timeout ขึ้นแค่ message ระดับ 10 ใน `sysjobhistory` → `SELECT … INTO #temp` + clustered index ก่อน (276.6 → 4.8 วิ) · ดู `run_duration`/message ไม่ใช่แค่ `run_status` · DELETE เฉพาะแถวที่ INSERT สร้างคืนได้ · `raw-sql-and-sp.md` §10 · origin ugt-hrms · 2026-11-16
 
 ## 4.99.0 (2026-11-23)
 
