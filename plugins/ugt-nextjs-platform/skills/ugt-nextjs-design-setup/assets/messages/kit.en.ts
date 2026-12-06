@@ -1,5 +1,5 @@
-// kit: ugt-nextjs-platform 4.88.0 · ugt-nextjs-design-setup/messages/kit.en.ts
-// kit-hash: e3b631a07728
+// kit: ugt-nextjs-platform unreleased · ugt-nextjs-design-setup/messages/kit.en.ts
+// kit-hash: bb810f370d6f
 // English catalog for the org UI kit. Keys must match kit.th.ts exactly.
 export const kitEn = {
   dataTable: {
@@ -125,5 +125,17 @@ export const kitEn = {
     cancelRejected: 'Cancellation rejected',
     level: 'Step {level}',
     upcoming: 'Not reached yet',
+  },
+  // ── ui/condition-checklist.tsx (ugt-hrms decision 2026-09-21) — the pre-submit check card ──
+  conditionChecklist: {
+    title: 'Condition check',
+    summaryAllOk: 'All passed',
+    summaryFail: '{count} failed',
+    summaryManual: '{count} for the approver',
+    summaryWarn: '{count, plural, one {# note} other {# notes}}',
+    kind_fail: 'Failed',
+    kind_manual: 'Checked by the approver',
+    kind_warn: 'Note',
+    kind_ok: 'Passed',
   },
 } as const;

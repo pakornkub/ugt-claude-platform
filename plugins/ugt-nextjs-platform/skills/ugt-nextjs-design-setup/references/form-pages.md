@@ -131,6 +131,29 @@ Notes on the example:
   `CardHeading` and puts the table inside `CardContent` with `card={false}` on
   `DataTable` — never a shadowed card inside a shadowed card.
 
+## Pre-submit checks — `ui/condition-checklist`
+
+A request form whose submit is decided by rules (quota left, a cap, a deadline,
+an overlapping request) shows every rule's outcome **before** the button, in one
+`ConditionChecklist` — never a toast after the click, never a tooltip on a
+disabled button.
+
+- **Where**: inside the form's last card, the last block before
+  `PageFormActions` (or a dialog's footer) — the reader sees why right above the
+  button it controls.
+- **Kinds**: `fail` ✕ = the server would refuse → the submit button is
+  `disabled` while any row fails (quota/cap overruns are `fail`, not `warn`) ·
+  `manual` ✋ = the approver decides (attachment, reason) · `warn` ⚠ = allowed,
+  but a consequence the requester should know · `ok` ✓. The rows come from the
+  **same pure function the server action runs** — two copies of a rule drift.
+- **Nothing to check yet** (no date picked) → `pendingText` ("เลือกวันที่ก่อน")
+  instead of an empty list, which would read "ผ่านทุกข้อ". `pendingText` never
+  hides a `fail` row — the component ignores it then, so a disabled button is
+  never left without its reason.
+- **No text beside the disabled button** — the checklist above already says why.
+- A detail dialog showing the same checks read-only uses `ConditionList` (rows
+  only, one column in a narrow container).
+
 ## Do / don't
 
 | Do | Don't |
@@ -139,4 +162,5 @@ Notes on the example:
 | Grid inside the card for side-by-side fields | Two page-level columns (form left, summary right) |
 | `PageBackLink` to the fixed parent route | A "ย้อนกลับ" link that calls `history.back()` |
 | `PageFormActions` at the end, `cta` size | Submit in `PageActions` at the top · a floating save button |
+| Rule outcomes in one `ConditionChecklist` above the submit, ✕ disables it | A toast after the click · a tooltip on the disabled button · an empty checklist that reads "ผ่านทุกข้อ" before anything is picked |
 | Sheet via `SettingsSheetContent` (`xl`/`5xl`) | `SheetContent className="sm:max-w-md"` — any other width, and a bare `sm:max-w-*` loses to the primitive's `data-[side=right]:sm:max-w-sm` anyway |
