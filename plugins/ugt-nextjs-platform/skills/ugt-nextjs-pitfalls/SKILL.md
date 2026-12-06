@@ -50,6 +50,8 @@ appears.
 | Edit form shows the old values after the record was changed on another page ("กลับมาหน้าแก้ไขแล้วยังเป็นค่าเดิม ต้อง refresh"); DB is right | one-time prefill ran on the cached query data before the background refetch — wait for `!isFetching`, `refetchOnMount: 'always'` | data-fetching §8 |
 | Form passes validation but is rejected at save ("ฟอร์มผ่านแต่บันทึกไม่ได้") | client Zod schema and Server Action schema drifted apart | form-validation |
 | Save does nothing and shows no message — one custom field (date range, chip group) is empty; its schema test passes | the control is written with `setValue` and has no `<FieldError>`/`<FormMessage>` — the zod error sits in `formState` unrendered | form-validation §5 |
+
+| Invalid value in an inline editor / small dialog is sent anyway, only a toast says no ("ไม่รู้ช่องไหนผิด") | the field lives in `useState`, outside RHF — no field error, no client stop | form-validation |
 | A page open across a deploy fails every Server Action ("ส่งข้อมูลไม่ได้หลัง deploy", `UnrecognizedActionError` + `POST … 409`); refresh fixes it but loses the typed form | action ids change per build; catch `unstable_isUnrecognizedActionError`, keep a read-once draft, offer a reload (deploy half: cicd-setup `version-skew.md`) | version-skew |
 | Code edits not showing in the browser while the file on disk is correct ("แก้โค้ดแล้วหน้าไม่เปลี่ยน") | stale `.next` dev cache | Quick Rules (below) |
 | Thai text garbled next to digits in a mono cell ("ตัวไทยเพี้ยน") | `font-mono` has no Thai glyphs — per-character fallback | ui-rendering |
