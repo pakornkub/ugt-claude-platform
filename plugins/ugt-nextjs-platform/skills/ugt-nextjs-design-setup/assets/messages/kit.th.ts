@@ -1,4 +1,4 @@
-// kit: ugt-nextjs-platform unreleased · ugt-nextjs-design-setup/messages/kit.th.ts
+// kit: ugt-nextjs-platform 4.100.0 · ugt-nextjs-design-setup/messages/kit.th.ts
 // kit-hash: 02ca3fa1c37a
 
 // Thai catalog for the org UI kit. Keys must match kit.en.ts exactly —

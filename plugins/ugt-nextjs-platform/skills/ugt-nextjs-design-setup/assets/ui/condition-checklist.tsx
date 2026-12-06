@@ -1,4 +1,4 @@
-// kit: ugt-nextjs-platform unreleased · ugt-nextjs-design-setup/ui/condition-checklist.tsx
+// kit: ugt-nextjs-platform 4.100.0 · ugt-nextjs-design-setup/ui/condition-checklist.tsx
 // kit-hash: e2d66c953466
 // source: ugt-hrms components/ui/condition-checklist.tsx (leave + OT request forms, hrms DESIGN §10 2026-09-21 / 2026-12-04)
 import * as React from 'react';

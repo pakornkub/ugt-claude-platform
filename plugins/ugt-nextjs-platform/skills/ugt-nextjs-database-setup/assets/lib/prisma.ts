@@ -1,4 +1,4 @@
-// kit: ugt-nextjs-platform unreleased · ugt-nextjs-database-setup/lib/prisma.ts
+// kit: ugt-nextjs-platform 4.100.0 · ugt-nextjs-database-setup/lib/prisma.ts
 // kit-hash: eee8a4fd27bb
 // lib/prisma.ts — Prisma singleton for SQL Server via @prisma/adapter-mssql.
 // Deps: @prisma/client, @prisma/adapter-mssql (mssql is a transitive dep — type-only import below).

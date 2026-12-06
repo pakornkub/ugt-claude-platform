@@ -1,4 +1,4 @@
-// kit: ugt-nextjs-platform unreleased · ugt-nextjs-design-setup/components/destructive-actions-confirm.test.ts
+// kit: ugt-nextjs-platform 4.100.0 · ugt-nextjs-design-setup/components/destructive-actions-confirm.test.ts
 // kit-hash: 70932f3d13e7
 // source: ugt-hrms components/__tests__/destructive-actions-confirm.test.ts (hrms DESIGN §10 2026-12-05)
 // installed by ugt-nextjs-design-setup alongside ui/confirm-action-dialog.tsx
