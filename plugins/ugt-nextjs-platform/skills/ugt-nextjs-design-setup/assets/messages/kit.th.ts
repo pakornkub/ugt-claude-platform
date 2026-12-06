@@ -1,5 +1,7 @@
 // kit: ugt-nextjs-platform unreleased · ugt-nextjs-design-setup/messages/kit.th.ts
 // kit-hash: 3949d79cbf81
+
+// kit-hash: e089fb9c29d0
 // Thai catalog for the org UI kit. Keys must match kit.en.ts exactly —
 // scripts/check-i18n.mjs fails the build when they drift.
 export const kitTh = {
@@ -125,6 +127,9 @@ export const kitTh = {
     cancelRejected: 'ไม่อนุมัติการยกเลิก',
     level: 'ขั้น {level}',
     upcoming: 'ยังไม่ถึงขั้นนี้',
+    skipped: 'ข้ามขั้นนี้',
+    skippedNamed: 'ข้าม {name}',
+    skippedAuto: 'ระบบส่งต่อขั้นถัดไปอัตโนมัติ',
   },
   // ── ui/condition-checklist.tsx (มติ ugt-hrms 2026-09-21) — การ์ดตรวจเงื่อนไขก่อนกดส่ง ──
   conditionChecklist: {
