@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **`where: { col: { in: [null, 'X'] } }` ไม่เคยเจอแถวที่เป็น NULL** — symptom: "ยังไม่เคยขอ หรือเคยถูกไม่อนุมัติ" หาใบที่ไม่เคยขอไม่เจอ ขอยกเลิกครั้งแรกได้ `notPending` ไม่มี error เทส mock ผ่าน → cause: Prisma แปลงเป็น SQL `IN (NULL, 'X')` และ `NULL = NULL` ไม่เป็นจริง → fix: `OR: [{ col: null }, { col: 'X' }]` · pitfalls `data-fetching.md` §8 + แถวในตาราง symptom/Quick rules · origin ugt-hrms (RT-113) · 2026-12-06
+- **`where: { col: { in: [null, 'X'] } }` ไม่เคยเจอแถวที่เป็น NULL** — symptom: "ยังไม่เคยขอ หรือเคยถูกไม่อนุมัติ" หาใบที่ไม่เคยขอไม่เจอ ขอยกเลิกครั้งแรกได้ `notPending` ไม่มี error เทส mock ผ่าน → cause: Prisma แปลงเป็น SQL `IN (NULL, 'X')` และ `NULL = NULL` ไม่เป็นจริง → fix: `OR: [{ col: null }, { col: 'X' }]` · pitfalls `data-fetching.md` §9 (§8 จอง PR #92) + แถวในตาราง symptom/Quick rules · origin ugt-hrms (RT-113) · 2026-12-06
 
 ## 4.99.1 (2026-12-02)
 

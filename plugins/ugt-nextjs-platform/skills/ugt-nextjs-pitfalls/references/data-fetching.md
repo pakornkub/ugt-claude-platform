@@ -193,7 +193,7 @@ Test the `where` itself: evaluate it against fixture rows (undefined keys droppe
 
 **Origin.** ugt-hrms (RT-058) · 2026-10-08
 
-## 8. `in: [null, 'X']` never matches the NULL rows
+## 9. `in: [null, 'X']` never matches the NULL rows
 
 **Symptom.** "Not requested yet, or requested and rejected" written as one `in` finds nothing for the rows that were never requested: a first cancellation request answers "not pending" (`notPending`), no error. Unit tests that mock `findFirst` / `updateMany` pass.
 

@@ -94,7 +94,7 @@ upstream library docs.
 | `'use no memo'` first line inside every `useReactTable` component | Assume React Compiler handles TanStack Table |
 | Pass `getRowId` (real id) to any selectable table | Let selection ride on row index — wrong rows selected after a data swap |
 | Branch a Prisma filter explicitly (build the `OR` from real conditions) or use `null` for "no position" | `?? undefined` in a filter — `undefined` means no condition, so the filter matches every row (data-fetching §7) |
-| `OR: [{ col: null }, { col: 'X' }]` for "empty or X" | `{ col: { in: [null, 'X'] } }` — NULL never matches inside `IN` (data-fetching §8) |
+| `OR: [{ col: null }, { col: 'X' }]` for "empty or X" | `{ col: { in: [null, 'X'] } }` — NULL never matches inside `IN` (data-fetching §9) |
 | Invalidate React Query with **prefix** keys (`['feature']`) | Specific keys captured in stale `useCallback` closures |
 | Reset state on prop change with the render-phase compare pattern (react.dev) | `useEffect` + `setState` — blocked by `react-hooks/set-state-in-effect` anyway |
 | Tailwind v4: `bg-linear-to-*`, config in CSS only | `bg-gradient-to-*` / adding `tailwind.config.ts` |
