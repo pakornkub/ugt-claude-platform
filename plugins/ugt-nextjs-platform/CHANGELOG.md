@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## Unreleased
+
+- **ส่งออก Excel ทั้งเดือนแล้ว container ตาย nginx 502** — `toXlsx` ใน `lib/export.ts` ใช้ `new ExcelJS.Workbook()` ที่เก็บทุก cell เป็น object ใน memory · HRMS รายงานขาดงาน 16,725 แถว × ~20 คอลัมน์ peak ~436 MB เกิน container `512M` ของ cicd-setup → process ตาย → 502 (unit test 2–3 แถวไม่เห็น) · แก้เป็น `ExcelJS.stream.xlsx.WorkbookWriter({ stream, useStyles: true })` + `commit()` ทีละแถว รวม chunk เป็น ArrayBuffer (signature เดิม) · 10,000 แถว RSS +13 MB · `useStyles: true` ขาดไม่ได้ (หัวตารางตัวหนาหายเงียบ) · ตั้ง `columns` ก่อนเขียนแถวแรก · แถว DO/DON'T ใน `references/export.md` · origin ugt-hrms RT-109 · 2026-12-02 · asset: ugt-nextjs-design-setup/lib/export.ts
+
 ## 4.99.1 (2026-12-02)
 
 - **Jenkinsfile ที่ copy ไปก่อน 4.89.0 Deploy ชนกันใน `@2` (ก่อน 4.64.0 ยังรั่ว DATABASE_URL ด้วย) — verify.mjs ไม่เคยจับได้** — template แก้ครบแล้ว (`set +x` 4.64.0 · `disableConcurrentBuilds()` 4.74.0 · `compose -p` 4.89.0) แต่ kit-sync ไม่ครอบ Jenkinsfile และ verify ตรวจแค่ `disableConcurrentBuilds` → โปรเจคจาก 4.63.0 deploy build #15 ล้ม `The container name "/<app>" is already in use` (รันคู่กับ #14 ใน workspace `@2`) และ log ของทุก build มีรหัส `sa` · **verify.mjs** +2 ข้อ: `docker compose … up` ทุกบรรทัดต้องมี `-p` · ทุก `sh """…"""` ที่อ่าน `DATABASE_URL=` ต้องมี `set +x` ก่อน (ทดสอบ: template ✔ · 4.63.0 ✘✘ · 4.74.0/4.88.0 ✘ เฉพาะ `-p` · โปรเจคก่อน/หลังแก้ ✘/✔) · SKILL.md แถวอาการ `container name already in use` · origin ugt-cyber-awareness · 2026-12-01
