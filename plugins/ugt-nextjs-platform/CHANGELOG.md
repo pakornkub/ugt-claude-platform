@@ -13,6 +13,9 @@
 ## Unreleased
 
 - **แก้ Sonar S6819 ด้วย `<fieldset>` แล้วช่องตัวเลขที่มีหน่วยต่อท้ายเลื่อนหลุดกรอบทั้งแอป** — `InputGroup` เปลี่ยนจาก `<div role="group">` เป็น `<fieldset>` → Chrome จัดลูกของ fieldset ในกล่องที่สูงตามลูก ไม่ใช่ `h-7` · แก้ด้วยการลบ `role` ทิ้ง (ไม่มี role = ไม่มี S6819) แล้วระวัง S6848 จาก `onClick` ที่ค้างบน div · clean-code §1 "Rows people over-apply" · origin ugt-hrms · 2026-11-27
+## Unreleased
+
+- **เปิดเมนูแล้วค้างที่ skeleton นาน "เป็นบางครั้ง" (หยุดอ่านสักพักแล้วคลิกใหม่ถึงช้า)** — pool ของ `mssql` ค่าเริ่มต้น `min: 0` / idle 30 วิ ปิด connection หมดหลังพักสั้น ๆ → หน้าถัดไปเปิด ~20 connection พร้อมกัน (วัด 2,181 vs 528 ms) · `lib/prisma.ts` ตั้ง `pool: { max: 10, min: 2, idleTimeoutMillis: 10 นาที }` · `raw-sql-and-sp.md` §8 · origin ugt-hrms · 2026-11-24 · asset: ugt-nextjs-database-setup/assets/lib/prisma.ts
 
 ## 4.99.0 (2026-11-23)
 
