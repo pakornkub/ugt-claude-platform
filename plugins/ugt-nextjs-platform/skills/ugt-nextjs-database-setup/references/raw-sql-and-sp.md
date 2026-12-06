@@ -191,3 +191,27 @@ one — the first query of any run also pays the connection cost, so don't read
 it as a slow query.
 
 **Origin.** ugt-hrms · 2026-11-24
+
+## 9. "Last updated" 7 hours ahead — another system's `GETDATE()` column read as UTC
+
+**Symptom.** At 22:02 the page shows "ข้อมูลล่าสุด 28/09 04:00" — a timestamp
+from another team's dump table is 7 h in the future, and any staleness check
+built on it fires 7 h late.
+**Root cause.** Tables written by legacy SPs / SQL Agent jobs store
+`GETDATE()` in a `datetime` column: **Bangkok wall-clock with no offset**. The
+driver hands it back as if it were UTC (`21:00Z`), then the app's
+`formatDateTime` converts to Bangkok again — +7 h twice. Columns the app writes
+itself through Prisma `DateTime` are real UTC and are fine.
+**Fix.** Convert to an instant in SQL, using the server's own offset, before
+the value leaves the API:
+
+```sql
+SELECT DATEADD(minute, -DATEPART(TZOFFSET, SYSDATETIMEOFFSET()), MAX(CreateDate)) AS LastUpdated
+FROM dbo.SomeDumpTable;
+```
+
+`TZOFFSET` is read from the server that runs the query — correct only when
+the server that wrote the column has the same offset (Thailand has no DST, so
+UTC+7 on both is enough). Never apply this to the app's own Prisma columns.
+
+**Origin.** ugt-hrms · 2026-09-27

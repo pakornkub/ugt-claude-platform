@@ -16,6 +16,9 @@
 ## Unreleased
 
 - **เปิดเมนูแล้วค้างที่ skeleton นาน "เป็นบางครั้ง" (หยุดอ่านสักพักแล้วคลิกใหม่ถึงช้า)** — pool ของ `mssql` ค่าเริ่มต้น `min: 0` / idle 30 วิ ปิด connection หมดหลังพักสั้น ๆ → หน้าถัดไปเปิด ~20 connection พร้อมกัน (วัด 2,181 vs 528 ms) · `lib/prisma.ts` ตั้ง `pool: { max: 10, min: 2, idleTimeoutMillis: 10 นาที }` · `raw-sql-and-sp.md` §8 · origin ugt-hrms · 2026-11-24 · asset: ugt-nextjs-database-setup/assets/lib/prisma.ts
+## Unreleased
+
+- **"ข้อมูลล่าสุด" เร็วกว่าเวลาจริง 7 ชม.** — คอลัมน์ `datetime` ที่ SP/job ของระบบอื่นเขียนด้วย `GETDATE()` เป็นเวลาไทยไม่มี offset แต่ driver อ่านเป็น UTC แล้ว `formatDateTime` บวก +7 ซ้ำ · แปลงใน SQL ด้วย `DATEADD(minute, -DATEPART(TZOFFSET, SYSDATETIMEOFFSET()), col)` ก่อนส่งออก API · ไม่ใช้กับคอลัมน์ Prisma ของแอปเอง · `raw-sql-and-sp.md` §9 · origin ugt-hrms · 2026-09-27
 
 ## 4.99.0 (2026-11-23)
 
