@@ -241,6 +241,7 @@ different size — is the field bug this step exists to prevent.
    `lib/nav.test.ts` ชุดเดียวกันเสมอ (ทุกโปรเจคที่มี sidebar shell — site-header import
    `lib/nav.ts`)**, `lib/environment.ts` + `environment.test.ts` +
    `components/dev-environment-bar.tsx` (ทุกโปรเจค — wiring อยู่ Step 3.3 → `references/root-layout.md`),
+   `components/destructive-actions-confirm.test.ts` (ทุกโปรเจค — คู่กับ `ui/confirm-action-dialog`),
    `theme-toggle` (dark mode = มี) and `language-switcher`
    (th+en) from `assets/components/` — list + provenance in
    `references/kit-inventory.md`; copying the two toggles without

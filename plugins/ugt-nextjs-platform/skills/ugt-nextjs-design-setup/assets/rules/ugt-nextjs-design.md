@@ -73,7 +73,10 @@ beautification skill. The short version that catches 90% of violations:
 - Status UI → `StatusBadge` (tone + icon, both required). Plain
   labels/counts → `Badge`, colorless.
 - Icon-only buttons → `IconAction` (label mandatory). Destructive actions →
-  `ConfirmActionDialog`, text button.
+  `ConfirmActionDialog`, text button — **every** irreversible one: delete,
+  withdraw/cancel a request, and *approving* a cancellation request (a
+  `ReasonDialog` with a required reason already counts). Locked by
+  `components/destructive-actions-confirm.test.ts`.
 - Forms → `ui/field` (zod + react-hook-form); the container follows the
   job (DESIGN.md §4 ladder): multi-step core work / needs a calendar → page
   (single column, one card per section) · one master/settings record with

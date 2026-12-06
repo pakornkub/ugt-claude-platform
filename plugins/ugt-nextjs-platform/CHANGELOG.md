@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## Unreleased
+
+- **"อนุมัติคำขอยกเลิก" ตัดยอดทันทีโดยไม่มี dialog ยืนยัน (กติกา ConfirmActionDialog ไม่มีอะไรบังคับ)** — กติกาเดิมบอก "destructive → ConfirmActionDialog" แต่หน้าใหม่ลืมได้เงียบ ๆ และ "อนุมัติคำขอยกเลิก" ไม่ถูกนับว่าย้อนกลับไม่ได้ (ปุ่ม "ไม่อนุมัติ" กลับมี dialog) → กติกาใน rule + DESIGN template ระบุทุกการกระทำที่ย้อนกลับไม่ได้ (ลบ · ถอน/ยกเลิก · อนุมัติคำขอยกเลิก · ReasonDialog นับแล้ว) + kit test `components/destructive-actions-confirm.test.ts` สแกนไฟล์ที่ import action ชื่อ destructive หรือยิง DELETE แต่ไม่มี `<ConfirmActionDialog` · origin ugt-hrms · 2026-12-06 · asset: ugt-nextjs-design-setup/components/destructive-actions-confirm.test.ts
+
 ## 4.99.1 (2026-12-02)
 
 - **Jenkinsfile ที่ copy ไปก่อน 4.89.0 Deploy ชนกันใน `@2` (ก่อน 4.64.0 ยังรั่ว DATABASE_URL ด้วย) — verify.mjs ไม่เคยจับได้** — template แก้ครบแล้ว (`set +x` 4.64.0 · `disableConcurrentBuilds()` 4.74.0 · `compose -p` 4.89.0) แต่ kit-sync ไม่ครอบ Jenkinsfile และ verify ตรวจแค่ `disableConcurrentBuilds` → โปรเจคจาก 4.63.0 deploy build #15 ล้ม `The container name "/<app>" is already in use` (รันคู่กับ #14 ใน workspace `@2`) และ log ของทุก build มีรหัส `sa` · **verify.mjs** +2 ข้อ: `docker compose … up` ทุกบรรทัดต้องมี `-p` · ทุก `sh """…"""` ที่อ่าน `DATABASE_URL=` ต้องมี `set +x` ก่อน (ทดสอบ: template ✔ · 4.63.0 ✘✘ · 4.74.0/4.88.0 ✘ เฉพาะ `-p` · โปรเจคก่อน/หลังแก้ ✘/✔) · SKILL.md แถวอาการ `container name already in use` · origin ugt-cyber-awareness · 2026-12-01
