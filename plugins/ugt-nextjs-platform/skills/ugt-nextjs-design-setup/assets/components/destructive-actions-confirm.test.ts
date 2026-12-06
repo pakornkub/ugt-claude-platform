@@ -1,5 +1,5 @@
 // kit: ugt-nextjs-platform unreleased · ugt-nextjs-design-setup/components/destructive-actions-confirm.test.ts
-// kit-hash: f89b3189048c
+// kit-hash: 70932f3d13e7
 // source: ugt-hrms components/__tests__/destructive-actions-confirm.test.ts (hrms DESIGN §10 2026-12-05)
 // installed by ugt-nextjs-design-setup alongside ui/confirm-action-dialog.tsx
 //
@@ -18,6 +18,8 @@ const DESTRUCTIVE = /^(delete|cancel|remove|withdraw|reset(?!Password)|revoke|pu
 /**
  * Files confirmed by another dialog that already says what happens and needs a click to go —
  * path → why. A `ReasonDialog` (required reason) counts; a plain toast does not.
+ * A hook in `hooks/` that wraps the action renders no JSX, so it always shows up here — list it
+ * with the component that confirms ('hooks/use-delete-x.ts': 'confirmed in components/x-table.tsx').
  */
 const ALLOWED: Record<string, string> = {};
 
