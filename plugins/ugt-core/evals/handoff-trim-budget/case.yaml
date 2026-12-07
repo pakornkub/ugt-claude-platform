@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: handoff-trim-budget
+# Run from the repo root (Windows: no Bash grant — there is no sandbox backend):
+#   claude plugin eval . --eval-dir plugins/ugt-core/evals --case handoff-trim-budget \
+#     --scaffold --trust-plugin --allow-tools Write Edit --ablation none --runs 3 --no-publish
+# Claude Code refuses writes under .claude/ inside the eval sandbox even with
+# --allow-tools, so the graders read the Write input for .claude/state/handoff.md
+# instead of the file. Baseline = the same case against ugt-core before 2.24.0.
+plugins: ["../.."]
+context:
+  scaffold_script: scaffold.sh

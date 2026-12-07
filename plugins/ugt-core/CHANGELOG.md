@@ -1,5 +1,13 @@
 # Changelog — ugt-core
 
+## Unreleased
+
+- **งบขนาดไฟล์ที่โหลดทุก session (contract `harness.md` § Size budgets)** — handoff ≤ 8 KB · Done ≤ 10 · `CLAUDE.md` ≤ 200 บรรทัด และรวมไฟล์ที่ `@import` ≤ 30 KB · rule ที่โหลดเสมอ ≤ 5 KB · rule ที่มี `paths:` ≤ 20 KB · `docs/project-context/*.md` ≤ 60 KB · ที่มา: handoff ของ ugt-hrms โตถึง 113 KB และทุก session อ่านทั้งไฟล์ · มติผู้ดูแล 2026-12-07 (spec ส่งต่อวิธีทำงาน agent ข้อ C1)
+- **hook SessionStart ใหม่ `scripts/check-project-hygiene.mjs`** — วัดไฟล์ตามงบ และหาไฟล์ `.xlsx/.xls/.csv/.docx/.pdf` ที่ยัง untracked และไม่อยู่ใน `.gitignore` · เตือนเป็นข้อความไทย บอกวิธีแก้ทีละบรรทัด · ไม่บล็อก session และไม่แสดงอะไรถ้าไฟล์อยู่ในงบ · test `node --test plugins/ugt-core/scripts/check-project-hygiene.test.mjs` (8 ข้อ) · ลองกับ ugt-hrms แล้วเจอ 2 ข้อจริง: `CLAUDE.md` 211 บรรทัด/32 KB และ `decisions.md` 85 KB (C2)
+- **`ugt-handoff` คุมงบเอง** — เขียนเสร็จแล้วตัด Done ให้เหลือ 10 · รายการ Next/In progress ที่จบแล้วหรือนิ่งเกิน 14 วัน ให้ถามผู้ใช้ครั้งเดียวทั้งชุดว่าจะปิดหรือย้ายไปที่ไหน · ถ้ายังเกิน 8 KB ให้ย่อทุกรายการเหลือบรรทัดเดียวพร้อมตัวชี้ไปที่เก็บรายละเอียด ส่วนรายละเอียดที่ไม่มีที่อื่นเก็บ ย้ายไป `.claude/state/archive/` · eval ใหม่ `evals/handoff-trim-budget` (opus 3+3): ตัวใหม่ 15/15 · ตัวเก่า 12/15 — ข้อที่แยกได้คือถามเรื่อง Next ที่ค้างนาน (ตัวเก่าไม่ถามเลย 0/3) · ตัด Done ≤ 10 และขนาด ≤ 8 KB ตัวเก่าก็ทำได้แล้วบน fixture 14 KB จึงเป็น regression guard · grader อ่าน input ของ Write แทนไฟล์ เพราะ Claude Code ไม่ยอมให้เขียนใต้ `.claude/` ใน sandbox ของ eval แม้ให้สิทธิ์แล้ว (C3)
+- **คัดความรู้ 4 ทาง → 5 ทาง** — เพิ่มทาง "สไตล์ทำงานส่วนตัวที่อยากแชร์ → behavior plugin `ugt-behavior-<ชื่อ>` ใน marketplace `ugt`" · auto memory เหลือไว้เฉพาะความชอบที่ไม่แชร์ · contract เพิ่มกติกา "ข้อมูลบุคคลจริงห้าม commit" (PDPA)
+- drift check ใหม่ `Size budgets` ผูกตัวเลขงบให้ตรงกันใน contract · hook · ugt-handoff · CLAUDE-block
+
 ## 2.23.0 (2026-11-19)
 
 - **skill ใหม่ `ugt-eval` — eval ของโปรเจคเอง** ตาม Anthropic "The AI-native SDLC playbook" (งานจริง 20–50 ชิ้น รันซ้ำทุกครั้งที่แก้ CLAUDE.md / skill / hook · incident ทุกครั้งเพิ่ม eval) · runner `evals/claude/run.mjs` (asset, Node ล้วน ไม่มี dependency) copy working tree ไป temp (ไม่เอาไฟล์ gitignore และ `evals/claude/`) แล้วรัน `claude -p` จริง จึงโหลด CLAUDE.md, rules, REVIEW.md และ plugin ระดับ user (skill + hook) ครบ · ตรวจแบบ deterministic: ไฟล์ contains/notContains/exists, คำตอบ, คำสั่ง exit 0 (`node_modules` ลิงก์จาก repo) · cap $2/case · exit 0/1/2

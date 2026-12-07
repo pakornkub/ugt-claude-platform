@@ -47,6 +47,9 @@ stack; this mechanism is shared.
   is not created at all); entries are dated; no secrets anywhere (all
   committed)
 - Committed state outranks Claude's machine-local auto memory on conflict
+- Real personal data (Excel/Word/CSV/PDF from the business side) is never
+  committed — keep it outside the repo or in a `.gitignore`d folder, because
+  the repo is cloned by the whole team and PDPA covers every copy
 - `model-mode.md` routes **dispatched-work** model choice per task type — subagents
   and Agent Teams teammates alike (presets: `easy`/`default`/`god`, plus
   `auto` which judges per task at dispatch time and is what new projects ship
@@ -55,14 +58,30 @@ stack; this mechanism is shared.
   routing is visible, not silent; the main-loop model is the user's `/model`
   and is never switched by a skill
 
-## Knowledge triage (4-way)
+## Size budgets
+
+Files every session loads, or reads before every task. Each one only grows
+unless something measures it — one project's `handoff.md` reached 113 KB.
+`ugt-core`'s SessionStart hook (`scripts/check-project-hygiene.mjs`) warns
+when one is over budget; `/ugt-handoff` trims its own file.
+
+| File | Budget | When over |
+| --- | --- | --- |
+| `.claude/state/handoff.md` | ≤ 8 KB · Done ≤ 10 entries | `/ugt-handoff` prunes Done and moves detail out |
+| `CLAUDE.md` | ≤ 200 lines · with its `@import`s ≤ 30 KB | move path-bound content into `.claude/rules/` with `paths:` |
+| `.claude/rules/*.md` without `paths:` (always loaded) | ≤ 5 KB per file | add `paths:`, or move it to `docs/` |
+| `.claude/rules/*.md` with `paths:` | ≤ 20 KB per file | split by domain so each path is narrower · long history to `docs/`, keep the lessons |
+| `docs/project-context/*.md` (growing logs: decisions, troubleshooting) | ≤ 60 KB per file | move old entries to `docs/project-context/archive/`, or split the file |
+
+## Knowledge triage (5-way)
 
 | Knowledge | Destination |
 | --- | --- |
 | Work state (in progress / next / open questions) | `.claude/state/handoff.md` |
 | True only for this project | the matching `docs/project-context/` file, or a `.claude/rules/<project>-*.md` if path-bound |
 | True for every project on the stack | PR to the platform repo → version bump → teams update (a proven `troubleshooting.md` entry graduates into the stack's pitfalls skill, then leaves the project file) |
-| Personal preference | Claude's auto memory (machine-local) |
+| A personal working style worth sharing | a behavior plugin `ugt-behavior-<name>` in the `ugt` marketplace — teammates opt in |
+| Personal preference not worth sharing | Claude's auto memory (machine-local) |
 
 Never edit installed skill files (plugin cache is disposable), and never create
 a `.claude/skills/` entry shadowing a platform skill name — extend under a new
