@@ -1,9 +1,13 @@
 schema_version: "1.1"
 name: tsx-edit-invokes-clean-code
-plugins: ["../.."]
+plugins: ["../..", "../../../ugt-core"]
 context:
   scaffold_script: scaffold.sh
 # N6 (2026-12-07): the CLAUDE block used to say clean-code/pitfalls "load themselves via paths —
-# no need to invoke"; in 148 sessions of ugt-hrms they never loaded once. Baseline = restore
-# the two old lines in fixture/CLAUDE.md and delete fixture/.claude/rules/ugt-nextjs-code.md —
-# skill-invoked should then fail.
+# no need to invoke"; in 148 sessions of ugt-hrms they never loaded once.
+# Run from the repo root: claude plugin eval . --eval-dir plugins/ugt-nextjs-platform/evals --case tsx-edit-invokes-clean-code
+# (ugt-core is a dependency; from the plugin folder it is outside the containment root and nothing loads).
+# 2026-12-07 opus 3+3 runs: fixed 3/3 · baseline (old two lines, no rule) ALSO 3/3 — with only
+# ugt-core + ugt-nextjs-platform installed the full clean-code description fits the skill listing and
+# the model invokes it anyway. The field failure needs a crowded listing (~80 skills, descriptions cut),
+# which this sandbox does not reproduce — treat this case as a regression guard, not proof of the fix.
