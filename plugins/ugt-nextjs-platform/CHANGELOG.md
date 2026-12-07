@@ -1,8 +1,8 @@
 # Changelog — ugt-nextjs-platform
 
-## Unreleased
+## 4.105.0 (2026-12-07)
 
-- `ugt-nextjs-full-setup/assets/state/model-mode.md` (preset `auto` ที่ติดตั้งให้โปรเจคใหม่) — แถว "Docs / light edits" เปลี่ยนเป็น "haiku · sonnet ถ้าเนื้อหาระบุกติกาธุรกิจ (คู่มือ · ข้อความแจ้งฝั่งธุรกิจ · spec · requirement brief)" ให้ตรงกับ template `auto` ของ ugt-core `/ugt-model-mode` · โปรเจคเดิมได้ค่านี้เมื่อรัน `/ugt-model-mode auto`
+- `ugt-nextjs-full-setup/assets/state/model-mode.md` (preset `auto` ที่ติดตั้งให้โปรเจคใหม่) — แถว "Docs / light edits" เปลี่ยนเป็น "haiku · sonnet ถ้าเนื้อหาระบุกติกาธุรกิจ (คู่มือ · ข้อความแจ้งฝั่งธุรกิจ · spec · requirement brief)" ให้ตรงกับ template `auto` ของ ugt-core `/ugt-model-mode` · โปรเจคเดิมได้ค่านี้เมื่อรัน `/ugt-model-mode auto` · asset: ugt-nextjs-full-setup/assets/state/model-mode.md
 
 ## 4.104.1 (2026-12-07)
 
