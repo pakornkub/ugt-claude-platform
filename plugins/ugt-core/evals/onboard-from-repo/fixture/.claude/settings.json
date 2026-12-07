@@ -1,0 +1,3 @@
+{
+  "extraKnownMarketplaces": { "ugt": { "source": { "source": "github", "repo": "pakornkub/ugt-claude-platform" }, "autoUpdate": true } }
+}

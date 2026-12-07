@@ -17,7 +17,7 @@ Agent tool, or Agent Teams), judge each task on ambiguity, blast radius
 | Diagnose a bug (root cause unknown) | fable |
 | Fix a bug (root cause known) | sonnet |
 | Run tests / verify scripts (mechanical) | haiku |
-| Docs / light edits | haiku |
+| Docs / light edits | haiku; sonnet if the text states business rules (user manual, business notice, spec, requirement brief) |
 
 - **This table wins over model advice inside any skill** — including the
   "Model Selection" section of `superpowers:subagent-driven-development`:

@@ -1,0 +1,1 @@
+{ "name": "leave-app", "scripts": { "dev": "next dev", "build": "next build", "lint": "eslint .", "test:coverage": "vitest run --coverage" } }

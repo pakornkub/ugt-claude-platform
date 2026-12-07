@@ -33,6 +33,7 @@ Read-only: look at files, write nothing, start no setup. If the user answers
 | `docs/DESIGN.md` | design agreement done (Next.js) |
 | `Jenkinsfile` | CI/CD done |
 | `docs/project-context/board.md` | feature status |
+| `ONBOARDING.md` | the team's start-here guide exists |
 
 Pipeline (Next.js): `CODING_STANDARDS.md` at the root, or `mattpocock-skills:*`
 skills in this session → **mattpocock**; `superpowers:*` skills → **superpowers**.
@@ -52,7 +53,8 @@ recommend only skills that are actually listed.
 | `handoff.md` has "In progress" | continue that item — quote it |
 | Next.js: `handoff.md` Next still has the `/ugt-nextjs-system-test` line, or the user says the admin work is done | `/ugt-nextjs-system-test` — live mode once the admin work is done (container mode any time Docker is installed) |
 | Brief exists, board has unbuilt features | build one feature per session — superpowers: "สร้าง feature X ตาม docs/requirements-brief/NN.md" · mattpocock: `/grill-with-docs` → `/to-spec` → `/to-tickets` → `/implement` |
-| Everything present | nothing to set up — just describe the work; end each chunk with `/ugt-handoff` |
+| Setup done, no `ONBOARDING.md` | `/ugt-onboard` — the page a new teammate starts from |
+| Everything present | nothing to set up — point to `ONBOARDING.md` §3 ("งานแบบไหน ใช้อะไร") for which command fits the work instead of restating it; end each chunk with `/ugt-handoff` |
 
 ## 3. Answer — Thai, short, this shape
 

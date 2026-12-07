@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: requirements-money-case-table
+# C8: a requirement whose rest-day OT rule is vague ("ตามกฎหมาย") and whose shift
+# rule crosses midnight. The brief must turn it into a case table with numbers
+# held for the business owner, not prose. Baseline = ugt-requirements on main.
+# Run from the repo root:
+#   claude plugin eval . --eval-dir plugins/ugt-core/evals --case requirements-money-case-table \
+#     --scaffold --trust-plugin --allow-tools Write Edit --ablation none --runs 3 --no-publish
+plugins: ["../.."]
+context:
+  scaffold_script: scaffold.sh

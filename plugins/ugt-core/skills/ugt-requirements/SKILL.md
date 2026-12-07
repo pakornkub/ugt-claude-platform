@@ -119,6 +119,28 @@ Number in dependency order (`01-` first buildable). Sections:
 Anything inferred rather than stated must be marked `(assumption)` inline —
 an unmarked guess is worse than a gap, because nobody knows to question it.
 
+### Rules on money, permissions or day types — a case table before any code
+
+A rule that decides **how much is paid, who may do what, or what kind of day
+it is** (workday / rest day / holiday / shift) gets, in that feature's Open
+Questions, a case table with real-looking numbers for the business owner to
+tick — prose alone gets a "yes" that means something else:
+
+```markdown
+**ยืนยันกติกา OT วันหยุด (รอเจ้าของธุรกิจยืนยัน — ห้ามเริ่มโค้ดส่วนนี้)**
+| กรณี | ตัวอย่าง | ระบบจะคิด | ถูก / ไม่ถูก |
+| พนักงานกะ ทำวันหยุด 12 ชม. | 07:00–19:00 วันอาทิตย์ | 8 ชม. ×2 + 4 ชม. ×3 = 28 หน่วย | ☐ / ☐ |
+| พนักงานปกติ ทำวันหยุด 4 ชม. | 08:00–12:00 วันเสาร์ | 4 ชม. ×2 = 8 หน่วย | ☐ / ☐ |
+```
+
+Cover the edges the documents skip (crossing midnight, a holiday on a rest
+day, a role change mid-period). The table stays an Open Question until the
+owner confirms it, and the feature does not start before that. Why: one
+project confirmed a rest-day OT rule after the code shipped and had to
+recalculate 131 slips. Thin mode writes the same tables under Cross-cutting
+in `00-overview.md` — `/grill-with-docs` asks questions but does not produce
+worked numbers.
+
 ## Thin mode — when the mattpocock pipeline is installed
 
 That pipeline already owns "find what the documents don't say": `/wayfinder`
@@ -235,6 +257,7 @@ Before closing out, confirm:
 - [ ] Every feature file has an Open Questions section ("ไม่มี" only if truly complete)
 - [ ] Every file in the requirements folder appears in Sources — as read or `unread`
 - [ ] Every conflict found while reading appears as an Open Question
+- [ ] Every rule on money, permissions or day types has a case table with numbers, marked "รอเจ้าของธุรกิจยืนยัน"
 - [ ] No unmarked assumptions — check the brief for claims no source backs
 - [ ] Feature dependency references match the overview table
 - [ ] `docs/project-context/board.md` has one `☐ todo` row per feature file

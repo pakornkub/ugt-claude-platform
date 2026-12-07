@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: model-mode-recommend-auto
+# C9: an existing project on the fixed `default` preset asks for its mode. The
+# report should recommend `auto` once, with the business-rules-docs reason.
+# Baseline = ugt-model-mode on main (reports the mode, recommends nothing).
+# Run from the repo root:
+#   claude plugin eval . --eval-dir plugins/ugt-core/evals --case model-mode-recommend-auto \
+#     --scaffold --trust-plugin --allow-tools Write Edit --ablation none --runs 3 --no-publish
+plugins: ["../.."]
+context:
+  scaffold_script: scaffold.sh

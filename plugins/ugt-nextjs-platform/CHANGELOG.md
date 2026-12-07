@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## Unreleased
+
+- `ugt-nextjs-full-setup/assets/state/model-mode.md` (preset `auto` ที่ติดตั้งให้โปรเจคใหม่) — แถว "Docs / light edits" เปลี่ยนเป็น "haiku · sonnet ถ้าเนื้อหาระบุกติกาธุรกิจ (คู่มือ · ข้อความแจ้งฝั่งธุรกิจ · spec · requirement brief)" ให้ตรงกับ template `auto` ของ ugt-core `/ugt-model-mode` · โปรเจคเดิมได้ค่านี้เมื่อรัน `/ugt-model-mode auto`
+
 ## 4.104.1 (2026-12-07)
 
 - **fix `verify.mjs` ของ full-setup แดงที่ `<project>-done.md`** — ข้อ "Existing rules declare paths frontmatter" ฟ้องว่าไม่มี `paths:` แต่ contract ของ ugt-core 2.25.0 กำหนดให้ไฟล์นี้ไม่มี `paths:` (ใช้กับทุกงาน) → ข้ามไฟล์ที่ลงท้าย `-done.md` · เจอตอนให้ ugt-hrms รับ DoD

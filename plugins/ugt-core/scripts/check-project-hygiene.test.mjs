@@ -30,6 +30,7 @@ const healthy = {
   '.claude/rules/p-db.md': '---\npaths: ["prisma/**"]\n---\n' + 'a'.repeat(15_000),
   '.claude/rules/p-short.md': 'always loaded, short',
   'docs/project-context/decisions.md': 'd'.repeat(50_000),
+  'ONBOARDING.md': '# Onboarding\n',
   '.gitignore': 'raw/\n',
   'raw/payroll.xlsx': 'x',
 };
@@ -86,6 +87,11 @@ test('CLAUDE.md of exactly 200 lines (final newline) is within budget; 201 is no
   const body = (n) => Array.from({ length: n }, (_, i) => `line ${i}`).join('\n') + '\n';
   assert.deepEqual(check(project({ ...healthy, 'CLAUDE.md': body(200) })), []);
   assert.match(check(project({ ...healthy, 'CLAUDE.md': body(201) }))[0], /CLAUDE\.md 201 บรรทัด/);
+});
+
+test('project-context without ONBOARDING.md → suggests /ugt-onboard', () => {
+  const { 'ONBOARDING.md': _, ...noGuide } = healthy;
+  assert.deepEqual(check(project(noGuide)), ['ยังไม่มี ONBOARDING.md (คู่มือเริ่มงานของทีม) → รัน /ugt-onboard']);
 });
 
 test('not a project at all → silent, no throw', () => {
