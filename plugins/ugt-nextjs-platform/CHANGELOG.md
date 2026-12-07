@@ -1,6 +1,6 @@
 # Changelog — ugt-nextjs-platform
 
-## Unreleased
+## 4.104.1 (2026-12-07)
 
 - **fix `verify.mjs` ของ full-setup แดงที่ `<project>-done.md`** — ข้อ "Existing rules declare paths frontmatter" ฟ้องว่าไม่มี `paths:` แต่ contract ของ ugt-core 2.25.0 กำหนดให้ไฟล์นี้ไม่มี `paths:` (ใช้กับทุกงาน) → ข้ามไฟล์ที่ลงท้าย `-done.md` · เจอตอนให้ ugt-hrms รับ DoD
 
