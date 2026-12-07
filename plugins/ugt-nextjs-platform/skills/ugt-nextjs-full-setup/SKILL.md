@@ -37,8 +37,10 @@ containers now (`ugt-nextjs-system-test`) or wait for the admin team.
 | `ugt-nextjs-cicd-setup` | Jenkins + SonarQube Quality Gate + OWASP DC + Docker deploy + `/api/health` |
 
 `ugt-nextjs-clean-code` and `ugt-nextjs-pitfalls` are not part of the install
-order — they load themselves whenever matching `.ts`/`.tsx` files are touched
-(`paths` frontmatter). Do not invoke them from here.
+order. Their `paths` frontmatter only puts their names in the skill listing — it
+does not load them; the CLAUDE block tells the model to invoke them, and
+`ugt-nextjs-test-lint-setup` installs `.claude/rules/ugt-nextjs-code.md` (the
+short list that does load by path). Do not invoke them from here.
 
 ## Workflow
 

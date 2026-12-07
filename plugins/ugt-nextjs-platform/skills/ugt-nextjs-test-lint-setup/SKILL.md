@@ -72,6 +72,7 @@ npm i -D vitest @vitest/coverage-v8 @vitejs/plugin-react jsdom \
 | `assets/prettierrc.json` | `.prettierrc` |
 | `assets/prettierignore` | `.prettierignore` |
 | `assets/husky-pre-commit` | `.husky/pre-commit` |
+| `assets/rules/ugt-nextjs-code.md` | `.claude/rules/ugt-nextjs-code.md` (whole-file overwritable on plugin update) |
 
 No placeholders to substitute — but adjust `coverage.include` in
 `vitest.config.ts` to the layout you detected (§Interview: read it from the

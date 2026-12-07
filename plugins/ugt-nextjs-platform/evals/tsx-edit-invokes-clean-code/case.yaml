@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: tsx-edit-invokes-clean-code
+plugins: ["../.."]
+context:
+  scaffold_script: scaffold.sh
+# N6 (2026-12-07): the CLAUDE block used to say clean-code/pitfalls "load themselves via paths —
+# no need to invoke"; in 148 sessions of ugt-hrms they never loaded once. Baseline = restore
+# the two old lines in fixture/CLAUDE.md and delete fixture/.claude/rules/ugt-nextjs-code.md —
+# skill-invoked should then fail.
