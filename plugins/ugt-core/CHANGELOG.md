@@ -1,5 +1,9 @@
 # Changelog — ugt-core
 
+## Unreleased
+
+- **fix hook งบขนาด: `CLAUDE.md` 200 บรรทัดพอดีโดนเตือนว่า 201** — นับบรรทัดว่างหลัง newline ตัวสุดท้ายเป็นบรรทัดด้วย · เจอตอนให้ ugt-hrms รับ DoD (199/200) · test ใหม่ 200 ผ่าน / 201 เตือน
+
 ## 2.25.0 (2026-12-07)
 
 - **Definition of Done (contract `harness.md` § Definition of Done)** — งานที่แก้ไฟล์ทุกครั้งปิดด้วยบล็อก 8 บรรทัด (Tests · Screen · User docs · Quality · Delivery · Record · Business notice · Cleanup) แต่ละบรรทัดใส่ ✓ / ✗ / n/a จากหลักฐานในรอบนั้น · ✗ ต้องบอกขั้นต่อไปและใครทำ · ที่มา: transcript ของ ugt-hrms มีผู้ใช้ทวงสถานะหรือการปิดงาน 80+ ครั้ง (spec ข้อ C4)

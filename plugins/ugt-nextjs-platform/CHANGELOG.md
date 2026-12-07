@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## Unreleased
+
+- **fix `verify.mjs` ของ full-setup แดงที่ `<project>-done.md`** — ข้อ "Existing rules declare paths frontmatter" ฟ้องว่าไม่มี `paths:` แต่ contract ของ ugt-core 2.25.0 กำหนดให้ไฟล์นี้ไม่มี `paths:` (ใช้กับทุกงาน) → ข้ามไฟล์ที่ลงท้าย `-done.md` · เจอตอนให้ ugt-hrms รับ DoD
+
 ## 4.104.0 (2026-12-07)
 
 - **CLAUDE block "Before saying done": บล็อก DoD 8 บรรทัด** (ตาม contract ของ ugt-core) — งานที่แก้ไฟล์ทุกครั้งปิดด้วยบล็อกนี้ ส่วน `/ugt-done` เป็นตัวเก็บหลักฐาน · eval ใหม่ `done-block-after-edit` (opus 3+3): ตัวใหม่ 12/12 · ตัวเก่า 6/12 — ข้อความใน CLAUDE.md อย่างเดียวถูกข้ามทั้ง 6 run จึงต้องพึ่ง hook Stop ของ ugt-core · grader ตรวจ trace ไม่ใช่ last_message เพราะเมื่อ hook ส่งกลับ last_message ยังเป็นคำตอบแรก · fixture ของ eval 2 ชุดที่มีหัวข้อนี้ปรับตาม (spec N5) · asset: ugt-nextjs-full-setup/assets/CLAUDE-block.md

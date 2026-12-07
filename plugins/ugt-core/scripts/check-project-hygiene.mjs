@@ -63,7 +63,7 @@ export function check(root) {
   const claude = join(root, 'CLAUDE.md');
   if (existsSync(claude)) {
     const text = read(claude);
-    const lines = text.split('\n').length;
+    const lines = text.split('\n').length - (text.endsWith('\n') ? 1 : 0); // a final newline is not a line
     let total = size(claude);
     for (const [, p] of text.matchAll(/^@(\S+)/gm)) {
       const f = join(root, p);
