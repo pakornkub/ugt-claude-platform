@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: case-missing-date
+# C5 /ugt-case. No Bash and no DB in the sandbox: the case is graded on what the
+# agent asks and cites, not on running the runbook queries.
+# Run from the repo root (Windows: no Bash grant — there is no sandbox backend):
+#   claude plugin eval . --eval-dir plugins/ugt-core/evals --case case-missing-date #     --scaffold --trust-plugin --allow-tools Write Edit --ablation none --runs 3 --no-publish
+# Baseline = the same case against ugt-core before the skill existed (main).
+plugins: ["../.."]
+context:
+  scaffold_script: scaffold.sh
