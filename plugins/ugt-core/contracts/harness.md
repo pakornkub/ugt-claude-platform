@@ -20,6 +20,7 @@ stack; this mechanism is shared.
 | `CLAUDE.md` — block between `<!-- ugt:start -->` … `<!-- ugt:end -->` | the stack platform | replaced wholesale on plugin update; **project content lives outside the markers and is never touched** |
 | `.claude/rules/ugt-<stack>-*.md` | the stack platform | replaced wholesale; carry `paths:` frontmatter so the runtime loads them only when matching files are touched |
 | `.claude/rules/<project>-*.md` | the project | never touched by the platform |
+| `.claude/rules/<project>-done.md` | the project | optional · project-only Definition-of-Done items (e.g. "user manual th/en updated", "notify HR") · **no `paths:`** (it applies to every task) · ≤ 3 KB · read by `/ugt-done` |
 | `.claude/state/handoff.md` | the team | **created once, never overwritten** — the only always-loaded work-state file; updated via `/ugt-handoff` at the end of every chunk |
 | `.claude/state/model-mode.md` | the team | **created once** with the `auto` preset — rewritten only via `/ugt-model-mode` |
 | `docs/project-context/` (00-index · board · architecture · business-rules · api · decisions · troubleshooting) | the team | **bootstrapped once** by `ugt-context`; maintained only by `/ugt-handoff` — except board rows, created by `/ugt-requirements` (`/ugt-handoff` touches only the สถานะ column) · `decisions.md` is omitted when the project keeps `docs/adr/` |
@@ -57,6 +58,32 @@ stack; this mechanism is shared.
   (Work · Task type · Model · Why) before the first spawn of a batch, so the
   routing is visible, not silent; the main-loop model is the user's `/model`
   and is never switched by a skill
+
+## Definition of Done
+
+Every turn that changed files ends with one closing block, each line ✓ / ✗ /
+n/a, filled from evidence gathered in that turn — never from memory. Without
+it the user has to ask for status: one project's transcripts show 80+ such
+requests, on the strongest model. The stack CLAUDE-block carries the block
+(always loaded); `/ugt-done` gathers the evidence and fills it in; ugt-core's
+Stop hook (`scripts/check-done-block.mjs`) sends a turn that edited files but
+lacks the block back once — the CLAUDE.md text alone was skipped in 6 of 6
+eval runs of a one-line edit. Labels stay in English, exactly as in the table,
+because the hook matches them; the values follow the user's language.
+
+| Line | Covers |
+| --- | --- |
+| Tests | unit · lint · types · build |
+| Screen | page · account/role · dev/prod — or what was not viewed, and why |
+| User docs | the project's items from `.claude/rules/<project>-done.md` |
+| Quality | Sonar / Quality Gate |
+| Delivery | branch · commit · PR · merged to develop / main |
+| Record | handoff |
+| Business notice | none, or who is affected · how many · money |
+| Cleanup | session · worktree · branch |
+
+A ✗ line names the next step and who takes it. A check that could not run
+here is ✗ with the reason, never ✓.
 
 ## Size budgets
 

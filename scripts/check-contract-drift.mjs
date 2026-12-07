@@ -334,6 +334,24 @@ const CHECKS = [
       [`${NEXT}/ugt-nextjs-full-setup/assets/CLAUDE-block.md`]: [/`handoff\.md` ≤ 8 KB and Done ≤ 10/, /ugt-behavior-<name>/],
     },
   },
+  {
+    // ugt-core 2.25.0 (C4/N5): the Definition-of-Done lines live in the
+    // contract, the CLAUDE-block that loads every session, and /ugt-done which
+    // fills them — a line renamed in one place makes /ugt-done fill a block the
+    // session was never told to write.
+    name: 'Definition of Done: contract ↔ CLAUDE-block ↔ /ugt-done',
+    files: {
+      [`${CORE}/contracts/harness.md`]: [/## Definition of Done/, /\| Business notice \|/, /`\.claude\/rules\/<project>-done\.md`/],
+      [`${CORE}/skills/ugt-done/SKILL.md`]: [/Tests: /, /Screen: /, /User docs: /, /Quality: /, /Delivery: /, /Record: /, /Business notice: /, /Cleanup: /],
+      [`${NEXT}/ugt-nextjs-full-setup/assets/CLAUDE-block.md`]: [
+        /Tests: unit · lint · types · build/, /Screen: page · account\/role · dev\/prod/, /Business notice: none/, /Cleanup: session · worktree · branch/, /`\/ugt-done`/,
+      ],
+      [`${NEXT}/ugt-nextjs-full-setup/SKILL.md`]: [/`requirements\/raw\/\*\*\/\*\.xlsx`/, /`docs\/business\/`/],
+      [`${NEXT}/ugt-nextjs-full-setup/scripts/verify.mjs`]: [/real-data patterns missing/],
+      [`${CORE}/scripts/check-done-block.mjs`]: [/'Tests:', 'Screen:', 'User docs:', 'Quality:', 'Delivery:', 'Record:', 'Business notice:', 'Cleanup:'/],
+      [`${CORE}/hooks/hooks.json`]: [/"Stop"/, /check-done-block\.mjs/],
+    },
+  },
 ];
 
 // Version sync — audit 2026-08-25: the README "รุ่นล่าสุด" table sat 1–4

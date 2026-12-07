@@ -384,6 +384,12 @@ How:
 6. **`.gitignore`** — add `.claude/logs/` (audit logs are not committed), but
    **`.claude/state/` and `docs/project-context/` must be committed** — never
    ignore `.claude/` wholesale.
+   Also add the real-data patterns — business files (Excel/Word/CSV/PDF of
+   real people) must never reach the repo (PDPA; every clone is a copy):
+   `requirements/raw/**/*.xlsx` (and `.xls` `.csv` `.docx` `.pdf` — one line
+   each, `.gitignore` has no `{a,b}`) and `docs/business/` —
+   the org's agreed homes for such files; the ugt-core SessionStart hook warns
+   about any other untracked one.
 7. If the org has no machine-level hard boundary yet → point the user at the
    IT deployment guide `contracts/org-managed-settings.md` in the **ugt-core**
    plugin (canonical copy:

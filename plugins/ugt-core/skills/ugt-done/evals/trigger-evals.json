@@ -1,0 +1,15 @@
+{
+  "purpose": "Trigger-boundary regression set for ugt-done. S* queries must route to ugt-done; N* must NOT — each names the correct destination. Risky neighbours: ugt-handoff ('บันทึกไว้', 'จบงานแล้ว' records state, it does not verify), code review, and ugt-help ('ถึงไหนแล้ว' is project-level, not one change).",
+  "method": "not run yet — run with 3 blind judges and the full skill listing before relying on it",
+  "queries": {
+    "S1": { "prompt": "/ugt-done", "expected": "ugt-done" },
+    "S2": { "prompt": "งานนี้เสร็จหรือยัง เช็คให้หน่อย", "expected": "ugt-done" },
+    "S3": { "prompt": "ครบไหม ก่อนปิดงานนี้", "expected": "ugt-done" },
+    "S4": { "prompt": "สถานะงานแก้ฟอร์มลาเมื่อกี้เป็นไง merge แล้วยัง build ผ่านไหม", "expected": "ugt-done" },
+    "S5": { "prompt": "เช็คก่อนปิดงานให้ที", "expected": "ugt-done" },
+    "N1": { "prompt": "จบงานแล้ว บันทึกไว้ให้ด้วย", "expected": "ugt-handoff" },
+    "N2": { "prompt": "review โค้ดใน branch นี้ให้หน่อย", "expected": "code review (not ugt-done)" },
+    "N3": { "prompt": "ตอนนี้โปรเจคถึงไหนแล้ว ต้องทำอะไรต่อ", "expected": "ugt-help" },
+    "N4": { "prompt": "merge PR #12 ให้เลย", "expected": "no skill — a direct action the user asked for" }
+  }
+}

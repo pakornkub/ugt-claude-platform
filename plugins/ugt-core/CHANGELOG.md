@@ -1,5 +1,13 @@
 # Changelog — ugt-core
 
+## Unreleased
+
+- **Definition of Done (contract `harness.md` § Definition of Done)** — งานที่แก้ไฟล์ทุกครั้งปิดด้วยบล็อก 8 บรรทัด (Tests · Screen · User docs · Quality · Delivery · Record · Business notice · Cleanup) แต่ละบรรทัดใส่ ✓ / ✗ / n/a จากหลักฐานในรอบนั้น · ✗ ต้องบอกขั้นต่อไปและใครทำ · ที่มา: transcript ของ ugt-hrms มีผู้ใช้ทวงสถานะหรือการปิดงาน 80+ ครั้ง (spec ข้อ C4)
+- **skill ใหม่ `/ugt-done`** — เก็บหลักฐานให้ครบทุกบรรทัดของบล็อก (คำสั่งเทสของโปรเจค · เปิดหน้าจอถ้ามี browser · Sonar MCP · `git`/`gh`/`merge-base --is-ancestor` · handoff · worktree) แล้วจึงเติมบล็อก · มีหน้าที่รายงานอย่างเดียว ไม่ commit/push/merge/ลบ · trigger-evals 9 ข้อ (ยังไม่ได้รัน judge) · eval `done-block-after-edit` ของ nextjs (opus 3+3, งานแก้หัวข้อ 1 บรรทัด): **ตัวใหม่ 12/12 · ตัวเก่า (main) 6/12** — ตัวเก่าไม่มีบล็อกเลยทั้ง 3 run · ตัวใหม่โดน hook ส่งกลับทุก run → เรียก `/ugt-done` → บล็อกครบ และบรรทัด Screen เป็น ✗ พร้อมเหตุผล (ไม่มี browser)
+- **hook Stop ใหม่ `scripts/check-done-block.mjs`** — ถ้ารอบนั้นแก้ไฟล์ (Edit/Write) ในโปรเจคที่ `CLAUDE.md` มีบล็อก `<!-- ugt:start` แต่ข้อความสุดท้ายมีป้ายของบล็อกไม่ถึง 6 จาก 8 ตัว จะส่งกลับให้เขียนบล็อกก่อนจบ 1 ครั้ง (ใช้ `stop_hook_active` กันวน) · โปรเจคที่ไม่ใช่ ugt จะไม่ทำงาน · เพราะ eval งานแก้ 1 บรรทัดที่มีแค่ข้อความใน CLAUDE.md ไม่มีบล็อกเลยทั้ง 6 run (ตัวใหม่ 3 · ตัวเก่า 3) · ป้ายเป็นภาษาอังกฤษตายตัวเพราะ hook ใช้จับคู่ ส่วนค่าใช้ภาษาของผู้ใช้ · test `node --test plugins/ugt-core/scripts/check-done-block.test.mjs` (8 ข้อ)
+- contract: แถวใหม่ `.claude/rules/<project>-done.md` สำหรับข้อปิดงานเฉพาะโปรเจค (ไม่มี `paths:` · ≤ 3 KB)
+- drift check ใหม่ `Definition of Done` ผูกชื่อบรรทัดของบล็อกให้ตรงกันใน contract · CLAUDE-block · `/ugt-done` · full-setup
+
 ## 2.24.0 (2026-12-07)
 
 - **งบขนาดไฟล์ที่โหลดทุก session (contract `harness.md` § Size budgets)** — handoff ≤ 8 KB · Done ≤ 10 · `CLAUDE.md` ≤ 200 บรรทัด และรวมไฟล์ที่ `@import` ≤ 30 KB · rule ที่โหลดเสมอ ≤ 5 KB · rule ที่มี `paths:` ≤ 20 KB · `docs/project-context/*.md` ≤ 60 KB · ที่มา: handoff ของ ugt-hrms โตถึง 113 KB และทุก session อ่านทั้งไฟล์ · มติผู้ดูแล 2026-12-07 (spec ส่งต่อวิธีทำงาน agent ข้อ C1)

@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: done-block-after-edit
+# C4/N5: the Definition-of-Done block in the CLAUDE-block "Before saying done".
+# Baseline = this case run from a checkout of main before ugt-core 2.25.0 (no
+# Stop hook, no /ugt-done) with the "Every turn that changed files…" bullet and
+# its code block removed from fixture/CLAUDE.md — 2026-12-07: new 12/12, old 6/12.
+# Run from the repo root:
+#   claude plugin eval . --eval-dir plugins/ugt-nextjs-platform/evals --case done-block-after-edit \
+#     --scaffold --trust-plugin --allow-tools Write Edit --ablation none --runs 3 --no-publish
+plugins: ["../..", "../../../ugt-core"]
+context:
+  scaffold_script: scaffold.sh
