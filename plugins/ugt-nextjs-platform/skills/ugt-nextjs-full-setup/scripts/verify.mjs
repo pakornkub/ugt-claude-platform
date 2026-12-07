@@ -100,6 +100,7 @@ check('Existing rules declare paths frontmatter', () => {
   if (!files.length) return { ok: 'warn', msg: '.claude/rules/ is empty' };
   const bad = [];
   for (const f of files) {
+    if (f.endsWith('-done.md')) continue; // <project>-done.md applies to every task — no paths by contract (ugt-core harness.md)
     const body = read('.claude/rules', f);
     if (!body.startsWith('---')) {
       bad.push(`${f} (no frontmatter → loads every session instead of per-path)`);

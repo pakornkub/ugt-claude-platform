@@ -82,6 +82,12 @@ test('CLI prints hook JSON only when something is wrong', () => {
   assert.match(out.systemMessage, /Done 30/);
 });
 
+test('CLAUDE.md of exactly 200 lines (final newline) is within budget; 201 is not', () => {
+  const body = (n) => Array.from({ length: n }, (_, i) => `line ${i}`).join('\n') + '\n';
+  assert.deepEqual(check(project({ ...healthy, 'CLAUDE.md': body(200) })), []);
+  assert.match(check(project({ ...healthy, 'CLAUDE.md': body(201) }))[0], /CLAUDE\.md 201 บรรทัด/);
+});
+
 test('not a project at all → silent, no throw', () => {
   assert.deepEqual(check(mkdtempSync(join(tmpdir(), 'ugt-hygiene-empty-'))), []);
 });
