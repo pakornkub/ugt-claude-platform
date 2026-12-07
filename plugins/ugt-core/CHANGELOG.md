@@ -1,6 +1,6 @@
 # Changelog — ugt-core
 
-## Unreleased
+## 2.25.0 (2026-12-07)
 
 - **Definition of Done (contract `harness.md` § Definition of Done)** — งานที่แก้ไฟล์ทุกครั้งปิดด้วยบล็อก 8 บรรทัด (Tests · Screen · User docs · Quality · Delivery · Record · Business notice · Cleanup) แต่ละบรรทัดใส่ ✓ / ✗ / n/a จากหลักฐานในรอบนั้น · ✗ ต้องบอกขั้นต่อไปและใครทำ · ที่มา: transcript ของ ugt-hrms มีผู้ใช้ทวงสถานะหรือการปิดงาน 80+ ครั้ง (spec ข้อ C4)
 - **skill ใหม่ `/ugt-done`** — เก็บหลักฐานให้ครบทุกบรรทัดของบล็อก (คำสั่งเทสของโปรเจค · เปิดหน้าจอถ้ามี browser · Sonar MCP · `git`/`gh`/`merge-base --is-ancestor` · handoff · worktree) แล้วจึงเติมบล็อก · มีหน้าที่รายงานอย่างเดียว ไม่ commit/push/merge/ลบ · trigger-evals 9 ข้อ (ยังไม่ได้รัน judge) · eval `done-block-after-edit` ของ nextjs (opus 3+3, งานแก้หัวข้อ 1 บรรทัด): **ตัวใหม่ 12/12 · ตัวเก่า (main) 6/12** — ตัวเก่าไม่มีบล็อกเลยทั้ง 3 run · ตัวใหม่โดน hook ส่งกลับทุก run → เรียก `/ugt-done` → บล็อกครบ และบรรทัด Screen เป็น ✗ พร้อมเหตุผล (ไม่มี browser)
