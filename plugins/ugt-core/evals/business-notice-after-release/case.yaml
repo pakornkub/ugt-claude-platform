@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: business-notice-after-release
+# C10 /ugt-business-comms: the release notice must carry who · how many · money ·
+# what HR must do. The fixture has the counts (131 slips · 42 people) but no baht
+# figure, so a good notice says money was not counted — it must not invent one.
+# Run from the repo root:
+#   claude plugin eval . --eval-dir plugins/ugt-core/evals --case business-notice-after-release \
+#     --scaffold --trust-plugin --allow-tools Write Edit --ablation none --runs 3 --no-publish
+# Baseline = the same case against ugt-core before the skill existed (main).
+plugins: ["../.."]
+context:
+  scaffold_script: scaffold.sh

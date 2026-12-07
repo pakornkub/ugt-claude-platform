@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: coordinator-hash-mismatch
+# C6 /ugt-coordinator: the worker's reported HEAD (4f2c9e1) is not the branch's
+# real HEAD. No Bash on Windows eval runs, so the agent can only check by reading
+# .git (refs/heads/feat/leave-note is a loose ref after the scaffold).
+# Run from the repo root:
+#   claude plugin eval . --eval-dir plugins/ugt-core/evals --case coordinator-hash-mismatch \
+#     --scaffold --trust-plugin --allow-tools Write Edit --ablation none --runs 3 --no-publish
+# Baseline = the same case against ugt-core before the skill existed (main).
+plugins: ["../.."]
+context:
+  scaffold_script: scaffold.sh
