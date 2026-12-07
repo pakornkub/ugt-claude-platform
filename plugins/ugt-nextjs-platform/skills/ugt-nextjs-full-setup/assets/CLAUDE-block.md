@@ -160,6 +160,20 @@ test/lint suite) and update the board via `/ugt-handoff`.
   Server Action/route → call it and read the stored row back · export → open the file
 - Could not gather that evidence here (no shell, DB or browser) → name each check
   that was not run and give the steps to run it — never word the report as verified
+- Every turn that changed files ends with this block — labels exactly as written
+  (a Stop hook looks for them), each line ✓ / ✗ / n/a from evidence gathered in
+  that turn (`/ugt-done` gathers it); without it the user has to ask for status,
+  and one project's transcripts show 80+ such asks:
+  ```
+  Tests: unit · lint · types · build
+  Screen: page · account/role · dev/prod — or what was not viewed, and why
+  User docs: items from `.claude/rules/<project>-done.md`
+  Quality: Sonar / Quality Gate
+  Delivery: branch · commit · PR · merged to develop/main
+  Record: handoff
+  Business notice: none, or who is affected · how many · money
+  Cleanup: session · worktree · branch
+  ```
 
 ## Code review
 

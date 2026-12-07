@@ -239,11 +239,14 @@ check('.claude/settings.json declares marketplace, no project-scope plugin', () 
   return problems.length ? { ok: false, msg: problems.join(' · ') } : { ok: true };
 });
 
-check('.gitignore: logs ignored, state committed', () => {
+check('.gitignore: logs + real data ignored, state committed', () => {
   if (!has('.gitignore')) return { ok: false, msg: 'No .gitignore' };
   const ig = read('.gitignore');
   const problems = [];
   if (!/\.claude\/logs/.test(ig)) problems.push('.claude/logs/ not ignored (audit logs would be committed)');
+  if (!/^requirements\/raw\/\*\*\/\*\.xlsx\s*$/m.test(ig) || !/^docs\/business\/?\s*$/m.test(ig)) {
+    problems.push('real-data patterns missing (requirements/raw/**/*.xlsx … · docs/business/) — business files would be committable');
+  }
   if (/^\.claude\/?\s*$/m.test(ig)) {
     problems.push('.claude/ ignored wholesale → team state and rules will never be committed');
   }

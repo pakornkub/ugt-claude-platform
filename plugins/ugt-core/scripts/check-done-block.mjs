@@ -1,0 +1,65 @@
+#!/usr/bin/env node
+// Definition-of-Done guard — a turn that edited files in an ugt project must
+// end with the DoD block (contracts/harness.md § Definition of Done).
+//
+// Invoked from hooks/hooks.json (Stop). Pure shell command, no LLM call.
+//
+// Why a hook: the block written into CLAUDE.md alone was skipped in 6 of 6
+// eval runs of a one-line edit — the model wrote a two-line summary instead.
+// Blocks the stop once (stop_hook_active stops a loop); silent on every
+// failure and outside projects whose CLAUDE.md carries the ugt block.
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+export const LABELS = ['Tests:', 'Screen:', 'User docs:', 'Quality:', 'Delivery:', 'Record:', 'Business notice:', 'Cleanup:'];
+const EDIT_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit']);
+
+const blocks = (e) => (Array.isArray(e?.message?.content) ? e.message.content : []);
+const isHumanTurn = (e) =>
+  e?.type === 'user' &&
+  (typeof e.message?.content === 'string' || blocks(e).some((b) => b.type === 'text'));
+
+/** @returns {string|null} the reason to keep going, or null to let the turn end */
+export function verdict(input, projectDir) {
+  if (input.stop_hook_active) return null;
+  const claude = join(projectDir, 'CLAUDE.md');
+  if (!existsSync(claude) || !readFileSync(claude, 'utf8').includes('<!-- ugt:start')) return null;
+
+  const lines = readFileSync(input.transcript_path, 'utf8').trim().split('\n');
+  const entries = lines.map((l) => {
+    try {
+      return JSON.parse(l);
+    } catch {
+      return null;
+    }
+  });
+  let start = entries.length - 1;
+  while (start >= 0 && !isHumanTurn(entries[start])) start--;
+  const turn = entries.slice(start + 1).filter((e) => e?.type === 'assistant');
+
+  const edited = turn.some((e) => blocks(e).some((b) => b.type === 'tool_use' && EDIT_TOOLS.has(b.name)));
+  if (!edited) return null;
+
+  const texts = turn.flatMap((e) => blocks(e).filter((b) => b.type === 'text').map((b) => b.text));
+  const last = input.last_assistant_message ?? texts.at(-1) ?? '';
+  const found = LABELS.filter((l) => last.includes(l)).length;
+  if (found >= 6) return null;
+
+  return (
+    'This turn edited files but the reply does not end with the Definition-of-Done block. ' +
+    'Gather the evidence (/ugt-done does it) and end with these eight lines, labels exactly as written, ' +
+    'each ✓ / ✗ / n/a — a ✗ says why and the next step:\n' +
+    LABELS.join('\n')
+  );
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  try {
+    const input = JSON.parse(readFileSync(0, 'utf8'));
+    const reason = verdict(input, process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd());
+    if (reason) process.stdout.write(JSON.stringify({ decision: 'block', reason }));
+  } catch {
+    // unreadable input / transcript → let the turn end
+  }
+}
