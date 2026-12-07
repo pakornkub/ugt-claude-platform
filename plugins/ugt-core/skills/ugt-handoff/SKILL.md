@@ -23,7 +23,7 @@ description: >
 
 | Home | Nature | Loaded |
 | --- | --- | --- |
-| `.claude/state/handoff.md` | **ของสด** — work state, changes weekly, deleted when resolved | every session (CLAUDE.md import) — keep ~60 lines |
+| `.claude/state/handoff.md` | **ของสด** — work state, changes weekly, deleted when resolved | every session (CLAUDE.md import) — ≤ 8 KB · Done ≤ 10 |
 | `docs/project-context/` | **ความรู้** — what the system is, grows with the project | on demand (only `00-index.md` is always loaded) |
 
 Auto memory (`~/.claude/projects/...`) is one person's machine. Anything the
@@ -51,12 +51,28 @@ Last updated: <YYYY-MM-DD>
 ## Open Questions
 - <question blocking work + who owes the answer — delete the row once answered>
 
-## Done (newest first — keep only ~10; older history lives in git and board.md)
+## Done (newest first — keep only 10; older history lives in git and board.md)
 - YYYY-MM-DD <what finished + the main files involved>
 ```
 
 Entries are **traceable** (file names, function names, PR numbers — not
 "fixed the user page") and dated. No secrets — the file is committed.
+
+Then keep it inside its budget — **≤ 8 KB, Done ≤ 10** (ugt-core's
+size budget). Every session reads the whole file, so each extra KB is paid
+on every task, and nothing else ever shrinks it:
+
+1. **Done over 10** → delete the oldest entries. git history and `board.md`
+   already hold them; nothing is lost.
+2. **Next / In progress entries that are finished, or dated 14+ days ago with
+   no sign of movement** (`git log` since that date) → ask the user once, for
+   the whole batch: close each, or move it to the file it belongs to (e.g. a
+   log of notices owed to the business side). Don't decide alone — an old
+   entry may be waiting on someone outside the repo.
+3. **Still over 8 KB** (measure: `wc -c .claude/state/handoff.md`) → cut each
+   entry to one line that points at where its detail lives (spec, PR,
+   troubleshooting entry); detail with no other home goes verbatim to
+   `.claude/state/archive/handoff-<YYYY-MM-DD>.md`.
 
 ### Step 2 — fan out this chunk's results (only the rows that apply)
 
@@ -73,14 +89,15 @@ Entries are **traceable** (file names, function names, PR numbers — not
 Then **commit the whole set together** — handoff + context in one commit is
 the atomic unit of "what this chunk did and what it taught us".
 
-## Where new knowledge goes — the 4-way triage
+## Where new knowledge goes — the 5-way triage
 
 | Knowledge | Goes to | Never do |
 | --- | --- | --- |
 | Work state (ค้างไหน คิวอะไร คำถามอะไร) | `handoff.md` | Let it rot in chat history |
 | True only for this project | the matching `docs/project-context/` file, or `.claude/rules/<project>-*.md` if path-bound | — |
 | True for every project on this stack — or on every stack (Jenkins/Sonar/Docker host) | **`/ugt-contribute`** — opens the PR against the platform repo (a proven `troubleshooting.md` entry graduates into the owning platform skill under the CHANGELOG `## Unreleased` heading, then deleted here) | Edit installed skill files (plugin cache is disposable) |
-| Personal preference of the current user | auto memory | Force it into committed files |
+| A personal working style worth sharing with the team | a behavior plugin `ugt-behavior-<name>` in the `ugt` marketplace — teammates opt in | Push it into every project's committed files |
+| Personal preference not worth sharing | auto memory | Force it into committed files |
 
 **Never create `.claude/skills/ugt-<same-name>/`** shadowing a platform skill —
 extend under a new name (e.g. `.claude/skills/<project>-payroll-rules/`).
@@ -90,7 +107,7 @@ extend under a new name (e.g. `.claude/skills/<project>-payroll-rules/`).
 | DO ✅ | DON'T ❌ |
 | --- | --- |
 | Update the existing handoff file | Rewrite it from scratch |
-| Done section capped ~10 — prune as you add | Let the always-loaded file grow unbounded |
+| Done ≤ 10 and file ≤ 8 KB — measure after writing | Let the always-loaded file grow unbounded |
 | Decisions append-only, with reason + rejected alternative | Editing/deleting old decisions, or a bare "decided X" |
 | Design decision → `DESIGN.md` §10 · everything else → `decisions.md` | A third home, or the same decision in two homes |
 | Board: touch only the สถานะ column | Rewrite board rows (they belong to /ugt-requirements) |
@@ -102,7 +119,7 @@ extend under a new name (e.g. `.claude/skills/<project>-payroll-rules/`).
 
 ## Verification Checklist
 
-- [ ] `handoff.md` has exactly the 4 sections, "Last updated" is today, Done ≤ ~10 rows
+- [ ] `handoff.md` has exactly the 4 sections, "Last updated" is today, Done ≤ 10 rows, `wc -c` ≤ 8 KB · stale Next entries were put to the user
 - [ ] `docs/project-context/board.md` สถานะ agrees with handoff's In progress/Done
 - [ ] Every decision taken this chunk is in the project's decision home — `decisions.md`, or `docs/adr/` when the project keeps ADRs (or DESIGN.md §10 if design) — with reason + rejected alternative
 - [ ] Feature(s) that reached done this chunk have their rules in `business-rules.md`

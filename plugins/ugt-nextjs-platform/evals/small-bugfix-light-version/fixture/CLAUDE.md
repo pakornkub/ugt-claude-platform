@@ -51,7 +51,9 @@ npm run test:coverage  # vitest + coverage (Quality Gate needs >= 60% on new cod
   บอกว่าเป็น `decisions.md` หรือ `docs/adr/`) ก่อนว่าเคยเคาะไปแล้วหรือยัง —
   ถ้าขัดมติเดิม ให้ยกขึ้นมาคุย ไม่ทำเงียบ ๆ
 - เจอ error แปลก → เปิด `docs/project-context/troubleshooting.md` ก่อนเริ่ม debug
-- Keep `handoff.md` short (~60 lines) — it loads into context every session
+- Keep `handoff.md` ≤ 8 KB and Done ≤ 10 — it loads into context every session;
+  `/ugt-handoff` trims it, and a SessionStart hook warns when any always-loaded
+  file is over its budget
 
 ## Model mode (subagent routing)
 
@@ -131,7 +133,9 @@ tooling as part of a bug fix (that is `ugt-nextjs-test-lint-setup`'s job).
 - True for every project on this stack → **open a PR against the
   `ugt-claude-platform` repo** — never edit installed skill files (plugin cache,
   deleted on update)
-- Personal preference → auto memory · never create `.claude/skills/ugt-<same-name>/`
+- Personal working style worth sharing → a behavior plugin `ugt-behavior-<name>`
+  in the `ugt` marketplace (teammates opt in)
+- Personal preference not worth sharing → auto memory · never create `.claude/skills/ugt-<same-name>/`
   shadowing a platform skill — extend under a new name
 
 <!-- ugt:end -->

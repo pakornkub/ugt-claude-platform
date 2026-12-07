@@ -320,6 +320,20 @@ const CHECKS = [
       ],
     },
   },
+  {
+    // ugt-core 2.24.0 (C1–C3 of the agent-workflow spec): the size budgets
+    // live in the contract table, the SessionStart hook enforces them, and
+    // ugt-handoff + the CLAUDE-block restate the handoff numbers. A budget
+    // changed in one place makes the hook warn on what the skill allows.
+    name: 'Size budgets: contract ↔ hygiene hook ↔ handoff skill ↔ CLAUDE-block',
+    files: {
+      [`${CORE}/contracts/harness.md`]: [/≤ 8 KB · Done ≤ 10 entries/, /≤ 200 lines · with its `@import`s ≤ 30 KB/, /≤ 5 KB per file/, /≤ 20 KB per file/, /≤ 60 KB per file/, /Knowledge triage \(5-way\)/],
+      [`${CORE}/scripts/check-project-hygiene.mjs`]: [/handoff: 8 \* KB/, /handoffDone: 10/, /claudeLines: 200/, /claudeTotal: 30 \* KB/, /ruleAlways: 5 \* KB/, /rulePaths: 20 \* KB/, /contextFile: 60 \* KB/],
+      [`${CORE}/hooks/hooks.json`]: [/check-project-hygiene\.mjs/],
+      [`${CORE}/skills/ugt-handoff/SKILL.md`]: [/≤ 8 KB, Done ≤ 10/, /5-way triage/, /ugt-behavior-<name>/],
+      [`${NEXT}/ugt-nextjs-full-setup/assets/CLAUDE-block.md`]: [/`handoff\.md` ≤ 8 KB and Done ≤ 10/, /ugt-behavior-<name>/],
+    },
+  },
 ];
 
 // Version sync — audit 2026-08-25: the README "รุ่นล่าสุด" table sat 1–4
