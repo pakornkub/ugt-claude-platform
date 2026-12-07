@@ -1,6 +1,6 @@
 # Changelog — ugt-core
 
-## Unreleased
+## 2.24.0 (2026-12-07)
 
 - **งบขนาดไฟล์ที่โหลดทุก session (contract `harness.md` § Size budgets)** — handoff ≤ 8 KB · Done ≤ 10 · `CLAUDE.md` ≤ 200 บรรทัด และรวมไฟล์ที่ `@import` ≤ 30 KB · rule ที่โหลดเสมอ ≤ 5 KB · rule ที่มี `paths:` ≤ 20 KB · `docs/project-context/*.md` ≤ 60 KB · ที่มา: handoff ของ ugt-hrms โตถึง 113 KB และทุก session อ่านทั้งไฟล์ · มติผู้ดูแล 2026-12-07 (spec ส่งต่อวิธีทำงาน agent ข้อ C1)
 - **hook SessionStart ใหม่ `scripts/check-project-hygiene.mjs`** — วัดไฟล์ตามงบ และหาไฟล์ `.xlsx/.xls/.csv/.docx/.pdf` ที่ยัง untracked และไม่อยู่ใน `.gitignore` · เตือนเป็นข้อความไทย บอกวิธีแก้ทีละบรรทัด · ไม่บล็อก session และไม่แสดงอะไรถ้าไฟล์อยู่ในงบ · test `node --test plugins/ugt-core/scripts/check-project-hygiene.test.mjs` (8 ข้อ) · ลองกับ ugt-hrms แล้วเจอ 2 ข้อจริง: `CLAUDE.md` 211 บรรทัด/32 KB และ `decisions.md` 85 KB (C2)

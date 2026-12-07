@@ -1,6 +1,6 @@
 # Changelog — ugt-nextjs-platform
 
-## Unreleased
+## 4.103.0 (2026-12-07)
 
 - **CLAUDE block: handoff ≤ 8 KB · Done ≤ 10 (แทน "~60 lines") + คัดความรู้ 5 ทาง** — ตาม contract `harness.md` ของ ugt-core (งบขนาด + ทาง behavior plugin `ugt-behavior-<name>`) · fixture ของ eval 4 ชุดปรับตาม · asset: ugt-nextjs-full-setup/assets/CLAUDE-block.md
 
