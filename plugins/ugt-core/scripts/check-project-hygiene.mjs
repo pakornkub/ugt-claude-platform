@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Project hygiene — size budgets of the files every session loads, and
-// untracked real-data files. Budgets: contracts/harness.md § Size budgets.
+// Project hygiene — size budgets of the files every session loads,
+// untracked real-data files, and a missing ONBOARDING.md. Budgets: contracts/harness.md § Size budgets.
 //
 // Invoked from hooks/hooks.json (SessionStart). Pure shell command, no LLM call.
 //
@@ -96,6 +96,9 @@ export function check(root) {
     }
   }
 
+  if (existsSync(context) && !existsSync(join(root, 'ONBOARDING.md')))
+    found.push('ยังไม่มี ONBOARDING.md (คู่มือเริ่มงานของทีม) → รัน /ugt-onboard');
+
   const data = untrackedDataFiles(root);
   if (data.length) {
     const shown = data.slice(0, 5).join(', ') + (data.length > 5 ? ` และอีก ${data.length - 5} ไฟล์` : '');
@@ -109,7 +112,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   try {
     const found = check(process.env.CLAUDE_PROJECT_DIR || process.cwd());
     if (found.length) {
-      const msg = 'ugt: ไฟล์ที่โหลดทุก session เกินงบ หรือมีข้อมูลเสี่ยงหลุด (งบของ ugt-core)\n- ' + found.join('\n- ');
+      const msg = 'ugt: ตรวจโปรเจค — งบขนาดไฟล์ · ข้อมูลเสี่ยงหลุด · คู่มือทีม (กติกาของ ugt-core)\n- ' + found.join('\n- ');
       process.stdout.write(
         JSON.stringify({ systemMessage: msg, hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: msg } })
       );

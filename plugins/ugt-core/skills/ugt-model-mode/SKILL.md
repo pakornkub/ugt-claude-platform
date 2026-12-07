@@ -21,7 +21,9 @@ pass when dispatching work — a subagent (superpowers pipeline or direct Agent
 call) or an Agent Teams teammate at spawn; the decision point is the same
 either way. Three fixed presets trade cost against quality; a fourth, `auto`,
 judges per task instead. **New projects ship with `auto`** (the full-setup
-skill creates the file that way); the fixed presets are opt-in via this skill.
+skill creates the file that way), and an existing project still on a fixed
+preset is advised to move to it (see "Reading mode"); the fixed presets are
+opt-in via this skill.
 
 Two things the file makes every session do, whatever the preset:
 
@@ -74,7 +76,7 @@ LLM, not a rule engine.
 | Diagnose a bug (root cause unknown) | fable |
 | Fix a bug (root cause known) | sonnet |
 | Run tests / verify scripts (mechanical) | haiku |
-| Docs / light edits | haiku |
+| Docs / light edits | haiku; sonnet if the text states business rules (user manual, business notice, spec, requirement brief) |
 
 The judgment happens **at dispatch time, in the session**. `auto` never
 rewrites `model-mode.md` per task and never switches presets by itself — switching
@@ -203,7 +205,7 @@ Agent tool, or Agent Teams), judge each task on ambiguity, blast radius
 | Diagnose a bug (root cause unknown) | fable |
 | Fix a bug (root cause known) | sonnet |
 | Run tests / verify scripts (mechanical) | haiku |
-| Docs / light edits | haiku |
+| Docs / light edits | haiku; sonnet if the text states business rules (user manual, business notice, spec, requirement brief) |
 
 - **This table wins over model advice inside any skill** — including the
   "Model Selection" section of `superpowers:subagent-driven-development`:
@@ -230,6 +232,14 @@ Agent tool, or Agent Teams), judge each task on ambiguity, blast radius
 File missing → **check for the legacy name first** (below); only when neither
 file exists, say no mode is set (dispatches inherit the session model) and
 offer `/ugt-model-mode auto` to create it (the preset new projects ship with).
+
+Mode is `easy`, `default` or `god` → after the report, recommend
+`/ugt-model-mode auto` in one line, with the reason: a fixed table picks by
+task type alone, so it sends every "docs" task to haiku — including user
+manuals, business notices and specs that restate business rules, where a
+misread rule reaches users as fact. `auto` keeps haiku for light edits and
+moves rule-bearing text to sonnet. Recommend once; switching stays the user's
+command.
 
 ## Legacy v2.x layout (`mode.md`)
 

@@ -82,6 +82,7 @@ on every task, and nothing else ever shrinks it:
 | A feature reached `✅ done` | `docs/project-context/business-rules.md` | summarize the **as-built** rules (including what changed from the brief along the way) under its domain, each rule pointing at `path:function`. The feature's brief in `docs/requirements-brief/` is now frozen history |
 | Structure changed (new module, table, flow) | `docs/project-context/architecture.md` | update the affected section — pointers, not prose; deviations get `⚠ deviation:` + reason + date |
 | Endpoint added/changed/removed | `docs/project-context/api.md` | keep the table current |
+| Setup, access, MCP or the commands the team uses changed | `ONBOARDING.md` | fix the affected section only (`/ugt-onboard` if the file is missing) — a newcomer follows it literally |
 | A decision was taken | `docs/project-context/decisions.md` — **or `docs/adr/`** when the project keeps ADRs (`00-index.md`'s decisions row says which; the mattpocock pipeline always does) | **append**: `- YYYY-MM-DD <what> — **because** <reason> · rejected: <alternative>`; ADR home → one new `docs/adr/NNNN-<slug>.md` in the existing ADR format. Never edit old entries — reversing = new entry referencing the old. **Design decisions go to `docs/DESIGN.md` §10 instead**, never here |
 | A bug that cost real time was diagnosed | `docs/project-context/troubleshooting.md` | `- **<อาการ>** → <สาเหตุ> → <วิธีแก้> (date)` — write while details are fresh |
 | `00-index.md` rows no longer match reality | `docs/project-context/00-index.md` | fix the index |
