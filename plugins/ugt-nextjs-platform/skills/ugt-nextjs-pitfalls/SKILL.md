@@ -1,22 +1,13 @@
 ---
 name: ugt-nextjs-pitfalls
 description: >
-  Use when writing or editing feature code (dates, queries, fetches, forms,
-  tables, UI) on the org's Next.js + Prisma/MSSQL + React Query stack. Read the
-  matching reference BEFORE writing the code — each rule is a shipped incident.
-  Documented symptoms: date off by one day ("วันที่เลื่อน −1"), year shown as
-  พ.ศ., stale UI after save ("บันทึกแล้วหน้าไม่อัปเดต"), no loading while the new data arrives
-  ("กดแล้วไม่มี loading"), fetch 404 only in
-  production, "Maximum update depth exceeded", "หน้า 1 จาก 0", Select crashing
-  on an empty value, wrong table row selected ("ติ๊กแถวนึงได้อีกแถว"), a filter that returns every row ("กรองแล้วได้ทุกแถว" — `?? undefined` in a Prisma `where`), form
-  passes validation but save rejects ("ฟอร์มผ่านแต่บันทึกไม่ได้"), code edits not
-  showing ("แก้โค้ดแล้วหน้าไม่เปลี่ยน"), a form open across a deploy that can't
-  save ("ส่งข้อมูลไม่ได้หลัง deploy", `Server Action … was not found`), React
-  #418 only on phones, Thai text garbled in font-mono, a replaced public/ image
-  still old, a control shorter than on other pages ("ช่องเตี้ยกว่าหน้าอื่น"),
-  `next build` failing "Can't resolve 'net'" from a client component.
-  Not for SonarQube violations (→ ugt-nextjs-clean-code) or installing infra
-  (→ ugt-nextjs-*-setup).
+  Use before writing feature code that touches dates, Prisma queries, fetch,
+  forms, tables or React Query on the org Next.js stack — every rule is a
+  shipped incident. Also when the symptom is a date off by one day
+  ("วันที่เลื่อน"), a filter returning every row, a save that doesn't refresh
+  the page ("บันทึกแล้วหน้าไม่อัปเดต"), or a build/runtime error in feature
+  code; the symptom table inside lists the rest. Not for SonarQube
+  violations (→ ugt-nextjs-clean-code).
 paths:
   - "app/**/*.{ts,tsx}"
   - "components/**/*.{ts,tsx}"

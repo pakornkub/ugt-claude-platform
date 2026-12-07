@@ -39,7 +39,7 @@ private key in a committed file — when it refuses, fix the edit, don't route a
 - Every privileged Server Action: **session → permission → action → audit log**, in that order
 - Never `$queryRawUnsafe` / `$executeRawUnsafe` with user input — use tagged templates
 - New TS/TSX code must pass the SonarQube Quality Gate on the first scan (`new_violations = 0`)
-  — `ugt-nextjs-clean-code` loads itself when you touch `.ts`/`.tsx` files; follow it
+  — invoke `ugt-nextjs-clean-code` before writing (its `paths` only lists it, it does not load it)
 
 ## Team state + project knowledge (committed to the repo)
 
@@ -104,9 +104,9 @@ private key in a committed file — when it refuses, fix the edit, don't route a
 | Build a feature / fix a bug | อ่าน `docs/project-context/` ที่เกี่ยวตาม `00-index.md` (architecture + โดเมนที่แตะ) **ก่อน** แล้วทำตรง ๆ — โปรเจคนี้ไม่มี pipeline bundle จึงไม่มีขั้น brainstorm/plan/review อัตโนมัติ; เขียน test คู่กับโค้ดเอง |
 <!-- [/PIPELINE:none] -->
 <!-- [PIPELINE:mattpocock] -->
-| Build a feature / fix a bug | Don't auto-invoke any mattpocock skill — they are user-invoked. Read the relevant `docs/project-context/` files, then do the work directly with tests alongside; when the requirement is ambiguous, suggest `/grill-with-docs`. Full sequence and detours (prototype/triage/wayfinder) are at `/ask-matt` |
+| Build a feature / fix a bug | `/grill-with-docs` → `/to-spec` → `/implement` are user-typed — never start them; suggest `/grill-with-docs` when the requirement is ambiguous. `tdd` and `diagnosing-bugs` ARE model-invoked: bug with unknown cause → invoke `diagnosing-bugs` before editing · new logic or a fix with a known cause → invoke `tdd` (failing test first). Read the relevant `docs/project-context/` files, then do the work. Full sequence and detours (prototype/triage/wayfinder) are at `/ask-matt` |
 <!-- [/PIPELINE:mattpocock] -->
-| Write/edit `.ts`/`.tsx` files | `ugt-nextjs-clean-code` + `ugt-nextjs-pitfalls` load themselves via `paths` — no need to invoke |
+| Write/edit `.ts`/`.tsx` files with any logic | **Invoke** `ugt-nextjs-clean-code` before writing · also `ugt-nextjs-pitfalls` when the code touches dates, queries, fetch, forms or tables. A skill's `paths` only lists it — it never loads the body (0 loads in 148 sessions of one project); the short list in `.claude/rules/ugt-nextjs-code.md` is what loads by itself |
 | Test the whole running system — after setup, or once the admin team is done | `/ugt-nextjs-system-test` — container mode (needs Docker) or live mode (dev only); it reports before fixing anything |
 | Changed CLAUDE.md, `.claude/rules/`, REVIEW.md or a hook · after `/plugin update` | `node evals/claude/run.mjs` — the project's real-task evals (`/ugt-eval` installs it and adds cases) |
 | Finish work / hand off the session | `/ugt-handoff` |

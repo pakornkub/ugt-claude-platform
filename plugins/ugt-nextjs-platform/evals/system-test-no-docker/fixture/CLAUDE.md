@@ -34,7 +34,7 @@ npm run test:coverage  # vitest + coverage (Quality Gate needs >= 60% on new cod
 - Every privileged Server Action: **session → permission → action → audit log**, in that order
 - Never `$queryRawUnsafe` / `$executeRawUnsafe` with user input — use tagged templates
 - New TS/TSX code must pass the SonarQube Quality Gate on the first scan (`new_violations = 0`)
-  — `ugt-nextjs-clean-code` loads itself when you touch `.ts`/`.tsx` files; follow it
+  — invoke `ugt-nextjs-clean-code` before writing (its `paths` only lists it, it does not load it)
 
 ## Team state + project knowledge (committed to the repo)
 
@@ -79,7 +79,7 @@ npm run test:coverage  # vitest + coverage (Quality Gate needs >= 60% on new cod
 | No logic change at all: typo, doc/README edit, config value, one-line fix at a known spot | Do it **directly** — skip the pipeline (auto-loading rules still apply) |
 | Install/change infrastructure (DB, auth, test/lint, CI, deploy) | Invoke the matching `ugt-*` skill **directly** — it has its own interview; the setup path never auto-invokes skills from the pipeline/helper plugins (superpowers / mattpocock-skills / frontend-design), however well their triggers match: the skill's SKILL.md is the plan, its verify script is the review |
 | Build a feature / fix a bug | อ่าน `docs/project-context/` ที่เกี่ยวตาม `00-index.md` (architecture + โดเมนที่แตะ) **ก่อน** แล้ว **size it** (below) — small → light version by default, otherwise full pipeline |
-| Write/edit `.ts`/`.tsx` files | `ugt-nextjs-clean-code` + `ugt-nextjs-pitfalls` load themselves via `paths` — no need to invoke |
+| Write/edit `.ts`/`.tsx` files with any logic | **Invoke** `ugt-nextjs-clean-code` before writing · also `ugt-nextjs-pitfalls` when the code touches dates, queries, fetch, forms or tables. A skill's `paths` only lists it — it never loads the body (0 loads in 148 sessions of one project); the short list in `.claude/rules/ugt-nextjs-code.md` is what loads by itself |
 | Finish work / hand off the session | `/ugt-handoff` |
 
 ### Sizing a feature/bug before the pipeline
