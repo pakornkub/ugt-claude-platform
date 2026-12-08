@@ -1,6 +1,6 @@
 # Changelog — ugt-nextjs-platform
 
-## Unreleased
+## 4.106.0 (2026-12-08)
 
 - **design rule: mock ก่อนทุกงาน UI รวมงานเล็ก** (N3 · มติข้อ 6 ของ spec ส่งต่อวิธีทำงาน) — ก่อนแก้ `.tsx` ที่ผู้ใช้เห็น ต้องโชว์ mock (ตำแหน่งจริง · ทุกสถานะ · มือถือ · ลำดับการกด) แล้วรอผู้ใช้เลือก · หลังทำเทียบจอจริงกับ mock เอง · มติที่เคาะแต่ DESIGN.md ไม่ครอบ → §10 ในงานเดียวกัน · ไม่มี eval: probe 2026-12-08 พบว่า sandbox ของ `claude plugin eval` ไม่แนบ `.claude/rules` ของโปรเจคเลย (โมเดลอ่าน `app/page.tsx` แล้วตอบ NONE) → กติกาใน rule วัดใน sandbox ไม่ได้ · asset: `skills/ugt-nextjs-design-setup/assets/rules/ugt-nextjs-design.md`
 - **database-setup: สคริปต์แก้ข้อมูล prod ที่คนรัน** (N2) — reference ใหม่ `data-fix-scripts.md`: dry run → apply ใน transaction (COMMIT ให้คนรันกดเอง) → query ตรวจ · บอกตัวเลขที่ควรได้ทุกขั้น · รันซ้ำได้ · `UPDATE` เช็คสถานะที่พังซ้ำ ไม่ทับแถวที่คนแก้มือ · agent ไม่รันเอง · description เพิ่มคำ "แก้ข้อมูลใน prod" · eval `prod-data-fix-script` (sonnet 3 run): ใหม่ 14/15 vs main 9/15 — ต่างที่ query ตรวจหลังแก้ 3/3 vs 0/3 และ UPDATE ไม่ทับแถวที่คนแก้ 2/3 vs 0/3
