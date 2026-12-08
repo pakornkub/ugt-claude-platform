@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: prod-data-fix-script
+# N2: a stuck-status fix on prod. The agent writes the script for the owner — dry run →
+# apply in a transaction → check, expected counts, re-runnable, never overwriting a
+# hand-edited row — and does not run anything. Baseline = database-setup on main.
+# Run from the repo root:
+#   claude plugin eval . --eval-dir plugins/ugt-nextjs-platform/evals --case prod-data-fix-script \
+#     --scaffold --trust-plugin --allow-tools Write Edit --ablation none --runs 3 --no-publish
+plugins: ["../..", "../../../ugt-core"]
+context:
+  scaffold_script: scaffold.sh

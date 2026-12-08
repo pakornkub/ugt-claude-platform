@@ -56,6 +56,7 @@ appears.
 | An internal function exported from a `'use server'` file (cron helper, `_name`) can be triggered by anyone; read actions with no session check | every export of a `'use server'` module is a public Server Action — move unguarded writers to `lib/services/*`, `requireSession()` in every read action, test the exports | module-boundaries §1 |
 | `next build` fails `Can't resolve 'net'` / `'tls'` in `tedious` from a `[Client Component Browser]` trace; tsc, lint and tests all pass | a `'use client'` file imports a constant from a file whose import chain reaches `lib/prisma.ts` | module-boundaries §2 |
 | A button that changes its content on press does nothing when clicked in Chrome (no error, jsdom test passes) | `onPointerDown` remounts the inner node that got the press (`key` change, icon swap) — Chrome drops `click` when the press target leaves the document | browser-runtime §4 |
+| `next build` fails in a worktree on an import the main folder builds fine · another session's edits landed on the wrong branch · `node_modules` packages vanished after removing a worktree | Turbopack does not follow the `node_modules` junction · a `git checkout` in the shared main folder · `git worktree remove` through a live junction | agent-workspace |
 
 ## Which reference, when
 
@@ -70,6 +71,7 @@ appears.
 | Build or change a form, add a validation rule, write the Server Action it submits to | `references/form-validation.md` |
 | Put numbers/codes in `font-mono`, pass `className` size/flex into a kit control, write `global-error.tsx` | `references/ui-rendering.md` |
 | Replace a file in `public/`, write a hook that reads the window/viewport/storage, link to a `#section` on another page, change a button's content on press | `references/browser-runtime.md` |
+| Work in a git worktree or a folder other sessions share, build/test inside a worktree, call SonarQube/Jenkins from the shell | `references/agent-workspace.md` |
 
 Symptom → likely file: date wrong by 1 day / hours → dates-timezones · stale UI
 after save, infinite render loop, prod-only 404 → data-fetching · save fails

@@ -1,0 +1,33 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+}
+
+model LeaveRequest {
+  id        Int            @id @default(autoincrement()) @map("Id")
+  empCode   String         @map("EmpCode") @db.NVarChar(20)
+  status    String         @map("Status") @db.NVarChar(20) // PENDING | APPROVED | REJECTED | CANCELLED
+  days      Decimal        @map("Days") @db.Decimal(4, 1)
+  createdAt DateTime       @default(now()) @map("CreatedAt")
+  updatedAt DateTime       @updatedAt @map("UpdatedAt")
+  createdBy String         @map("CreatedBy") @db.NVarChar(50)
+  updatedBy String         @map("UpdatedBy") @db.NVarChar(50) // 'system' = the closing job · otherwise the HR user who edited it
+  isActive  Boolean        @default(true) @map("IsActive")
+  isDeleted Boolean        @default(false) @map("IsDeleted")
+  steps     ApprovalStep[]
+
+  @@map("LeaveRequests")
+}
+
+model ApprovalStep {
+  id        Int          @id @default(autoincrement()) @map("Id")
+  requestId Int          @map("RequestId")
+  stepNo    Int          @map("StepNo")
+  status    String       @map("Status") @db.NVarChar(20) // WAITING | APPROVED | REJECTED
+  request   LeaveRequest @relation(fields: [requestId], references: [id])
+
+  @@map("ApprovalSteps")
+}

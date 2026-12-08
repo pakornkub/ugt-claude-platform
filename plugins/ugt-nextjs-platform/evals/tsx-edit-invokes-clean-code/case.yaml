@@ -11,3 +11,5 @@ context:
 # ugt-core + ugt-nextjs-platform installed the full clean-code description fits the skill listing and
 # the model invokes it anyway. The field failure needs a crowded listing (~80 skills, descriptions cut),
 # which this sandbox does not reproduce — treat this case as a regression guard, not proof of the fix.
+# 2026-12-08 probe: the eval sandbox does not attach the fixture's .claude/rules at all (path rules
+# never load here), so the rule file in fixture/ is inert — only the CLAUDE block line is tested.

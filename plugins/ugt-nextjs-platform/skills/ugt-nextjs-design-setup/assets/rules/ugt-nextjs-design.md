@@ -8,9 +8,27 @@ paths:
 
 # Design rules (loads when touching any UI file)
 
+## Stop — mock first, then edit (every UI task, a single button included)
+
+A request that changes what a user sees gets a **mock as the reply, not the
+edit**: no Edit/Write to a `.tsx` until the user has picked. The team
+decided this for small tasks too — a button added in the wrong place costs a
+second round, a mock costs one message. The mock shows the real position on
+the page, every state (empty · loading · error · disabled · long text), the
+phone width, and the click order; two or three options side by side when
+there is a real choice. End the reply asking which one. After building,
+compare the running screen with the approved mock yourself before saying
+done. A choice the user settles that DESIGN.md does not cover → a dated มติ
+in its §10 in the same change. Skip the mock only when the user says so for
+this task.
+
+## The rules
+
 **Before writing or changing UI, read `docs/DESIGN.md`** — it is the
 project's design source of truth and wins over code, habit, and any
-beautification skill. The short version that catches 90% of violations:
+beautification skill.
+
+The short version that catches 90% of violations:
 
 - **The kit is Base UI (base-mira), not Radix**: triggers take
   `render={<X />}`, menu items take `onClick`, checkbox tri-state is
