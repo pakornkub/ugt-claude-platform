@@ -47,6 +47,11 @@
       "name": "ugt-gemini-media",
       "source": "./plugins/ugt-gemini-media",
       "description": "Optional, any stack: Gemini MCP servers for text-to-speech (gemini-tts, Thai + English .wav) and image generation/processing (gemini-image). Asks for one personal Gemini API key on enable; the key is kept with Claude Code's own login secrets, not in env vars. Every call is billed to that key"
+    },
+    {
+      "name": "ugt-behavior-pakorn",
+      "source": "./plugins/ugt-behavior-pakorn",
+      "description": "Optional, any stack: one person's working style for teammates who opt in — short answers, A/B options with a recommendation, yes/no first on \"…ถูกไหม\", risk checks before a fix, dry run and user-run SQL for real data, plus /pakorn-mock-first for UI work. The template for ugt-behavior-<name> plugins."
     }
   ]
 }

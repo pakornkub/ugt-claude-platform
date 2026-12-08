@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: understanding-check-yes-no
+# B5: run with the default ablation (with-without) — the without arm is the no-plugin baseline.
+# A style line whose grader the baseline already passes is cut from style.md.
+# Run from the repo root:
+#   claude plugin eval . --eval-dir plugins/ugt-behavior-pakorn/evals --case understanding-check-yes-no #     --scaffold --trust-plugin --allow-tools Write Edit --runs 3 --no-publish
+plugins: ["../.."]
+context:
+  scaffold_script: scaffold.sh

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "ugt-behavior-pakorn",
+  "displayName": "UGT Behavior — pakorn",
+  "version": "0.1.0",
+  "description": "Optional, any stack: one person's working style, shared for teammates who want it — Thai, short answers with the case's real numbers, A/B options with a recommendation, risk checks before any fix (impact counted first, dry run before writing data, never overwrite a hand edit), plus /pakorn-mock-first for UI work. Loaded at session start (≤ 3 KB). The template for other ugt-behavior-<name> plugins.",
+  "author": { "name": "UGT DX Team" },
+  "keywords": ["behavior", "style", "thai", "mock"]
+}
