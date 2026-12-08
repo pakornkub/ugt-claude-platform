@@ -28,6 +28,7 @@ Keycloak (SSO) · Jenkins + SonarQube + Docker — Python / PHP รองรั�
 | `ugt-php-platform` | 0.8.9 — pilot ที่สอง (ugt-bd-forecast) deploy ผ่านแล้ว 2026-09-03 **แต่ยังไม่ tag** | Deploy PHP (Laravel/CodeIgniter/legacy/WordPress) ขึ้น Jenkins+SonarQube+Docker ตามมาตรฐานองค์กร — เฉพาะ delivery pipeline เท่านั้น ยังไม่มี database/auth |
 | `ugt-devops-mcp` | 0.1.6 — ยังไม่ผ่าน pilot (ยังไม่ tag) | **ไม่บังคับ ใช้ได้ทุก stack** — ให้ Claude อ่าน Jenkins (สถานะ build, stage ที่พัง, console log) และ SonarQube (issue, Quality Gate) ได้เอง · อ่านอย่างเดียว · ถาม URL + token ตอนเปิดใช้ (วิธีติดตั้งด้านล่าง) |
 | `ugt-gemini-media` | 0.1.0 — ยังไม่ผ่าน pilot (ยังไม่ tag) | **ไม่บังคับ ใช้ได้ทุก stack** — ให้ Claude สร้างเสียงพูด (`.wav` ไทย/อังกฤษ) และสร้าง/แต่งรูปด้วย Gemini · ถาม Gemini API key ส่วนตัวตอนเปิดใช้ (วิธีติดตั้งด้านล่าง) |
+| `ugt-behavior-pakorn` | 0.1.0 — ยังไม่ tag | **ไม่บังคับ ใช้ได้ทุก stack** — สไตล์การทำงานของ pakorn (ตอบสั้น · ทางเลือก ก/ข · dry run ก่อนแก้ข้อมูลจริง · `/pakorn-mock-first`) · แม่แบบของ `ugt-behavior-<ชื่อ>` → [README](plugins/ugt-behavior-pakorn/README.md) |
 | `ugt-core` | 2.27.0 | มาตรฐานกลางขององค์กร (ฐานข้อมูล, ระบบส่งงาน, ตัวตน, **ดีไซน์**) + ระบบความจำของทีม — มาเองไม่ต้องติดตั้ง |
 
 **เลือก bundle ไหน?** ไม่แน่ใจ → ใช้ `-superpowers` (ระบบทำงานเองอัตโนมัติ
