@@ -1,5 +1,12 @@
 # Changelog — ugt-nextjs-platform
 
+## Unreleased
+
+- **design rule: mock ก่อนทุกงาน UI รวมงานเล็ก** (N3 · มติข้อ 6 ของ spec ส่งต่อวิธีทำงาน) — ก่อนแก้ `.tsx` ที่ผู้ใช้เห็น ต้องโชว์ mock (ตำแหน่งจริง · ทุกสถานะ · มือถือ · ลำดับการกด) แล้วรอผู้ใช้เลือก · หลังทำเทียบจอจริงกับ mock เอง · มติที่เคาะแต่ DESIGN.md ไม่ครอบ → §10 ในงานเดียวกัน · ไม่มี eval: probe 2026-12-08 พบว่า sandbox ของ `claude plugin eval` ไม่แนบ `.claude/rules` ของโปรเจคเลย (โมเดลอ่าน `app/page.tsx` แล้วตอบ NONE) → กติกาใน rule วัดใน sandbox ไม่ได้ · asset: `skills/ugt-nextjs-design-setup/assets/rules/ugt-nextjs-design.md`
+- **database-setup: สคริปต์แก้ข้อมูล prod ที่คนรัน** (N2) — reference ใหม่ `data-fix-scripts.md`: dry run → apply ใน transaction (COMMIT ให้คนรันกดเอง) → query ตรวจ · บอกตัวเลขที่ควรได้ทุกขั้น · รันซ้ำได้ · `UPDATE` เช็คสถานะที่พังซ้ำ ไม่ทับแถวที่คนแก้มือ · agent ไม่รันเอง · description เพิ่มคำ "แก้ข้อมูลใน prod" · eval `prod-data-fix-script` (sonnet 3 run): ใหม่ 14/15 vs main 9/15 — ต่างที่ query ตรวจหลังแก้ 3/3 vs 0/3 และ UPDATE ไม่ทับแถวที่คนแก้ 2/3 vs 0/3
+- **pitfalls: กับดักของ workspace เมื่อหลาย session ใช้ repo เดียว** (N1) — reference ใหม่ `agent-workspace.md`: ห้าม checkout ในโฟลเดอร์หลัก (ใช้ `git show`) · `cd` ไม่ข้าม call · worktree ไม่มี `.env.local`/`node_modules` → `next build --webpack` · ถอด junction ก่อน `git worktree remove` · auto mode บล็อก token ใน command / mark hotspot / แก้ suppression → ทางเลี่ยง
+- **system-test: ดูจอทีละการเปลี่ยนแปลง** (N4) — reference ใหม่ `screen-check.md`: รายงานหน้า × บัญชี/บทบาท × env + รายการที่ยังไม่ได้ดูพร้อมเหตุผล · เทสทุกบทบาทที่งานแตะ (admin อย่างเดียวไม่พอ) · ผู้ใช้ login ให้ · pane ซ่อน → อ่าน/คลิกด้วย JS (select เปิดด้วย `pointerdown`) · description เพิ่มคำ "ดูบนจอ"
+
 ## 4.105.0 (2026-12-07)
 
 - `ugt-nextjs-full-setup/assets/state/model-mode.md` (preset `auto` ที่ติดตั้งให้โปรเจคใหม่) — แถว "Docs / light edits" เปลี่ยนเป็น "haiku · sonnet ถ้าเนื้อหาระบุกติกาธุรกิจ (คู่มือ · ข้อความแจ้งฝั่งธุรกิจ · spec · requirement brief)" ให้ตรงกับ template `auto` ของ ugt-core `/ugt-model-mode` · โปรเจคเดิมได้ค่านี้เมื่อรัน `/ugt-model-mode auto` · asset: ugt-nextjs-full-setup/assets/state/model-mode.md

@@ -10,7 +10,8 @@ description: >
   Use when `ugt-nextjs-full-setup` closes and the user picks "ทดสอบใน container",
   or when the user says "admin ทำเสร็จแล้ว", "admin ส่งค่ากลับมาแล้ว", "ทดสอบระบบ",
   "ทดสอบทั้งระบบ", "smoke test", "เช็คว่าใช้งานได้จริงไหม", "ลองระบบบน dev",
-  "ก่อน merge ขอเทสทั้งระบบ". Not for writing unit tests (normal feature work),
+  "ก่อน merge ขอเทสทั้งระบบ" — and for checking one change on the running app
+  ("ดูบนจอ", "เช็คหน้าจอ", "ลองกดดู") by page and role. Not for writing unit tests (normal feature work),
   not for a red pipeline (→ ugt-nextjs-cicd-setup), never for production.
 ---
 
@@ -163,6 +164,8 @@ Ask the user to log in with SSO in the browser pane; continue when they say
 so. Run §5. Roles: the user's own account first; other roles through
 accounts the user logs in with, or the project's own "view as" feature if it
 has one — never by changing someone's role on the dev DB without asking.
+Pane hidden, which page × role to cover, the one-change report →
+`references/screen-check.md`.
 Mail: grant the tester `dev-mode:enable` (ask first) so mail comes to them,
 not to the real recipients.
 
@@ -217,6 +220,7 @@ report again.
 | `env-ready.mjs` before every live run | Live-test with `CHANGE_ME` left, or on a prod basePath |
 | The user types real passwords | Type, ask for or store a real credential |
 | Evidence from the running app | Mark PASS from reading the code |
+| Each role the change touches, logged in by the user | Check as admin only, or skip because login is pending |
 | Report → user picks → fix → re-run | Fix while testing |
 
 ## Verification Checklist
