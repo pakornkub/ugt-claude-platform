@@ -1,6 +1,7 @@
-// kit: ugt-nextjs-platform 4.14.0 · ugt-nextjs-auth-setup/lib/permissions-sync.ts
-// kit-hash: 1cecfa4e299b
+// kit: ugt-nextjs-platform unreleased · ugt-nextjs-auth-setup/lib/permissions-sync.ts
+// kit-hash: d82ba4ad374b
 import { generateId } from 'better-auth';
+import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { ALL_PERMISSIONS } from '@/lib/permissions';
 
@@ -11,6 +12,10 @@ import { ALL_PERMISSIONS } from '@/lib/permissions';
  * ones. Never deletes a permission that was removed from the constant; that
  * needs a manual decision (see rbac.md pitfalls — renaming a key is not the
  * same as removing one).
+ *
+ * Then grants every permission to every system role (`isSystem = true`) — per
+ * rbac.md the Administrator always holds every key, so a key added after
+ * bootstrap must reach it without a manual role edit.
  *
  * Call from the (admin) layout so new permissions apply the moment anyone
  * navigates to an admin page — no manual migration step.
@@ -25,4 +30,61 @@ export async function syncPermissionsIfNeeded(): Promise<void> {
       })
     )
   );
+  await grantAllToSystemRoles();
+}
+
+/**
+ * Insert only the missing rolePermission rows — `createMany({ skipDuplicates })`
+ * is not supported on SQL Server. Two first requests racing can both try the
+ * same row; the loser's unique violation (P2002) is harmless and swallowed.
+ */
+async function grantAllToSystemRoles(): Promise<void> {
+  const [roles, permissions] = await Promise.all([
+    prisma.role.findMany({ where: { isSystem: true }, select: { id: true } }),
+    prisma.permission.findMany({ select: { id: true } }),
+  ]);
+  if (roles.length === 0) return;
+
+  const existing = await prisma.rolePermission.findMany({
+    where: { roleId: { in: roles.map((r) => r.id) } },
+    select: { roleId: true, permissionId: true },
+  });
+  const have = new Set(existing.map((rp) => `${rp.roleId}|${rp.permissionId}`));
+  const missing = roles.flatMap((r) =>
+    permissions
+      .filter((p) => !have.has(`${r.id}|${p.id}`))
+      .map((p) => ({ roleId: r.id, permissionId: p.id }))
+  );
+  if (missing.length === 0) return;
+
+  try {
+    await prisma.rolePermission.createMany({ data: missing });
+  } catch (error) {
+    if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')) {
+      throw error;
+    }
+  }
+}
+
+let syncOnce: Promise<void> | null = null;
+
+/**
+ * Run `syncPermissionsIfNeeded()` once per process. Awaited by
+ * `getUserPermissions`, so every permission read — page guards, Server Actions,
+ * Route Handlers — sees new keys already granted to system roles. The layout's
+ * own sync call cannot guarantee that: Next renders layout and page
+ * concurrently, client navigation skips the layout, and actions/routes never
+ * render it. A failed sync clears the memo so the next call retries.
+ */
+export function ensurePermissionsSynced(): Promise<void> {
+  syncOnce ??= syncPermissionsIfNeeded().catch((error: unknown) => {
+    syncOnce = null;
+    throw error;
+  });
+  return syncOnce;
+}
+
+/** Test hook — forget that the sync ran. */
+export function resetPermissionsSyncForTests(): void {
+  syncOnce = null;
 }

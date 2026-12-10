@@ -1,12 +1,16 @@
-// kit: ugt-nextjs-platform 4.25.0 · ugt-nextjs-auth-setup/lib/get-user-permissions.ts
-// kit-hash: d13b315cc7aa
+// kit: ugt-nextjs-platform unreleased · ugt-nextjs-auth-setup/lib/get-user-permissions.ts
+// kit-hash: de597d4aacf2
 import { prisma } from '@/lib/prisma';
+import { ensurePermissionsSynced } from '@/lib/permissions-sync';
 
 /**
  * Load all permission keys for a user from their assigned role.
  * Returns an empty array if the user has no role.
  */
 export async function getUserPermissions(userId: string): Promise<string[]> {
+  // New permission keys must reach system roles before any guard reads them
+  // (once per process — see ensurePermissionsSynced).
+  await ensurePermissionsSynced();
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: {

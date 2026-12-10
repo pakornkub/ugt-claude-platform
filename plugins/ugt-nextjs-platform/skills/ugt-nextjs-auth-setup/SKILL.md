@@ -40,6 +40,7 @@ symptom appears, and `auth-flows.md` / `login-flows.md` before changing a flow.
 | Mailed reset link 404s | `troubleshooting-session.md` §basePath and proxy.ts |
 | Console CSP error "Executing inline script violates…" on every page, theme flashes on load | `troubleshooting-session.md` §basePath and proxy.ts |
 | Email OTP always "expired" / 400 `TWO_FACTOR_NOT_ENABLED` after a `better-auth` bump | `troubleshooting-upgrades.md` §twoFactor lockout columns |
+| New permission key added after bootstrap: menu/page hidden even for the Administrator | `troubleshooting-upgrades.md` §Kit re-syncs · `rbac.md` §Adding permissions after bootstrap |
 | SSO `unable_to_create_user` / `account_not_linked`, TLS errors, LDAP "Invalid username" on prod only | `troubleshooting-sso.md` |
 
 ## 1. Overview

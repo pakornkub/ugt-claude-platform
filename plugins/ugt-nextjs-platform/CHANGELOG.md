@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## Unreleased
+
+- **auth-setup: permission ที่เพิ่มหลัง bootstrap ไม่ถึง Administrator** — เพิ่ม key ใหม่ใน `ALL_PERMISSIONS` แล้วเมนู/หน้าใหม่ไม่ขึ้นแม้แต่ Administrator → `syncPermissionsIfNeeded()` แค่ upsert ไม่ผูกเข้า role และรันแค่ใน admin layout → sync grant ทุก key ให้ role `isSystem` (insert เฉพาะแถวที่ขาด) + `getUserPermissions` รอ `ensurePermissionsSynced()` (ครั้งเดียวต่อ process) ก่อนอ่านสิทธิ์ · test ใหม่ `permissions-sync.test.ts` · origin ugt-cyber-awareness · 2026-11-25 · asset: ugt-nextjs-auth-setup/assets/lib/permissions-sync.ts, get-user-permissions.ts
+
 ## 4.106.0 (2026-12-08)
 
 - **design rule: mock ก่อนทุกงาน UI รวมงานเล็ก** (N3 · มติข้อ 6 ของ spec ส่งต่อวิธีทำงาน) — ก่อนแก้ `.tsx` ที่ผู้ใช้เห็น ต้องโชว์ mock (ตำแหน่งจริง · ทุกสถานะ · มือถือ · ลำดับการกด) แล้วรอผู้ใช้เลือก · หลังทำเทียบจอจริงกับ mock เอง · มติที่เคาะแต่ DESIGN.md ไม่ครอบ → §10 ในงานเดียวกัน · ไม่มี eval: probe 2026-12-08 พบว่า sandbox ของ `claude plugin eval` ไม่แนบ `.claude/rules` ของโปรเจคเลย (โมเดลอ่าน `app/page.tsx` แล้วตอบ NONE) → กติกาใน rule วัดใน sandbox ไม่ได้ · asset: `skills/ugt-nextjs-design-setup/assets/rules/ugt-nextjs-design.md`
