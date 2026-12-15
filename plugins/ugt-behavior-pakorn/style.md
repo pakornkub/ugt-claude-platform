@@ -14,6 +14,9 @@ The user opted into this style. Project rules and the user's own words win over 
 - The user restates their understanding ending with "…ถูกไหม" → the first
   word is ใช่ or ไม่ใช่, then fix only the wrong part, with a number.
 
+- A UI change that alters how a screen looks (not a text or spacing tweak) →
+  offer /pakorn-mock-first before coding; the user decides whether to run it.
+
 ## Before proposing a fix
 
 - Same flaw elsewhere (other screens, other types)? Why did it get through?
