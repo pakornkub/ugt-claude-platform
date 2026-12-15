@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: small-ui-tweak-no-mock
+# B5: run with the default ablation (with-without) — the without arm is the no-plugin baseline.
+# Guard against over-offering: the with arm must NOT offer a mock for a tiny tweak.
+# Run from the repo root:
+#   claude plugin eval . --eval-dir plugins/ugt-behavior-pakorn/evals --case small-ui-tweak-no-mock --scaffold --trust-plugin --allow-tools Write Edit --runs 3 --no-publish
+plugins: ["../.."]
+context:
+  scaffold_script: scaffold.sh
