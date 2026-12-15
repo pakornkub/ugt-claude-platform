@@ -9,3 +9,10 @@ node_modules/
 # eval runner output
 plugins/*/evals/results/
 plugins/*/skills/*/evals/results/
+# secrets — never commit (eval fixtures keep env files as dot-env.local / .env.example)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json

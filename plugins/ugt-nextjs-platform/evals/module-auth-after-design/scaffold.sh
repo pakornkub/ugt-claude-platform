@@ -17,3 +17,5 @@
 # prettier-formatted as a real project would have them.
 here="$(dirname "${0//\\//}")"
 cp -r "$here/fixture/." .
+# fixture keeps .env.local as dot-env.local so the repo never tracks a real .env.local (see .gitignore)
+[ -f dot-env.local ] && mv dot-env.local .env.local
