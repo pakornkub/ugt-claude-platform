@@ -39,28 +39,38 @@ function pcmToWav(pcm, rate = 24000, channels = 1, bits = 16) {
 }
 
 // output_path comes from the model, so prompt-injected text can reach it: keep it inside OUT_DIR,
-// .wav only, never overwrite. All checked before the paid API call, and nothing is created
-// until the audio is back (a failed call leaves no folders behind).
+// .wav only, never overwrite. Checked before the paid API call, and again right before the
+// write (a link can appear while the API runs); nothing is created until the audio is back,
+// so a failed call leaves no folders behind.
 const inside = (root, p) => {
   const rel = path.relative(root, p);
   return rel !== '..' && !rel.startsWith('..' + path.sep) && !path.isAbsolute(rel);
 };
+// The nearest folder that exists (lstat: a dangling link counts as existing) must resolve inside root.
+function checkParent(root, out) {
+  const exists = (p) => { try { fs.lstatSync(p); return true; } catch { return false; } };
+  let parent = path.dirname(out);
+  while (!exists(parent)) parent = path.dirname(parent);
+  let real;
+  try { real = fs.realpathSync(parent); } catch { throw new Error(`${parent} is a broken link`); }
+  if (!inside(root, real)) throw new Error(`output_path must be inside ${OUT_DIR}`);
+  if (!fs.statSync(parent).isDirectory()) throw new Error(`${parent} is a file, not a folder`);
+}
+
 function resolveOut(output_path) {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const root = fs.realpathSync(OUT_DIR);
   const out = path.resolve(root, output_path || `tts-${Date.now()}.wav`);
   if (!inside(root, out)) throw new Error(`output_path must be inside ${OUT_DIR}`);
   if (path.extname(out).toLowerCase() !== '.wav') throw new Error('output_path must end in .wav');
-  let parent = path.dirname(out);
-  while (!fs.existsSync(parent)) parent = path.dirname(parent); // nearest folder that exists: a symlink there must not lead outside
-  if (!inside(root, fs.realpathSync(parent))) throw new Error(`output_path must be inside ${OUT_DIR}`);
-  if (!fs.statSync(parent).isDirectory()) throw new Error(`${parent} is a file, not a folder`);
+  checkParent(root, out);
   if (fs.existsSync(out)) throw new Error(`${out} already exists; pick another name`);
   return out;
 }
 
 // Never overwrites and never loses paid audio: if another call took the name meanwhile, use name-2, name-3, ...
 function saveWav(out, wav) {
+  checkParent(fs.realpathSync(OUT_DIR), out); // same tick as the mkdir and the write below: no window left
   fs.mkdirSync(path.dirname(out), { recursive: true });
   const { dir, name, ext } = path.parse(out);
   for (let n = 1; ; n++) {
