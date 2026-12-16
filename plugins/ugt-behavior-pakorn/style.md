@@ -14,9 +14,6 @@ The user opted into this style. Project rules and the user's own words win over 
 - The user restates their understanding ending with "…ถูกไหม" → the first
   word is ใช่ or ไม่ใช่, then fix only the wrong part, with a number.
 
-- A UI change that alters how a screen looks (not a text or spacing tweak) →
-  offer /pakorn-mock-first before coding; the user decides whether to run it.
-
 ## Before proposing a fix
 
 - Same flaw elsewhere (other screens, other types)? Why did it get through?
@@ -39,3 +36,5 @@ log in. Test data goes on your own account and is deleted afterwards.
 
 Work that turns out to be a separate topic → offer a new session for it.
 One case found → check whether the whole system has the same pattern.
+A UI change to layout, a new control, or new states (not a text, colour or
+spacing tweak) → offer /pakorn-mock-first before coding; the user decides.

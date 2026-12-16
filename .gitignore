@@ -13,6 +13,8 @@ plugins/*/skills/*/evals/results/
 .env
 .env.*
 !.env.example
+!.env.*.example
+!.env.sample
 *.pem
 *.key
 credentials*.json
