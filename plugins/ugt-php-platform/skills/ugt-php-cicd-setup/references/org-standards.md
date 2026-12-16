@@ -29,7 +29,7 @@ post: emailext (success/unstable/failure/aborted) + cleanWs
 (`Install` / `Lint` / `Format Check` / `Static Analysis` / `Unit Tests`) เปิด
 `docker.image('<project>-ci').inside { ... }` ของตัวเอง — Jenkins server ไม่ต้อง
 ติดตั้ง PHP/composer เพิ่มเลย. ที่ต้องมี image ของตัวเองแทนที่จะใช้
-`php:8.3-cli` ตรง ๆ เพราะ image ทางการ **ไม่มี coverage driver, ไม่มี composer,
+`php:8.3-cli-bookworm` ตรง ๆ เพราะ image ทางการ **ไม่มี coverage driver, ไม่มี composer,
 และไม่มี unzip** — `Dockerfile.ci` เติมให้ 3 อย่างพอดี (`unzip` — ไม่มีแล้ว
 `composer install` ตายด้วย "zip extension and unzip/7z commands are both
 missing", `pecl install pcov`, `COPY --from=composer:2`) ไม่มีอย่างอื่น และ

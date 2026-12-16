@@ -46,7 +46,7 @@ Skill layout:
 | `assets/sonar-project.properties` | projectKey/Name + `sonar.php.*` + exclude `vendor`/`wp-admin`/`wp-includes` + import DC report |
 | `assets/owasp-suppressions.xml` | skeleton ว่าง + กติกาการเพิ่ม suppression |
 | `assets/docker/Dockerfile.web` · `Dockerfile.wordpress` | เลือกตัวเดียวตาม shape → copy เป็น `Dockerfile` ที่ root |
-| `assets/docker/Dockerfile.ci` | image สำหรับ CI เท่านั้น (`php:8.3-cli` + unzip + pcov + composer) → copy เป็น `Dockerfile.ci` ที่ root — สเตจ Install `docker build -f Dockerfile.ci` |
+| `assets/docker/Dockerfile.ci` | image สำหรับ CI เท่านั้น (`php:8.3-cli-bookworm` + unzip + pcov + composer) → copy เป็น `Dockerfile.ci` ที่ root — สเตจ Install `docker build -f Dockerfile.ci` |
 | `assets/docker-compose.yml` · `docker-compose.dev.yml` | prod/dev คนละไฟล์ · `pull_policy: never` · healthcheck 127.0.0.1:80 |
 | `assets/health/index.php` | `/api/health` ไฟล์เดียวใช้ได้ทุก shape **ยกเว้น Laravel** (Laravel ใช้ route แทน — โค้ดอยู่ในคอมเมนต์บรรทัดสุดท้ายของไฟล์นี้) |
 | `assets/tooling/phpstan.neon` · `.php-cs-fixer.php` · `phpunit.xml` · `SmokeTest.php` · `composer-require-dev.md` | tooling ขั้นต่ำ (php-cs-fixer/phpstan/PHPUnit + smoke test) ให้ stage 2–3 **มีคำสั่งให้รันได้จริง** โดยไม่ต้องเขียน test เดิมใหม่ (มติ M4) — แต่โค้ดเดิมต้องผ่าน `php-cs-fixer fix` ก่อน ซึ่งขั้น setup จัดการให้ใน §5.6 |
