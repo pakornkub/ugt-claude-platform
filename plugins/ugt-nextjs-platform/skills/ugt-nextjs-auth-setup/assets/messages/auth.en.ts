@@ -1,5 +1,5 @@
-// kit: ugt-nextjs-platform 4.99.0 · ugt-nextjs-auth-setup/messages/auth.en.ts
-// kit-hash: d21cb6cb5336
+// kit: ugt-nextjs-platform unreleased · ugt-nextjs-auth-setup/messages/auth.en.ts
+// kit-hash: e646ce9218c7
 import type { authTh } from './auth.th';
 
 // Named alias (rather than an inline mapped type on `authEn` itself) so
@@ -26,6 +26,8 @@ export const authEn: AuthCatalog = {
     ROLE_NOT_FOUND: 'Role not found.',
     SYSTEM_ROLE_EDIT_BLOCKED: 'System roles cannot be edited.',
     SYSTEM_ROLE_DELETE_BLOCKED: 'System roles cannot be deleted.',
+    SYSTEM_ROLE_ADMIN_ONLY: 'Only an administrator can manage system roles or administrator accounts.',
+    PERMISSION_NOT_GRANTABLE: 'You cannot grant a permission you do not have. Ask an administrator to set it.',
     RESET_LINK_RATE_LIMITED: 'Too many requests. Please wait a moment and try again.',
     RATE_LIMITED: 'Too many attempts. Please wait a moment and try again.',
     RESET_LINK_INVALID: 'This link has expired or was already used. Please request a new one.',

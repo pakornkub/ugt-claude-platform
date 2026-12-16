@@ -1,5 +1,5 @@
-// kit: ugt-nextjs-platform 4.51.0 · ugt-nextjs-auth-setup/lib/actions/admin-roles.ts
-// kit-hash: 9a9eb90e7a5c
+// kit: ugt-nextjs-platform unreleased · ugt-nextjs-auth-setup/lib/actions/admin-roles.ts
+// kit-hash: 525aadacd7f7
 'use server';
 
 // lib/actions/admin-roles.ts — role CRUD for the (admin)/admin/roles page.
@@ -11,6 +11,7 @@ import { prisma } from '@/lib/prisma';
 import { PERMISSIONS } from '@/lib/permissions';
 import { getUserPermissions } from '@/lib/get-user-permissions';
 import { AUDIT_ACTIONS, type AuditAction } from '@/lib/audit-actions';
+import { roleGrantError } from '@/lib/role-guard';
 
 type ActionResult = { success: true } | { success: false; code: string };
 
@@ -37,6 +38,8 @@ export async function createRoleAction(input: RoleInput): Promise<ActionResult> 
   if (!gate.ok) return { success: false, code: gate.code };
 
   if (!input.name.trim()) return { success: false, code: 'ROLE_NAME_REQUIRED' };
+  const denied = await roleGrantError(gate.session.user.id, null, input.permissionIds);
+  if (denied) return { success: false, code: denied };
 
   const role = await prisma.role.create({
     data: {
@@ -67,6 +70,8 @@ export async function updateRoleAction(roleId: string, input: RoleInput): Promis
   if (role.isSystem) return { success: false, code: 'SYSTEM_ROLE_EDIT_BLOCKED' };
 
   if (!input.name.trim()) return { success: false, code: 'ROLE_NAME_REQUIRED' };
+  const denied = await roleGrantError(gate.session.user.id, roleId, input.permissionIds);
+  if (denied) return { success: false, code: denied };
 
   await prisma.$transaction([
     prisma.role.update({
