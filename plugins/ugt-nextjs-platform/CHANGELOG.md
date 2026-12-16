@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## Unreleased
+
+- **pitfalls: `OR: []` ใน Prisma แปลว่า "ทุกแถว" เมื่ออยู่ใน `AND`** — ค้นคำที่ไม่ตรงอะไรเลยแล้วขึ้นทั้งตาราง ทั้งที่ลองเงื่อนไขเดี่ยว ๆ ได้ 0 แถว → `{ OR: [] }` ชั้นบนสุด = 0 แถว แต่ `{ AND: [{ OR: [] }] }` ถูกตัดทิ้ง = ทุกแถว (วัดจริง 0 เทียบ 518 · Prisma 7.10.0) → ใช้ `{ id: { in: [] } }` แทน "ไม่มีที่ตรง" · `prisma-queries.md` §5 · origin ugt-customer-portal · 2026-09-25
+
 ## 4.106.0 (2026-12-08)
 
 - **design rule: mock ก่อนทุกงาน UI รวมงานเล็ก** (N3 · มติข้อ 6 ของ spec ส่งต่อวิธีทำงาน) — ก่อนแก้ `.tsx` ที่ผู้ใช้เห็น ต้องโชว์ mock (ตำแหน่งจริง · ทุกสถานะ · มือถือ · ลำดับการกด) แล้วรอผู้ใช้เลือก · หลังทำเทียบจอจริงกับ mock เอง · มติที่เคาะแต่ DESIGN.md ไม่ครอบ → §10 ในงานเดียวกัน · ไม่มี eval: probe 2026-12-08 พบว่า sandbox ของ `claude plugin eval` ไม่แนบ `.claude/rules` ของโปรเจคเลย (โมเดลอ่าน `app/page.tsx` แล้วตอบ NONE) → กติกาใน rule วัดใน sandbox ไม่ได้ · asset: `skills/ugt-nextjs-design-setup/assets/rules/ugt-nextjs-design.md`
