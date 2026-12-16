@@ -1,5 +1,5 @@
-// kit: ugt-nextjs-platform 4.79.0 · ugt-nextjs-auth-setup/lib/actions/auth.ts
-// kit-hash: a31813d47215
+// kit: ugt-nextjs-platform unreleased · ugt-nextjs-auth-setup/lib/actions/auth.ts
+// kit-hash: d48231cee04e
 'use server';
 
 import { cookies, headers } from 'next/headers';
@@ -95,13 +95,26 @@ function checkRateLimit(key: string, max: number, windowMs: number): boolean {
   return true;
 }
 
+// Per IP AND per account: an IP can be rotated (or forged by whoever reaches the
+// app port without the proxy), the account under attack cannot.
+function loginAttemptAllowed(method: 'ldap' | 'local', ip: string, account: string): boolean {
+  const windowMs = 15 * 60 * 1000;
+  return (
+    checkRateLimit(`${method}:${ip}`, 10, windowMs) &&
+    checkRateLimit(`${method}-account:${account.trim().toLowerCase()}`, 10, windowMs)
+  );
+}
+
 // ─── Request metadata + audit logging ────────────────────────────────────────
 
 async function getRequestMeta(): Promise<{ ip: string; userAgent: string }> {
   const headersList = await headers();
+  // The proxy APPENDS the real address to X-Forwarded-For, so only the LAST hop is
+  // ours — the first is whatever the client sent (a new rate-limit bucket per request).
+  // shortcut: one proxy in front of the app; with two, take the hop before the last.
   const ip =
-    headersList.get('x-forwarded-for')?.split(',')[0].trim() ??
-    headersList.get('x-real-ip') ??
+    headersList.get('x-forwarded-for')?.split(',').at(-1)?.trim() ||
+    headersList.get('x-real-ip') ||
     'unknown';
   const userAgent = headersList.get('user-agent') ?? 'unknown';
   return { ip, userAgent };
@@ -134,9 +147,9 @@ export async function ldapLoginAction(values: {
 
   const { username, password } = parsed.data;
 
-  // Security: rate-limit by IP — max 10 attempts per 15 minutes (brute-force prevention)
+  // Security: max 10 attempts per 15 minutes, per IP and per account (brute-force prevention)
   const { ip, userAgent } = await getRequestMeta();
-  if (!checkRateLimit(`ldap:${ip}`, 10, 15 * 60 * 1000)) {
+  if (!loginAttemptAllowed('ldap', ip, username)) {
     return { code: 'TOO_MANY_ATTEMPTS' };
   }
 
@@ -252,9 +265,9 @@ export async function localLoginAction(values: {
     return { code: parsed.error.issues[0]?.message ?? 'INVALID_INPUT' };
   }
 
-  // Security: rate-limit by IP — max 10 attempts per 15 minutes (brute-force prevention)
+  // Security: max 10 attempts per 15 minutes, per IP and per account (brute-force prevention)
   const { ip, userAgent } = await getRequestMeta();
-  if (!checkRateLimit(`local:${ip}`, 10, 15 * 60 * 1000)) {
+  if (!loginAttemptAllowed('local', ip, parsed.data.email)) {
     return { code: 'TOO_MANY_ATTEMPTS' };
   }
 

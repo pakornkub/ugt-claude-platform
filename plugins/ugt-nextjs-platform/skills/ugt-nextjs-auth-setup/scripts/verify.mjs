@@ -798,6 +798,15 @@ check('rateLimit.customRules keys omit the /api/auth basePath', () => {
     : { ok: true };
 });
 
+check('Client IP comes from the last X-Forwarded-For hop', () => {
+  const bad = ['lib/actions/auth.ts', 'lib/actions/password.ts'].filter(
+    (f) => has(f) && /x-forwarded-for['"]\)\s*\??\.split\([^)]*\)\s*(\?\.)?\[0\]/.test(stripComments(read(f)))
+  );
+  return bad.length
+    ? { ok: false, msg: `${bad.join(', ')} — the first hop is client-supplied, so the login rate limit is bypassable; take the last (references/login-flows.md §Login rate limit)` }
+    : { ok: true };
+});
+
 check('ActivityLogs never UPDATEd/DELETEd from app code', () => {
   const bad = [];
   for (const file of sourceFiles()) {

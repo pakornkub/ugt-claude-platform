@@ -99,6 +99,8 @@ Rows tagged `[SSO]` / `[LDAP]` / `[Local]` / `[Directory]` / `[Scope]` /
 - [ ] [Local] The sign-in rate limit really fires: 6 wrong passwords in a minute
       → the 6th is refused by the limiter, not by the password check (a
       `customRules` key written with the `/api/auth` prefix silently never matches)
+- [ ] [LDAP/Local] The limit cannot be dodged: 11 wrong passwords from the login
+      form, each with a different `X-Forwarded-For` → the 11th says "ลองเข้าสู่ระบบบ่อยเกินไป"
 - [ ] `grep -rn "action: '" lib app` finds nothing — every `ActivityLogs.action`
       comes from `AUDIT_ACTIONS` in `lib/audit-actions.ts`
 - [ ] `docs/project-context/architecture.md` has the `⚠ deviation` line for the

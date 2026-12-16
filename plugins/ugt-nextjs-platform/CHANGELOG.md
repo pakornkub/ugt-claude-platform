@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## Unreleased
+
+- **auth-setup: rate limit หน้า login ข้ามได้ด้วย `X-Forwarded-For` ปลอม** — ส่ง header สุ่มทุกครั้งแล้วไม่โดนจำกัด 10 ครั้ง/15 นาที และ audit log เก็บ IP ปลอม → nginx ต่อ IP จริงไว้**ท้าย** header แต่ kit อ่านค่า**แรก**ซึ่งเป็นของ client → อ่าน hop สุดท้าย + นับต่อบัญชีควบคู่ต่อ IP ทั้ง LDAP และ Local · `verify.mjs` แดงถ้ายังอ่านค่าแรก · origin ugt-customer-portal, ugt-hrms · 2026-12-07 · asset: ugt-nextjs-auth-setup/assets/lib/actions/auth.ts, assets/lib/actions/password.ts
+
 ## 4.106.0 (2026-12-08)
 
 - **design rule: mock ก่อนทุกงาน UI รวมงานเล็ก** (N3 · มติข้อ 6 ของ spec ส่งต่อวิธีทำงาน) — ก่อนแก้ `.tsx` ที่ผู้ใช้เห็น ต้องโชว์ mock (ตำแหน่งจริง · ทุกสถานะ · มือถือ · ลำดับการกด) แล้วรอผู้ใช้เลือก · หลังทำเทียบจอจริงกับ mock เอง · มติที่เคาะแต่ DESIGN.md ไม่ครอบ → §10 ในงานเดียวกัน · ไม่มี eval: probe 2026-12-08 พบว่า sandbox ของ `claude plugin eval` ไม่แนบ `.claude/rules` ของโปรเจคเลย (โมเดลอ่าน `app/page.tsx` แล้วตอบ NONE) → กติกาใน rule วัดใน sandbox ไม่ได้ · asset: `skills/ugt-nextjs-design-setup/assets/rules/ugt-nextjs-design.md`
