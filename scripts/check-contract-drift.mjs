@@ -419,10 +419,10 @@ try {
 // `.env.*.example` templates, and `git add` skips an ignored file without a word.
 // Two ways to go wrong: a tracked file that is now ignored, or a new template-looking
 // file (.example / .sample / .template) that was ignored and so never got committed.
-// Folders that are ignored on purpose (installed packages, worktrees, scratch, logs,
-// eval output) are skipped: a package may ship `.env.example` and nobody can commit it.
-const IGNORED_ON_PURPOSE =
-  /(^|\/)(node_modules|\.scratch)\/|^\.claude\/(worktrees|logs)\/|^plugins\/[^/]+\/(skills\/[^/]+\/)?evals\/results\//;
+// A template only counts when a secret rule hid it (.env*, *.pem, *.key, credentials*):
+// a folder ignored on purpose (node_modules, .venv, vendor, ...) matches its own rule,
+// so there is no folder list to keep in step with .gitignore.
+const SECRET_RULE = /^!?(\.env|\*\.(pem|key)$|credentials)/;
 const ignoreCheck = { name: '.gitignore hides no tracked file and no template (.example / .sample / .template)' };
 try {
   const lines = (...args) =>
@@ -430,9 +430,22 @@ try {
       .split('\n')
       .filter(Boolean);
   const trackedIgnored = lines('ls-files', '-c', '-i', '--exclude-standard');
-  const templates = lines('ls-files', '-o', '-i', '--exclude-standard').filter(
-    (f) => !IGNORED_ON_PURPOSE.test(f) && /\.(example|sample|template)(\.|$)/i.test(f),
+  const candidates = lines('ls-files', '-o', '-i', '--exclude-standard').filter((f) =>
+    /\.(example|sample|template)(\.|$)/i.test(f),
   );
+  const templates = candidates.length
+    ? execFileSync('git', ['-c', 'core.quotepath=false', 'check-ignore', '-v', '--stdin'], {
+        cwd: ROOT,
+        encoding: 'utf8',
+        input: candidates.join('\n'),
+        maxBuffer: 64 * 1024 * 1024,
+      })
+        .split('\n')
+        .filter(Boolean)
+        .map((l) => l.split('\t'))
+        .filter(([rule]) => SECRET_RULE.test(rule.split(':').slice(2).join(':')))
+        .map(([, f]) => f)
+    : [];
   ignoreCheck.problems = [
     ...trackedIgnored.map((f) => `  ✘ ${f} — tracked but matched by .gitignore`),
     ...templates.map((f) => `  ✘ ${f} — template-looking file is ignored, so git add skips it`),
