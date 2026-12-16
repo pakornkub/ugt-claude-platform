@@ -11,6 +11,7 @@
 //
 // When a contract value changes: update the contract, update every copy listed
 // here, and update the check's regexes if the value itself changed.
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -414,6 +415,28 @@ try {
   bundleCheck.problems = [`  ✘ could not compare bundle manifests: ${e.message}`];
 }
 
+// .gitignore must not swallow shipped files — review 2026-12-16: `.env.*` once hid
+// `.env.*.example` templates, and `git add` skips an ignored file without a word.
+// Two ways to go wrong: a tracked file that is now ignored, or a new template-looking
+// file (.example / .sample / .template) that was ignored and so never got committed.
+const ignoreCheck = { name: '.gitignore hides no tracked file and no template (.example / .sample / .template)' };
+try {
+  const lines = (...args) =>
+    execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+      .split('\n')
+      .filter(Boolean);
+  const trackedIgnored = lines('ls-files', '-c', '-i', '--exclude-standard');
+  const templates = lines('ls-files', '-o', '-i', '--exclude-standard').filter((f) =>
+    /\.(example|sample|template)(\.|$)/i.test(f),
+  );
+  ignoreCheck.problems = [
+    ...trackedIgnored.map((f) => `  ✘ ${f} — tracked but matched by .gitignore`),
+    ...templates.map((f) => `  ✘ ${f} — template-looking file is ignored, so git add skips it`),
+  ];
+} catch (e) {
+  ignoreCheck.problems = [`  ✘ could not run git ls-files: ${e.message}`];
+}
+
 let failed = 0;
 for (const check of CHECKS) {
   const problems = [];
@@ -439,7 +462,7 @@ for (const check of CHECKS) {
   }
 }
 
-for (const special of [versionCheck, bundleCheck]) {
+for (const special of [versionCheck, bundleCheck, ignoreCheck]) {
   if (special.problems.length === 0) {
     console.log(`✔ ${special.name}`);
   } else {
@@ -453,4 +476,4 @@ if (failed > 0) {
   console.log(`\n${failed} check(s) failed — contract and copies disagree. Fix before release.`);
   process.exit(1);
 }
-console.log(`\nAll ${CHECKS.length + 2} checks passed — no contract drift.`);
+console.log(`\nAll ${CHECKS.length + 3} checks passed — no contract drift.`);
