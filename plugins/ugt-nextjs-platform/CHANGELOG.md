@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## Unreleased
+
+- **test-lint-setup: `npm run lint` ขึ้น error หลักพันเมื่อมี worktree** — `eslint` / `prettier --check .` ที่โฟลเดอร์หลักเดินเข้า `.claude/worktrees/` ซึ่งเป็น checkout เต็มของ branch อื่น ทั้งที่ plugin แนะนำให้สร้าง worktree ไว้ตรงนั้นเอง → ignore `.claude/worktrees/` ทั้งสองตัว (vitest มีอยู่แล้ว) · `verify.mjs` แดงถ้า eslint ยังไม่ ignore · origin ugt-hrms, ugt-customer-portal · 2026-08-24 · asset: ugt-nextjs-test-lint-setup/assets/eslint.config.mjs, assets/prettierignore
+
 ## 4.106.0 (2026-12-08)
 
 - **design rule: mock ก่อนทุกงาน UI รวมงานเล็ก** (N3 · มติข้อ 6 ของ spec ส่งต่อวิธีทำงาน) — ก่อนแก้ `.tsx` ที่ผู้ใช้เห็น ต้องโชว์ mock (ตำแหน่งจริง · ทุกสถานะ · มือถือ · ลำดับการกด) แล้วรอผู้ใช้เลือก · หลังทำเทียบจอจริงกับ mock เอง · มติที่เคาะแต่ DESIGN.md ไม่ครอบ → §10 ในงานเดียวกัน · ไม่มี eval: probe 2026-12-08 พบว่า sandbox ของ `claude plugin eval` ไม่แนบ `.claude/rules` ของโปรเจคเลย (โมเดลอ่าน `app/page.tsx` แล้วตอบ NONE) → กติกาใน rule วัดใน sandbox ไม่ได้ · asset: `skills/ugt-nextjs-design-setup/assets/rules/ugt-nextjs-design.md`

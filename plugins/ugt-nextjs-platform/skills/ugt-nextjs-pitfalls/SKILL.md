@@ -56,7 +56,7 @@ appears.
 | An internal function exported from a `'use server'` file (cron helper, `_name`) can be triggered by anyone; read actions with no session check | every export of a `'use server'` module is a public Server Action — move unguarded writers to `lib/services/*`, `requireSession()` in every read action, test the exports | module-boundaries §1 |
 | `next build` fails `Can't resolve 'net'` / `'tls'` in `tedious` from a `[Client Component Browser]` trace; tsc, lint and tests all pass | a `'use client'` file imports a constant from a file whose import chain reaches `lib/prisma.ts` | module-boundaries §2 |
 | A button that changes its content on press does nothing when clicked in Chrome (no error, jsdom test passes) | `onPointerDown` remounts the inner node that got the press (`key` change, icon swap) — Chrome drops `click` when the press target leaves the document | browser-runtime §4 |
-| `next build` fails in a worktree on an import the main folder builds fine · another session's edits landed on the wrong branch · `node_modules` packages vanished after removing a worktree | Turbopack does not follow the `node_modules` junction · a `git checkout` in the shared main folder · `git worktree remove` through a live junction | agent-workspace |
+| `next build` fails in a worktree on an import the main folder builds fine · another session's edits landed on the wrong branch · `node_modules` packages vanished after removing a worktree · `npm run lint` reports thousands of errors on clean code | Turbopack does not follow the `node_modules` junction · a `git checkout` in the shared main folder · `git worktree remove` through a live junction · eslint walks `.claude/worktrees/` | agent-workspace |
 
 ## Which reference, when
 

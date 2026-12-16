@@ -128,16 +128,16 @@ check('server-only alias points at the in-project stub', () => {
 });
 
 // ── 4. eslint / prettier / husky ───────────────────────────────────────────
-check('eslint ignores complete (next defaults + coverage)', () => {
+check('eslint ignores complete (next defaults + coverage + worktrees)', () => {
   if (!has('eslint.config.mjs')) return { ok: false, msg: 'No eslint.config.mjs' };
   const body = read('eslint.config.mjs');
   if (!/globalIgnores/.test(body)) {
     return { ok: 'warn', msg: 'No globalIgnores declared — using eslint-config-next defaults (coverage/ will be linted)' };
   }
-  const need = ['.next/**', 'out/**', 'build/**', 'next-env.d.ts', 'coverage/**'];
+  const need = ['.next/**', 'out/**', 'build/**', 'next-env.d.ts', 'coverage/**', '.claude/'];
   const missing = need.filter((n) => !body.includes(n));
   return missing.length
-    ? { ok: false, msg: `globalIgnores replaces next's defaults but is missing: ${missing.join(', ')}` }
+    ? { ok: false, msg: `globalIgnores is missing: ${missing.join(', ')} (.claude/ = add '.claude/worktrees/**', or lint walks every worktree)` }
     : { ok: true };
 });
 

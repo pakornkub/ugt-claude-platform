@@ -20,6 +20,8 @@ const eslintConfig = defineConfig([
     'next-env.d.ts',
     // ours: vitest coverage reports are not source
     'coverage/**',
+    // ours: git worktrees are full checkouts of other branches, not this one's source
+    '.claude/worktrees/**',
   ]),
 ]);
 
