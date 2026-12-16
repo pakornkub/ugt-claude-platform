@@ -155,7 +155,8 @@ key เก็บที่เดียวกับ `ugt-devops-mcp` (ไม่อ
 
 - `gemini-tts` → tool `speak` · สั่งน้ำเสียงในข้อความได้ เช่น "พูดด้วยน้ำเสียงนุ่มนวล: …" ·
   เสียงชาย เช่น `Charon`, `Algieba`, `Iapetus` · เสียงหญิง เช่น `Kore`, `Aoede`, `Leda` ·
-  ไฟล์บันทึกที่ `~/gemini-tts/` ถ้าไม่ระบุ `output_path`
+  ไฟล์บันทึกที่ `~/gemini-tts/` ถ้าไม่ระบุ `output_path` · `output_path` ต้องเป็น `.wav` ภายในโฟลเดอร์นี้และไม่ทับไฟล์เดิม
+  (เปลี่ยนโฟลเดอร์ด้วย env `GEMINI_TTS_OUT_DIR`)
 - `gemini-image` → `generate_image` (สร้างรูป · เสียเงิน) + `process_image` (ครอป/ย่อ/ลบพื้นหลังในเครื่อง · ฟรี) ·
   ครั้งแรกที่เปิด `npx` ต้องดาวน์โหลดแพ็กเกจ — ถ้า `/mcp` ขึ้น failed รอบแรก ให้ restart Claude Code อีกครั้ง ·
   ถ้ายังขึ้น `CONNECT_TIMEOUT` (รอเกิน 30 วินาที มักเกิดตอนเปิด session ที่ MCP หลายตัวเริ่มพร้อมกัน) ให้เพิ่ม
