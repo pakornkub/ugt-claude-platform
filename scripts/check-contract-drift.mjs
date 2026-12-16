@@ -419,11 +419,13 @@ try {
 // `.env.*.example` templates, and `git add` skips an ignored file without a word.
 // Two ways to go wrong: a tracked file that is now ignored, or a new template-looking
 // file (.example / .sample / .template) that was ignored and so never got committed.
-// A template only counts when a secret rule hid it (.env*, *.pem, *.key, credentials*):
-// a folder ignored on purpose (node_modules, .venv, vendor, ...) matches its own rule,
-// so there is no folder list to keep in step with .gitignore.
-const SECRET_RULE = /^!?(\.env|\*\.(pem|key)$|credentials)/;
-const ignoreCheck = { name: '.gitignore hides no tracked file and no template (.example / .sample / .template)' };
+// A template hidden by a file-name rule counts (.env.*, *.key, a new *.template, ...).
+// A template inside a folder ignored whole (a rule ending in "/": node_modules/, .venv/,
+// evals/results/, ...) is skipped: nobody can commit it and there is no folder list to
+// keep in step with .gitignore.
+const ignoreCheck = {
+  name: '.gitignore hides no tracked file and no template file (a folder ignored whole is skipped)',
+};
 try {
   const lines = (...args) =>
     execFileSync('git', ['-c', 'core.quotepath=false', ...args], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
@@ -433,19 +435,20 @@ try {
   const candidates = lines('ls-files', '-o', '-i', '--exclude-standard').filter((f) =>
     /\.(example|sample|template)(\.|$)/i.test(f),
   );
-  const templates = candidates.length
-    ? execFileSync('git', ['-c', 'core.quotepath=false', 'check-ignore', '-v', '--stdin'], {
+  // -z: fields are NUL-separated (source, line, pattern, path), so a drive letter in the
+  // source path of a global ignore file cannot shift the pattern.
+  const why = candidates.length
+    ? execFileSync('git', ['check-ignore', '-v', '-z', '--stdin'], {
         cwd: ROOT,
         encoding: 'utf8',
-        input: candidates.join('\n'),
+        input: candidates.join('\0') + '\0',
         maxBuffer: 64 * 1024 * 1024,
-      })
-        .split('\n')
-        .filter(Boolean)
-        .map((l) => l.split('\t'))
-        .filter(([rule]) => SECRET_RULE.test(rule.split(':').slice(2).join(':')))
-        .map(([, f]) => f)
+      }).split('\0')
     : [];
+  const templates = [];
+  for (let i = 0; i + 3 < why.length; i += 4) {
+    if (!why[i + 2].endsWith('/')) templates.push(why[i + 3]);
+  }
   ignoreCheck.problems = [
     ...trackedIgnored.map((f) => `  ✘ ${f} — tracked but matched by .gitignore`),
     ...templates.map((f) => `  ✘ ${f} — template-looking file is ignored, so git add skips it`),
