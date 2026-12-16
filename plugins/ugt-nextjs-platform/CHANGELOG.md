@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## Unreleased
+
+- **auth-setup: คนที่มีสิทธิ์จัดการผู้ใช้/บทบาท ยกตัวเองเป็น Administrator ได้** — สร้างบัญชี local ที่ role = Administrator · ตั้งรหัสให้บัญชี Administrator · ตั้งล่วงหน้าเป็น Administrator · ติ๊กทุกสิทธิ์ให้ role ที่ตัวเองถือ → action เช็คแค่ "แก้ได้ไหม" ไม่เช็ค "ให้ของชิ้นนี้ได้ไหม" → `lib/role-guard.ts` ใหม่ (+ test): เฉพาะคนที่ถือ role ระบบเท่านั้นที่ให้/ถอน role ระบบหรือแตะบัญชีของ Administrator ได้ · คนอื่นให้ได้เฉพาะสิทธิ์ที่ตัวเองมี และแก้ role ที่ตัวเองถือไม่ได้ · **โปรเจคเดิม**: role ที่ไม่ใช่ Administrator แต่เคยตั้ง Administrator ให้คนอื่นได้ จะทำไม่ได้แล้ว · origin ugt-customer-portal · 2026-11-08 · asset: ugt-nextjs-auth-setup/assets/lib/role-guard.ts, role-guard.test.ts, assets/lib/actions/admin-users.ts, admin-roles.ts, admin-preassign.ts, assets/messages/auth.th.ts, auth.en.ts
+
 ## 4.106.0 (2026-12-08)
 
 - **design rule: mock ก่อนทุกงาน UI รวมงานเล็ก** (N3 · มติข้อ 6 ของ spec ส่งต่อวิธีทำงาน) — ก่อนแก้ `.tsx` ที่ผู้ใช้เห็น ต้องโชว์ mock (ตำแหน่งจริง · ทุกสถานะ · มือถือ · ลำดับการกด) แล้วรอผู้ใช้เลือก · หลังทำเทียบจอจริงกับ mock เอง · มติที่เคาะแต่ DESIGN.md ไม่ครอบ → §10 ในงานเดียวกัน · ไม่มี eval: probe 2026-12-08 พบว่า sandbox ของ `claude plugin eval` ไม่แนบ `.claude/rules` ของโปรเจคเลย (โมเดลอ่าน `app/page.tsx` แล้วตอบ NONE) → กติกาใน rule วัดใน sandbox ไม่ได้ · asset: `skills/ugt-nextjs-design-setup/assets/rules/ugt-nextjs-design.md`
