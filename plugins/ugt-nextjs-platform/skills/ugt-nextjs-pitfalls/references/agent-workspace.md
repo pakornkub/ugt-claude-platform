@@ -39,6 +39,11 @@ Both are git-ignored, so `git worktree add` leaves them behind.
 - `.env.local`: `tsc`, `vitest` and `prisma generate` need none. Migrate, seed
   or a full build need it — copy it in for that run, delete it right after,
   never `git add` it.
+- Tools run from the main folder walk into it: `npm run lint` (bare `eslint`)
+  reports thousands of errors on clean code, `prettier --check .` fails on
+  another branch's files. Ignore `.claude/worktrees/**` in `eslint.config.mjs`
+  and `.claude/worktrees/` in `.prettierignore` (in the kit since `unreleased`;
+  vitest already ignored it). Origin: ugt-hrms 2026-08-24, ugt-customer-portal 2026-08-25.
 - Removing the worktree: unlink the junction first (`cmd //c rmdir
   <wt>\node_modules`), check `<wt>\node_modules` is gone, **then** `git worktree
   remove`. Through a live junction the remove deletes the main folder's

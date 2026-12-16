@@ -3,6 +3,7 @@
 node_modules/
 coverage/
 test-results/
+.claude/worktrees/
 lib/generated/
 public/
 *.min.js
