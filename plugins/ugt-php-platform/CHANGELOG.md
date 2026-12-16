@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **eval เพิ่ม 3 เคสกันการส่งงานผิดระหว่าง `ugt-python-cicd-setup` กับ `ugt-php-cicd-setup`** (ไม่แตะ skill · ไม่ bump) — audit 2026-12-16 ระบุว่า trigger ของสองตัวซ้อนกัน · วัดแล้ว description ปัจจุบันส่งถูกทั้งหมด (3/3 ต่อเคส, sonnet): โปรเจค Laravel + prompt ที่ไม่ระบุภาษา → php เท่านั้น · โปรเจค FastAPI + prompt ที่ไม่ระบุภาษา → python เท่านั้น · Laravel ที่มี script python ช่วยเล็กน้อย → php เท่านั้น · เคสอยู่ใน `ugt-python-platform/evals/` (โหลดทั้งสอง plugin + `ugt-core` ที่เป็น dependency)
+
 ## 0.8.9 (2026-11-18)
 
 - **cicd-setup: ชื่อ database dev ที่เสนอเป็น `<ชื่อระบบ>_DEV` (เดิม `_Dev`)** — มาตรฐานองค์กร 2026-11-18 · โปรเจคที่ตั้งไว้แล้วไม่ต้องเปลี่ยน
