@@ -60,6 +60,7 @@ const AUTH_FILES = [
   'lib/permissions.ts',
   'lib/permissions-sync.ts',
   'lib/get-user-permissions.ts',
+  'lib/role-guard.ts',
   'lib/actions/admin-users.ts',
   'lib/actions/admin-roles.ts',
   'proxy.ts',
@@ -899,6 +900,21 @@ check('System roles protected from edit + delete', () => {
 });
 
 // ── 7. UI kit compliance (the admin pages ship against base-mira / Base UI) ──
+check('User/role managers cannot escalate (lib/role-guard.ts called)', () => {
+  // [file, guard, how many actions must call it]
+  const need = [
+    ['lib/actions/admin-roles.ts', 'roleGrantError', 2],
+    ['lib/actions/admin-users.ts', 'systemRoleError', has('lib/actions/password.ts') ? 3 : 1],
+    ['lib/actions/admin-preassign.ts', 'systemRoleError', 3],
+  ];
+  const bad = need
+    .filter(([f, fn, n]) => has(f) && stripComments(read(f)).split(`await ${fn}(`).length - 1 < n)
+    .map(([f, fn, n]) => `${f}: ${fn} in ${n} action(s)`);
+  return bad.length
+    ? { ok: false, msg: `${bad.join(' · ')} — without it users:update / roles:update is enough to become Administrator (references/rbac.md §Nobody grants more than they hold)` }
+    : { ok: true };
+});
+
 check('No Radix-only APIs in UI code (asChild / onSelect on menu items)', () => {
   // Base UI ignores both silently: the component renders fine and the button
   // just does nothing — shipped once as "ปุ่ม logout กดไม่ได้" (4.25.0).
