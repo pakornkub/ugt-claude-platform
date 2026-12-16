@@ -2,7 +2,7 @@
 
 ## 0.10.6 (2026-12-16)
 
-- **cicd-setup: `Dockerfile.web` / `Dockerfile.batch` pin codename เป็น `python:3.12-slim-bookworm`** — tag `python:3.12-slim` เลื่อนตามรุ่น Debian ได้ (ยังไม่เคยพังฝั่ง python — pin กันไว้ก่อนเพราะ php เจอมาแล้ว) ทำให้ image ที่ deploy เปลี่ยน base OS ตอน rebuild โดยไม่มีใครแก้ไฟล์ · ไม่แตะ `docker.image('python:3.12-slim').inside` ใน Jenkinsfile (toolchain ของ CI ไม่ใช่ image ที่ deploy) · โปรเจคที่ติดตั้งแล้วแก้บรรทัด `FROM` ของตัวเองได้เลย
+- **cicd-setup: `Dockerfile.web` / `Dockerfile.batch` pin codename เป็น `python:3.12-slim-bookworm`** — tag `python:3.12-slim` เลื่อนตามรุ่น Debian ได้ (ตรวจ manifest 2026-12-16: `python:3.12-slim` ชี้ Debian trixie แล้วเหมือนฝั่ง PHP — ยังไม่มีรายงานว่าพัง แต่ image ที่ build ใหม่ได้ base OS ต่างจากรุ่นก่อนหน้า) ทำให้ image ที่ deploy เปลี่ยน base OS ตอน rebuild โดยไม่มีใครแก้ไฟล์ · ไม่แตะ `docker.image('python:3.12-slim').inside` ใน Jenkinsfile (toolchain ของ CI ไม่ใช่ image ที่ deploy) · โปรเจคที่ติดตั้งแล้วแก้บรรทัด `FROM` ของตัวเองได้เลย
 - **eval เพิ่ม 3 เคสกันการส่งงานผิดระหว่าง `ugt-python-cicd-setup` กับ `ugt-php-cicd-setup`** (ไม่แตะ skill · ไม่ bump) — audit 2026-12-16 ระบุว่า trigger ของสองตัวซ้อนกัน · วัดแล้ว description ปัจจุบันส่งถูกทั้งหมด (3/3 ต่อเคส, sonnet): โปรเจค Laravel + prompt ที่ไม่ระบุภาษา → php เท่านั้น · โปรเจค FastAPI + prompt ที่ไม่ระบุภาษา → python เท่านั้น · Laravel ที่มี script python ช่วยเล็กน้อย → php เท่านั้น · เคสอยู่ใน `ugt-python-platform/evals/` (โหลดทั้งสอง plugin + `ugt-core` ที่เป็น dependency)
 
 ## 0.10.5 (2026-11-18)
