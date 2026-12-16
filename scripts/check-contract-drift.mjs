@@ -419,15 +419,19 @@ try {
 // `.env.*.example` templates, and `git add` skips an ignored file without a word.
 // Two ways to go wrong: a tracked file that is now ignored, or a new template-looking
 // file (.example / .sample / .template) that was ignored and so never got committed.
+// Folders that are ignored on purpose (installed packages, worktrees, scratch, logs,
+// eval output) are skipped: a package may ship `.env.example` and nobody can commit it.
+const IGNORED_ON_PURPOSE =
+  /(^|\/)(node_modules|\.scratch)\/|^\.claude\/(worktrees|logs)\/|^plugins\/[^/]+\/(skills\/[^/]+\/)?evals\/results\//;
 const ignoreCheck = { name: '.gitignore hides no tracked file and no template (.example / .sample / .template)' };
 try {
   const lines = (...args) =>
-    execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+    execFileSync('git', ['-c', 'core.quotepath=false', ...args], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
       .split('\n')
       .filter(Boolean);
   const trackedIgnored = lines('ls-files', '-c', '-i', '--exclude-standard');
-  const templates = lines('ls-files', '-o', '-i', '--exclude-standard').filter((f) =>
-    /\.(example|sample|template)(\.|$)/i.test(f),
+  const templates = lines('ls-files', '-o', '-i', '--exclude-standard').filter(
+    (f) => !IGNORED_ON_PURPOSE.test(f) && /\.(example|sample|template)(\.|$)/i.test(f),
   );
   ignoreCheck.problems = [
     ...trackedIgnored.map((f) => `  ✘ ${f} — tracked but matched by .gitignore`),
@@ -436,6 +440,8 @@ try {
 } catch (e) {
   ignoreCheck.problems = [`  ✘ could not run git ls-files: ${e.message}`];
 }
+
+const SPECIAL = [versionCheck, bundleCheck, ignoreCheck];
 
 let failed = 0;
 for (const check of CHECKS) {
@@ -462,7 +468,7 @@ for (const check of CHECKS) {
   }
 }
 
-for (const special of [versionCheck, bundleCheck, ignoreCheck]) {
+for (const special of SPECIAL) {
   if (special.problems.length === 0) {
     console.log(`✔ ${special.name}`);
   } else {
@@ -476,4 +482,4 @@ if (failed > 0) {
   console.log(`\n${failed} check(s) failed — contract and copies disagree. Fix before release.`);
   process.exit(1);
 }
-console.log(`\nAll ${CHECKS.length + 3} checks passed — no contract drift.`);
+console.log(`\nAll ${CHECKS.length + SPECIAL.length} checks passed — no contract drift.`);
