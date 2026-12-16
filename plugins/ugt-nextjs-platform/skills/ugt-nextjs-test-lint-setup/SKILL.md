@@ -154,7 +154,8 @@ node <skill-dir>/scripts/verify.mjs
 - [ ] **`coverage/lcov.info`** actually produced
 - [ ] `coverage.include` covers every source dir (not just dirs that have tests)
 - [ ] `test.env` has `SKIP_ENV_VALIDATION: '1'` — tests run without `.env.local`
-- [ ] `eslint.config.mjs` ignores `.next/`, `out/`, `build/`, `next-env.d.ts`, `coverage/`
+- [ ] `eslint.config.mjs` ignores `.next/`, `out/`, `build/`, `next-env.d.ts`, `coverage/`, `.claude/worktrees/`
+      (and `.prettierignore` the last one) — else one worktree makes `npm run lint` report thousands of errors
 - [ ] `.husky/pre-commit` runs `npx lint-staged` and `package.json` has the `lint-staged` block
 - [ ] One trial commit → pre-commit fires (auto-formats files)
 - [ ] `coverage/`, `test-results/` are gitignored
