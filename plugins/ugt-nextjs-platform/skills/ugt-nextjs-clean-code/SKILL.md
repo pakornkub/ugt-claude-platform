@@ -62,7 +62,7 @@ Write the **left** column by default — the right one is what SonarQube flags.
 | a constant used only for lookups → `const PATHS: ReadonlySet<string> = new Set([...])` + `PATHS.has(x)` | `const PATHS = [...]` + `PATHS.includes(x)` | S7776 |
 | `return rows.toSorted(byDate)` (`toReversed()`) when the result is used · `rows.sort(byDate);` on its own line when sorting in place is meant | `return rows.sort(byDate)` / `for (const r of rows.sort(byDate))` — the caller's array changes too | S4043 |
 | group the digits in threes: `3_600_000` | `3600_000` | S7749 |
-| a plain `indexOf` scan, or a pattern whose parts cannot match the same text | two open-ended repeats in one regex: `/\[([^\]]*)\]\([^)]*\)/g` — quadratic on a long run of `[` | S8786 |
+| a plain `indexOf` scan for the delimiters | an open-ended repeat that rescans to the end from every start: `/\[([^\]]*)\]\([^)]*\)/g` — quadratic on a long run of `[` | S8786 |
 | test: `expect(rows).toHaveLength(2)` — a failure prints the array | `expect(rows.length).toBe(2)` | S5906 |
 | pull the inner template into a `const` first, then one flat template | a template literal nested inside another (`` `${fmt(new Date(`${d}T00:00:00Z`))} …` ``) | S4624 |
 | `void promise` when you deliberately don't wait — `void queryClient.invalidateQueries(…)` | a dropped promise: an async call or `.then()` chain with no `await` / `.catch` / `void` | S9383 |
