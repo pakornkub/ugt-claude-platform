@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **auth-setup: rate limit หน้า login ข้ามได้ด้วย `X-Forwarded-For` ปลอม** — ส่ง header สุ่มทุกครั้งแล้วไม่โดนจำกัด 10 ครั้ง/15 นาที และ audit log เก็บ IP ปลอม → nginx ต่อ IP จริงไว้**ท้าย** header แต่ kit อ่านค่า**แรก**ซึ่งเป็นของ client → อ่าน hop สุดท้าย + นับต่อบัญชีควบคู่ต่อ IP ทั้ง LDAP และ Local · `verify.mjs` แดงถ้ายังอ่านค่าแรก · origin ugt-customer-portal, ugt-hrms · 2026-12-07 · asset: ugt-nextjs-auth-setup/assets/lib/actions/auth.ts, assets/lib/actions/password.ts
 - **auth-setup: บัญชี local ที่แอปสร้างเอง login ไม่ได้บน better-auth ≥ 1.7** — รหัสถูกแต่ขึ้น "อีเมลหรือรหัสผ่านไม่ถูกต้อง" (log `User not found`) ตั้งรหัสใหม่ก็ไม่หาย → 1.7 หาแถว `credential` ด้วย `accountId === user.id` แต่ kit เขียนอีเมลลง `accountId` → เขียน `userId` แทน + SQL ซ่อมแถวเดิม (รันซ้ำได้) ใน `troubleshooting-upgrades.md` · `verify.mjs` แดงถ้ายังเขียน `accountId: email` · origin ugt-customer-portal · 2026-11-24 · asset: ugt-nextjs-auth-setup/assets/lib/actions/admin-users.ts, assets/scripts/create-first-user.ts, assets/rules/ugt-nextjs-auth.md
 
 ## 4.106.0 (2026-12-08)

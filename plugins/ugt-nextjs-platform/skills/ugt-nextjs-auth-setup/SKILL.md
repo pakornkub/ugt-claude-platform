@@ -30,6 +30,7 @@ symptom appears, and `auth-flows.md` / `login-flows.md` before changing a flow.
 | `ERR_TOO_MANY_REDIRECTS` `/` ↔ `/login` in one browser only (stale cookie; fresh browser fine) | `troubleshooting-session.md` §Stale cookie loop |
 | Login works locally but loops in production | `troubleshooting-session.md` §Cookies and redirect loops |
 | Logout does not stick on https | `troubleshooting-session.md` §Cookies and redirect loops |
+| Login rate limit bypassed with a forged `X-Forwarded-For`; audit log shows fake IPs | `login-flows.md` §Login rate limit |
 | Static assets return `Unexpected token '<'` | `troubleshooting-session.md` §basePath and proxy.ts |
 | `npm ci` dies with `ERESOLVE` on Jenkins / in `docker build` only | `troubleshooting-upgrades.md` §Dependencies and schema |
 | Profile menu (sidebar footer ⋮) kills the page — `Base UI error #31` | `troubleshooting-upgrades.md` §Kit re-syncs |
@@ -97,8 +98,7 @@ The org-wide contract:
    **each project gets its own client** (Client ID = project name); never share
    clients between projects
 2. **OIDC Authorization Code + PKCE (S256)** only — no implicit / direct access grants
-3. **Session: 8-hour lifetime, refresh when 30 minutes remain**
-   (`expiresIn: 8h`, `updateAge: 30m`)
+3. **Session: 8-hour lifetime, refresh when 30 minutes remain** (`expiresIn: 8h`, `updateAge: 30m`)
 4. **Audit log every time**: every auth event (login/logout, all password
    events for local accounts) and every privileged mutation writes to the
    ActivityLogs table after success — non-blocking, must never throw and

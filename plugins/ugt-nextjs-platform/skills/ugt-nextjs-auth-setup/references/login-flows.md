@@ -86,7 +86,7 @@ of the same commit minutes earlier was fine — it is timing, not code.
 
 ## LDAP login flow (ldapLoginAction)
 
-1. Rate-limit by IP (10 attempts / 15 min)
+1. Rate-limit by IP and by account (10 attempts / 15 min each — §Login rate limit)
 2. `ldapBind(username, password)` via `ldapts` — binds as **UPN**
    (`username@LDAP_DOMAIN`), then looks up **the account the bind authenticated**:
    `userPrincipalName=<that UPN>` first, `sAMAccountName=<typed>` only when no
@@ -130,6 +130,31 @@ if (setCookieHeader) {
 
 (`localLoginAction` never needs `SESSION_COOKIE_NAME` — it forwards whatever
 name Better Auth produced.)
+
+## Login rate limit — which IP to count
+
+**Symptom.** The 10-per-15-minutes login limit never fires for a caller that
+sends its own `X-Forwarded-For` (pentest / audit: "rate limit bypass"), and the
+audit log shows made-up addresses.
+
+**Root cause.** nginx's usual `proxy_set_header X-Forwarded-For
+$proxy_add_x_forwarded_for` **appends** the real address to what the client sent.
+The kit up to 4.106.0 read the **first** value — the client's own text — so a
+random header per request is a fresh bucket per request.
+
+**Fix.** `getRequestMeta()` in `lib/actions/auth.ts` and `lib/actions/password.ts`
+takes the **last** hop (`.split(',').at(-1)`), and both login actions also count
+**per account** (`loginAttemptAllowed`, trimmed + lower-case), because a caller
+that reaches the app's own port without the proxy can forge every header.
+
+- It needs the proxy to set `X-Forwarded-For`; a proxy that only passes the
+  client's header through leaves nothing to trust.
+- One proxy is assumed. With a second one in front, the last hop is that proxy
+  and every user shares one bucket — take the hop before it.
+- The cost of the per-account count: someone can lock an account's login out for
+  15 minutes by failing it 10 times. SSO is not affected.
+
+**Origin.** ugt-customer-portal · 2026-10-18 and ugt-hrms (RT-116) · 2026-12-07
 
 ## Return-to-page (`?from=`) convention
 
