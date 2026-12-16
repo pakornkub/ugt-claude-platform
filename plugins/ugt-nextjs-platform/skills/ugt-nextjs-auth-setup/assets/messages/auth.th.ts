@@ -1,5 +1,5 @@
-// kit: ugt-nextjs-platform 4.99.0 · ugt-nextjs-auth-setup/messages/auth.th.ts
-// kit-hash: d1d3360e98a8
+// kit: ugt-nextjs-platform unreleased · ugt-nextjs-auth-setup/messages/auth.th.ts
+// kit-hash: 5a676284d278
 // Thai catalog for ugt-nextjs-auth-setup. Keys must match auth.en.ts exactly —
 // scripts/check-i18n.mjs fails the build when they drift.
 export const authTh = {
@@ -20,6 +20,8 @@ export const authTh = {
     ROLE_NOT_FOUND: 'ไม่พบบทบาทที่เลือก',
     SYSTEM_ROLE_EDIT_BLOCKED: 'บทบาทระบบไม่สามารถแก้ไขได้',
     SYSTEM_ROLE_DELETE_BLOCKED: 'บทบาทระบบไม่สามารถลบได้',
+    SYSTEM_ROLE_ADMIN_ONLY: 'เฉพาะผู้ดูแลระบบเท่านั้นที่จัดการบทบาทระบบ หรือบัญชีของผู้ดูแลระบบได้',
+    PERMISSION_NOT_GRANTABLE: 'ให้สิทธิ์ที่คุณเองไม่มีไม่ได้ กรุณาให้ผู้ดูแลระบบเป็นคนตั้ง',
     RESET_LINK_RATE_LIMITED: 'ขอลิงก์บ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่',
     RATE_LIMITED: 'ลองบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่',
     RESET_LINK_INVALID: 'ลิงก์นี้หมดอายุหรือถูกใช้ไปแล้ว กรุณาขอลิงก์ใหม่',

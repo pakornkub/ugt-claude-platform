@@ -1,5 +1,5 @@
-// kit: ugt-nextjs-platform 4.51.0 · ugt-nextjs-auth-setup/lib/actions/password.ts
-// kit-hash: 1fc39d2ca25a
+// kit: ugt-nextjs-platform unreleased · ugt-nextjs-auth-setup/lib/actions/password.ts
+// kit-hash: 40296b90f7ce
 'use server';
 
 // installed by ugt-nextjs-auth-setup — [METHOD: LOCAL] only.
@@ -56,9 +56,10 @@ function checkRateLimit(key: string, max: number, windowMs: number): boolean {
 
 async function getRequestMeta(): Promise<{ ip: string; userAgent: string }> {
   const headersList = await headers();
+  // hop สุดท้ายเท่านั้นที่ proxy ของเราเติม — เหตุผลเต็มอยู่ใน getRequestMeta ของ lib/actions/auth.ts
   const ip =
-    headersList.get('x-forwarded-for')?.split(',')[0].trim() ??
-    headersList.get('x-real-ip') ??
+    headersList.get('x-forwarded-for')?.split(',').at(-1)?.trim() ||
+    headersList.get('x-real-ip') ||
     'unknown';
   return { ip, userAgent: headersList.get('user-agent') ?? 'unknown' };
 }

@@ -1,5 +1,5 @@
-// kit: ugt-nextjs-platform 4.79.0 · ugt-nextjs-auth-setup/lib/actions/admin-preassign.ts
-// kit-hash: 42363d084c04
+// kit: ugt-nextjs-platform unreleased · ugt-nextjs-auth-setup/lib/actions/admin-preassign.ts
+// kit-hash: 085d66d27b3c
 'use server';
 
 // lib/actions/admin-preassign.ts — tab "ตั้งล่วงหน้า (รอเข้าระบบ)" ของ /admin/users
@@ -22,6 +22,7 @@ import { PERMISSIONS } from '@/lib/permissions';
 import { getUserPermissions } from '@/lib/get-user-permissions';
 import { AUDIT_ACTIONS, type AuditAction } from '@/lib/audit-actions';
 import { getDirectoryPersonByEmpCode, searchDirectory } from '@/lib/directory';
+import { systemRoleError } from '@/lib/role-guard';
 
 type ActionResult = { success: true } | { success: false; code: string };
 
@@ -124,6 +125,8 @@ export async function createPreassignAction(values: { empCode: string; roleId: s
   if (!(await prisma.role.findUnique({ where: { id: roleId }, select: { id: true } }))) {
     return { success: false, code: 'ROLE_NOT_FOUND' };
   }
+  const denied = await systemRoleError(gate.actorId, { roleIds: [roleId] });
+  if (denied) return { success: false, code: denied };
   // ตัวตนมาจาก view เสมอ ไม่ใช่จาก client — client ส่งได้แค่ empCode ที่เลือกจากผลค้น
   const person = await getDirectoryPersonByEmpCode(empCode);
   if (!person) return { success: false, code: 'HR_PERSON_NOT_FOUND' };
@@ -180,6 +183,8 @@ export async function updatePreassignAction(id: string, roleId: string): Promise
   // ค่าเดิมไว้ลง audit — ประวัติของแถวรออยู่ใน ActivityLogs อย่างเดียว (ไม่มี soft delete)
   const before = await prisma.pendingRoleAssignment.findUnique({ where: { id }, select: { roleId: true } });
   if (!before) return { success: false, code: 'PREASSIGN_NOT_FOUND' };
+  const denied = await systemRoleError(gate.actorId, { roleIds: [before.roleId, roleId] });
+  if (denied) return { success: false, code: denied };
 
   // updateMany: แถวที่เพิ่งถูกใช้ไปตอนเจ้าตัว login ไม่ throw แค่นับได้ 0
   const updated = await prisma.pendingRoleAssignment.updateMany({
@@ -207,6 +212,8 @@ export async function deletePreassignAction(id: string): Promise<ActionResult> {
     select: { empCode: true, roleId: true },
   });
   if (!row) return { success: false, code: 'PREASSIGN_NOT_FOUND' };
+  const denied = await systemRoleError(gate.actorId, { roleIds: [row.roleId] });
+  if (denied) return { success: false, code: denied };
   await prisma.pendingRoleAssignment.deleteMany({ where: { id } });
 
   await audit(gate.actorId, AUDIT_ACTIONS.USERS_PREASSIGN_DELETE, { pendingId: id, ...row });

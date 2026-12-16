@@ -7,7 +7,7 @@ asset. Standing rule (SKILL.md §7): after **any** `better-auth` bump, diff
 `prisma/schema.prisma` and migrate the delta.
 
 Contents: better-auth 1.7 migration note · Dependencies and schema table ·
-twoFactor lockout columns · Account.issuer · Kit re-syncs
+twoFactor lockout columns · Account.issuer · Credential accountId · Kit re-syncs
 
 ## better-auth 1.7 migration note
 
@@ -75,6 +75,38 @@ per the [1.7 upgrade guide](https://www.better-auth.com/docs/guides/1-7-upgrade-
 — a NOT NULL column Better Auth never writes fails every insert. Seen in
 ugt-voice-platform 2026-10-09 on 1.7.2; platform 4.74.0 shipped the column by
 mistake and 4.77.0 removed it.
+
+## Credential accountId (better-auth ≥1.7)
+
+**Symptom:** A local account gets "อีเมลหรือรหัสผ่านไม่ถูกต้อง" / `Invalid email
+or password` although the password is right; the server log says `User not
+found` while the row exists. It starts right after a bump from 1.6 to 1.7, or
+on the first login of every account the app created itself. Setting a new
+password does not help.
+
+**Root cause:** `signInEmail` in 1.7 picks the credential row with
+`account.providerId === 'credential' && account.accountId === user.id`; 1.6
+(checked: 1.6.24) compared `providerId` only. Kit code up to 4.106.0 wrote the
+**email** into `accountId` (`createLocalUserAction`,
+`scripts/create-first-user.ts`), so no row matches. Better Auth's own sign-up
+always wrote the user id. (Checked in 8 published builds, 1.7.1 to 1.7.18.)
+
+**Fix:** Write `accountId: userId` wherever the app creates a `credential` row
+itself (kit `unreleased` — re-sync both files), and repair the existing rows
+once. Count first; run it again afterwards and expect 0:
+
+```sql
+SELECT COUNT(*) FROM [dbo].[Account]
+WHERE [ProviderId] = 'credential' AND [AccountId] <> [UserId];
+
+UPDATE [dbo].[Account] SET [AccountId] = [UserId]
+WHERE [ProviderId] = 'credential' AND [AccountId] <> [UserId];
+```
+
+Safe to run before the bump too: 1.6 ignores the value. Use the project's own
+table name when its `@@map` differs from the kit's `Account`. Seen in
+ugt-customer-portal 2026-11-24, after its move to
+1.7.18.
 
 ## Kit re-syncs
 

@@ -20,7 +20,7 @@ const TOOL = {
     properties: {
       text: { type: 'string', description: 'Text to speak (may start with a style instruction).' },
       voice: { type: 'string', description: 'Prebuilt voice name, e.g. Kore, Puck, Charon, Aoede, Fenrir, Leda, Zephyr. Default Kore.' },
-      output_path: { type: 'string', description: `Absolute .wav path. Default: ${OUT_DIR}\\tts-<timestamp>.wav` },
+      output_path: { type: 'string', description: `.wav file inside ${OUT_DIR} (relative or absolute); never overwrites. Default: tts-<timestamp>.wav there. Set GEMINI_TTS_OUT_DIR to use another folder.` },
       model: { type: 'string', description: `Default ${DEFAULT_MODEL}` },
     },
     required: ['text'],
@@ -38,8 +38,28 @@ function pcmToWav(pcm, rate = 24000, channels = 1, bits = 16) {
   return Buffer.concat([h, pcm]);
 }
 
+// output_path comes from the model, so prompt-injected text can reach it: keep it inside OUT_DIR,
+// .wav only, never overwrite. Checked before the paid API call. shortcut: a symlink already
+// placed inside OUT_DIR can still make mkdir create folders elsewhere, upgrade if OUT_DIR is shared.
+const inside = (root, p) => {
+  const rel = path.relative(root, p);
+  return rel !== '..' && !rel.startsWith('..' + path.sep) && !path.isAbsolute(rel);
+};
+function resolveOut(output_path) {
+  fs.mkdirSync(OUT_DIR, { recursive: true });
+  const root = fs.realpathSync(OUT_DIR);
+  const out = path.resolve(root, output_path || `tts-${Date.now()}.wav`);
+  if (!inside(root, out)) throw new Error(`output_path must be inside ${OUT_DIR}`);
+  if (path.extname(out).toLowerCase() !== '.wav') throw new Error('output_path must end in .wav');
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  if (!inside(root, fs.realpathSync(path.dirname(out)))) throw new Error(`output_path must be inside ${OUT_DIR}`);
+  if (fs.existsSync(out)) throw new Error(`${out} already exists; pick another name`);
+  return out;
+}
+
 async function speak({ text, voice = 'Kore', output_path, model = DEFAULT_MODEL }) {
   if (!API_KEY) throw new Error('GEMINI_API_KEY is not set');
+  const out = resolveOut(output_path);
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-goog-api-key': API_KEY },
@@ -57,9 +77,7 @@ async function speak({ text, voice = 'Kore', output_path, model = DEFAULT_MODEL 
   if (!part) throw new Error('No audio in response: ' + JSON.stringify(json).slice(0, 300));
   const rate = Number(/rate=(\d+)/.exec(part.inlineData.mimeType || '')?.[1]) || 24000;
   const wav = pcmToWav(Buffer.from(part.inlineData.data, 'base64'), rate);
-  const out = output_path || path.join(OUT_DIR, `tts-${Date.now()}.wav`);
-  fs.mkdirSync(path.dirname(out), { recursive: true });
-  fs.writeFileSync(out, wav);
+  fs.writeFileSync(out, wav, { flag: 'wx' });
   return `Saved ${(wav.length / 1024).toFixed(0)} KB (${((wav.length - 44) / 2 / rate).toFixed(1)}s, voice ${voice}, ${model}) → ${out}`;
 }
 

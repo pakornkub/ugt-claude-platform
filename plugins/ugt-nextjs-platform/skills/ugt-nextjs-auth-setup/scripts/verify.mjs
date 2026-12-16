@@ -60,6 +60,7 @@ const AUTH_FILES = [
   'lib/permissions.ts',
   'lib/permissions-sync.ts',
   'lib/get-user-permissions.ts',
+  'lib/role-guard.ts',
   'lib/actions/admin-users.ts',
   'lib/actions/admin-roles.ts',
   'proxy.ts',
@@ -458,6 +459,11 @@ check('Local accounts: no self-signup, but a way in', () => {
   if (/auth\.api\.signUpEmail/.test(stripComments(adminUsers))) {
     problems.push('admin-users.ts calls auth.api.signUpEmail — disableSignUp blocks it too; write the user + credential rows with hashPassword instead');
   }
+  // better-auth >= 1.7 finds the credential row by accountId === user.id
+  const firstUser = has('scripts/create-first-user.ts') ? read('scripts/create-first-user.ts') : '';
+  if (/accountId:\s*email\b/.test(stripComments(adminUsers + '\n' + firstUser))) {
+    problems.push('credential row written with accountId: email — better-auth >= 1.7 matches accountId === user.id, so those accounts cannot log in; use userId and repair old rows (troubleshooting-upgrades.md §Credential accountId)');
+  }
   // only local-only projects need it (§5.5 step 5) — SSO/LDAP accounts appear on first login
   const m = selectedMethods();
   if (!m.has('SSO') && !m.has('LDAP') && !has('scripts/create-first-user.ts')) {
@@ -798,6 +804,15 @@ check('rateLimit.customRules keys omit the /api/auth basePath', () => {
     : { ok: true };
 });
 
+check('Client IP comes from the last X-Forwarded-For hop', () => {
+  const bad = ['lib/actions/auth.ts', 'lib/actions/password.ts'].filter(
+    (f) => has(f) && /x-forwarded-for['"]\)\s*\??\.split\([^)]*\)\s*(\?\.)?\[0\]/.test(stripComments(read(f)))
+  );
+  return bad.length
+    ? { ok: false, msg: `${bad.join(', ')} — the first hop is client-supplied, so the login rate limit is bypassable; take the last (references/login-flows.md §Login rate limit)` }
+    : { ok: true };
+});
+
 check('ActivityLogs never UPDATEd/DELETEd from app code', () => {
   const bad = [];
   for (const file of sourceFiles()) {
@@ -885,6 +900,21 @@ check('System roles protected from edit + delete', () => {
 });
 
 // ── 7. UI kit compliance (the admin pages ship against base-mira / Base UI) ──
+check('User/role managers cannot escalate (lib/role-guard.ts called)', () => {
+  // [file, guard, how many actions must call it]
+  const need = [
+    ['lib/actions/admin-roles.ts', 'roleGrantError', 2],
+    ['lib/actions/admin-users.ts', 'systemRoleError', has('lib/actions/password.ts') ? 3 : 1],
+    ['lib/actions/admin-preassign.ts', 'systemRoleError', 3],
+  ];
+  const bad = need
+    .filter(([f, fn, n]) => has(f) && stripComments(read(f)).split(`await ${fn}(`).length - 1 < n)
+    .map(([f, fn, n]) => `${f}: ${fn} in ${n} action(s)`);
+  return bad.length
+    ? { ok: false, msg: `${bad.join(' · ')} — without it users:update / roles:update is enough to become Administrator (references/rbac.md §Nobody grants more than they hold)` }
+    : { ok: true };
+});
+
 check('No Radix-only APIs in UI code (asChild / onSelect on menu items)', () => {
   // Base UI ignores both silently: the component renders fine and the button
   // just does nothing — shipped once as "ปุ่ม logout กดไม่ได้" (4.25.0).

@@ -419,16 +419,36 @@ try {
 // `.env.*.example` templates, and `git add` skips an ignored file without a word.
 // Two ways to go wrong: a tracked file that is now ignored, or a new template-looking
 // file (.example / .sample / .template) that was ignored and so never got committed.
-const ignoreCheck = { name: '.gitignore hides no tracked file and no template (.example / .sample / .template)' };
+// A template hidden by a file-name rule counts (.env.*, *.key, a new *.template, ...).
+// A template inside a folder ignored whole (a rule ending in "/": node_modules/, .venv/,
+// evals/results/, ...) is skipped: nobody can commit it and there is no folder list to
+// keep in step with .gitignore.
+const ignoreCheck = {
+  name: '.gitignore hides no tracked file and no template file (a folder ignored whole is skipped)',
+};
 try {
   const lines = (...args) =>
-    execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+    execFileSync('git', ['-c', 'core.quotepath=false', ...args], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
       .split('\n')
       .filter(Boolean);
   const trackedIgnored = lines('ls-files', '-c', '-i', '--exclude-standard');
-  const templates = lines('ls-files', '-o', '-i', '--exclude-standard').filter((f) =>
+  const candidates = lines('ls-files', '-o', '-i', '--exclude-standard').filter((f) =>
     /\.(example|sample|template)(\.|$)/i.test(f),
   );
+  // -z: fields are NUL-separated (source, line, pattern, path), so a drive letter in the
+  // source path of a global ignore file cannot shift the pattern.
+  const why = candidates.length
+    ? execFileSync('git', ['check-ignore', '-v', '-z', '--stdin'], {
+        cwd: ROOT,
+        encoding: 'utf8',
+        input: candidates.join('\0') + '\0',
+        maxBuffer: 64 * 1024 * 1024,
+      }).split('\0')
+    : [];
+  const templates = [];
+  for (let i = 0; i + 3 < why.length; i += 4) {
+    if (!why[i + 2].endsWith('/')) templates.push(why[i + 3]);
+  }
   ignoreCheck.problems = [
     ...trackedIgnored.map((f) => `  ✘ ${f} — tracked but matched by .gitignore`),
     ...templates.map((f) => `  ✘ ${f} — template-looking file is ignored, so git add skips it`),
@@ -436,6 +456,8 @@ try {
 } catch (e) {
   ignoreCheck.problems = [`  ✘ could not run git ls-files: ${e.message}`];
 }
+
+const SPECIAL = [versionCheck, bundleCheck, ignoreCheck];
 
 let failed = 0;
 for (const check of CHECKS) {
@@ -462,7 +484,7 @@ for (const check of CHECKS) {
   }
 }
 
-for (const special of [versionCheck, bundleCheck, ignoreCheck]) {
+for (const special of SPECIAL) {
   if (special.problems.length === 0) {
     console.log(`✔ ${special.name}`);
   } else {
@@ -476,4 +498,4 @@ if (failed > 0) {
   console.log(`\n${failed} check(s) failed — contract and copies disagree. Fix before release.`);
   process.exit(1);
 }
-console.log(`\nAll ${CHECKS.length + 3} checks passed — no contract drift.`);
+console.log(`\nAll ${CHECKS.length + SPECIAL.length} checks passed — no contract drift.`);
