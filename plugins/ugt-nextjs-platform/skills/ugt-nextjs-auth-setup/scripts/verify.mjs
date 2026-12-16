@@ -458,6 +458,11 @@ check('Local accounts: no self-signup, but a way in', () => {
   if (/auth\.api\.signUpEmail/.test(stripComments(adminUsers))) {
     problems.push('admin-users.ts calls auth.api.signUpEmail — disableSignUp blocks it too; write the user + credential rows with hashPassword instead');
   }
+  // better-auth >= 1.7 finds the credential row by accountId === user.id
+  const firstUser = has('scripts/create-first-user.ts') ? read('scripts/create-first-user.ts') : '';
+  if (/accountId:\s*email\b/.test(stripComments(adminUsers + '\n' + firstUser))) {
+    problems.push('credential row written with accountId: email — better-auth >= 1.7 matches accountId === user.id, so those accounts cannot log in; use userId and repair old rows (troubleshooting-upgrades.md §Credential accountId)');
+  }
   // only local-only projects need it (§5.5 step 5) — SSO/LDAP accounts appear on first login
   const m = selectedMethods();
   if (!m.has('SSO') && !m.has('LDAP') && !has('scripts/create-first-user.ts')) {

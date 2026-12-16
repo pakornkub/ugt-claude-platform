@@ -1,5 +1,5 @@
-// kit: ugt-nextjs-platform 4.79.0 · ugt-nextjs-auth-setup/lib/actions/admin-users.ts
-// kit-hash: 6c99a625c531
+// kit: ugt-nextjs-platform unreleased · ugt-nextjs-auth-setup/lib/actions/admin-users.ts
+// kit-hash: 95a8adc11ea2
 'use server';
 
 // lib/actions/admin-users.ts — role assignment + account creation for the
@@ -166,7 +166,9 @@ export async function createLocalUserAction(values: {
     prisma.account.create({
       data: {
         id: generateId(24),
-        accountId: email,
+        // = userId ไม่ใช่อีเมล: better-auth ≥ 1.7 หาแถวนี้ด้วย accountId === user.id
+        // (ใส่อีเมล → login ไม่ได้ทั้งที่รหัสถูก — troubleshooting-upgrades.md §Credential accountId)
+        accountId: userId,
         providerId: 'credential',
         userId,
         password: hashed,

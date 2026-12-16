@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## Unreleased
+
+- **auth-setup: บัญชี local ที่แอปสร้างเอง login ไม่ได้บน better-auth ≥ 1.7** — รหัสถูกแต่ขึ้น "อีเมลหรือรหัสผ่านไม่ถูกต้อง" (log `User not found`) ตั้งรหัสใหม่ก็ไม่หาย → 1.7 หาแถว `credential` ด้วย `accountId === user.id` แต่ kit เขียนอีเมลลง `accountId` → เขียน `userId` แทน + SQL ซ่อมแถวเดิม (รันซ้ำได้) ใน `troubleshooting-upgrades.md` · `verify.mjs` แดงถ้ายังเขียน `accountId: email` · origin ugt-customer-portal · 2026-11-24 · asset: ugt-nextjs-auth-setup/assets/lib/actions/admin-users.ts, assets/scripts/create-first-user.ts, assets/rules/ugt-nextjs-auth.md
+
 ## 4.106.0 (2026-12-08)
 
 - **design rule: mock ก่อนทุกงาน UI รวมงานเล็ก** (N3 · มติข้อ 6 ของ spec ส่งต่อวิธีทำงาน) — ก่อนแก้ `.tsx` ที่ผู้ใช้เห็น ต้องโชว์ mock (ตำแหน่งจริง · ทุกสถานะ · มือถือ · ลำดับการกด) แล้วรอผู้ใช้เลือก · หลังทำเทียบจอจริงกับ mock เอง · มติที่เคาะแต่ DESIGN.md ไม่ครอบ → §10 ในงานเดียวกัน · ไม่มี eval: probe 2026-12-08 พบว่า sandbox ของ `claude plugin eval` ไม่แนบ `.claude/rules` ของโปรเจคเลย (โมเดลอ่าน `app/page.tsx` แล้วตอบ NONE) → กติกาใน rule วัดใน sandbox ไม่ได้ · asset: `skills/ugt-nextjs-design-setup/assets/rules/ugt-nextjs-design.md`

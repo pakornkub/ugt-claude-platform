@@ -1,5 +1,5 @@
-// kit: ugt-nextjs-platform 4.79.0 · ugt-nextjs-auth-setup/scripts/create-first-user.ts
-// kit-hash: 72ff3a996a4b
+// kit: ugt-nextjs-platform unreleased · ugt-nextjs-auth-setup/scripts/create-first-user.ts
+// kit-hash: 7e012eed587a
 // installed by ugt-nextjs-auth-setup — [METHOD: LOCAL], run once
 //
 //   npx tsx scripts/create-first-user.ts "ชื่อ" app-admin@example.com 'InitialPass1'
@@ -56,7 +56,8 @@ await prisma.$transaction([
     data: { id: userId, name, email, emailVerified: true, authType: 'local', roleId: null },
   }),
   prisma.account.create({
-    data: { id: generateId(24), accountId: email, providerId: 'credential', userId, password: hashed },
+    // accountId ของ credential = userId (better-auth ≥ 1.7 เทียบกับ user.id ตอน login) ไม่ใช่อีเมล
+    data: { id: generateId(24), accountId: userId, providerId: 'credential', userId, password: hashed },
   }),
 ]);
 
