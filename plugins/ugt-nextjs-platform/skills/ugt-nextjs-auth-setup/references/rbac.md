@@ -81,7 +81,7 @@ export async function deleteRoleAction(roleId: string): Promise<ActionResult> {
     return { success: false, code: 'FORBIDDEN' };
   }
 
-  // 3. Domain checks + action
+  // 3. Domain checks + action (giving out a role/permission → lib/role-guard.ts)
   const role = await prisma.role.findUnique({ where: { id: roleId }, select: { isSystem: true } });
   if (!role) return { success: false, code: 'ROLE_NOT_FOUND' };
   if (role.isSystem) return { success: false, code: 'SYSTEM_ROLE_DELETE_BLOCKED' };
@@ -159,6 +159,35 @@ system role's permissions cannot be edited or the role deleted**
 (`updateRoleAction` / `deleteRoleAction` both check `isSystem`) — both rules
 exist for the same reason: without them, an admin can lock everyone (including
 themselves) out with one click and no one left with `ROLES_UPDATE` to undo it.
+
+## Nobody grants more than they hold
+
+**Symptom.** Someone whose role only has `users:*` or `roles:*` (a helpdesk, a
+department admin) can become Administrator in two clicks: make a local account
+with the Administrator role, set an Administrator's password, pre-assign the
+role to a colleague, or tick every permission on the role they hold.
+
+**Root cause.** The permission check answers "may they edit users/roles?", not
+"may they hand out *this*?". Up to kit 4.106.0 the only limits were "not your own
+role" and "a system role cannot be edited".
+
+**Fix.** `lib/role-guard.ts`, called after the permission check:
+
+| Action | Guard | A non-Administrator may not |
+| --- | --- | --- |
+| assign role · create local user · set password · pre-assign (create / change / delete) | `systemRoleError` | give or take a system role, or change the account of someone who has one |
+| create / update role | `roleGrantError` | edit the role they hold, or add a permission they do not hold (what the role already has may stay) |
+
+"Administrator" = holds a role with `isSystem: true`. A new action that sets a
+`roleId`, a password or role permissions calls the same two functions.
+
+- Not covered, by choice: a holder of `users:update` can still give **any
+  non-system** role to someone else. Managing users who hold business roles is
+  what that permission is for; give it only to people trusted with those roles.
+- Keep two Administrators — once the last one leaves, nobody in the app can
+  make another; it takes a SQL `UPDATE` on `User.RoleId`.
+
+**Origin.** ugt-customer-portal · 2026-11-08 (pre-assign is the kit's own addition)
 
 ## Adding permissions after bootstrap
 
