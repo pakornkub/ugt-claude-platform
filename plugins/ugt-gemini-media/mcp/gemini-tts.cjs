@@ -60,7 +60,10 @@ function checkParent(root, out) {
 function resolveOut(output_path) {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const root = fs.realpathSync(OUT_DIR);
-  const out = path.resolve(root, output_path || `tts-${Date.now()}.wav`);
+  // OUT_DIR may be a link: a path under the folder as shown to the model (lexical) maps onto the real one
+  const lex = path.resolve(OUT_DIR);
+  const want = path.resolve(lex, output_path || `tts-${Date.now()}.wav`);
+  const out = inside(lex, want) ? path.join(root, path.relative(lex, want)) : want;
   if (!inside(root, out)) throw new Error(`output_path must be inside ${OUT_DIR}`);
   if (path.extname(out).toLowerCase() !== '.wav') throw new Error('output_path must end in .wav');
   checkParent(root, out);

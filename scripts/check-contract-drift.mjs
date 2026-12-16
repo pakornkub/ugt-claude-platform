@@ -460,10 +460,10 @@ try {
 // gemini-tts writes the file name the model gives it: its guard has a self-check that must keep passing.
 const ttsCheck = { name: 'gemini-tts output_path guard self-check passes (scripts/test-gemini-tts-path.mjs)' };
 try {
-  execFileSync(process.execPath, [join(ROOT, 'scripts/test-gemini-tts-path.mjs')], { cwd: ROOT, encoding: 'utf8', stdio: 'pipe' });
+  execFileSync(process.execPath, [join(ROOT, 'scripts/test-gemini-tts-path.mjs')], { cwd: ROOT, encoding: 'utf8', stdio: 'pipe', timeout: 60000 });
   ttsCheck.problems = [];
 } catch (e) {
-  const why = String(e.stderr || e.message).split('\n').find((l) => /Error/.test(l)) || String(e.message).split('\n')[0];
+  const why = String(e.stderr || e.message).split('\n').find((l) => /^\w*Error\b/.test(l)) || String(e.message).split('\n')[0];
   ttsCheck.problems = [`  ✘ ${why.trim()}`];
 }
 

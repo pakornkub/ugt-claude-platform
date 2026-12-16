@@ -12,14 +12,17 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SERVER = path.join(ROOT, 'plugins/ugt-gemini-media/mcp/gemini-tts.cjs');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tts-test-'));
-const OUT = path.join(tmp, 'out');
+const REAL = path.join(tmp, 'real-out');
+const OUT = path.join(tmp, 'out'); // a link to REAL: the output folder as the model sees it may go through a link
 const OTHER = path.join(tmp, 'other');
 const COUNT = path.join(tmp, 'fetch-count');
 const GATE = path.join(tmp, 'gate'); // a number: every fetch waits until that many fetches have started
 fs.mkdirSync(OTHER);
+fs.mkdirSync(REAL);
 fs.writeFileSync(COUNT, '');
 fs.writeFileSync(GATE, '0');
 const LINK = process.platform === 'win32' ? 'junction' : 'dir';
+fs.symlinkSync(REAL, OUT, LINK);
 
 // text "fail" → HTTP 400; text "late" → a link into OTHER appears while the API call runs;
 // the gate file makes parallel calls overlap for certain (no timing guess)
@@ -40,7 +43,8 @@ fs.writeFileSync(
 
 const child = spawn('node', ['-r', stub, SERVER], {
   cwd: tmp,
-  env: { ...process.env, GEMINI_API_KEY: 'test', GEMINI_TTS_OUT_DIR: OUT, COUNT, GATE, OTHER, OUT, LINK },
+  env: { ...process.env, GEMINI_API_KEY: 'test', GEMINI_TTS_MODEL: '', // a model name set on the developer's machine must not leak in
+    GEMINI_TTS_OUT_DIR: OUT, COUNT, GATE, OTHER, OUT, LINK },
   stdio: ['pipe', 'pipe', 'inherit'],
 });
 const pending = new Map();
@@ -73,7 +77,8 @@ try {
   assert.ok((await speak(undefined)).ok, 'default path saves');
   assert.ok((await speak('a/b.wav')).ok, 'relative path inside saves');
   assert.ok(fs.existsSync(path.join(OUT, 'a', 'b.wav')));
-  assert.ok((await speak(path.join(OUT, 'abs.wav'))).ok, 'absolute path inside saves');
+  assert.ok((await speak(path.join(OUT, 'abs.wav'))).ok, 'absolute path under the folder shown to the model saves, even when it is a link');
+  assert.ok((await speak(path.join(REAL, 'abs-real.wav'))).ok, 'absolute path under the real folder saves too');
   assert.ok((await speak('..name.wav')).ok, 'a name starting with .. is not a traversal');
   const paid = fetches();
 
