@@ -1,5 +1,5 @@
 // kit: ugt-nextjs-platform unreleased · ugt-nextjs-auth-setup/lib/actions/admin-users.ts
-// kit-hash: 95a8adc11ea2
+// kit-hash: d532a917374f
 'use server';
 
 // lib/actions/admin-users.ts — role assignment + account creation for the
@@ -27,6 +27,7 @@ import { prisma } from '@/lib/prisma';
 import { PERMISSIONS } from '@/lib/permissions';
 import { getUserPermissions } from '@/lib/get-user-permissions';
 import { AUDIT_ACTIONS } from '@/lib/audit-actions';
+import { systemRoleError } from '@/lib/role-guard';
 import { passwordSchema } from '@/lib/password-policy'; // [METHOD: LOCAL]
 import { isOrgEmail } from '@/lib/org-email'; // [METHOD: LOCAL]
 
@@ -71,6 +72,13 @@ export async function assignUserRoleAction(userId: string, roleId: string | null
         select: { id: true, empCode: true, roleId: true },
       })
     : [];
+
+  // users:update alone never makes (or unmakes) an Administrator
+  const denied = await systemRoleError(session.user.id, {
+    userId,
+    roleIds: [roleId, ...superseded.map((p) => p.roleId)],
+  });
+  if (denied) return { success: false, code: denied };
 
   // Pending rows first, then the user — the same lock order as after-login's
   // apply (pending → user), so a login racing this click cannot deadlock it.
@@ -144,6 +152,10 @@ export async function createLocalUserAction(values: {
     return { success: false, code: issue?.message ?? 'INVALID_INPUT', field: issue?.path[0]?.toString() };
   }
   const { name, email, password, roleId } = parsed.data;
+
+  // ไม่งั้นคนที่มีแค่ users:create สร้างบัญชี Administrator ใหม่แล้ว login เข้าเองได้
+  const denied = await systemRoleError(session.user.id, { roleIds: [roleId] });
+  if (denied) return { success: false, code: denied, field: 'roleId' };
 
   // อีเมลองค์กร = ของพนักงาน ซึ่งเข้าด้วย SSO/LDAP — บัญชี local บนอีเมลนั้นคือ
   // บัญชีที่สองคนใช้ร่วมกันได้ (คนถือรหัส local + เจ้าของตัวจริง) จึงห้ามตั้งแต่ตอนสร้าง
@@ -230,6 +242,9 @@ export async function setUserPasswordAction(values: {
   if (target.authType !== 'local') {
     return { success: false, code: 'SSO_LDAP_NO_RESET' };
   }
+  // ตั้งรหัสให้บัญชี Administrator ได้ = login เป็น Administrator ได้
+  const denied = await systemRoleError(session.user.id, { userId });
+  if (denied) return { success: false, code: denied };
 
   const updated = await prisma.account.updateMany({
     where: { userId, providerId: 'credential' },
