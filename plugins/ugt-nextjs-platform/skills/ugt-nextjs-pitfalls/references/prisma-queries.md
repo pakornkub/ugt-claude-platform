@@ -151,9 +151,11 @@ table (Prisma 7.10.0 + `@prisma/adapter-mssql`):
 | `{ AND: [{ OR: [] }] }` | **518** — the branch is dropped |
 | `{ NOT: { OR: [] } }` | 518 |
 | `{ id: { in: [] } }` | 0 |
+| `{ AND: [{ email: { contains: … } }, { OR: [] }] }` | **518** — only the first filter applies (every row matched it) |
+| `{ AND: [{ email: { contains: … } }, { id: { in: [] } }] }` | 0 |
 
 Code that builds each filter as its own object and joins them with `AND` hits
-the bold row: no error, and a mocked test sees the `where` it expected.
+the bold rows: no error, and a mocked test sees the `where` it expected.
 
 **Fix.** Never let an empty list build the `OR`. Say "no match" with an empty
 `in`, which means the same in every position:
