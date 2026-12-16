@@ -107,7 +107,9 @@ http has no `__Secure-` prefix).
   come from `/admin/users` (USERS_CREATE + audit) or, for the very first one on
   a local-only project, `scripts/create-first-user.ts`.
 - Admin-created accounts write the `user` + `credential` account rows in one
-  transaction with `hashPassword` from `better-auth/crypto`. Do **not** reach
+  transaction with `hashPassword` from `better-auth/crypto`; the account row's
+  `accountId` is the **user id**, never the email (better-auth ≥1.7 matches on it
+  — an email there means nobody can log in). Do **not** reach
   for `auth.api.signUpEmail`: `disableSignUp` blocks it too, and it issues a
   session for the account just created.
 - An admin who resets someone's password must tell them to change it — for a

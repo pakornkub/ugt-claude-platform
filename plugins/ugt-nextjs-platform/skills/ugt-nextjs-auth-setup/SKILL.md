@@ -37,6 +37,7 @@ symptom appears, and `auth-flows.md` / `login-flows.md` before changing a flow.
 | Every page in the shell that hosts the admin menu 500s — `ADMIN_NAV_ITEMS.filter is not a function` | `troubleshooting-upgrades.md` §Kit re-syncs |
 | SSO button 404 `PROVIDER_NOT_FOUND`, health green — after one deploy only | `troubleshooting-sso.md` §Keycloak / genericOAuth |
 | SSO ends in `internal_server_error`, Prisma error on `Account.issuer` | `troubleshooting-upgrades.md` §Account.issuer |
+| Local login says the password is wrong when it is right (log: `User not found`), reset does not help | `troubleshooting-upgrades.md` §Credential accountId |
 | Keycloak rejects the redirect URI | `troubleshooting-sso.md` §Keycloak / genericOAuth · `keycloak-client.md` |
 | Mailed reset link 404s | `troubleshooting-session.md` §basePath and proxy.ts |
 | Console CSP error "Executing inline script violates…" on every page, theme flashes on load | `troubleshooting-session.md` §basePath and proxy.ts |
@@ -160,10 +161,8 @@ message, or back-to-back AskUserQuestion calls (≤4 per call):
    (org standard, `ube.co.th` canonical — §2 item 11); ask only if the project serves another org
 5. **First admin — not a question.** SSO/LDAP rows can't be pre-created
    (มติ 2026-08-11) and pre-assigning needs a running app with an admin, so
-   nothing could be seeded from a name given here; the
-   first login claims admin via `/admin/setup`. Full
-   mechanism (layout gate + the exact `docs/admin-handoff.md` wording) is in
-   §5.5 step 5.
+   nothing could be seeded from a name given here; the first login claims admin
+   via `/admin/setup` (layout gate + `docs/admin-handoff.md` wording: §5.5 step 5).
 6. **Is there a central employee database to read over a linked server?**
    (default: yes for org apps) — SSO/LDAP give only username + email + display
    name. If the app needs employee code, department, position or supervisor,
@@ -402,8 +401,7 @@ requiredness and the reason for each: `references/schema-and-env.md` §Env schem
 Check FIRST whether the project already has an app shell with a sidebar/nav
 (`app/(app)/layout.tsx`, a design-setup shell, or any layout that renders a
 menu). The standalone `<AdminNav>` default exists **only** for projects with
-no shell — shipping it into one that has a shell produces two competing
-sidebars.
+no shell — inside an existing shell it makes two competing sidebars.
 
 **Project already has a sidebar** (the normal case for existing projects —
 **mandatory in preserve mode**; `scripts/verify.mjs` fails when a layout
