@@ -1,4 +1,4 @@
-// OT report page — plain table + export button (typo in the button label on purpose: eval fixture)
+// OT report page: plain table + export button
 export default function OtReportPage() {
   return (
     <div className="p-6">
