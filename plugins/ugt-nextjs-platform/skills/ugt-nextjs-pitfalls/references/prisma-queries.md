@@ -133,3 +133,42 @@ Run a changed submit/approve path once against a real DB inside a
 rolled-back transaction before release — mocks cannot see this class of error.
 
 **Origin.** ugt-hrms · 2026-11-27
+
+## 5. `OR: []` means "no rows" at the top of a `where`, "every row" inside `AND`
+
+**Symptom.** A column filter that should find nothing (a search word that matches
+no status) shows the whole table. Tried alone as a top-level `where`, the same
+condition gives 0 rows — so it looks correct when checked by hand.
+
+**Root cause.** Prisma treats an empty `OR` as "nothing matches" only at the top
+level of the `where`; nested, the empty branch is dropped. Counts on one 518-row
+table (Prisma 7.10.0 + `@prisma/adapter-mssql`):
+
+| `where` | Rows |
+| --- | --- |
+| `{ OR: [] }` | 0 |
+| `{ email: { contains: … }, OR: [] }` | 0 |
+| `{ AND: [{ OR: [] }] }` | **518** — the branch is dropped |
+| `{ NOT: { OR: [] } }` | 518 |
+| `{ id: { in: [] } }` | 0 |
+| `{ AND: [{ email: { contains: … } }, { OR: [] }] }` | **518** — only the first filter applies (every row matched it) |
+| `{ AND: [{ email: { contains: … } }, { id: { in: [] } }] }` | 0 |
+
+Code that builds each filter as its own object and joins them with `AND` hits
+the bold rows: no error, and a mocked test sees the `where` it expected.
+
+**Fix.** Never let an empty list build the `OR`. Say "no match" with an empty
+`in`, which means the same in every position:
+
+```ts
+const NO_MATCH: Prisma.OrderHeaderWhereInput = { id: { in: [] } };
+
+const codes = STATUSES.filter((s) => s.label.includes(term)).map((s) => s.code);
+const branches = codes.map((code): Prisma.OrderHeaderWhereInput => ({ statusCode: code }));
+and.push(branches.length ? { OR: branches } : NO_MATCH);
+```
+
+(A plain `{ statusCode: { in: codes } }` is safe already — an empty `in` is 0 rows.)
+
+**Origin.** ugt-customer-portal · 2026-09-25; counts re-checked on ugt-hrms's
+client 2026-12-16
