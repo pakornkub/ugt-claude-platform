@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **auth-setup: โปรเจคที่เปิด local login build ไม่ผ่านที่ `lib/password-policy.ts`** — `readonly ["confirmPassword"]` … `PropertyKey[]` → ตัวเลือกของ `.refine()` เขียน `path: [...] as const` แต่ zod 4 ทุกรุ่นรับเฉพาะ array ที่แก้ได้ → ถอด `as const` · origin ugt-hrms · 2026-12-16 · asset: ugt-nextjs-auth-setup/assets/lib/password-policy.ts
 - **clean-code: กฎ Sonar ที่ทำ Quality Gate แดงซ้ำ 4 ข้อ** — S4043 (ใช้ผลของ `.sort()` ตรง ๆ → `toSorted()` หรือแยก `.sort()` เป็นบรรทัดของตัวเอง) · S7749 (`3600_000` → `3_600_000`) · S8786 (regex ที่ backtrack → ไล่ด้วย `indexOf`) · S5906 (`expect(x.length).toBe(n)` → `toHaveLength(n)`) · origin ugt-hrms, ugt-customer-portal · 2026-12-15
 - **test-lint-setup: `npm run lint` ขึ้น error หลักพันเมื่อมี worktree** — `eslint` / `prettier --check .` ที่โฟลเดอร์หลักเดินเข้า `.claude/worktrees/` ซึ่งเป็น checkout เต็มของ branch อื่น ทั้งที่ plugin แนะนำให้สร้าง worktree ไว้ตรงนั้นเอง → ignore `.claude/worktrees/` ทั้งสองตัว (vitest มีอยู่แล้ว) · `verify.mjs` แดงถ้า eslint ยังไม่ ignore · origin ugt-hrms, ugt-customer-portal · 2026-08-24 · asset: ugt-nextjs-test-lint-setup/assets/eslint.config.mjs, assets/prettierignore
 - **pitfalls: `OR: []` ใน Prisma แปลว่า "ทุกแถว" เมื่ออยู่ใน `AND`** — ค้นคำที่ไม่ตรงอะไรเลยแล้วขึ้นทั้งตาราง ทั้งที่ลองเงื่อนไขเดี่ยว ๆ ได้ 0 แถว → `{ OR: [] }` ชั้นบนสุด = 0 แถว แต่ `{ AND: [{ OR: [] }] }` ถูกตัดทิ้ง = ทุกแถว (วัดจริง 0 เทียบ 518 · Prisma 7.10.0) → ใช้ `{ id: { in: [] } }` แทน "ไม่มีที่ตรง" · `prisma-queries.md` §5 · origin ugt-customer-portal · 2026-09-25

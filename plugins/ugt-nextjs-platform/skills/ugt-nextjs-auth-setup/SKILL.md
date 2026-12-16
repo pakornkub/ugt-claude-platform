@@ -34,6 +34,7 @@ symptom appears, and `auth-flows.md` / `login-flows.md` before changing a flow.
 | Static assets return `Unexpected token '<'` | `troubleshooting-session.md` §basePath and proxy.ts |
 | A user/role manager can make themselves (or anyone) Administrator | `rbac.md` §Nobody grants more than they hold |
 | `npm ci` dies with `ERESOLVE` on Jenkins / in `docker build` only | `troubleshooting-upgrades.md` §Dependencies and schema |
+| `next build` fails in `lib/password-policy.ts` (`readonly ["confirmPassword"]` … `PropertyKey[]`) | `troubleshooting-upgrades.md` §Kit re-syncs |
 | Profile menu (sidebar footer ⋮) kills the page — `Base UI error #31` | `troubleshooting-upgrades.md` §Kit re-syncs |
 | Every page in the shell that hosts the admin menu 500s — `ADMIN_NAV_ITEMS.filter is not a function` | `troubleshooting-upgrades.md` §Kit re-syncs |
 | SSO button 404 `PROVIDER_NOT_FOUND`, health green — after one deploy only | `troubleshooting-sso.md` §Keycloak / genericOAuth |
@@ -430,8 +431,7 @@ with a nav exists and `<AdminNav>` is still rendered anywhere):
 the (admin) layout wraps `SidebarProvider` + `<AdminNav>` (shadcn Sidebar with `NavUser` in the footer)
 and works out of the box. Requires the `sidebar` + `tooltip` components (§5.1
 installs them) and `TooltipProvider` in the root layout. When the project
-later grows its own shell, migrate as above — and remove this fallback so
-there is exactly one sidebar and one NavUser.
+later grows its own shell, migrate as above and remove this fallback.
 
 ### 5.7 Remove the prototype login (any project that had one)
 
