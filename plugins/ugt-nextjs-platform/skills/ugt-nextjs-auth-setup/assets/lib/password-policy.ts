@@ -1,5 +1,5 @@
-// kit: ugt-nextjs-platform 4.46.1 · ugt-nextjs-auth-setup/lib/password-policy.ts
-// kit-hash: 0e49cdd56308
+// kit: ugt-nextjs-platform unreleased · ugt-nextjs-auth-setup/lib/password-policy.ts
+// kit-hash: 8bbed7347dd4
 // installed by ugt-nextjs-auth-setup — [METHOD: LOCAL] only
 //
 // ที่เดียวที่นิยาม "รหัสผ่านที่รับได้" ของโปรเจค — ใช้ร่วมกันทั้งฟอร์มตั้งรหัสใหม่,
@@ -43,7 +43,8 @@ const confirmMatches = (v: { password: string; confirmPassword: string }) =>
   v.password === v.confirmPassword;
 const confirmMismatch = {
   message: 'PASSWORD_MISMATCH',
-  path: ['confirmPassword'] as const,
+  // ห้ามใส่ as const — zod 4 รับ path เป็น PropertyKey[] ที่แก้ได้เท่านั้น (tsc / next build แดง)
+  path: ['confirmPassword'],
 };
 
 /** หน้า reset จากลิงก์ในอีเมล — ไม่มีรหัสเดิมให้กรอก (ผู้ใช้จำไม่ได้อยู่แล้ว) */
