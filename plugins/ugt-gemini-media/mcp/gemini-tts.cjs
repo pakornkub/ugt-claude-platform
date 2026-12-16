@@ -39,26 +39,55 @@ function pcmToWav(pcm, rate = 24000, channels = 1, bits = 16) {
 }
 
 // output_path comes from the model, so prompt-injected text can reach it: keep it inside OUT_DIR,
-// .wav only, never overwrite. Checked before the paid API call. shortcut: a symlink already
-// placed inside OUT_DIR can still make mkdir create folders elsewhere, upgrade if OUT_DIR is shared.
+// .wav only, never overwrite. Checked before the paid API call, and again right before the
+// write (a link can appear while the API runs); nothing is created until the audio is back,
+// so a failed call leaves no folders behind.
 const inside = (root, p) => {
   const rel = path.relative(root, p);
   return rel !== '..' && !rel.startsWith('..' + path.sep) && !path.isAbsolute(rel);
 };
+// The nearest folder that exists (lstat: a dangling link counts as existing) must resolve inside root.
+function checkParent(root, out) {
+  const exists = (p) => { try { fs.lstatSync(p); return true; } catch { return false; } };
+  let parent = path.dirname(out);
+  while (!exists(parent)) parent = path.dirname(parent);
+  let real;
+  try { real = fs.realpathSync(parent); } catch { throw new Error(`${parent} is a broken link`); }
+  if (!inside(root, real)) throw new Error(`output_path must be inside ${OUT_DIR}`);
+  if (!fs.statSync(parent).isDirectory()) throw new Error(`${parent} is a file, not a folder`);
+}
+
 function resolveOut(output_path) {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const root = fs.realpathSync(OUT_DIR);
   const out = path.resolve(root, output_path || `tts-${Date.now()}.wav`);
   if (!inside(root, out)) throw new Error(`output_path must be inside ${OUT_DIR}`);
   if (path.extname(out).toLowerCase() !== '.wav') throw new Error('output_path must end in .wav');
-  fs.mkdirSync(path.dirname(out), { recursive: true });
-  if (!inside(root, fs.realpathSync(path.dirname(out)))) throw new Error(`output_path must be inside ${OUT_DIR}`);
+  checkParent(root, out);
   if (fs.existsSync(out)) throw new Error(`${out} already exists; pick another name`);
   return out;
 }
 
+// Never overwrites and never loses paid audio: if another call took the name meanwhile, use name-2, name-3, ...
+function saveWav(out, wav) {
+  checkParent(fs.realpathSync(OUT_DIR), out); // same tick as the mkdir and the write below: no window left
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  const { dir, name, ext } = path.parse(out);
+  for (let n = 1; ; n++) {
+    const file = n === 1 ? out : path.join(dir, `${name}-${n}${ext}`);
+    try {
+      fs.writeFileSync(file, wav, { flag: 'wx' });
+      return file;
+    } catch (e) {
+      if (e.code !== 'EEXIST' || n >= 100) throw e;
+    }
+  }
+}
+
 async function speak({ text, voice = 'Kore', output_path, model = DEFAULT_MODEL }) {
   if (!API_KEY) throw new Error('GEMINI_API_KEY is not set');
+  // model goes into the request path: plain model names only, no `../` or `?`
+  if (!/^[\w.-]+$/.test(model)) throw new Error('model must be a plain model name (letters, digits, . _ -)');
   const out = resolveOut(output_path);
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: 'POST',
@@ -77,8 +106,8 @@ async function speak({ text, voice = 'Kore', output_path, model = DEFAULT_MODEL 
   if (!part) throw new Error('No audio in response: ' + JSON.stringify(json).slice(0, 300));
   const rate = Number(/rate=(\d+)/.exec(part.inlineData.mimeType || '')?.[1]) || 24000;
   const wav = pcmToWav(Buffer.from(part.inlineData.data, 'base64'), rate);
-  fs.writeFileSync(out, wav, { flag: 'wx' });
-  return `Saved ${(wav.length / 1024).toFixed(0)} KB (${((wav.length - 44) / 2 / rate).toFixed(1)}s, voice ${voice}, ${model}) → ${out}`;
+  const saved = saveWav(out, wav);
+  return `Saved ${(wav.length / 1024).toFixed(0)} KB (${((wav.length - 44) / 2 / rate).toFixed(1)}s, voice ${voice}, ${model}) → ${saved}`;
 }
 
 const send = (msg) => process.stdout.write(JSON.stringify({ jsonrpc: '2.0', ...msg }) + '\n');
