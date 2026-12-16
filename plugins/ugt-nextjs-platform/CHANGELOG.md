@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## Unreleased
+
+- **clean-code: กฎ Sonar ที่ทำ Quality Gate แดงซ้ำ 4 ข้อ** — S4043 (ใช้ผลของ `.sort()` ตรง ๆ → `toSorted()` หรือแยก `.sort()` เป็นบรรทัดของตัวเอง) · S7749 (`3600_000` → `3_600_000`) · S8786 (regex ที่ backtrack → ไล่ด้วย `indexOf`) · S5906 (`expect(x.length).toBe(n)` → `toHaveLength(n)`) · origin ugt-hrms, ugt-customer-portal · 2026-12-15
+
 ## 4.106.0 (2026-12-08)
 
 - **design rule: mock ก่อนทุกงาน UI รวมงานเล็ก** (N3 · มติข้อ 6 ของ spec ส่งต่อวิธีทำงาน) — ก่อนแก้ `.tsx` ที่ผู้ใช้เห็น ต้องโชว์ mock (ตำแหน่งจริง · ทุกสถานะ · มือถือ · ลำดับการกด) แล้วรอผู้ใช้เลือก · หลังทำเทียบจอจริงกับ mock เอง · มติที่เคาะแต่ DESIGN.md ไม่ครอบ → §10 ในงานเดียวกัน · ไม่มี eval: probe 2026-12-08 พบว่า sandbox ของ `claude plugin eval` ไม่แนบ `.claude/rules` ของโปรเจคเลย (โมเดลอ่าน `app/page.tsx` แล้วตอบ NONE) → กติกาใน rule วัดใน sandbox ไม่ได้ · asset: `skills/ugt-nextjs-design-setup/assets/rules/ugt-nextjs-design.md`
