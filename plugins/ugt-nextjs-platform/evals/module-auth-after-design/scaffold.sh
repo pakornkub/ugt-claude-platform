@@ -18,4 +18,4 @@
 here="$(dirname "${0//\\//}")"
 cp -r "$here/fixture/." .
 # fixture keeps .env.local as dot-env.local so the repo never tracks a real .env.local (see .gitignore)
-[ -f dot-env.local ] && mv dot-env.local .env.local
+if [ -f dot-env.local ]; then mv dot-env.local .env.local; fi
