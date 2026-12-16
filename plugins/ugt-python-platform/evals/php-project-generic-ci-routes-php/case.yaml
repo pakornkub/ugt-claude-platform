@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: php-project-generic-ci-routes-php
+# Routing: A PHP (Laravel) project, request names no language → ugt-php-cicd-setup only.
+# Graded on the Skill call only. Shares an existing fixture. Needs both platform plugins.
+# Run from the repo root (Windows: no Bash grant — there is no sandbox backend):
+#   claude plugin eval . --eval-dir plugins/ugt-python-platform/evals --case php-project-generic-ci-routes-php \
+#     --scaffold --trust-plugin --allow-tools Write Edit --ablation none --runs 3 --no-publish
+# ugt-core is a dependency of both platform plugins: without it neither loads
+plugins: ["../..", "../../../ugt-php-platform", "../../../ugt-core"]
+context:
+  scaffold_script: scaffold.sh
