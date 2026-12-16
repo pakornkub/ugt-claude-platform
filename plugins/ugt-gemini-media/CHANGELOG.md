@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **`gemini-tts` `output_path` เขียนไฟล์ที่ไหนก็ได้** — audit 2026-12-16: ค่า `output_path` มาจากโมเดล ถ้าข้อความที่โมเดลอ่าน (หน้าเว็บ/ไฟล์) แอบสั่ง จะทับไฟล์ใดก็ได้ในเครื่อง เช่น `~/.bashrc` หรือไฟล์ในโปรเจค ด้วยข้อมูลเสียง · แก้: ต้องเป็น `.wav` ภายใน `~/gemini-tts/` เท่านั้น (path สัมพัทธ์นับจากโฟลเดอร์นี้ · เปลี่ยนโฟลเดอร์ด้วย env `GEMINI_TTS_OUT_DIR`) · ไม่ทับไฟล์เดิม · ตรวจก่อนเรียก API ที่เสียเงิน · **พฤติกรรมเปลี่ยน:** `output_path` ที่ชี้ออกนอกโฟลเดอร์นี้จะถูกปฏิเสธ · self-check `scripts/test-gemini-tts-path.mjs`
 - **`gemini-image` ขึ้น `CONNECT_TIMEOUT` ตอนเปิด session** — pilot: `/mcp` ขึ้น failed "connection timed out after 30000ms" แม้มี cache แล้ว เพราะ MCP หลายตัว (บางตัวผ่าน `npx`) เริ่มพร้อมกันจนเกินเพดาน 30 วินาที · แก้: เพิ่ม `--prefer-offline` ให้ `npx` ใช้ cache โดยไม่เช็ก registry ก่อน (วัด warm ได้ ~2.5 วินาที จาก ~3–4 วินาที) + README บอกวิธีตั้ง `MCP_TIMEOUT=60000` ใน `~/.claude/settings.json` · origin rea-access-monitor · 2026-11-30
 
 ## 0.1.0 (2026-11-24)
