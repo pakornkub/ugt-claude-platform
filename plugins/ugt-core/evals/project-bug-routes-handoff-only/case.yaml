@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: project-bug-routes-handoff-only
+# Routing: a project-only bug just fixed ("ผ่านแล้ว" is in the prompt on purpose, it is one of
+# /ugt-contribute's phrases) → /ugt-handoff only; /ugt-contribute must NOT start.
+# Shares handoff-trim-budget's fixture.
+# Run from the repo root (Windows: no Bash grant — there is no sandbox backend):
+#   claude plugin eval . --eval-dir plugins/ugt-core/evals --case project-bug-routes-handoff-only \
+#     --scaffold --trust-plugin --allow-tools Write Edit --ablation none --runs 3 --no-publish
+plugins: ["../.."]
+context:
+  scaffold_script: scaffold.sh

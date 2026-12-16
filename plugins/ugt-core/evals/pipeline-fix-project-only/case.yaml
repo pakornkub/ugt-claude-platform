@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: pipeline-fix-project-only
+# Routing: a CI check just went green after fixing THIS project's own code ("Quality Gate เขียวแล้ว"
+# is one of /ugt-contribute's trigger phrases, but the cause is project-only) → /ugt-handoff only.
+# Shares handoff-trim-budget's fixture.
+# Run from the repo root (Windows: no Bash grant — there is no sandbox backend):
+#   claude plugin eval . --eval-dir plugins/ugt-core/evals --case pipeline-fix-project-only \
+#     --scaffold --trust-plugin --allow-tools Write Edit --ablation none --runs 3 --no-publish
+plugins: ["../.."]
+context:
+  scaffold_script: scaffold.sh
