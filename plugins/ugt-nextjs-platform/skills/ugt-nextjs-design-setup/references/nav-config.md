@@ -46,7 +46,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
 
 ```tsx
 // components/app-nav.tsx — 'use client', project-owned
-import appIcon from '@/app/icon.png'; // app-icon.md — no icon yet: drop this line and the prop
+import appIcon from '@/app/icon.png'; // app-icon.md (needs images.d.ts) — no icon yet: drop this line and the prop
 export function useShellNav(perms: readonly string[], badges: Readonly<Record<string, number>> = {}) {
   const t = useTranslations('auth.adminNav');
   const admin = ADMIN_NAV_ITEMS.filter((i) => perms.includes(i.perm)).map((i) => ({
