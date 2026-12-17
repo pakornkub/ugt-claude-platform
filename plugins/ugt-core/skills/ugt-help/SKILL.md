@@ -48,7 +48,7 @@ recommend only skills that are actually listed.
 |---|---|
 | No stack plugin skills (only `ugt-core`) | install the stack bundle: `/plugin install ugt-nextjs-standard-superpowers@ugt` (or `-mattpocock`, `ugt-python-platform`, `ugt-php-platform`) → `/reload-plugins` |
 | `docs/requirements/` has docs, no brief | `/ugt-requirements` |
-| Empty project, no requirement docs either | write down what to build first — give this line to type: "ถามผมทีละข้อว่าอยากทำระบบอะไร ใครใช้ ใช้ข้อมูลอะไร แล้วเขียนเป็น `docs/requirements/01-overview.md` ยังไม่ต้องเขียนโค้ด" · second step: `/ugt-requirements` |
+| Empty project, no requirement docs and no brief | write down what to build first — give this line to type: "ถามผมทีละข้อว่าอยากทำระบบอะไร ใครใช้ ใช้ข้อมูลอะไร แล้วเขียนเป็น `docs/requirements/01-overview.md` ยังไม่ต้องเขียนโค้ด" · second step: `/ugt-requirements` |
 | Next.js (or an empty project with the Next.js plugin), no `ugt:start` block | `/ugt-nextjs-full-setup` (asks once, creates the Next.js app when there is none, installs database → test-lint → design → auth → cicd) |
 | Empty project, Python / PHP plugin, brief exists | build the first feature from the brief — those plugins install delivery only, they do not create the app |
 | Python / PHP, no `Jenkinsfile` | `/ugt-python-cicd-setup` · `/ugt-php-cicd-setup` |
