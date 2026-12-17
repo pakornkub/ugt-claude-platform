@@ -489,7 +489,22 @@ try {
   ttsCheck.problems = [`  ✘ ${why.trim()}`];
 }
 
-const SPECIAL = [versionCheck, bundleCheck, ignoreCheck, ttsCheck];
+// review of #138: the edit-only-what-was-asked eval ships its own copy of the CLAUDE block. If the
+// section changes in the asset but not in the fixture, the eval keeps passing against the old wording.
+const editScopeCheck = { name: 'Eval fixture CLAUDE.md carries the same "Editing existing code" section as the asset' };
+try {
+  const section = (rel) => {
+    const m = readFileSync(join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n').match(/^## Editing existing code\n[\s\S]*?(?=^## )/m);
+    return m ? m[0].trim() : null;
+  };
+  const asset = section(`plugins/ugt-nextjs-platform/skills/ugt-nextjs-full-setup/assets/CLAUDE-block.md`);
+  const copy = section('plugins/ugt-nextjs-platform/evals/edit-only-what-was-asked/fixture/CLAUDE.md');
+  editScopeCheck.problems = !asset || !copy ? ['  ✘ "## Editing existing code" section missing in the asset or the fixture'] : asset === copy ? [] : ['  ✘ fixture/CLAUDE.md differs from assets/CLAUDE-block.md — copy the section over'];
+} catch (e) {
+  editScopeCheck.problems = [`  ✘ ${e.message}`];
+}
+
+const SPECIAL = [versionCheck, bundleCheck, ignoreCheck, ttsCheck, editScopeCheck];
 
 let failed = 0;
 for (const check of CHECKS) {
