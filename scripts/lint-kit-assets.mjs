@@ -84,6 +84,28 @@ function openingTags(src, name) {
   return tags;
 }
 
+/** Every className value in a tag (its own and nested in render={…}) — other props are text: alt="a rounded face" */
+function classNames(tag) {
+  const values = [];
+  for (const m of tag.matchAll(/\bclassName\s*=\s*(?=["'{])/g)) {
+    const start = m.index + m[0].length;
+    let depth = 0;
+    let quote = null;
+    let i = start;
+    for (; i < tag.length; i++) {
+      const c = tag[i];
+      if (quote) {
+        if (c === quote) quote = null;
+      } else if (c === '"' || c === "'" || c === '`') quote = c;
+      else if (c === '{') depth++;
+      else if (c === '}') depth--;
+      if (!quote && depth === 0) break;
+    }
+    values.push(tag.slice(start, i + 1));
+  }
+  return values;
+}
+
 // utility ที่กำหนด "กล่อง" ของ control · `w-*` ไม่อยู่ในนี้เพราะเป็น layout
 const BOX_UTILITY = /^(?:h|p|px|py|pt|pb|pl|pr|size)-/;
 
@@ -197,7 +219,7 @@ for (const pluginDir of readdirSync(join(ROOT, 'plugins'))) {
       }
       for (const name of ['Avatar', 'AvatarFallback', 'AvatarImage']) {
         for (const tag of openingTags(body, name)) {
-          if (/\brounded(?!-full\b)(?=[-\s"'`])/.test(tag)) {
+          if (classNames(tag).some((v) => /\brounded(?!-full\b)(?=[-\s"'`])/.test(v))) {
             failures.push(`${rel} — square <${name}> (avatars are circles: drop the rounded-* override, DESIGN.md §3)`);
           }
         }
