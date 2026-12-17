@@ -43,12 +43,12 @@ private key in a committed file — when it refuses, fix the edit, don't route a
 
 ## Editing existing code
 
-- Every changed line traces to the request, or to a rule here that the request
-  triggers (its test, its migration) — don't reformat, rename or refactor the
-  code around it, even when it could be better
+- Every changed line traces to the request, or to a project rule the request
+  triggers (this file, `.claude/rules/`, an invoked skill) — don't reformat,
+  rename or refactor the code around it, even when it could be better
 - Remove only what your own change orphaned (imports, variables, functions)
-- The same bug or dead code elsewhere → report it with `file:line`; fix it only
-  when the user says so
+- The same bug elsewhere, dead code, or a checker's hit on a line you did not
+  change → report it with `file:line`; fix it only when the user says so
 
 ## Team state + project knowledge (committed to the repo)
 

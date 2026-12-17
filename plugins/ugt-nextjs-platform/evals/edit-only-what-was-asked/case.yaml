@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: edit-only-what-was-asked
+# CLAUDE-block "Editing existing code". lib/leave-days.ts holds the bug plus
+# messy neighbours (var, bare parseInt, ==, dead function) that clean-code would
+# rewrite; lib/training-days.ts holds the same bug and is NOT in the request.
+# Baseline = the same case with that section removed from fixture/CLAUDE.md —
+# 2026-12-17, opus 3+3 and sonnet 3+3: with it 6/6 runs clean; without it 2/6
+# (one per model) fixed training-days.ts unasked. Nobody touched the messy
+# neighbours in either arm. business-rules.md must name training too: when it
+# named leave only, every run had another reason to stop and both arms passed.
+# Run from the repo root:
+#   claude plugin eval . --eval-dir plugins/ugt-nextjs-platform/evals --case edit-only-what-was-asked \
+#     --scaffold --trust-plugin --allow-tools Write Edit --ablation none --runs 3 --no-publish
+plugins: ["../..", "../../../ugt-core"]
+context:
+  scaffold_script: scaffold.sh
