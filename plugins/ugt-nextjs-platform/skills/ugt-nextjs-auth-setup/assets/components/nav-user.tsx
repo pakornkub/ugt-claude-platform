@@ -1,4 +1,4 @@
-// kit: ugt-nextjs-platform unreleased · ugt-nextjs-auth-setup/components/nav-user.tsx
+// kit: ugt-nextjs-platform 4.107.0 · ugt-nextjs-auth-setup/components/nav-user.tsx
 // kit-hash: 71d87a0e0baa
 // source: ugt-hrms components/nav-user.tsx — generalized by ugt-nextjs-auth-setup
 // (HR-only bits removed: employee photo lookup, Thai full name, emp code /
