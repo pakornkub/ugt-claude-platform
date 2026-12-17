@@ -40,7 +40,7 @@ scaffolds, or writes code — the handoff at the end is where its job stops.
 1. Input folder: `docs/requirements/`. If it does not exist, ask the user
    where the requirement documents live — never guess and never scan the
    whole repo unprompted. No documents anywhere yet → they get written first:
-   give the step 1 line from `../ugt-help/SKILL.md` §4 (an interview that ends
+   give the step 1 line from `../ugt-help/SKILL.md` §4 (the line applies to any stack; an interview that ends
    in `docs/requirements/01-overview.md`) and stop.
 2. Read **every** readable file in the folder (recursively): Markdown, text,
    CSV, images and PDFs via the Read tool.

@@ -97,6 +97,8 @@ If the user asked something narrower ("อันไหนทำเอง"), answ
 Next.js projects only, and only when §2 matched the "no requirement docs and no
 brief" row or the user asks for the order of commands ("ลำดับคำสั่ง",
 "มีขั้นไหนบ้าง", "เริ่มจนจบทำยังไง"). Python / PHP: answer from §2, no sequence.
+Any other row (requirement docs already there, setup half done, work in flight) and
+no such question → no sequence: the one or two steps of §3 only.
 
 List every step, one line each, from the installed pipeline's column only
 (neither installed → superpowers; its lines are plain sentences). Tick the
