@@ -363,7 +363,8 @@ const CHECKS = [
       [`${PHP}/ugt-php-cicd-setup/assets/docker/Dockerfile.ci`]: [/^FROM php:[\d.]+-cli-bookworm$/m],
       [`${PY}/ugt-python-cicd-setup/assets/docker/Dockerfile.web`]: [/^FROM python:[\d.]+-slim-bookworm$/m],
       [`${PY}/ugt-python-cicd-setup/assets/docker/Dockerfile.batch`]: [/^FROM python:[\d.]+-slim-bookworm$/m],
-      [`${PY}/ugt-python-cicd-setup/assets/Jenkinsfile`]: [/docker\.image\('python:[\d.]+-slim-bookworm'\)/],
+      // whole-file: at least one pinned call AND no bare python:X-slim left (a single pinned call must not hide the rest)
+      [`${PY}/ugt-python-cicd-setup/assets/Jenkinsfile`]: [/^(?![\s\S]*docker\.image\('python:[\d.]+-slim'\))[\s\S]*docker\.image\('python:[\d.]+-slim-bookworm'\)/],
     },
   },
 ];

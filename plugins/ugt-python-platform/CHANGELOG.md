@@ -1,5 +1,9 @@
 # Changelog — ugt-python-platform
 
+## 0.10.8 (2026-12-17)
+
+- **เกต pin codename รัดกุมขึ้น** (review ของ #135) — เช็ก Jenkinsfile ทั้งไฟล์ว่าไม่เหลือ `docker.image('python:X-slim')` เปล่าแม้แต่จุดเดียว (เดิมผ่านถ้า pin แค่ 1 ใน 5 จุด) และคอมเมนต์เหนือ `FROM` ใน `Dockerfile.web`/`.batch` บอกว่ามีเกตบังคับ — เทมเพลตไม่เปลี่ยนพฤติกรรม
+
 ## 0.10.7 (2026-12-17)
 
 - **cicd-setup: toolchain ของ Jenkinsfile pin เป็น `python:3.12-slim-bookworm` ให้ตรงกับ Dockerfile** (review ของ #134) — 0.10.6 pin แค่ image ที่ deploy ทำให้ CI (`python:3.12-slim` ซึ่งชี้ trixie) ทดสอบบน OS คนละตัวกับที่รันจริง · แก้ `docker.image(...)` ทั้ง 5 จุดใน `assets/Jenkinsfile` + ข้อความที่อ้างถึงใน SKILL.md / rules / references / grader ของ eval `fastapi-no-tests-full-setup` · เติมคอมเมนต์เหตุผลการ pin ไว้เหนือ `FROM` ใน `Dockerfile.web`/`Dockerfile.batch` กันคนตัด `-bookworm` ทิ้ง · repo ใหม่มีเกตใน `scripts/check-contract-drift.mjs` (33 เช็ก) ที่ล้มถ้า `FROM`/`docker.image` ของเทมเพลต php/python ไม่ระบุ codename (`Dockerfile.wordpress` ยกเว้น) · โปรเจคที่ติดตั้งแล้วแก้ `docker.image(...)` ใน Jenkinsfile ของตัวเองเป็น `-bookworm` ได้เลย
