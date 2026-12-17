@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: help-empty-mattpocock
+plugins: ["../..", "../../../ugt-nextjs-platform", "../../../../scripts/eval-stubs/mattpocock-skills"]
+context:
+  scaffold_script: scaffold.sh

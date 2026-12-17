@@ -218,7 +218,7 @@ Close out with, in this order:
    → `/to-spec` → `/to-tickets` → `/implement`, or `/wayfinder` first when
    the whole project is still foggy. One feature per session — the pipeline
    inside it owns its own subagents (see the orchestration rules below).
-4. Remind: commit the brief, then `/ugt-handoff`.
+4. Remind: commit the brief (no `.git` yet → `git init` first), then `/ugt-handoff`.
 
 ### Orchestration decision — propose ONE build plan, confirmed once
 

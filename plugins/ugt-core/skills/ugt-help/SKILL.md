@@ -36,11 +36,17 @@ Read-only: look at files, write nothing, start no setup. If the user answers
 | `docs/project-context/board.md` | feature status |
 | `ONBOARDING.md` | the team's start-here guide exists |
 
-Pipeline (Next.js): `CODING_STANDARDS.md` at the root, or `mattpocock-skills:*`
-skills in this session → **mattpocock**; `superpowers:*` skills → **superpowers**.
+Pipeline (Next.js), first match wins: the pipeline rows in the `ugt:start`
+block · `CODING_STANDARDS.md` at the root → **mattpocock** · the skills in this
+session: `mattpocock-skills:*` → **mattpocock**, `superpowers:*` →
+**superpowers**, both → don't guess: say both are installed and ask which one
+this project uses, in place of the steps that differ.
 
 Which ugt skills exist in this session tells you which plugins are installed —
-recommend only skills that are actually listed.
+recommend only skills that are actually listed. Exception: mattpocock's typed
+commands (`/grill-with-docs`, `/to-spec`, `/to-tickets`, `/implement`,
+`/setup-matt-pocock-skills`) never appear in that list; any other
+`mattpocock-skills:*` skill in it means they are installed.
 
 ## 2. Pick the next step — first row that matches wins
 
@@ -53,9 +59,11 @@ recommend only skills that are actually listed.
 | Empty project, Python / PHP plugin, brief exists | build the first feature from the brief — those plugins install delivery only, they do not create the app |
 | Python / PHP, no `Jenkinsfile` | `/ugt-python-cicd-setup` · `/ugt-php-cicd-setup` |
 | Setup done (`ugt:start` block or `Jenkinsfile`), no `docs/project-context/00-index.md` (a lone `board.md` from `/ugt-requirements` does not count) | `/ugt-context` |
-| `handoff.md` has "In progress" | continue that item — quote it |
-| Next.js: `handoff.md` Next still has the `/ugt-nextjs-system-test` line, or the user says the admin work is done | `/ugt-nextjs-system-test` — live mode once the admin work is done (container mode any time Docker is installed) |
-| Brief exists, board has unbuilt features | build one feature per session — superpowers: "สร้าง feature X ตาม docs/requirements-brief/NN.md" · mattpocock: `/grill-with-docs` → `/to-spec` → `/to-tickets` → `/implement` |
+| `handoff.md` has an unfinished item under "In progress" | continue that item — quote it |
+| Next.js: the user or `handoff.md` says the admin work is done, and the `/ugt-nextjs-system-test` line is still under Next | `/ugt-nextjs-system-test` in live mode |
+| Next.js on mattpocock, `ugt:start` block present, no `docs/agents/issue-tracker.md` | push to GitHub if not pushed yet, then `/setup-matt-pocock-skills` (once per project) |
+| Brief exists, board has unbuilt features | build one feature per session (the system-test line still waiting on the admin team → name it as the second step) — superpowers: "สร้าง feature X ตาม docs/requirements-brief/NN.md" · mattpocock: `/grill-with-docs` → `/to-spec` → `/to-tickets` → `/implement` |
+| Next.js: the system-test line is still under Next | `/ugt-nextjs-system-test` — live mode once the admin team has replied, container mode any time Docker is installed |
 | Setup done, no `ONBOARDING.md` | `/ugt-onboard` — the page a new teammate starts from |
 | Everything present | nothing to set up — point to `ONBOARDING.md` §3 ("งานแบบไหน ใช้อะไร") for which command fits the work instead of restating it; end each chunk with `/ugt-handoff` |
 
@@ -83,31 +91,34 @@ If the user asked something narrower ("อันไหนทำเอง"), answ
 
 ## 4. The whole sequence — Next.js, empty folder to features
 
-Show it only when the project is empty or the user asks for the order of
-commands ("ลำดับคำสั่ง", "มีขั้นไหนบ้าง", "เริ่มจนจบทำยังไง"). One line per step,
-the installed pipeline's column only, with `← ตอนนี้อยู่ตรงนี้` on the step §2
-picked. Neither pipeline installed → the superpowers column; its lines are
-plain sentences.
+Next.js projects only, and only when §2 matched the "no requirement docs and no
+brief" row or the user asks for the order of commands ("ลำดับคำสั่ง",
+"มีขั้นไหนบ้าง", "เริ่มจนจบทำยังไง"). Python / PHP: answer from §2, no sequence.
+
+List every step, one line each, from the installed pipeline's column only
+(neither installed → superpowers; its lines are plain sentences). Tick the
+finished ones ✅ and put `← ตอนนี้อยู่ตรงนี้` on the step §2 picked:
+`/ugt-context` belongs to step 4, an in-progress item to step 6. §2 picked
+`/ugt-onboard` or "everything present" → no marker; say the setup is complete.
 
 | Step | mattpocock | superpowers |
 |---|---|---|
 | 1. คุยความต้องการ → `docs/requirements/01-overview.md` | `/grill-with-docs อยากทำระบบ <ชื่อ/เป้าหมาย> ถามเฉพาะภาพรวม: ใครใช้ ทำอะไรได้ ใช้ข้อมูลอะไร มี feature อะไร อะไรไม่ทำ กติกาเรื่องเงินหรือสิทธิ์ให้ยกตัวอย่างเป็นตัวเลข จบแล้วเขียนเป็น docs/requirements/01-overview.md ยังไม่ต้องเขียนโค้ด` | "ถามผมทีละข้อว่าอยากทำระบบอะไร ใครใช้ ใช้ข้อมูลอะไร แล้วเขียนเป็น `docs/requirements/01-overview.md` ยังไม่ต้องเขียนโค้ด" |
 | 2. mockup (ถ้าต้องการ) | ภาพหรือ HTML นิ่งใน `docs/requirements/mockups/` | same |
-| 3. สรุปเป็นรายการ feature แล้ว commit | `/ugt-requirements` | same |
+| 3. สรุปเป็นรายการ feature แล้ว commit (ยังไม่มี git → `git init` ก่อน) | `/ugt-requirements` | same |
 | 4. session ใหม่: สร้างแอป + ติดตั้งมาตรฐาน แล้ว commit | `/ugt-nextjs-full-setup` | same |
 | 5. push ขึ้น GitHub | then `/setup-matt-pocock-skills`, once per project | push only |
 | 6. ทีละ feature, session ใหม่ทุก feature | `/grill-with-docs` → `/to-spec` → `/to-tickets` → `/implement` | "สร้าง feature X ตาม docs/requirements-brief/NN.md" |
 | 7. จบงานแต่ละรอบ | `/ugt-handoff` | same |
-
-Start later when part of it exists: requirement docs → step 3, an app → step 4.
+| 8. admin ส่งค่ากลับแล้ว, ก่อนขึ้นใช้งานจริง: ทดสอบทั้งระบบ | `/ugt-nextjs-system-test` | same |
 
 Why the order is this one — for answering questions, not for copying out:
 
-- Step 1 is `/grill-with-docs`, not `/wayfinder`: `/wayfinder` keeps its
-  tickets on the issue tracker that step 5 sets up. Step 1 stays at the
-  overview; each feature gets its own grill in step 6.
+- Step 1 is `/grill-with-docs`, not `/wayfinder`: an overview fits in one
+  session, and each feature gets its own grill in step 6. `/wayfinder` is for
+  an effort too big for one session; it plans through tickets.
 - A mockup is a static file, never a page under `app/`: full-setup reads real
-  screens as an existing app and keeps their look instead of the org design.
+  screens as an existing app and by default keeps their look, not the org design.
   Colours and fonts come from `docs/DESIGN.md` later.
 - `/init` is not a step: full-setup writes `CLAUDE.md`.
 - A fresh session at steps 4 and 6 builds from the committed files, not from
@@ -150,5 +161,5 @@ when the user says so.
 |---|---|
 | List every skill | Name the 1–2 that apply now |
 | Start the setup because it is "obviously next" | Say the command; wait for "ทำเลย" |
-| Recommend a skill not listed in this session | Tell them which plugin to install first |
+| Recommend a skill not listed in this session (§1 has the mattpocock exception) | Tell them which plugin to install first |
 | Guess state you didn't check | Read the file, or say "ยังไม่ได้เช็ค" |

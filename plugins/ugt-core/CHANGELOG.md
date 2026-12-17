@@ -2,9 +2,10 @@
 
 ## Unreleased
 
-- **`ugt-help`: แสดงลำดับคำสั่งทั้งหมดตั้งแต่โฟลเดอร์ว่างจนทำ feature** — 7 ขั้น แยกตาม bundle พร้อม "← ตอนนี้อยู่ตรงนี้" · แสดงเฉพาะเมื่อโปรเจคว่างหรือผู้ใช้ถามลำดับ กรณีอื่นยังบอกไม่เกิน 2 ขั้นเหมือนเดิม · bundle mattpocock เริ่มคุยความต้องการด้วย `/grill-with-docs` (เดิมแนะนำให้ใช้เฉพาะตอนทำ feature) · บอกเหตุผลว่าทำไมไม่ใช่ `/wayfinder` ทำไม mockup ต้องเป็นไฟล์นิ่ง และทำไมไม่ต้อง `/init`
+- **`ugt-help`: แสดงลำดับคำสั่งทั้งหมดตั้งแต่โฟลเดอร์ว่างจนทำ feature** — 8 ขั้น แยกตาม bundle พร้อม "← ตอนนี้อยู่ตรงนี้" · แสดงเฉพาะเมื่อโปรเจคว่างหรือผู้ใช้ถามลำดับ กรณีอื่นยังบอกไม่เกิน 2 ขั้นเหมือนเดิม · bundle mattpocock เริ่มคุยความต้องการด้วย `/grill-with-docs` (เดิมแนะนำให้ใช้เฉพาะตอนทำ feature) · ชี้ไป `/setup-matt-pocock-skills` หลังติดตั้ง (เดิมไม่เคยชี้) · ระหว่างรอ admin ให้ทำ feature ต่อ ไม่ค้างที่ขั้นทดสอบระบบ · คำสั่งของ mattpocock ที่ผู้ใช้ต้องพิมพ์เองไม่ถูกนับว่า "ยังไม่ได้ติดตั้ง" · ลงสอง bundle พร้อมกัน → ถามก่อน
 - **`ugt-requirements`: ไม่มีเอกสารเลย → ชี้ไปขั้นคุยความต้องการแล้วหยุด** — เดิมถามแค่ว่าเอกสารอยู่ที่ไหน · แยกชัดว่า `01-overview.md` คือเอกสารแรกของโปรเจคที่ไม่มีเอกสาร ส่วน `00-decisions.md` คือคำตอบของคำถามที่เอกสารเดิมไม่ได้บอก
-- evals: `help-sequence-mattpocock` (ใหม่) · `help-empty-project` ตรวจลำดับด้วย
+- **audit log ไม่ติด commit ตั้งแต่คำสั่งแรก** — โปรเจคใหม่ commit brief ก่อน full-setup จะใส่ `.claude/logs/` ใน `.gitignore` และ plugin Python/PHP ไม่ได้ใส่ให้ → hook วาง `.claude/logs/.gitignore` เอง · log ที่ commit ไปแล้วต้อง `git rm -r --cached .claude/logs` เอง
+- evals ใหม่: `help-sequence-mattpocock`, `help-empty-mattpocock`, `help-after-setup-mattpocock`, `help-sequence-python` · `help-empty-project` ตรวจลำดับด้วย
 
 ## 2.27.1 (2026-12-17)
 
