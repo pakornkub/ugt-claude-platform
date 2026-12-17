@@ -1,0 +1,12 @@
+# Handoff
+
+Last updated: 2026-12-17
+
+## In progress
+
+- Nothing in progress (harness install just completed)
+
+## Next
+
+- Request from admins: SQL database + login / Keycloak client / Jenkins credentials — per docs/admin-handoff.md
+- After the admin work: `/ugt-nextjs-system-test` (live mode) — full system test on the real dev DB + Keycloak + SMTP

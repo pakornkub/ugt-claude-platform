@@ -219,14 +219,17 @@ bundle mattpocock:
 1. **อ่าน requirement ก่อน อย่าเพิ่งสร้าง** — พิมพ์ "อ่าน requirement แล้วทำ brief
    แยกเป็น feature" → ได้เอกสารสรุปภาษาไทย + รายการคำถามที่ต้องถาม stakeholder
    ก่อนเขียนโค้ดผิดทิศ
-2. commit brief แล้วเปิด session ใหม่ → ติดตั้งมาตรฐานด้วย `/ugt-nextjs-full-setup` (ตอบคำถามโดยใช้ข้อมูลจาก brief)
+2. commit brief (ยังไม่มี git → `git init` ก่อน) แล้วเปิด session ใหม่ → ติดตั้งมาตรฐานด้วย `/ugt-nextjs-full-setup` (ตอบคำถามโดยใช้ข้อมูลจาก brief)
    — ถ้ายังไม่มีโปรเจค Next.js มันจะสร้างให้เองหลังถามจบ ก่อนติดตั้ง Database
    · เสร็จแล้ว commit และ push ขึ้น GitHub · bundle mattpocock รัน `/setup-matt-pocock-skills` ต่อหนึ่งครั้ง
-3. วนสร้างทีละ feature: "สร้างหน้า X ตาม requirement ใน docs/Y" —
-   ระบบคุมคุณภาพประกบเองอัตโนมัติ (หลัง brief เสร็จ Claude จะเสนอแผน build
+3. วนสร้างทีละ feature, session ใหม่ทุก feature —
+   bundle superpowers: "สร้างหน้า X ตาม requirement ใน docs/Y" ระบบคุมคุณภาพประกบเองอัตโนมัติ ·
+   bundle mattpocock: พิมพ์เองทีละคำสั่ง `/grill-with-docs` → `/to-spec` → `/to-tickets` → `/implement`
+   (หลัง brief เสร็จ Claude จะเสนอแผน build
    ให้เคาะหนึ่งครั้ง: feature ละ session ใหม่ · งานอิสระหลายตัวแยกทำขนานได้ ·
    งานที่แชร์ schema ทำเรียงลำดับ)
 4. จบวัน: `/ugt-handoff` แล้ว commit — พรุ่งนี้ (หรือเพื่อน) เปิดมาอ่านต่อได้ทันที
+5. admin ส่งค่ากลับแล้ว ก่อนขึ้นใช้งานจริง: `/ugt-nextjs-system-test` ทดสอบทั้งระบบ
 
 ### 3. อยากจัดดีไซน์อย่างเดียว
 
@@ -279,7 +282,7 @@ Claude ถามไม่กี่ข้อ (สีหลักของแบ�
 | `/implement` | มี ticket แล้ว | ลงมือเขียนโค้ดจริง (ขับ `/tdd` ข้างในและปิดท้ายด้วย `/code-review` ให้เอง) |
 | `/code-review` | โค้ดเสร็จ (เรียกเดี่ยว ๆ ก็ได้) | ตรวจ 2 แกน: ตรง spec ไหม + ผ่านมาตรฐานโค้ด repo ไหม — ถ้าพิมพ์แล้วได้ตัว review ในตัวของ Claude Code แทน (มีชื่อชนกัน) ให้เรียกแบบเต็ม `/mattpocock-skills:code-review` |
 
-Flow: setup ครั้งเดียว → เคลียร์ requirement → spec → tickets → implement →
+Flow: setup ครั้งเดียว (ก่อน `/to-spec` — การคุยภาพรวมครั้งแรกยังไม่ต้องใช้) → เคลียร์ requirement → spec → tickets → implement →
 review — แต่ละขั้นเรียกเอง Claude ไม่เริ่มขั้นถัดไปให้ (ต่างจาก bundle
 superpowers ที่เดินทั้ง pipeline เอง) ยกเว้นข้อเดียว: `/implement` ขับ
 `/tdd` และปิดท้ายด้วย `/code-review` ภายในตัวมันเองตามที่ skill มันออกแบบมา

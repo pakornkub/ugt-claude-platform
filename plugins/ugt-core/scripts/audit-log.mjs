@@ -8,7 +8,7 @@
 // inputs contain code and possibly secrets; dumping them into an unattended
 // file creates a brand-new leak. Keep only the metadata needed to trace
 // "who touched what, when".
-import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const CWD = process.env.CLAUDE_PROJECT_DIR || process.cwd();
@@ -65,6 +65,10 @@ if (event.error) record.error = truncate(String(event.error));
 try {
   const dir = join(CWD, '.claude', 'logs');
   mkdirSync(dir, { recursive: true });
+  // Logs hold command text. Ignore them from the first call: a new project is
+  // committed before full-setup writes its root .gitignore.
+  const ignore = join(dir, '.gitignore');
+  if (!existsSync(ignore)) writeFileSync(ignore, '*\n', 'utf8');
   const day = record.ts.slice(0, 10);
   appendFileSync(join(dir, `audit-${day}.jsonl`), `${JSON.stringify(record)}\n`, 'utf8');
 } catch {
