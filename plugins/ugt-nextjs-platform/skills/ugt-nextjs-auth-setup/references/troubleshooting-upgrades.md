@@ -81,8 +81,8 @@ mistake and 4.77.0 removed it.
 **Symptom:** A local account gets "อีเมลหรือรหัสผ่านไม่ถูกต้อง" / `Invalid email
 or password` although the password is right; the server log says `User not
 found` while the row exists. It starts right after a bump from 1.6 to 1.7, or
-on the first login of every account the app created itself. Setting a new
-password does not help.
+on the first login of every account the app created itself. A new password
+set by an admin does not help; one set through the emailed reset link does.
 
 **Root cause:** `signInEmail` in 1.7 picks the credential row with
 `account.providerId === 'credential' && account.accountId === user.id`; 1.6
@@ -92,15 +92,31 @@ password does not help.
 always wrote the user id. (Checked in 8 published builds, 1.7.1 to 1.7.18.)
 
 **Fix:** Write `accountId: userId` wherever the app creates a `credential` row
-itself (kit `unreleased` — re-sync both files), and repair the existing rows
-once. Count first; run it again afterwards and expect 0:
+itself (kit 4.107.0 — re-sync both files), and repair the existing rows
+once. Count first; run it again afterwards and expect 0.
+
+The `DELETE` comes first because an emailed reset on 1.7 finds no row and adds a
+second `credential` row keyed by user id. One such user makes the `UPDATE` hit
+`@@unique([providerId, accountId])` and SQL Server rolls back every row. The
+deleted row is the one 1.7 never reads; its password is already replaced.
 
 ```sql
 SELECT COUNT(*) FROM [dbo].[Account]
 WHERE [ProviderId] = 'credential' AND [AccountId] <> [UserId];
 
+SET XACT_ABORT ON;
+BEGIN TRAN;
+
+DELETE old FROM [dbo].[Account] AS old
+WHERE old.[ProviderId] = 'credential' AND old.[AccountId] <> old.[UserId]
+  AND EXISTS (SELECT 1 FROM [dbo].[Account] AS cur
+              WHERE cur.[ProviderId] = 'credential' AND cur.[UserId] = old.[UserId]
+                AND cur.[AccountId] = cur.[UserId]);
+
 UPDATE [dbo].[Account] SET [AccountId] = [UserId]
 WHERE [ProviderId] = 'credential' AND [AccountId] <> [UserId];
+
+COMMIT;
 ```
 
 Safe to run before the bump too: 1.6 ignores the value. Use the project's own
@@ -116,7 +132,7 @@ the older copy — re-sync with `ugt-nextjs-kit-sync`.
 | Symptom | Root cause | Fix |
 | --- | --- | --- |
 | Opening the profile menu (sidebar footer ⋮) kills the page — "This page couldn’t load", console `Base UI error #31` | `DropdownMenuLabel` outside `DropdownMenuGroup` in `nav-user.tsx` | Fixed in the asset 4.69.0 — re-sync old installs |
-| `next build` / `tsc` fails in `lib/password-policy.ts` — `The type 'readonly ["confirmPassword"]' is 'readonly' and cannot be assigned to the mutable type 'PropertyKey[]'` | the shared `.refine()` options wrote `path: [...] as const`; zod 4 (every minor, 4.0 to 4.6) types `path` as a mutable `PropertyKey[]` | drop `as const` — fixed in the asset, kit `unreleased`; re-sync · found type-checking the kit from ugt-hrms 2026-12-16 |
+| `next build` / `tsc` fails in `lib/password-policy.ts` — `The type 'readonly ["confirmPassword"]' is 'readonly' and cannot be assigned to the mutable type 'PropertyKey[]'` | the shared `.refine()` options wrote `path: [...] as const`; zod 4 (every minor, 4.0 to 4.6) types `path` as a mutable `PropertyKey[]` | drop `as const` — fixed in the asset, kit 4.107.0; re-sync · found type-checking the kit from ugt-hrms 2026-12-16 |
 | SSO `PROVIDER_NOT_FOUND` after one deploy | see `troubleshooting-sso.md` | `lib/auth.ts` 4.72.0 — re-sync |
 | Stale-cookie `/` ↔ `/login` loop | see `troubleshooting-session.md` §Stale cookie loop | `proxy.ts` 4.74.0 — re-sync, plus the login-page check |
-| Every page under the project's shell 500s once admin items are merged in (`/admin/*` and the shell's own pages; other shells fine) — server log `ADMIN_NAV_ITEMS.filter is not a function` | `ADMIN_NAV_ITEMS` was exported from the `'use client'` `components/admin-nav.tsx`; a Server Component shell (the §5.6 merge in preserve mode, filtering with `getUserPermissions`/`getTranslations`) imports it and receives a client reference, not the array | Import from `components/admin-nav-items.ts` (plain module, kit `unreleased`) — re-sync `admin-nav.tsx` too · origin ugt-rd-laboratory 2026-11-18 |
+| Every page under the project's shell 500s once admin items are merged in (`/admin/*` and the shell's own pages; other shells fine) — server log `ADMIN_NAV_ITEMS.filter is not a function` | `ADMIN_NAV_ITEMS` was exported from the `'use client'` `components/admin-nav.tsx`; a Server Component shell (the §5.6 merge in preserve mode, filtering with `getUserPermissions`/`getTranslations`) imports it and receives a client reference, not the array | Import from `components/admin-nav-items.ts` (plain module, kit 4.98.0) — re-sync `admin-nav.tsx` too · origin ugt-rd-laboratory 2026-11-18 |

@@ -181,9 +181,11 @@ role" and "a system role cannot be edited".
 "Administrator" = holds a role with `isSystem: true`. A new action that sets a
 `roleId`, a password or role permissions calls the same two functions.
 
-- Not covered, by choice: a holder of `users:update` can still give **any
-  non-system** role to someone else. Managing users who hold business roles is
-  what that permission is for; give it only to people trusted with those roles.
+- Not covered, by choice: **non-system** roles, whatever permissions they carry.
+  `users:update` can give one to someone else; `users:create` can make a local
+  account with one and log in as it; `users:reset-password` can do the same to an
+  existing local account. So each of the three is worth as much as the strongest
+  non-system role — give them only to people trusted with that role.
 - Keep two Administrators — once the last one leaves, nobody in the app can
   make another; it takes a SQL `UPDATE` on `User.RoleId`.
 

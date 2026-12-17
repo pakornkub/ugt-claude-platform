@@ -5,6 +5,7 @@ paths:
   - "lib/ldap.ts"
   - "lib/permissions.ts"
   - "lib/permissions-sync.ts"
+  - "lib/role-guard.ts"
   - "lib/permission-group-select.ts"
   - "lib/get-user-permissions.ts"
   - "lib/actions/**"
@@ -249,6 +250,10 @@ employee view over a linked server — `lib/directory.ts`.
 4. audit log  → written after success (not before), non-blocking `.catch(() => {})`
 ```
 
+- An action that sets a `roleId` or someone's password also calls
+  `systemRoleError`; one that sets a role's permissions calls `roleGrantError`
+  (`lib/role-guard.ts`). The permission check says "may they edit users", not
+  "may they hand out Administrator"
 - Permission keys are `resource:action` and come only from constants in `lib/permissions.ts`
 - Load permissions server-side and pass as props — never call
   `getUserPermissions` from a Client Component
