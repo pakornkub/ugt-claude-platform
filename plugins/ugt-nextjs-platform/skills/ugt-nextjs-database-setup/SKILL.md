@@ -190,7 +190,23 @@ closing summary must list them under "env vars needing real values".
   `basePath: process.env.NEXT_PUBLIC_BASE_PATH`. §2 fills `.env.local` with
   `/<project>-dev`; without this line that URL is a 404 and the app answers at
   `/` instead — for good, when CI is never installed. An empty or missing value
-  serves at `/`, so the line is safe in a project with no basePath
+  serves at `/`, so the line is safe in a project with no basePath.
+  **Existing app — check two things first:**
+  - `basePath` is already in the config → edit that key, never add a second one
+    (`TS1117`). It holds a literal (`'/portal'`) → people already use that URL:
+    leave it, put the same value in `.env.local` (`NEXT_PUBLIC_BASE_PATH` and the
+    path of `NEXT_PUBLIC_APP_URL`), and tell the user. The pipeline's separate
+    `-dev` path needs the `process.env` form — switch only on their yes
+  - The app had no basePath and already has screens → the moment it is on, every
+    root-relative URL Next.js does not prefix is a 404: client
+    `fetch('/api/…')`, and `public/` files named by path (`src="/x.svg"`, in
+    `next/image` too). Search for both — `fetch(` with a leading `/`, and strings
+    like `'/….svg|png|jpg|webp|pdf'` including ones kept in data arrays — and
+    prefix them in this same step, the way `ugt-nextjs-pitfalls`
+    `references/data-fetching.md` §4 shows. That needs `NEXT_PUBLIC_BASE_PATH`
+    declared in `lib/env.ts` first (`client` and `runtimeEnv` — both lines are
+    there as comments). Leave `next/link`, `router.push`, `redirect()` and
+    imported images alone: they get the prefix already
 
 ### 4. Build the schema + migrate
 
