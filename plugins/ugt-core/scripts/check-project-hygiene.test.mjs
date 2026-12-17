@@ -29,6 +29,7 @@ const healthy = {
   '.claude/state/handoff.md': handoff(10),
   '.claude/rules/p-db.md': '---\npaths: ["prisma/**"]\n---\n' + 'a'.repeat(15_000),
   '.claude/rules/p-short.md': 'always loaded, short',
+  'docs/project-context/00-index.md': '# Index\n',
   'docs/project-context/decisions.md': 'd'.repeat(50_000),
   'ONBOARDING.md': '# Onboarding\n',
   '.gitignore': 'raw/\n',
@@ -92,6 +93,10 @@ test('CLAUDE.md of exactly 200 lines (final newline) is within budget; 201 is no
 test('project-context without ONBOARDING.md → suggests /ugt-onboard', () => {
   const { 'ONBOARDING.md': _, ...noGuide } = healthy;
   assert.deepEqual(check(project(noGuide)), ['ยังไม่มี ONBOARDING.md (คู่มือเริ่มงานของทีม) → รัน /ugt-onboard']);
+});
+
+test('only board.md from /ugt-requirements → silent, no setup has run yet', () => {
+  assert.deepEqual(check(project({ 'docs/project-context/board.md': '# Feature Board\n' })), []);
 });
 
 test('not a project at all → silent, no throw', () => {

@@ -105,7 +105,7 @@ Rows tagged `[SSO]` / `[LDAP]` / `[Local]` / `[Directory]` / `[Scope]` /
       comes from `AUDIT_ACTIONS` in `lib/audit-actions.ts`
 - [ ] `docs/project-context/architecture.md` has the `⚠ deviation` line for the
       auth tables (no audit columns + hard delete) — §5.3 (or `docs/setup-finish.md`
-      §Deviations while the folder does not exist yet)
+      §Deviations while that file does not exist yet)
 - [ ] With a basePath: the cookie name in DevTools starts with your basePath (e.g. `expense-portal.`, or `__Secure-expense-portal.` on https)
 - [ ] Security headers reach **every** response, not just HTML pages —
       `curl -sI http://localhost:3000/login` and

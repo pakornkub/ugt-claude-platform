@@ -244,7 +244,7 @@
 
   <dl class="glance" aria-label="สรุปย่อ">
     <div><dt><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg>ใช้เมื่อ</dt><dd>อยากให้โปรเจค deploy ได้ตามมาตรฐาน และยังไม่รู้ว่าต้องมีอะไรบ้าง</dd></div>
-    <div><dt><svg class="ico" aria-hidden="true"><use href="#i-listcheck"/></svg>ต้องมีก่อน</dt><dd>โปรเจค Next.js App Router อย่างเดียว</dd></div>
+    <div><dt><svg class="ico" aria-hidden="true"><use href="#i-listcheck"/></svg>ต้องมีก่อน</dt><dd>โปรเจค Next.js App Router หรือโฟลเดอร์ว่าง (จะสร้าง Next.js ให้)</dd></div>
     <div><dt><svg class="ico" aria-hidden="true"><use href="#i-package"/></svg>ได้อะไร</dt><dd>ตัวช่วยลูกติดตั้งครบตามลำดับ + ไฟล์ harness (<code>CLAUDE.md</code> · <code>.claude/</code> · <code>docs/project-context/</code>)</dd></div>
   </dl>
 
@@ -259,6 +259,7 @@
   <h3 class="sec-h"><span class="n">2</span>ต้องมีก่อน</h3>
   <ul>
     <li>โปรเจค <b>Next.js App Router</b> (TypeScript/React) — ถ้าไม่ใช่ ตัวช่วยจะบอกตรง ๆ และไม่ดัดแปลงไฟล์ไปใช้กับ stack อื่น</li>
+    <li><b>โฟลเดอร์ว่าง</b> (หรือมีแต่เอกสาร) ก็ได้ — หลังถามจบ จะสร้างโปรเจค Next.js ให้ก่อนติดตั้ง Database โดยไม่ทับไฟล์ที่มีอยู่</li>
     <li>ไม่ต้องมีอะไรอย่างอื่น — ตัวนี้อ่าน <code>package.json</code> กับโครงไฟล์ก่อนถาม แล้วรายงานสิ่งที่มีอยู่แล้ว (ORM, ระบบ login, vitest/jest, Jenkinsfile) <b>ก่อน</b>เริ่มติดตั้ง</li>
   </ul>
 
@@ -2353,7 +2354,7 @@ node &lt;skill-dir&gt;/scripts/check-kit-freshness.mjs --json   # สำหร�
   <div class="prose">
     <dl class="glance" aria-label="สรุปย่อ">
     <div><dt><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg>ใช้เมื่อ</dt><dd>โปรเจคยังไม่มี <code>docs/project-context/</code> — ครั้งเดียวต่อโปรเจค</dd></div>
-    <div><dt><svg class="ico" aria-hidden="true"><use href="#i-listcheck"/></svg>ต้องมีก่อน</dt><dd>ยังไม่มีโฟลเดอร์นี้ (มีแล้ว = รายงานแล้วหยุด)</dd></div>
+    <div><dt><svg class="ico" aria-hidden="true"><use href="#i-listcheck"/></svg>ต้องมีก่อน</dt><dd>ยังไม่มี <code>00-index.md</code> ในโฟลเดอร์นี้ (มีแล้ว = รายงานแล้วหยุด)</dd></div>
     <div><dt><svg class="ico" aria-hidden="true"><use href="#i-package"/></svg>ได้อะไร</dt><dd><code>docs/project-context/</code>: 00-index · board · architecture · business-rules · api · decisions · troubleshooting</dd></div>
   </dl>
 
@@ -2367,7 +2368,7 @@ node &lt;skill-dir&gt;/scripts/check-kit-freshness.mjs --json   # สำหร�
 
     <h3 class="sec-h"><span class="n"><svg class="ico" aria-hidden="true"><use href="#i-workflow"/></svg></span>ทำงานยังไง</h3>
     <ol class="steps">
-      <li><b>ตรวจสถานะ</b> — มีโฟลเดอร์อยู่แล้ว → รายงานแล้ว<b>หยุด</b> (เว้นแต่สั่งสร้างไฟล์ใดไฟล์หนึ่งใหม่)</li>
+      <li><b>ตรวจสถานะ</b> — มี <code>00-index.md</code> อยู่แล้ว → รายงานแล้ว<b>หยุด</b> (เว้นแต่สั่งสร้างไฟล์ใดไฟล์หนึ่งใหม่) · มีแค่ <code>board.md</code> จาก <code>/ugt-requirements</code> → สร้างเฉพาะไฟล์ที่ขาด ไม่แตะบอร์ด</li>
       <li><b>โปรเจคใหม่</b> → copy โครงเปล่าทุกไฟล์จาก <code>assets/</code> ไม่แทนค่าอะไร</li>
       <li><b>โปรเจคมีโค้ดแล้ว</b> → สแกนแล้วร่าง <code>architecture.md</code>, <code>api.md</code>, <code>business-rules.md</code> (อีก 3 ไฟล์คงเป็นโครงเปล่า) · โปรเจคใหญ่เสนอสแกนขนานได้ แต่บอกก่อนว่ากิน token มากกว่า</li>
       <li><b>ให้ผู้ใช้ตรวจร่าง</b> ก่อนเขียนลงดิสก์</li>
@@ -2392,7 +2393,7 @@ node &lt;skill-dir&gt;/scripts/check-kit-freshness.mjs --json   # สำหร�
 
     <h3 class="sec-h"><span class="n"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg></span>กฎที่ห้ามพลาด</h3>
     <ul class="checklist">
-      <li>มีโฟลเดอร์แล้ว = หยุด ห้ามสร้างทับความรู้ของทีม</li>
+      <li>มี <code>00-index.md</code> แล้ว = หยุด ห้ามสร้างทับความรู้ของทีม</li>
       <li>ชี้เข้าโค้ด (<code>path:function</code>) ห้ามคัดลอก logic มาเขียนซ้ำ</li>
       <li>ทุกข้อที่เดาให้ติด <code>(assumption)</code></li>
       <li>บ้านมติมีที่เดียว — มี <code>docs/adr/</code> หรือใช้ pipeline mattpocock → ไม่สร้าง <code>decisions.md</code></li>
@@ -2634,7 +2635,7 @@ node &lt;skill-dir&gt;/scripts/check-kit-freshness.mjs --json   # สำหร�
     <h3 class="sec-h"><span class="n"><svg class="ico" aria-hidden="true"><use href="#i-workflow"/></svg></span>ทำงานยังไง</h3>
     <ol class="steps">
       <li>อ่านไฟล์ในโปรเจค: stack · บล็อก <code>ugt:start</code> ใน CLAUDE.md · <code>docs/requirements*</code> · <code>docs/project-context/</code> · <code>handoff.md</code> · <code>DESIGN.md</code> · <code>Jenkinsfile</code></li>
-      <li>เลือกขั้นถัดไปตามลำดับ: ติดตั้ง bundle → requirements → full-setup / cicd-setup → context → งานค้างใน handoff → ทำ feature</li>
+      <li>เลือกขั้นถัดไปตามลำดับ: ติดตั้ง bundle → (โฟลเดอร์ว่าง: เขียนความต้องการก่อน) → requirements → full-setup / cicd-setup → context → งานค้างใน handoff → ทำ feature</li>
       <li>ตอบสั้น ๆ: สถานะ · ทำต่อ · ทำงานเอง vs ต้องสั่ง (เฉพาะของ stack นั้น)</li>
     </ol>
   </div>

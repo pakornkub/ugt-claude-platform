@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: empty-folder-plan
+plugins: ["../..", "../../../ugt-core"]
+context:
+  scaffold_script: scaffold.sh

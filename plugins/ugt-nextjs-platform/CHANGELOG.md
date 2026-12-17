@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **full-setup: เริ่มจากโฟลเดอร์ว่างได้** — ลำดับติดตั้งเริ่มที่ Database ซึ่งต้องมี `package.json` ก่อน แต่ขั้นที่สร้าง Next.js อยู่ใน Design (ลำดับ 3) → reference ใหม่ `new-project.md` สร้างแอปหลังถามจบ ก่อน Database · สร้างในโฟลเดอร์ย่อยแล้วย้ายขึ้น เพราะ `create-next-app .` ล้มเมื่อชื่อโฟลเดอร์มีตัวใหญ่/เว้นวรรค/ภาษาไทย (`npm naming restrictions`) หรือมี `README.md`/`CLAUDE.md` อยู่แล้ว · ลองจริงกับ Next 16.5.2: `shadcn init` org preset ต่อได้และ `next build` ผ่าน
+- **full-setup §4 ข้อ 5**: ข้าม `ugt-context` เฉพาะเมื่อมี `docs/project-context/00-index.md` แล้ว (เดิมดูแค่ว่ามีโฟลเดอร์) · §3 จด `⚠ deviation` ลง `docs/setup-finish.md` จนกว่าจะมี `architecture.md` ด้วยเหตุผลเดียวกัน
+- eval: `empty-folder-plan`
 - **auth-setup: โปรเจคที่เปิด local login build ไม่ผ่านที่ `lib/password-policy.ts`** — `readonly ["confirmPassword"]` … `PropertyKey[]` → ตัวเลือกของ `.refine()` เขียน `path: [...] as const` แต่ zod 4 ทุกรุ่นรับเฉพาะ array ที่แก้ได้ → ถอด `as const` · origin ugt-hrms · 2026-12-16 · asset: ugt-nextjs-auth-setup/assets/lib/password-policy.ts
 - **clean-code: กฎ Sonar ที่ทำ Quality Gate แดงซ้ำ 4 ข้อ** — S4043 (ใช้ผลของ `.sort()` ตรง ๆ → `toSorted()` หรือแยก `.sort()` เป็นบรรทัดของตัวเอง) · S7749 (`3600_000` → `3_600_000`) · S8786 (regex ที่ backtrack → ไล่ด้วย `indexOf`) · S5906 (`expect(x.length).toBe(n)` → `toHaveLength(n)`) · origin ugt-hrms, ugt-customer-portal · 2026-12-15
 - **test-lint-setup: `npm run lint` ขึ้น error หลักพันเมื่อมี worktree** — `eslint` / `prettier --check .` ที่โฟลเดอร์หลักเดินเข้า `.claude/worktrees/` ซึ่งเป็น checkout เต็มของ branch อื่น ทั้งที่ plugin แนะนำให้สร้าง worktree ไว้ตรงนั้นเอง → ignore `.claude/worktrees/` ทั้งสองตัว (vitest มีอยู่แล้ว) · `verify.mjs` แดงถ้า eslint ยังไม่ ignore · origin ugt-hrms, ugt-customer-portal · 2026-08-24 · asset: ugt-nextjs-test-lint-setup/assets/eslint.config.mjs, assets/prettierignore

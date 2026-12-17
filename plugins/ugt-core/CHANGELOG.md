@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **`ugt-help`: บอกทางเริ่มเมื่อโฟลเดอร์ยังว่าง** — เดิมตารางขั้นถัดไปไม่มีแถวของโปรเจคที่ยังไม่มีโค้ดและเอกสาร → ให้ประโยคพิมพ์ได้เลยสำหรับเขียน `docs/requirements/01-overview.md` แล้วต่อ `/ugt-requirements` · มี brief แล้วแต่ยังไม่มีแอป → `/ugt-nextjs-full-setup` (ตัวนั้นสร้างแอปให้) · Python/PHP → เริ่ม feature แรก เพราะ plugin สองตัวนั้นไม่สร้างแอป
+- **`ugt-context`: ไม่หยุดเมื่อมีแค่ `board.md`** — ทำตามลำดับที่แนะนำ (`/ugt-requirements` ก่อน full-setup) แล้วไม่ได้ `00-index.md` กับไฟล์ความรู้อื่น และ `verify.mjs` ของ full-setup ขึ้น `docs/project-context/ missing: …` → `/ugt-requirements` สร้าง `docs/project-context/board.md` ไว้ก่อน skill จึงเห็นว่า "มีโฟลเดอร์แล้ว" → ใช้ `00-index.md` เป็นตัวชี้แทน สร้างเฉพาะไฟล์ที่ขาด ไม่แตะบอร์ด
+- **hook SessionStart: ไม่เตือน `ONBOARDING.md` ก่อนติดตั้ง** — โปรเจคที่มีแค่ `board.md` จาก `/ugt-requirements` ถูกเตือนให้รัน `/ugt-onboard` ทั้งที่ยังไม่มีอะไรให้เขียนคู่มือ → เช็ค `docs/project-context/00-index.md` แทนการมีโฟลเดอร์ (สาเหตุเดียวกับข้อบน)
+- evals: `help-empty-project` · `context-after-requirements`
 - **eval เพิ่ม 3 เคสกันการส่งงานผิดระหว่าง `ugt-handoff` กับ `ugt-contribute`** (ไม่แตะ skill · ไม่ bump) — audit 2026-12-16 ระบุว่า trigger ของสองตัวซ้อนกัน ("บันทึกไว้" / "ผ่านแล้ว" / bug ที่เพิ่งแก้) · วัดแล้ว description ปัจจุบันส่งถูกทั้ง 3 เคส (3/3 ต่อเคส, sonnet): CI/infra พังที่ server แก้แล้ว → `ugt-contribute` · bug ของโปรเจคเอง (cron) → `ugt-handoff` เท่านั้น · Quality Gate เขียวหลังแก้โค้ดซ้ำของเราเอง → `ugt-handoff` เท่านั้น · เคสเหล่านี้เป็น guard ถ้าวันหลังแก้ description ของสองตัวนี้
 
 ## 2.27.0 (2026-12-07)

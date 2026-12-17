@@ -51,6 +51,8 @@ Read `package.json` and the file layout to learn:
 - Is this really Next.js App Router? This skill set is built for exactly this
   stack (TS/React/Next.js + Prisma/SQL Server + Keycloak + Jenkins + SonarQube).
   If it is not, say so plainly — **never try to adapt the assets yourself.**
+  **Empty folder** (no app code in any language) is a new project, not a refusal:
+  interview first, then **`references/new-project.md`** creates the app before §3.
 - What already exists: Prisma or another ORM, any auth system, vitest/jest/
   eslint, a Jenkinsfile/Dockerfile — **never overwrite existing setup silently.**
   Report what you found and ask first.
@@ -256,7 +258,7 @@ Database → Quality → Design → Auth → [Mail] → [Upload] → CI
   asset imports stays missing until that `add` runs — say so; never hand-write
   a primitive from memory (Radix, not base-mira). A child skill run on its
   own applies the same rule in its own summary.
-- **`⚠ deviation` before `docs/project-context/` exists**: that folder is
+- **`⚠ deviation` before `docs/project-context/architecture.md` exists**: it is
   created only at §4 step 5 (never in a standalone child-skill run). Until
   then, a step that says to record a `⚠ deviation` line in
   `docs/project-context/architecture.md` appends the same line to
@@ -365,7 +367,7 @@ How:
    `project-notes.md`) → stop and migrate first per the v3.0.0 CHANGELOG.
 5. **`docs/project-context/`** — invoke the **`ugt-context`** skill (ugt-core):
    fresh project → skeleton files; existing codebase → its scan path (draft →
-   user review → write). Skip only if the folder already exists. If
+   user review → write). Skip only if its `00-index.md` already exists. If
    `docs/setup-finish.md` has a `## Deviations (to move into architecture.md)`
    section (§3), say so — `ugt-context` moves those lines into
    `architecture.md` and removes the section. Tell it
