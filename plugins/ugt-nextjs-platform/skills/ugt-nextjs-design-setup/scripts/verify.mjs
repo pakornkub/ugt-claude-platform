@@ -20,7 +20,7 @@ const read = (...s) => readFileSync(p(...s), 'utf8');
 const hasIn = (...s) => has(...s) || has('src', ...s);
 const readIn = (...s) => (has(...s) ? read(...s) : read('src', ...s));
 /** Drop block, line and JSX comments — a JSDoc that only MENTIONS an idiom must not trip a scan */
-const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
+const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(?<!:)\/\/[^\n]*/g, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
 
 /** All .tsx under the app's own source dirs (skips build output and deps) */
 function sourceTsx() {
@@ -699,20 +699,29 @@ check('Shell header shows the brand logo, not the block demo icon', () => {
 
 check('The app has its own icon, shown in the sidebar header', () => {
   if (!usesSidebarShell()) return { ok: true, msg: 'no shadcn sidebar shell mounted — nothing to check' };
-  if (!hasIn('app', 'icon.png')) {
-    return { ok: 'warn', msg: 'no app/icon.png — the header falls back to the UBE mark and the tab to the default favicon; references/app-icon.md' };
+  if (!['png', 'svg', 'jpg', 'jpeg', 'ico', 'tsx'].some((ext) => hasIn('app', `icon.${ext}`))) {
+    return { ok: 'warn', msg: 'no app/icon.png — the header falls back to the UBE mark (fine when gemini-image was not available); references/app-icon.md' };
   }
-  if (hasIn('app', 'favicon.ico')) {
-    return { ok: 'warn', msg: 'app/favicon.ico (create-next-app default) still competes with app/icon.png — delete it' };
+  if (!hasIn('app', 'icon.png') || !hasIn('components', 'app-sidebar.tsx')) return { ok: true }; // the project's own icon / shell
+  if (!sourceTsx().some((f) => /\bappIcon=\{/.test(stripComments(readFileSync(f, 'utf8'))))) {
+    return { ok: 'warn', msg: 'app/icon.png exists but no <AppSidebar appIcon={…}> — references/app-icon.md step 4' };
   }
-  return sourceTsx().some((f) => /\bappIcon=\{/.test(stripComments(readFileSync(f, 'utf8'))))
-    ? { ok: true }
-    : { ok: 'warn', msg: 'app/icon.png exists but no <AppSidebar appIcon={…}> — references/app-icon.md step 4' };
+  if (!['images.d.ts', 'image-types.d.ts'].some((f) => hasIn(f))) {
+    return { ok: 'warn', msg: 'icon.png is imported but there is no images.d.ts — `tsc --noEmit` fails with TS2307 on a clean CI checkout; references/app-icon.md step 4' };
+  }
+  return hasIn('app', 'favicon.ico')
+    ? { ok: 'warn', msg: 'app/favicon.ico still competes with app/icon.png — delete it if it is the create-next-app default' }
+    : { ok: true };
 });
 
 check('Avatars are round', () => {
   const square = sourceTsx()
-    .filter((f) => /<Avatar(?:Fallback|Image)?\s[^>]*\brounded-(?!full\b)/.test(stripComments(readFileSync(f, 'utf8'))))
+    .filter((f) =>
+      // attributes only: strings and {…} are skipped whole, so a `>` inside a prop does not end the tag
+      [...stripComments(readFileSync(f, 'utf8')).matchAll(/<Avatar(?:Fallback|Image)?\s(?:"[^"]*"|'[^']*'|\{(?:[^{}]|\{[^{}]*\})*\}|[^>"'{])*/g)].some(
+        ([tag]) => /\brounded(?!-full\b)(?=[-\s"'`])/.test(tag)
+      )
+    )
     .map((f) => relative(ROOT, f).split('\\').join('/'));
   return square.length
     ? { ok: 'warn', msg: `${square.join(', ')} — drop the rounded-* override; ui/avatar is already a circle (DESIGN.md §3)` }

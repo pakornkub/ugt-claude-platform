@@ -540,6 +540,8 @@
   .k-brand b{display:block;font-weight:600}
   .k-logo-tile{width:32px;height:32px;border-radius:var(--r-md);background:#fff;display:flex;align-items:center;justify-content:center;flex:none;color:var(--primary)}
   .k-logo-tile svg{width:28px;height:8px}
+  .k-app-icon{background:var(--primary);color:#fff}
+  .k-app-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
   .k-sbsearch{position:relative;margin:0 0 6px}
   .k-sbsearch svg.i{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--muted-foreground)}
   .k-sbsearch input{width:100%;height:32px;padding:0 8px 0 32px;border:1px solid var(--input-c);border-radius:var(--r-md);background:color-mix(in oklab,var(--muted) 20%,transparent);color:var(--foreground);font:400 12px/1.625 var(--font);outline:none}
@@ -963,7 +965,7 @@
 <!-- ======================= shared shell parts ======================= -->
 <template id="tpl-side">
   <aside class="k-side" aria-label="เมนู">
-    <div class="k-brand"><span class="k-logo-tile"><svg aria-hidden="true"><use href="#logo-short"/></svg></span><span style="display:grid;min-width:0"><b class="trunc">Leave Portal</b><span class="mut trunc">ระบบลางาน</span></span></div>
+    <div class="k-brand"><span class="k-logo-tile k-app-icon" title="ไอคอนของแอป (app/icon.png) — ยังไม่มี = โลโก้ UBE"><svg aria-hidden="true"><use href="#i-cal"/></svg></span><span style="display:grid;min-width:0"><b class="trunc">Leave Portal</b><span class="mut trunc">ระบบลางาน</span></span></div>
     <div class="k-sbsearch"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input type="search" placeholder="ค้นหาเมนู" aria-label="ค้นหาเมนู"></div>
     <div class="k-glabel"><i class="gdot" style="background:var(--cat-1)"></i>งานหลัก</div>
     <div class="k-nav" data-nav="home"><svg class="i"><use href="#i-home"/></svg><span class="trunc">ภาพรวม</span></div>

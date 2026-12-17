@@ -269,12 +269,13 @@ different size — is the field bug this step exists to prevent.
    Never overwrite an existing same-name file silently — diff and ask.
    Also copy `assets/brand/` → `public/brand/` (company logos as tintable
    SVGs — `fill="currentColor"`, so CSS `color` sets the brand blue or
-   white-on-dark): `ube-logo-short.svg` for the shell header (sidebar/topbar),
+   white-on-dark): `ube-logo-short.svg` for the shell header until the app has its own icon,
    `ube-logo-long.svg` (with tagline) for login/landing. Usage rule lands in
    DESIGN.md §3.
    **Then the app's own icon** (`references/app-icon.md`) — Gemini draws one that
-   fits this project → `app/icon.png` = favicon + sidebar header. No
-   `gemini-image` tool → keep the UBE mark and say so in the summary.
+   fits this project → `app/icon.png` = favicon + shell header. Skip it in preserve
+   mode or when the project has its own icon/favicon (not the scaffold default). No `gemini-image` tool →
+   keep the UBE mark and say so in the summary.
 7. Run `node <skill-dir>/scripts/check-contrast.mjs` (cwd = project root) —
    every ✘ pair must be fixed before closing.
 8. Install the harness rule: copy `assets/rules/ugt-nextjs-design.md` →
