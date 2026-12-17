@@ -249,6 +249,17 @@ check('.env.local is gitignored', () => {
     : { ok: false, msg: '.gitignore does not cover .env.local — secrets would be committed' };
 });
 
+check('next.config serves the basePath that .env.local names', () => {
+  if (!has('.env.local')) return { ok: true }; // no URL promised yet
+  const bp = read('.env.local').match(/^NEXT_PUBLIC_BASE_PATH=["']?(\/[^\s"'#]+)/m)?.[1];
+  if (!bp) return { ok: true }; // served at the domain root
+  const cfg = ['next.config.ts', 'next.config.mjs', 'next.config.js'].find((f) => has(f));
+  if (!cfg) return { ok: false, msg: 'No next.config.* found' };
+  return /\bbasePath\s*[:,}]/.test(read(cfg).replace(/^\s*\/\/.*$/gm, ''))
+    ? { ok: true }
+    : { ok: false, msg: `.env.local says ${bp} but ${cfg} sets no basePath — http://localhost:3000${bp} is a 404; add basePath: process.env.NEXT_PUBLIC_BASE_PATH (SKILL.md §3)` };
+});
+
 check('Build guard: lib/prisma.ts survives SKIP_ENV_VALIDATION', () => {
   if (!has('lib/prisma.ts')) return { ok: false, msg: 'No lib/prisma.ts' };
   const body = read('lib/prisma.ts');

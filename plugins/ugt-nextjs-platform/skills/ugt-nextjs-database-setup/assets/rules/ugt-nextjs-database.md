@@ -16,7 +16,8 @@ paths:
 
 - `url` lives in `prisma.config.ts` **only** — putting it in the `datasource`
   block of `schema.prisma` makes Prisma 7 + driver adapter fail immediately
-- The generator must be `provider = "prisma-client-js"` — `"prisma-client"` has no MSSQL driver adapter
+- The generator must be `provider = "prisma-client-js"` — an org choice, not a Prisma limitation: both generators
+  work with the MSSQL driver adapter, but every kit file imports from `@prisma/client`, which only this one emits
 - `import type sql from 'mssql'` only (a value import breaks TypeScript — only the `sql.config` type is needed)
 - Set `requestTimeout` once in the adapter config for the whole app, not per call site
 
