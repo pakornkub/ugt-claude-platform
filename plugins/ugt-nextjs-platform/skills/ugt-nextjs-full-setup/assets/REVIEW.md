@@ -38,6 +38,9 @@ Naming, style and structure preferences are Nit at most.
 - A behaviour change with no test that would fail on the old code → Important.
 - The diff departs from the plan or spec it was built from → say where, and
   whether the departure looks intended.
+- A changed line that traces to neither the request nor a project rule
+  (drive-by rename, reformat, refactor) → say where; Nit unless it changes
+  behaviour.
 
 ## Cap the nits
 

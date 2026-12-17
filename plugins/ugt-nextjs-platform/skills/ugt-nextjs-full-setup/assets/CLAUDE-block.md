@@ -41,6 +41,15 @@ private key in a committed file — when it refuses, fix the edit, don't route a
 - New TS/TSX code must pass the SonarQube Quality Gate on the first scan (`new_violations = 0`)
   — invoke `ugt-nextjs-clean-code` before writing (its `paths` only lists it, it does not load it)
 
+## Editing existing code
+
+- Every changed line traces to the request, or to a rule here that the request
+  triggers (its test, its migration) — don't reformat, rename or refactor the
+  code around it, even when it could be better
+- Remove only what your own change orphaned (imports, variables, functions)
+- The same bug or dead code elsewhere → report it with `file:line`; fix it only
+  when the user says so
+
 ## Team state + project knowledge (committed to the repo)
 
 @.claude/state/handoff.md
