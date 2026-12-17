@@ -297,7 +297,7 @@
       <tr><td><code>CODING_STANDARDS.md</code></td><td>เฉพาะ bundle mattpocock — ให้ <code>/code-review</code> มองเห็นกฎขององค์กร</td></tr>
       <tr><td><code>REVIEW.md</code></td><td>ทุก bundle — กติกา review ของทีม (3 รอบ bug / security / กฎองค์กร · อะไรนับเป็น Important · ข้อติเล็กน้อยไม่เกิน 5 · ไม่รายงานสิ่งที่ Quality Gate ตรวจอยู่แล้ว) · Claude Code Review บน GitHub อ่านเอง ส่วน reviewer อื่นอ่านเพราะ block ugt ใน CLAUDE.md สั่งไว้ · สร้างครั้งเดียว ไม่ทับ</td></tr>
       <tr><td><code>.gitignore</code></td><td>เพิ่ม <code>.claude/logs/</code> — แต่ <code>.claude/state/</code> และ <code>docs/project-context/</code> ต้อง commit</td></tr>
-      <tr><td><code>docs/admin-handoff.md</code></td><td>ไฟล์ส่งทีม admin (เขียนโดย cicd-setup หรือ auth-setup) — ตัวนี้ตรวจว่ามีและไม่มี <code>__...__</code> เหลือ</td></tr>
+      <tr><td><code>docs/admin-handoff.md</code></td><td>ไฟล์ส่งทีม admin (เขียนโดย cicd-setup · ไม่ลง CI → full-setup เขียนเฉพาะตาราง Database / Keycloak ที่ต้องขอ · ไม่มีอะไรต้องขอ → ไม่มีไฟล์) — ตัวนี้ตรวจว่ามีและไม่มี <code>__...__</code> เหลือ</td></tr>
       <tr><td><code>docs/setup-finish.md</code></td><td>เกิดเฉพาะเมื่อจำเป็น: เก็บไฟล์ที่เขียนไม่ได้ และบรรทัด <code>⚠ deviation</code> ก่อนที่ <code>docs/project-context/</code> จะถูกสร้าง</td></tr>
     </tbody>
   </table></div>
@@ -375,9 +375,9 @@
     <p><b>สาเหตุ:</b> ไฟล์ยาวทำให้ Claude ทำตามได้น้อยลง</p>
     <p><b>วิธีแก้:</b> ย้ายเนื้อหาที่ผูกกับ path ไป <code>.claude/rules/&lt;project&gt;-*.md</code></p>
   </div></details>
-  <details class="acc"><summary><code>next dev</code> เพิ่ม block <code>BEGIN:nextjs-agent-rules</code> เข้า CLAUDE.md เอง</summary><div class="body">
-    <p><b>สาเหตุ:</b> พฤติกรรมของ Next.js 16.3+ (ใช้ marker แบบเดียวกับเรา)</p>
-    <p><b>วิธีแก้:</b> ปล่อยไว้และ commit (ลบไปก็ถูกสร้างใหม่) ห้ามวาง block ugt ไว้ข้างใน · ถ้าจำเป็นต้องปิดจริง ใช้ <code>agentRules: false</code> ใน next.config</p>
+  <details class="acc"><summary>มี <code>AGENTS.md</code> โผล่มาเอง แต่ Claude ไม่ทำตามกติกาในนั้น</summary><div class="body">
+    <p><b>สาเหตุ:</b> <code>create-next-app</code> / <code>next dev</code> เขียนกติกาของ Next.js รุ่นที่ลงไว้ใน <code>AGENTS.md</code> แต่ Claude Code อ่านไฟล์นี้เองเฉพาะตอนที่ไม่มี <code>CLAUDE.md</code></p>
+    <p><b>วิธีแก้:</b> ใส่บรรทัด <code>@AGENTS.md</code> ใน <code>CLAUDE.md</code> นอก block ugt (full-setup ใส่ให้ · <code>verify.mjs</code> เตือนถ้าขาด) แล้ว commit ทั้งคู่ · ถ้าจำเป็นต้องปิดจริง ใช้ <code>agentRules: false</code> ใน next.config</p>
   </div></details>
   <details class="acc"><summary>เจอไฟล์ <code>checkpoint.md</code> / <code>mode.md</code> / <code>project-notes.md</code> ใน <code>.claude/state/</code></summary><div class="body">
     <p><b>สาเหตุ:</b> ไฟล์ state รุ่น v2.x</p>
@@ -452,7 +452,7 @@
       <tr><td><code>scripts/seed-from-prototype.ts</code></td><td>เฉพาะเมื่อย้าย prototype และเลือกเก็บข้อมูลตัวอย่าง — ใช้ครั้งเดียวแล้วลบ</td></tr>
     </tbody>
   </table></div>
-  <p>Package: <code>@prisma/client@7.9.1</code>, <code>@prisma/adapter-mssql@7.9.1</code>, <code>@t3-oss/env-nextjs</code>, <code>zod@^4</code> · dev: <code>prisma@7.9.1</code>, <code>tsx</code>, <code>dotenv</code>, <code>@types/mssql</code></p>
+  <p>Package (Prisma 3 ตัวลงด้วย <code>--save-exact</code> ให้เลขไม่ขยับ): <code>@prisma/client@7.9.1</code>, <code>@prisma/adapter-mssql@7.9.1</code>, <code>@t3-oss/env-nextjs</code>, <code>zod@^4</code> · dev: <code>prisma@7.9.1</code>, <code>tsx</code>, <code>dotenv</code>, <code>@types/mssql</code></p>
 
   <h3 class="sec-h"><span class="n">5</span>ตัวเลือก / เงื่อนไข</h3>
   <ul class="opt-grid">
@@ -481,7 +481,7 @@
   <h3 class="sec-h"><span class="n">7</span>อาการที่เจอบ่อย</h3>
   <details class="acc"><summary><code>prisma generate</code> ล้มด้วย <code>P1012: Argument "url" is missing</code></summary><div class="body">
     <p><b>สาเหตุ:</b> ติดตั้ง <code>prisma</code> แบบไม่ระบุเวอร์ชันแล้วได้ 6.x (ไม่อ่าน url จาก <code>prisma.config.ts</code>) หรือย้าย <code>url</code> ไปไว้ใน <code>schema.prisma</code></p>
-    <p><b>วิธีแก้:</b> pin ทั้งสามตัว <code>prisma</code>, <code>@prisma/client</code>, <code>@prisma/adapter-mssql</code> เป็น <code>7.9.1</code> ตรงกัน และเก็บ <code>url</code> ไว้ใน <code>prisma.config.ts</code> อย่างเดียว</p>
+    <p><b>วิธีแก้:</b> pin ทั้งสามตัว <code>prisma</code>, <code>@prisma/client</code>, <code>@prisma/adapter-mssql</code> เป็น <code>7.9.1</code> ตรงกัน (ติดตั้งด้วย <code>--save-exact</code> — ไม่ใส่แล้ว npm เขียน <code>^7.9.1</code>) และเก็บ <code>url</code> ไว้ใน <code>prisma.config.ts</code> อย่างเดียว</p>
   </div></details>
   <details class="acc"><summary>เปลี่ยน generator เป็น <code>prisma-client</code> แล้ว import จาก <code>@prisma/client</code> พังทั้งโปรเจค</summary><div class="body">
     <p><b>สาเหตุ:</b> kit ทุกไฟล์ (รวมของ auth) import จาก <code>@prisma/client</code> ซึ่งได้จาก <code>prisma-client-js</code> เท่านั้น — เป็นทางเลือกขององค์กร ไม่ใช่ข้อจำกัดของ Prisma</p>

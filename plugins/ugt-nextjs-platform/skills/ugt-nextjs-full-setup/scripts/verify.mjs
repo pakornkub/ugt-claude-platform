@@ -87,6 +87,24 @@ check('CLAUDE.md imports team state', () => {
     : { ok: false, msg: 'No `@.claude/state/handoff.md` import — next session will not see team state' };
 });
 
+check('Every npm script the ugt block lists exists', () => {
+  if (claudeMd === null) return { ok: false, msg: 'No CLAUDE.md' };
+  if (!has('package.json')) return { ok: false, msg: 'No package.json' };
+  const scripts = JSON.parse(read('package.json')).scripts ?? {};
+  const block = claudeMd.slice(claudeMd.indexOf('<!-- ugt:start'), claudeMd.indexOf('<!-- ugt:end'));
+  const missing = [...block.matchAll(/^npm run ([\w:-]+)/gm)].map((m) => m[1]).filter((s) => !scripts[s]);
+  return missing.length
+    ? { ok: false, msg: `package.json has no script: ${missing.join(', ')} — drop those lines from the block's Commands (full-setup §4.1)` }
+    : { ok: true };
+});
+
+check('CLAUDE.md imports AGENTS.md when there is one', () => {
+  if (claudeMd === null || !has('AGENTS.md')) return { ok: true };
+  return /^@(\.\/)?AGENTS\.md/m.test(claudeMd)
+    ? { ok: true }
+    : { ok: 'warn', msg: 'No `@AGENTS.md` line — Claude Code skips AGENTS.md once a CLAUDE.md exists, so the rules Next.js writes there never load (full-setup §4.1)' };
+});
+
 check('No __*__ placeholders left in CLAUDE.md', () => {
   if (claudeMd === null) return { ok: false, msg: 'No CLAUDE.md' };
   const hits = [...new Set([...claudeMd.matchAll(/__(PROJECT_NAME|BASE_PATH_PROD|BASE_PATH_DEV)__/g)].map((m) => m[0]))];

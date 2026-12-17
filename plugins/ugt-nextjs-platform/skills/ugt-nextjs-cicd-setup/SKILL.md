@@ -302,8 +302,8 @@ Names derived automatically from `__PROJECT_NAME__`: dev image/container =
   `--build-arg NEXT_DEPLOYMENT_ID=${deployId}` (both builds) feed it; without it
   a tab left open across a deploy fails every Server Action
   (`references/version-skew.md`). Unset locally and in the CI build stage
-- If deploying under a basePath (interview answer 3) → also wire
-  `basePath: process.env.NEXT_PUBLIC_BASE_PATH` in next.config
+- If deploying under a basePath (interview answer 3) → `basePath: process.env.NEXT_PUBLIC_BASE_PATH`
+  (database-setup already added it; a project with no DB gets it here)
 
 ### 4.5 Local env files for `docker compose` testing
 

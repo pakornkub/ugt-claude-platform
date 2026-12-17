@@ -299,8 +299,9 @@ How:
    single line of the project's own content. Substitute `__PROJECT_NAME__` /
    `__BASE_PATH_PROD__` / `__BASE_PATH_DEV__` from the interview answers and
    `__HARNESS_VERSION__` from this plugin's current `plugin.json` version —
-   verify.mjs compares that stamp against the installed plugin and warns when
-   the block has fallen behind (paste-into-file assets have no other sync).
+   verify.mjs warns when that stamp falls behind the installed plugin.
+   **Drop what this install lacks**: every Commands line whose script is not in
+   `package.json`, every Stack item whose module was not installed.
    **Pipeline spans**: the asset carries `[PIPELINE:superpowers]` /
    `[PIPELINE:mattpocock]` marker comments (same convention as auth-setup's
    `[METHOD:]`). Detect the installed pipeline (see step 3's detection rule —
@@ -311,19 +312,18 @@ How:
    (`[PIPELINE:none]`, `[PIPELINE:superpowers|none]` — a tag list works like
    auth-setup's `[METHOD: LDAP|LOCAL]`), delete the rest — the block must
    still render as a complete table either way, with a "Build a feature / fix
-   a bug" row and `decisions.md` named as the decision home (eval 2026-09-13:
-   both were lost on the no-bundle path and the agent had to patch them in). A
-   project that later switches bundles must re-run this step to regenerate
-   the block — the spans are resolved at generation time, not at runtime.
+   a bug" row and `decisions.md` named as the decision home (both were once lost
+   on the no-bundle path). Switching bundles later → re-run this step: the spans
+   are resolved at generation time, not at runtime.
    > **Size check**: if the combined file exceeds ~200 lines, move project
    > content that is path-bound into `.claude/rules/<project>-*.md` instead of
    > letting CLAUDE.md bloat (longer files get followed less).
-   > **Coexisting with Next.js 16.3+**: `next dev` upserts its own managed block
-   > (`<!-- BEGIN:nextjs-agent-rules -->` + an `@AGENTS.md` import) into
-   > CLAUDE.md, preserving everything outside it — same marker technique as
-   > ours. Leave that block alone, commit it (deleting it just recreates an
-   > uncommitted change), and never place the ugt block inside it. Opt-out, if
-   > a project ever needs it: `agentRules: false` in next.config.
+   > **`AGENTS.md` at the root** (create-next-app and `next dev` write it: the
+   > rules for the installed Next.js version) → put a line `@AGENTS.md` in
+   > `CLAUDE.md`, outside the ugt markers, unless one is there. Claude Code
+   > reads `AGENTS.md` by itself only while no `CLAUDE.md` exists — this step
+   > creates one, and Next.js 16.5 no longer adds the import. Commit the file,
+   > leave its `BEGIN:nextjs-*` blocks alone (opt-out: `agentRules: false`).
 2. **`.claude/rules/`** — verify each installed module's child skill wrote its
    rule file (`ugt-nextjs-database.md` / `ugt-nextjs-auth.md` /
    `ugt-nextjs-ci.md` / `ugt-nextjs-design.md` — plus `ugt-nextjs-mail.md` /
@@ -415,9 +415,9 @@ How:
    (DB, server folders, Jenkins, GitHub, SonarQube, Keycloak, reverse proxy) + one "ส่งกลับ" table); confirm
    it exists, has no `__...__` left (with [DB]: so does `docs/admin-db-setup*.sql`, password `CHANGE_ME`),
    and tell the user to forward that file (+ the SQL script) to the admin/DevOps team and wait for the returned values to fill
-   `.env.local`. If CI was NOT installed but Auth was, render the same
-   template with only table G (Keycloak) + its "ส่งกลับ" rows into `docs/admin-handoff.md`
-   (SSO needs a client either way).
+   `.env.local`. If CI was NOT installed, render the same template to the same file with only these tables, their overview
+   and "ส่งกลับ" rows: Database whose database or login is still to be created → A (+ its SQL script) · SSO → G.
+   Neither → no file, and delete the "Request from admins" line from `.claude/state/handoff.md`.
 3. **Testing the running system is `ugt-nextjs-system-test`'s job, and it
    starts only on the user's answer.** Never test on your own here — not on
    whatever database the machine happens to have, not against `CHANGE_ME`
@@ -486,7 +486,7 @@ node <skill-dir>/scripts/verify.mjs      # cwd = project root, once per module
 - [ ] `CLAUDE.md` stays under 200 lines (this skill's verify.mjs enforces it)
 - [ ] `.claude/rules/` and `.claude/state/` exist and the rule files carry a
       `paths:` frontmatter — without it a rule never loads
-- [ ] `docs/admin-handoff.md` exists with no `__...__` left, and the user has
+- [ ] `docs/admin-handoff.md` (§5.2) exists with no `__...__` left, and the user has
       been told to forward it (it is a FILE, not a chat message)
 - [ ] `npm run build` passes
 - [ ] the close-out ended with the one test question (§5.3) and started no
