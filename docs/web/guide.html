@@ -406,9 +406,18 @@
   <!-- ===================== 4 ===================== -->
   <section class="chapter" id="requirements">
     <h2><span class="no">4</span>เริ่มจาก requirement</h2>
-    <p class="sub">โปรเจคใหม่ที่มีแต่กองเอกสาร: อ่านให้ครบก่อน อย่าเพิ่งสร้าง</p>
+    <p class="sub">โปรเจคใหม่ที่มีแต่กองเอกสาร หรือยังไม่มีอะไรเลย: ให้ความต้องการครบก่อน อย่าเพิ่งสร้าง</p>
 
     <ol class="steps">
+      <li>
+        <h3>ยังไม่มีเอกสาร — คุยกับ Claude ให้ได้เอกสารก่อน</h3>
+        <p>มีเอกสารแล้ว ข้ามไปข้อถัดไป · bundle superpowers พิมพ์</p>
+        <div class="say">ถามผมทีละข้อว่าอยากทำระบบอะไร ใครใช้ ใช้ข้อมูลอะไร แล้วเขียนเป็น docs/requirements/01-overview.md ยังไม่ต้องเขียนโค้ด</div>
+        <p>bundle mattpocock พิมพ์ (ยังไม่ต้องรัน <code>/setup-matt-pocock-skills</code>)</p>
+        <div class="say">/grill-with-docs อยากทำระบบ &lt;ชื่อ/เป้าหมาย&gt; ถามเฉพาะภาพรวม: ใครใช้ ทำอะไรได้ ใช้ข้อมูลอะไร มี feature อะไร อะไรไม่ทำ กติกาเรื่องเงินหรือสิทธิ์ให้ยกตัวอย่างเป็นตัวเลข จบแล้วเขียนเป็น docs/requirements/01-overview.md ยังไม่ต้องเขียนโค้ด</div>
+        <p>อยากมี mockup → เก็บเป็นภาพหรือ HTML นิ่งใน <code>docs/requirements/mockups/</code> อย่าสร้างเป็นหน้าใน <code>app/</code> ตัวติดตั้งจะนึกว่าเป็นแอปเดิม แล้วยึดหน้าตานั้นแทนดีไซน์องค์กร</p>
+        <p>พิมพ์ <code>/ugt-help</code> ได้ทุกเมื่อ จะบอกขั้นถัดไป ถ้าโฟลเดอร์ยังว่างหรือถามว่า "ขอดูลำดับคำสั่ง" จะเห็นทั้งหมดพร้อมจุดที่อยู่ตอนนี้ · ไม่ต้องรัน <code>/init</code></p>
+      </li>
       <li>
         <h3>วางเอกสารไว้ที่ <code>docs/requirements/</code></h3>
         <p>ถ้าไม่มีโฟลเดอร์นี้ Claude จะถามว่าเอกสารอยู่ที่ไหน</p>
@@ -431,12 +440,14 @@
       </li>
       <li>
         <h3>ติดตั้งมาตรฐาน</h3>
+        <p>commit brief แล้วเปิด session ใหม่</p>
         <div class="say"><code>/ugt-nextjs-full-setup</code></div>
-        <p>ตอบคำถามโดยใช้ข้อมูลจาก brief ทำตามบทที่ 3 ได้เลย</p>
+        <p>ตอบคำถามโดยใช้ข้อมูลจาก brief ทำตามบทที่ 3 ได้เลย · เสร็จแล้ว commit และ push ขึ้น GitHub · bundle mattpocock รัน <code>/setup-matt-pocock-skills</code> ต่อหนึ่งครั้ง</p>
       </li>
       <li>
         <h3>สร้างทีละ feature — feature ละ session ใหม่</h3>
         <div class="say">สร้าง feature &lt;ชื่อ&gt; ตาม docs/requirements-brief/&lt;file&gt;</div>
+        <p>bundle mattpocock: <code>/grill-with-docs</code> → <code>/to-spec</code> → <code>/to-tickets</code> → <code>/implement</code></p>
         <p>Claude เสนอแผน build ให้เคาะครั้งเดียว: feature อิสระแยกทำขนานได้ (session + git worktree ละตัว) · feature ที่แชร์ตารางเดียวกันทำเรียงลำดับ</p>
       </li>
     </ol>

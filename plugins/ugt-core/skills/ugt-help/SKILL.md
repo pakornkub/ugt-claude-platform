@@ -48,7 +48,7 @@ recommend only skills that are actually listed.
 |---|---|
 | No stack plugin skills (only `ugt-core`) | install the stack bundle: `/plugin install ugt-nextjs-standard-superpowers@ugt` (or `-mattpocock`, `ugt-python-platform`, `ugt-php-platform`) → `/reload-plugins` |
 | `docs/requirements/` has docs, no brief | `/ugt-requirements` |
-| Empty project, no requirement docs and no brief | write down what to build first — give this line to type: "ถามผมทีละข้อว่าอยากทำระบบอะไร ใครใช้ ใช้ข้อมูลอะไร แล้วเขียนเป็น `docs/requirements/01-overview.md` ยังไม่ต้องเขียนโค้ด" · second step: `/ugt-requirements` |
+| Empty project, no requirement docs and no brief | write down what to build first — give the line to type from §4 step 1 (the installed pipeline's column) · second step: `/ugt-requirements` · Next.js: show the §4 sequence as well |
 | Next.js (or an empty project with the Next.js plugin), no `ugt:start` block | `/ugt-nextjs-full-setup` (asks once, creates the Next.js app when there is none, installs database → test-lint → design → auth → cicd) |
 | Empty project, Python / PHP plugin, brief exists | build the first feature from the brief — those plugins install delivery only, they do not create the app |
 | Python / PHP, no `Jenkinsfile` | `/ugt-python-cicd-setup` · `/ugt-php-cicd-setup` |
@@ -76,9 +76,42 @@ for choosing from, not for copying out.
 
 Two steps at most, counted honestly: no third step slipped in as a
 conditional ("ถ้ามี requirement ให้…") or a side note ("ข้อสังเกต: ควรติดตั้ง…").
-What comes after those two, the user gets by asking `/ugt-help` again.
+What comes after those two, the user gets by asking `/ugt-help` again — except
+where §4 says to show the whole sequence, which then goes under the two steps.
 
 If the user asked something narrower ("อันไหนทำเอง"), answer only that part.
+
+## 4. The whole sequence — Next.js, empty folder to features
+
+Show it only when the project is empty or the user asks for the order of
+commands ("ลำดับคำสั่ง", "มีขั้นไหนบ้าง", "เริ่มจนจบทำยังไง"). One line per step,
+the installed pipeline's column only, with `← ตอนนี้อยู่ตรงนี้` on the step §2
+picked. Neither pipeline installed → the superpowers column; its lines are
+plain sentences.
+
+| Step | mattpocock | superpowers |
+|---|---|---|
+| 1. คุยความต้องการ → `docs/requirements/01-overview.md` | `/grill-with-docs อยากทำระบบ <ชื่อ/เป้าหมาย> ถามเฉพาะภาพรวม: ใครใช้ ทำอะไรได้ ใช้ข้อมูลอะไร มี feature อะไร อะไรไม่ทำ กติกาเรื่องเงินหรือสิทธิ์ให้ยกตัวอย่างเป็นตัวเลข จบแล้วเขียนเป็น docs/requirements/01-overview.md ยังไม่ต้องเขียนโค้ด` | "ถามผมทีละข้อว่าอยากทำระบบอะไร ใครใช้ ใช้ข้อมูลอะไร แล้วเขียนเป็น `docs/requirements/01-overview.md` ยังไม่ต้องเขียนโค้ด" |
+| 2. mockup (ถ้าต้องการ) | ภาพหรือ HTML นิ่งใน `docs/requirements/mockups/` | same |
+| 3. สรุปเป็นรายการ feature แล้ว commit | `/ugt-requirements` | same |
+| 4. session ใหม่: สร้างแอป + ติดตั้งมาตรฐาน แล้ว commit | `/ugt-nextjs-full-setup` | same |
+| 5. push ขึ้น GitHub | then `/setup-matt-pocock-skills`, once per project | push only |
+| 6. ทีละ feature, session ใหม่ทุก feature | `/grill-with-docs` → `/to-spec` → `/to-tickets` → `/implement` | "สร้าง feature X ตาม docs/requirements-brief/NN.md" |
+| 7. จบงานแต่ละรอบ | `/ugt-handoff` | same |
+
+Start later when part of it exists: requirement docs → step 3, an app → step 4.
+
+Why the order is this one — for answering questions, not for copying out:
+
+- Step 1 is `/grill-with-docs`, not `/wayfinder`: `/wayfinder` keeps its
+  tickets on the issue tracker that step 5 sets up. Step 1 stays at the
+  overview; each feature gets its own grill in step 6.
+- A mockup is a static file, never a page under `app/`: full-setup reads real
+  screens as an existing app and keeps their look instead of the org design.
+  Colours and fonts come from `docs/DESIGN.md` later.
+- `/init` is not a step: full-setup writes `CLAUDE.md`.
+- A fresh session at steps 4 and 6 builds from the committed files, not from
+  the conversation that produced them.
 
 ## What runs by itself vs what the user must ask for
 
