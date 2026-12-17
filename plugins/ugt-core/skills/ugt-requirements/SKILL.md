@@ -198,7 +198,12 @@ Close out with, in this order:
 1. The feature list in build order (dependencies first)
 2. Open questions to resolve with stakeholders **before** each affected
    feature, blockers flagged
-3. The next-step sentence, ready to paste into a fresh session:
+3. **Next.js plugin installed and `CLAUDE.md` has no `ugt:start` block** (often
+   there is no app yet) → the next step is `/ugt-nextjs-full-setup`, which
+   creates the app and reads this brief; the feature sentence below comes after
+   it. Building a feature first leaves it without database, login or design kit.
+
+   Otherwise, the next-step sentence, ready to paste into a fresh session:
 
    ```
    สร้าง feature <ชื่อ> ตาม docs/requirements-brief/<file>
@@ -218,7 +223,7 @@ message — never a per-feature question, and never dispatch anything silently:
 
 | Signal | Route |
 | --- | --- |
-| The brief is done and implementation is next | Hand off + commit, then start the first feature in a **fresh session** — one feature per session is the pipeline's structure (below), not a context budget |
+| The brief is done, setup is in place (item 3) and implementation is next | Hand off + commit, then start the first feature in a **fresh session** — one feature per session is the pipeline's structure (below), not a context budget |
 | ≥ 2 features whose board `Depends on` is empty **and** whose blocking Open Questions are cleared | Offer parallel: one fresh session + git worktree per feature |
 | Features form a chain, or several touch the same tables | Sequential in dependency order; shared `schema.prisma` changes land first on the main branch, then the independent parts may parallelize |
 

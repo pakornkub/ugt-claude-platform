@@ -96,7 +96,8 @@ export function check(root) {
     }
   }
 
-  if (existsSync(context) && !existsSync(join(root, 'ONBOARDING.md')))
+  // 00-index.md, not the folder: /ugt-requirements leaves a lone board.md there before any setup.
+  if (existsSync(join(context, '00-index.md')) && !existsSync(join(root, 'ONBOARDING.md')))
     found.push('ยังไม่มี ONBOARDING.md (คู่มือเริ่มงานของทีม) → รัน /ugt-onboard');
 
   const data = untrackedDataFiles(root);

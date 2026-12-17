@@ -303,7 +303,7 @@ text — see that file for why. Run design-setup's `verify.mjs` (delegates to
    > delete** (Better Auth owns these rows; `PendingRoleAssignments` is plural
    > but also hard-deletes). Do not pluralize them, and **record
    > the `⚠ deviation` line during install** — the table list, the reason and the
-   > exact line are in `references/schema-and-env.md` §Auth-table exception (no `docs/project-context/` yet → `docs/setup-finish.md`, `ugt-nextjs-full-setup` §3).
+   > exact line are in `references/schema-and-env.md` §Auth-table exception (no `architecture.md` yet → `docs/setup-finish.md`, `ugt-nextjs-full-setup` §3).
 2. Add project-specific custom fields on the `user` model at `// EXTENSION POINT:`
 3. `npx prisma migrate dev --name auth-rbac`, then **must** run `npx prisma generate` immediately.
    **MSSQL (SSO or Local):** `--create-only` first and swap the `LdapUsername` unique constraint

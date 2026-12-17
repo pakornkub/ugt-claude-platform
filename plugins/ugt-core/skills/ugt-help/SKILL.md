@@ -26,6 +26,7 @@ Read-only: look at files, write nothing, start no setup. If the user answers
 | Check | Means |
 |---|---|
 | `package.json` has `next` · `pyproject.toml`/`requirements.txt` · `composer.json` | stack: Next.js · Python · PHP |
+| none of those and no source code | **empty project** — the stack is the installed plugin's (`ugt-nextjs-*` · `ugt-python-*` · `ugt-php-*`); several → name the Next.js step and say so |
 | `CLAUDE.md` contains `<!-- ugt:start` | Next.js full-setup harness installed (Python/PHP don't write one) |
 | `docs/requirements/` has files · `docs/requirements-brief/00-overview.md` exists | requirement docs present · already summarised |
 | `docs/project-context/00-index.md` | team knowledge base exists |
@@ -47,9 +48,11 @@ recommend only skills that are actually listed.
 |---|---|
 | No stack plugin skills (only `ugt-core`) | install the stack bundle: `/plugin install ugt-nextjs-standard-superpowers@ugt` (or `-mattpocock`, `ugt-python-platform`, `ugt-php-platform`) → `/reload-plugins` |
 | `docs/requirements/` has docs, no brief | `/ugt-requirements` |
-| Next.js, no `ugt:start` block | `/ugt-nextjs-full-setup` (asks once, installs database → test-lint → design → auth → cicd) |
+| Empty project, no requirement docs and no brief | write down what to build first — give this line to type: "ถามผมทีละข้อว่าอยากทำระบบอะไร ใครใช้ ใช้ข้อมูลอะไร แล้วเขียนเป็น `docs/requirements/01-overview.md` ยังไม่ต้องเขียนโค้ด" · second step: `/ugt-requirements` |
+| Next.js (or an empty project with the Next.js plugin), no `ugt:start` block | `/ugt-nextjs-full-setup` (asks once, creates the Next.js app when there is none, installs database → test-lint → design → auth → cicd) |
+| Empty project, Python / PHP plugin, brief exists | build the first feature from the brief — those plugins install delivery only, they do not create the app |
 | Python / PHP, no `Jenkinsfile` | `/ugt-python-cicd-setup` · `/ugt-php-cicd-setup` |
-| Setup done (`ugt:start` block or `Jenkinsfile`), no `docs/project-context/` | `/ugt-context` |
+| Setup done (`ugt:start` block or `Jenkinsfile`), no `docs/project-context/00-index.md` (a lone `board.md` from `/ugt-requirements` does not count) | `/ugt-context` |
 | `handoff.md` has "In progress" | continue that item — quote it |
 | Next.js: `handoff.md` Next still has the `/ugt-nextjs-system-test` line, or the user says the admin work is done | `/ugt-nextjs-system-test` — live mode once the admin work is done (container mode any time Docker is installed) |
 | Brief exists, board has unbuilt features | build one feature per session — superpowers: "สร้าง feature X ตาม docs/requirements-brief/NN.md" · mattpocock: `/grill-with-docs` → `/to-spec` → `/to-tickets` → `/implement` |

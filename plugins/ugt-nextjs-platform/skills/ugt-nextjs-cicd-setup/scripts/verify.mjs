@@ -352,6 +352,15 @@ check('Dockerfile has a HEALTHCHECK', () => {
     : { ok: false, msg: 'No HEALTHCHECK — the Deploy stage cannot poll for healthy' };
 });
 
+check('/api/health builds: no cacheComponents beside `export const dynamic`', () => {
+  const cfg = ['next.config.ts', 'next.config.mjs', 'next.config.js'].find((f) => has(f));
+  const route = ['app/api/health/route.ts', 'src/app/api/health/route.ts'].find((f) => has(f));
+  if (!cfg || !route) return { ok: true }; // each has its own check
+  return /^\s*cacheComponents:\s*true/m.test(read(cfg)) && /^export const dynamic\b/m.test(read(route))
+    ? { ok: false, msg: `${cfg} has cacheComponents: true (create-next-app 16.5 default) — next build rejects \`export const dynamic\` in ${route}; delete cacheComponents and partialPrefetching` }
+    : { ok: true };
+});
+
 check('next.config enables standalone output', () => {
   const cfg = ['next.config.ts', 'next.config.mjs', 'next.config.js'].find((f) => has(f));
   if (!cfg) return { ok: false, msg: 'No next.config.* found' };

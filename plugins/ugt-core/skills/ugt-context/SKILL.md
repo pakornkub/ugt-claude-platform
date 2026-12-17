@@ -46,7 +46,11 @@ decision logs in one repo is the one thing this folder must never cause.
 
 ### 1. Detect state
 
-- `docs/project-context/` already exists → report what is there and **stop**
+- `docs/project-context/` exists **without `00-index.md`** → not bootstrapped
+  yet: `/ugt-requirements` ran first and left only `board.md`. Take the
+  skeleton or scan path below, create only the missing files, and leave the
+  existing ones untouched — the board already holds the feature rows.
+- `docs/project-context/00-index.md` exists → report what is there and **stop**
   unless the user explicitly asks to regenerate a specific file. Never
   overwrite silently — these files are the team's knowledge. (Parked
   deviations still move — §3b.)
@@ -102,8 +106,8 @@ session. After approval: write the files, then remind the user to commit.
 
 ### 3b. Move deviations a setup run parked
 
-Both paths (skeleton and scan), and also when §1 stops because the folder
-already exists: if `docs/setup-finish.md` has a
+Both paths (skeleton and scan), and also when §1 stops because the
+knowledge base already exists: if `docs/setup-finish.md` has a
 `## Deviations (to move into architecture.md)` section (a stack setup skill
 recorded `⚠ deviation` lines before this folder existed), append each line
 unchanged to `architecture.md` under the heading it concerns — **skip a line
@@ -126,7 +130,8 @@ project (except to regenerate after a major restructure, on explicit request).
 | Mark every inference `(assumption)` | Present guesses as facts |
 | Draft → user review → write | Write scan results straight to disk |
 | Leave decisions/troubleshooting/board as skeletons on scan | Fabricate history no scan can know |
-| Stop if the folder already exists | Regenerate over team knowledge silently |
+| Stop if `00-index.md` already exists | Regenerate over team knowledge silently |
+| Only `board.md` there → add the missing files around it | Stop because "the folder exists" — full-setup's `verify.mjs` then fails on the missing files |
 
 ## Verification Checklist
 
