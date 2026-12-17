@@ -36,8 +36,11 @@ Read-only: look at files, write nothing, start no setup. If the user answers
 | `docs/project-context/board.md` | feature status |
 | `ONBOARDING.md` | the team's start-here guide exists |
 
-Pipeline (Next.js), first match wins: the pipeline rows in the `ugt:start`
-block · `CODING_STANDARDS.md` at the root → **mattpocock** · the skills in this
+Pipeline (Next.js), first match wins: the `ugt:start` block in `CLAUDE.md` —
+the heading `### Merging a feature branch (mattpocock)` → **mattpocock**, the
+heading `### Sizing a feature/bug before the pipeline` → **superpowers**, a
+block with neither → no pipeline (mattpocock/superpowers steps do not apply) ·
+`CODING_STANDARDS.md` at the root → **mattpocock** · the skills in this
 session: `mattpocock-skills:*` → **mattpocock**, `superpowers:*` →
 **superpowers**, both → don't guess: say both are installed and ask which one
 this project uses, in place of the steps that differ.
@@ -61,8 +64,8 @@ commands (`/grill-with-docs`, `/to-spec`, `/to-tickets`, `/implement`,
 | Setup done (`ugt:start` block or `Jenkinsfile`), no `docs/project-context/00-index.md` (a lone `board.md` from `/ugt-requirements` does not count) | `/ugt-context` |
 | `handoff.md` has an unfinished item under "In progress" | continue that item — quote it |
 | Next.js: the user or `handoff.md` says the admin work is done, and the `/ugt-nextjs-system-test` line is still under Next | `/ugt-nextjs-system-test` in live mode |
-| Next.js on mattpocock, `ugt:start` block present, no `docs/agents/issue-tracker.md` | push to GitHub if not pushed yet, then `/setup-matt-pocock-skills` (once per project) |
-| Brief exists, board has unbuilt features | build one feature per session (the system-test line still waiting on the admin team → name it as the second step) — superpowers: "สร้าง feature X ตาม docs/requirements-brief/NN.md" · mattpocock: `/grill-with-docs` → `/to-spec` → `/to-tickets` → `/implement` |
+| Next.js, `ugt:start` block present, and either no `[remote` in `.git/config` or (mattpocock) no `docs/agents/issue-tracker.md` | no remote → push to GitHub · mattpocock, no issue tracker yet → then `/setup-matt-pocock-skills` (once per project) |
+| Brief exists, board has unbuilt features | build one feature per session (the `/ugt-nextjs-system-test` line still under Next → name it as the second step, live mode once the admin team has replied) — superpowers: "สร้าง feature X ตาม docs/requirements-brief/NN.md" · mattpocock: `/grill-with-docs` → `/to-spec` → `/to-tickets` → `/implement` |
 | Next.js: the system-test line is still under Next | `/ugt-nextjs-system-test` — live mode once the admin team has replied, container mode any time Docker is installed |
 | Setup done, no `ONBOARDING.md` | `/ugt-onboard` — the page a new teammate starts from |
 | Everything present | nothing to set up — point to `ONBOARDING.md` §3 ("งานแบบไหน ใช้อะไร") for which command fits the work instead of restating it; end each chunk with `/ugt-handoff` |
@@ -98,7 +101,9 @@ brief" row or the user asks for the order of commands ("ลำดับคำส
 List every step, one line each, from the installed pipeline's column only
 (neither installed → superpowers; its lines are plain sentences). Tick the
 finished ones ✅ and put `← ตอนนี้อยู่ตรงนี้` on the step §2 picked:
-`/ugt-context` belongs to step 4, an in-progress item to step 6. §2 picked
+`/ugt-context` belongs to step 4, an in-progress item to step 6. A step with
+nothing to show on an app that already exists (no requirement docs, no
+mockups) → ➖ not done, can be skipped. §2 picked
 `/ugt-onboard` or "everything present" → no marker; say the setup is complete.
 
 | Step | mattpocock | superpowers |

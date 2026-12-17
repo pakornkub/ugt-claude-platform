@@ -274,7 +274,7 @@ Claude ถามไม่กี่ข้อ (สีหลักของแบ�
 
 | คำสั่ง | ใช้ตอนไหน | ได้อะไร |
 | --- | --- | --- |
-| `/setup-matt-pocock-skills` | **ครั้งเดียวต่อโปรเจค ก่อนเริ่มใช้ flow** (รันหลัง full-setup ก็ได้ — สองตัวแก้ `CLAUDE.md` คนละส่วน ไม่ทับกัน) | ตั้งค่า issue tracker + label ที่ `/to-spec` และ `/to-tickets` ต้องใช้ — ข้ามขั้นนี้แล้ว flow จะสะดุดตั้งแต่ `/to-spec` |
+| `/setup-matt-pocock-skills` | **ครั้งเดียวต่อโปรเจค ก่อน `/to-spec`** (รันหลัง full-setup ก็ได้ — สองตัวแก้ `CLAUDE.md` คนละส่วน ไม่ทับกัน) | ตั้งค่า issue tracker + label ที่ `/to-spec` และ `/to-tickets` ต้องใช้ — ข้ามขั้นนี้แล้ว flow จะสะดุดตั้งแต่ `/to-spec` |
 | `/ugt-requirements` | มีโฟลเดอร์เอกสาร requirement | บน bundle นี้ทำงาน **thin mode**: สรุประบบ + รายชื่อ feature ลง board เท่านั้น — "หาสิ่งที่เอกสารไม่ได้บอก" เป็นงานของ `/wayfinder` (ทั้งโปรเจค) หรือ `/grill-with-docs` (ทีละ feature) |
 | `/grill-with-docs` | ยังไม่มีเอกสารเลย (คุยภาพรวมก่อน — ใช้ได้โดยยังไม่ต้อง setup) หรือมีแล้วแต่ยังมีจุดกำกวม | AI ไล่ถามจนไม่มีจุดที่ต้องเดาเอง เก็บเป็น `GLOSSARY.md`/ADR ในโปรเจค |
 | `/to-spec` | requirement ชัดแล้ว | เปลี่ยนบทสนทนาให้กลายเป็น spec พร้อมทำต่อ |

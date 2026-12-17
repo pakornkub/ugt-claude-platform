@@ -67,8 +67,12 @@ try {
   mkdirSync(dir, { recursive: true });
   // Logs hold command text. Ignore them from the first call: a new project is
   // committed before full-setup writes its root .gitignore.
-  const ignore = join(dir, '.gitignore');
-  if (!existsSync(ignore)) writeFileSync(ignore, '*\n', 'utf8');
+  try {
+    const ignore = join(dir, '.gitignore');
+    if (!existsSync(ignore)) writeFileSync(ignore, '*\n', 'utf8');
+  } catch {
+    // the ignore file is a bonus: never lose the audit line because of it
+  }
   const day = record.ts.slice(0, 10);
   appendFileSync(join(dir, `audit-${day}.jsonl`), `${JSON.stringify(record)}\n`, 'utf8');
 } catch {

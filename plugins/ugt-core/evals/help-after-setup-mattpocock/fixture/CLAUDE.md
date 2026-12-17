@@ -11,3 +11,7 @@ Next.js (App Router) · TypeScript · Prisma → SQL Server · Better Auth (SSO 
 Read `.claude/state/handoff.md` before starting work. End every work chunk with `/ugt-handoff`.
 
 <!-- ugt:end -->
+
+### Merging a feature branch (mattpocock)
+
+Merge only after /code-review passes.
