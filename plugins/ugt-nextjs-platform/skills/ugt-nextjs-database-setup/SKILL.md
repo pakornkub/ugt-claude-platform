@@ -93,16 +93,29 @@ Full detail (reserved-word table, rationale per rule) → `references/naming-con
 and the schema skeleton below are written for Prisma 7's driver-adapter model
 (`url` lives only in `prisma.config.ts`, never in `schema.prisma`'s
 `datasource` block). Prisma 6 does not read `datasource.url` from
-`prisma.config.ts` at all — an unpinned `npm install prisma` that happens to
-resolve to a 6.x release throws `P1012: Argument "url" is missing` on
-`prisma generate` and blocks everything downstream. `prisma`, `@prisma/client`
-and `@prisma/adapter-mssql` are versioned together (same release train) —
-keep all three on the same version:
+`prisma.config.ts` at all — a 6.x release throws `P1012: Argument "url" is
+missing` on `prisma generate` and blocks everything downstream — and an
+unpinned `npm install prisma` takes npm's `latest` tag, an 8.0 release
+candidate on 2026-12-17. `prisma`, `@prisma/client` and
+`@prisma/adapter-mssql` are versioned together (same release train) — keep all
+three on the same version. `--save-exact` does the pinning (without it npm
+writes `^7.9.1`) and applies to its whole line, so the rest install apart:
 
 ```bash
-npm install @prisma/client@7.9.1 @prisma/adapter-mssql@7.9.1 @t3-oss/env-nextjs zod@^4
-npm install --save-dev prisma@7.9.1 tsx dotenv @types/mssql
+npm pkg set "overrides.deepmerge-ts=^8.0.0" "overrides.effect=^3.22.1" "overrides.mysql2=^3.24.4"
+npm install --save-exact @prisma/client@7.9.1 @prisma/adapter-mssql@7.9.1
+npm install --save-dev --save-exact prisma@7.9.1
+npm install @t3-oss/env-nextjs zod@^4
+npm install --save-dev tsx dotenv @types/mssql
 ```
+
+The `overrides` line clears the 5 HIGH findings the Prisma 7.9.1 CLI brings in
+(they turn the OWASP stage UNSTABLE and can turn the Quality Gate red). Keep the
+three keys at the **top level** — nested under `"prisma"` they miss
+`@prisma/config` and 4 stay. Bumping to 7.10.1 is no substitute: `effect` still
+fails. The app itself depends on one of the three → npm stops with `EOVERRIDE`;
+give that dependency the same range. Moving the Prisma pin → remove the line, run
+`npm audit`, and put back only what is still needed.
 
 **No shell?** Add these packages to `package.json` by hand at the same ranges and list the commands under "ยังไม่ได้รัน" — `ugt-nextjs-full-setup` §3 *No shell*.
 
@@ -173,6 +186,11 @@ closing summary must list them under "env vars needing real values".
   → `open` names `powershell.exe` by absolute path and Turbopack tries to
   bundle it. As externals they load as plain Node dependencies, and
   `output: 'standalone'` still traces them into the image
+- **Wire the basePath now, not at CI time** — in the same `next.config.ts`:
+  `basePath: process.env.NEXT_PUBLIC_BASE_PATH`. §2 fills `.env.local` with
+  `/<project>-dev`; without this line that URL is a 404 and the app answers at
+  `/` instead — for good, when CI is never installed. An empty or missing value
+  serves at `/`, so the line is safe in a project with no basePath
 
 ### 4. Build the schema + migrate
 
@@ -268,7 +286,7 @@ failure) — the rest must be run by hand:
 - [ ] `npx prisma generate` passes (and is re-run after every migrate)
 - [ ] `schema.prisma` has no `url` in the datasource; `prisma.config.ts` has it
 - [ ] `next.config.ts` `serverExternalPackages` lists `@prisma/adapter-mssql`,
-      `mssql`, `tedious`
+      `mssql`, `tedious`; it sets `basePath` when `.env.local` names one (verify.mjs)
 - [ ] no direct `process.env` reads outside `lib/env.ts` / `prisma.config.ts`
 - [ ] every model has `@@map("PascalCasePlural")` and every field
       `@map("PascalCase")` — except the auth/RBAC tables installed by
