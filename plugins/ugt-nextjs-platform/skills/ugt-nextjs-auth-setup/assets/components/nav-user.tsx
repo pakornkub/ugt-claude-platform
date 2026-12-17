@@ -1,5 +1,5 @@
-// kit: ugt-nextjs-platform 4.81.0 · ugt-nextjs-auth-setup/components/nav-user.tsx
-// kit-hash: f52fc1408d71
+// kit: ugt-nextjs-platform unreleased · ugt-nextjs-auth-setup/components/nav-user.tsx
+// kit-hash: 71d87a0e0baa
 // source: ugt-hrms components/nav-user.tsx — generalized by ugt-nextjs-auth-setup
 // (HR-only bits removed: employee photo lookup, Thai full name, emp code /
 // position / cost-center rows — those come back through `extraRows`)
@@ -118,9 +118,9 @@ export function NavUser({
                 className="data-[popup-open]:bg-sidebar-accent data-[popup-open]:text-sidebar-accent-foreground"
               />
             }>
-              <Avatar className="size-8 rounded-lg">
+              <Avatar>
                 <AvatarImage src={avatar ?? undefined} alt={name} />
-                <AvatarFallback className={cn('rounded-lg', fallbackColor)}>{initials}</AvatarFallback>
+                <AvatarFallback className={fallbackColor}>{initials}</AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <TruncatedText className="truncate font-medium">{name}</TruncatedText>
@@ -140,9 +140,9 @@ export function NavUser({
               <DropdownMenuGroup>
                 <DropdownMenuLabel className="p-0 font-normal">
                   <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-                    <Avatar className="size-8 rounded-lg">
+                    <Avatar>
                       <AvatarImage src={avatar ?? undefined} alt={name} />
-                      <AvatarFallback className={cn('rounded-lg', fallbackColor)}>{initials}</AvatarFallback>
+                      <AvatarFallback className={fallbackColor}>{initials}</AvatarFallback>
                     </Avatar>
                     <div className="grid flex-1 text-left text-sm leading-tight">
                       <span className="truncate font-medium">{name}</span>
@@ -202,7 +202,7 @@ export function NavUser({
           <div className="h-24 bg-muted bg-linear-to-br from-primary/20 via-primary/5 to-transparent" />
 
           <div className="-mt-12 flex flex-col items-center px-6">
-            <Avatar className="size-24 rounded-full shadow-sm ring-4 ring-background">
+            <Avatar className="size-24 shadow-sm ring-4 ring-background">
               <AvatarImage src={avatar ?? undefined} alt={name} />
               <AvatarFallback className={cn('text-2xl', fallbackColor)}>{initials}</AvatarFallback>
             </Avatar>

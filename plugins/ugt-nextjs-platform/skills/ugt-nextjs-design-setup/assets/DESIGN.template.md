@@ -165,9 +165,14 @@
   > (`divide-y`) ได้ ทั้งที่ §4 ห้าม detail dialog ทั่วไปทำ — เพราะเป็นรายการ
   > สั้นชุดเดียว การแบ่ง section จะกลายเป็นหัวข้อที่ตั้งขึ้นมาลอย ๆ ·
   > ข้อยกเว้นนี้ใช้ได้เฉพาะการ์ดโปรไฟล์ ที่อื่นยังใช้ `DetailDialogShell` ตามเดิม
+- **ไอคอนแอป** (มติ 2026-12-17) = `app/icon.png` ไฟล์เดียว ใช้ทั้ง favicon และ
+  header ของ sidebar (`<AppSidebar appIcon>`) · สื่อว่าแอปทำอะไร สีเข้ากับ primary
+  ไม่มีตัวอักษร ไม่เลียนแบบโลโก้ UBE
+- **Avatar คนเป็นวงกลมทุกที่** (มติ 2026-12-17) — `ui/avatar` เป็นวงกลมอยู่แล้ว
+  ห้ามใส่ `rounded-*` อื่นทับ (block ของ shadcn ชอบแถม `rounded-lg` มา)
 - **Logo บริษัท** (`public/brand/` — SVG ย้อมสีผ่าน CSS `color`):
-  header ของ shell = `ube-logo-short.svg` · หน้า login/landing =
-  `ube-logo-long.svg` (มี tagline) — ห้าม embed logo เป็นรูปอื่น/สีเพี้ยน ·
+  หน้า login/landing = `ube-logo-long.svg` (มี tagline) · header ของ shell =
+  `ube-logo-short.svg` **เฉพาะตอนที่แอปยังไม่มีไอคอนของตัวเอง** — ห้าม embed logo เป็นรูปอื่น/สีเพี้ยน ·
   แสดงผ่าน CSS mask เท่านั้น ห้าม `<img>` (SVG ใน `<img>` รับสีจาก CSS ไม่ได้ ออกมาเป็นสีดำ)
 - Nav highlight: longest-prefix ด้วย `${href}/` · เมนูล้น = scroll แนวนอน
   ห้าม wrap

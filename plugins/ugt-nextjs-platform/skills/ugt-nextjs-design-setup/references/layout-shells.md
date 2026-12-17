@@ -23,8 +23,9 @@ a demo, not an app shell; both eval runs independently needed these steps):
    group, not one page.
 2. Delete the demo sample files: `team-switcher`, `nav-projects`,
    `nav-main`'s sample data, the demo `app/dashboard/page.tsx`. **The demo
-   logo goes with them** — the sidebar header shows `ube-logo-short.svg`
-   from `public/brand/` (DESIGN.md §3), never the block's placeholder icon.
+   logo goes with them** — the sidebar header shows the app's
+   own icon (`app-icon.md`), or `ube-logo-short.svg` from `public/brand/` until
+   there is one (DESIGN.md §3), never the block's placeholder icon.
    **Never through `<img>`**: the logos are `fill="currentColor"`, and an
    SVG loaded as an image cannot inherit CSS `color` — it renders black
    (field bug: a near-invisible black mark on the blue tile). Use a CSS mask

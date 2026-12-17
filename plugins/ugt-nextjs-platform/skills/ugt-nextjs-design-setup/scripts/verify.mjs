@@ -697,6 +697,28 @@ check('Shell header shows the brand logo, not the block demo icon', () => {
       };
 });
 
+check('The app has its own icon, shown in the sidebar header', () => {
+  if (!usesSidebarShell()) return { ok: true, msg: 'no shadcn sidebar shell mounted — nothing to check' };
+  if (!hasIn('app', 'icon.png')) {
+    return { ok: 'warn', msg: 'no app/icon.png — the header falls back to the UBE mark and the tab to the default favicon; references/app-icon.md' };
+  }
+  if (hasIn('app', 'favicon.ico')) {
+    return { ok: 'warn', msg: 'app/favicon.ico (create-next-app default) still competes with app/icon.png — delete it' };
+  }
+  return sourceTsx().some((f) => /\bappIcon=\{/.test(stripComments(readFileSync(f, 'utf8'))))
+    ? { ok: true }
+    : { ok: 'warn', msg: 'app/icon.png exists but no <AppSidebar appIcon={…}> — references/app-icon.md step 4' };
+});
+
+check('Avatars are round', () => {
+  const square = sourceTsx()
+    .filter((f) => /<Avatar(?:Fallback|Image)?\s[^>]*\brounded-(?!full\b)/.test(stripComments(readFileSync(f, 'utf8'))))
+    .map((f) => relative(ROOT, f).split('\\').join('/'));
+  return square.length
+    ? { ok: 'warn', msg: `${square.join(', ')} — drop the rounded-* override; ui/avatar is already a circle (DESIGN.md §3)` }
+    : { ok: true };
+});
+
 check('Only the four agreed radius roles are used', () => {
   // The preset defines 2xl/3xl/4xl too, but the agreement uses four roles:
   // chip (sm) · control (md) · card (lg) · overlay (xl).

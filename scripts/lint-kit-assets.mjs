@@ -46,6 +46,9 @@
 //     role form lived in role-form.tsx, rendered inside roles-manager's
 //     SheetContent). Every form in a Sheet is SettingsSheetContent (4.97.0)
 //   (assets/ui/ is exempt from the Sheet rules — the primitives define them)
+//   - a `rounded-*` other than `rounded-full` on <Avatar>/<AvatarFallback>/<AvatarImage>
+//     — people are circles; ui/avatar draws its ring as one, so a square fill shows
+//     corners behind it (shipped in nav-user.tsx until 2026-12-17)
 // WARN rules (reported, exit 0):
 //   - `<h1` — pages compose PageTitle from ui/page-shell, not raw headings
 
@@ -191,6 +194,13 @@ for (const pluginDir of readdirSync(join(ROOT, 'plugins'))) {
       }
       if (/from\s+['"]@radix-ui\//.test(body)) {
         failures.push(`${rel} — imports @radix-ui/* (the kit is Base UI / base-mira, มติ 2026-08-04)`);
+      }
+      for (const name of ['Avatar', 'AvatarFallback', 'AvatarImage']) {
+        for (const tag of openingTags(body, name)) {
+          if (/\brounded-(?!full\b)/.test(tag)) {
+            failures.push(`${rel} — square <${name}> (avatars are circles: drop the rounded-* override, DESIGN.md §3)`);
+          }
+        }
       }
       for (const name of ['Button', 'IconAction']) {
         for (const tag of openingTags(body, name)) {

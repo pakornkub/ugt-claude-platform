@@ -46,6 +46,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
 
 ```tsx
 // components/app-nav.tsx — 'use client', project-owned
+import appIcon from '@/app/icon.png'; // app-icon.md — no icon yet: drop this line and the prop
 export function useShellNav(perms: readonly string[], badges: Readonly<Record<string, number>> = {}) {
   const t = useTranslations('auth.adminNav');
   const admin = ADMIN_NAV_ITEMS.filter((i) => perms.includes(i.perm)).map((i) => ({
@@ -57,7 +58,7 @@ export function useShellNav(perms: readonly string[], badges: Readonly<Record<st
   return { items, groups };
 }
 export function AppShellSidebar({ perms, badges, user }: Readonly<{ … }>) {
-  return <AppSidebar {...useShellNav(perms, badges)} appName="ระบบคำขอลา" footer={<NavUser {...user} />} />;
+  return <AppSidebar {...useShellNav(perms, badges)} appName="ระบบคำขอลา" appIcon={appIcon} footer={<NavUser {...user} />} />;
 }
 export function AppShellHeader({ perms }: Readonly<{ perms: readonly string[] }>) {
   return <SiteHeader {...useShellNav(perms)} actions={<><LanguageSwitcher /><ThemeToggle /></>} />;
