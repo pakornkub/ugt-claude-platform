@@ -39,7 +39,9 @@ scaffolds, or writes code — the handoff at the end is where its job stops.
 
 1. Input folder: `docs/requirements/`. If it does not exist, ask the user
    where the requirement documents live — never guess and never scan the
-   whole repo unprompted.
+   whole repo unprompted. No documents anywhere yet → they get written first:
+   give the step 1 line from `../ugt-help/SKILL.md` §4 (an interview that ends
+   in `docs/requirements/01-overview.md`) and stop.
 2. Read **every** readable file in the folder (recursively): Markdown, text,
    CSV, images and PDFs via the Read tool.
 3. If a root `GLOSSARY.md` (domain glossary; `CONTEXT.md` in projects set up
@@ -69,9 +71,11 @@ more tokens than the single-agent draft. Only if the user opts in — a
 handful of features stays single-agent. (Harness without a `Workflow` tool:
 dispatch the same fan-out via the `Agent`/`Task` tool instead.)
 
-If an interview settled open questions before this skill ran, have those
-decisions written to `docs/requirements/00-decisions.md` so this skill reads
-them as a source — optional, never required.
+If an interview settled questions the documents left open before this skill
+ran, have those decisions written to `docs/requirements/00-decisions.md` so
+this skill reads them as a source — optional, never required. (An interview
+that *is* the requirement, on a project with no documents, writes
+`01-overview.md` instead.)
 
 ## The brief structure
 
