@@ -1,5 +1,5 @@
-// kit: ugt-nextjs-platform 4.81.0 · ugt-nextjs-design-setup/components/app-sidebar.tsx
-// kit-hash: 5fd337e0e5a9
+// kit: ugt-nextjs-platform unreleased · ugt-nextjs-design-setup/components/app-sidebar.tsx
+// kit-hash: 79097969c4da
 // source: ugt-hrms components/app-sidebar.tsx (visuals only) — installed by ugt-nextjs-design-setup (org UI kit)
 // The shell's sidebar, built on the shadcn `sidebar-*` block primitives
 // (components/ui/sidebar.tsx). Structure is the kit's, not hrms's: the menu is
@@ -22,6 +22,7 @@
 'use client';
 
 import * as React from 'react';
+import Image, { type StaticImageData } from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -66,6 +67,11 @@ interface AppSidebarProps {
   appName: string;
   /** Optional second line under the name */
   appTagline?: string;
+  /**
+   * The app's own icon — `import appIcon from '@/app/icon.png'` in the
+   * project's app-nav (references/app-icon.md). Omitted = the UBE mark.
+   */
+  appIcon?: StaticImageData;
   /** Target of the logo/name link */
   homeHref?: string;
   /**
@@ -82,6 +88,7 @@ export function AppSidebar({
   groups = [],
   appName,
   appTagline,
+  appIcon,
   homeHref = '/',
   search = true,
   footer,
@@ -110,13 +117,17 @@ export function AppSidebar({
             <SidebarMenuButton size="lg" render={<Link href={homeHref} onClick={closeOnMobile} />}>
               {/* โลโก้ SVG fill="currentColor" ต้องผ่าน CSS mask ไม่ใช่ <img> (ไม่งั้นออกดำ) ·
                   inline style = ข้อยกเว้นค่า dynamic ที่อนุญาต (URL พก basePath) — layout-shells.md */}
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-white">
-                <span
-                  aria-hidden
-                  className="h-2 w-7 bg-primary [mask-size:contain] [mask-position:center] [mask-repeat:no-repeat]"
-                  style={{ maskImage: `url(${basePath}/brand/ube-logo-short.svg)` }}
-                />
-              </span>
+              {appIcon ? (
+                <Image src={appIcon} alt="" width={32} height={32} className="size-8 shrink-0 rounded-md" />
+              ) : (
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-white">
+                  <span
+                    aria-hidden
+                    className="h-2 w-7 bg-primary [mask-size:contain] [mask-position:center] [mask-repeat:no-repeat]"
+                    style={{ maskImage: `url(${basePath}/brand/ube-logo-short.svg)` }}
+                  />
+                </span>
+              )}
               <span className="grid flex-1 text-left leading-tight">
                 <span className="truncate font-semibold">{appName}</span>
                 {appTagline && <span className="truncate text-muted-foreground">{appTagline}</span>}
