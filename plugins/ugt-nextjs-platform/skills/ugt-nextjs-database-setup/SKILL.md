@@ -102,11 +102,20 @@ three on the same version. `--save-exact` does the pinning (without it npm
 writes `^7.9.1`) and applies to its whole line, so the rest install apart:
 
 ```bash
+npm pkg set "overrides.deepmerge-ts=^8.0.0" "overrides.effect=^3.22.1" "overrides.mysql2=^3.24.4"
 npm install --save-exact @prisma/client@7.9.1 @prisma/adapter-mssql@7.9.1
 npm install --save-dev --save-exact prisma@7.9.1
 npm install @t3-oss/env-nextjs zod@^4
 npm install --save-dev tsx dotenv @types/mssql
 ```
+
+The `overrides` line clears the 5 HIGH findings the Prisma 7.9.1 CLI brings in
+(they turn the OWASP stage UNSTABLE and can turn the Quality Gate red). Keep the
+three keys at the **top level** — nested under `"prisma"` they miss
+`@prisma/config` and 4 stay. Bumping to 7.10.1 is no substitute: `effect` still
+fails. The app itself depends on one of the three → npm stops with `EOVERRIDE`;
+give that dependency the same range. Moving the Prisma pin → remove the line, run
+`npm audit`, and put back only what is still needed.
 
 **No shell?** Add these packages to `package.json` by hand at the same ranges and list the commands under "ยังไม่ได้รัน" — `ugt-nextjs-full-setup` §3 *No shell*.
 
