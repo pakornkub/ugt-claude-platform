@@ -3,11 +3,15 @@
 Last updated: 2026-12-17
 
 ## In progress
-- ไม่มีงานกลางทาง — main = c97a369 (#136), ไม่มี branch/worktree ค้าง
+- ไม่มีงานกลางทาง — main = 5ebd5f7 (#150), tag `ugt-core--v2.27.2` + `ugt-nextjs-platform--v4.108.0`, ไม่มี branch/worktree ค้าง
 - **#114** (tongcomsci, permission-sync-system-roles): รีวิวแล้ว 4 ข้อ (คอมเมนต์ 2026-12-16) รอผู้เขียนแก้ + มติข้อ 2
 
 ## Next
 (รายละเอียดเต็มของแต่ละข้ออยู่ `.claude/state/archive/handoff-2026-12-17.md`)
+- **ผู้ใช้ลบ `D:\tmp-test146` เอง · Docker Desktop หยุดอยู่ — เมื่อเปิด: `docker rm -f test142-mssql; docker rmi test142-app:builder test142-app:run`**
+- **pilot 1 โปรเจคก่อนทุกทีมอัปเดต** (core 2.27.2 / nextjs 4.108.0) แล้วโปรเจคเดิมรัน `/ugt-nextjs-kit-sync`
+- **รอมติ:** กฎ mock-first (`ugt-nextjs-design.md:11`) แคบลงเฉพาะ layout/control/state ใหม่ + ยกเว้น subagent (ก, แนะนำ) หรือคงทุกงานแต่ยกเว้น subagent (ข) · เหตุผล "full context window" ล้าสมัยที่ ugt-requirements:232 และ CLAUDE-block:146 · model-mode ไม่มี effort
+- เก็บตก 2.27.2: ยังไม่ได้ทดสอบ plugin mattpocock ตัวจริงที่แสดงรายการ skill แบบเดียวกับตัวจำลอง · เก็บตก #146 F1–F9 (avatar quote, preserve mode appIcon ฯลฯ) · backlog: pitfalls data-fetching §4, rate limit sign-in, pin vitest ใน test-lint-setup
 - **pilot `ugt-gemini-media` 0.1.0** ก่อน tag (`/plugin install` บนเครื่องจริง, `/mcp` ขึ้นทั้ง 2 ตัว, `speak` ได้ .wav) · gemini-tts ยังไม่เคยลองผ่าน MCP จริงใน Claude Code
 - **pilot python 0.10.8 / php 0.8.10** ภาษาละ 1 โปรเจคก่อน tag · pin bookworm แล้ว (#134–#136) แต่ยังไม่เคย build image / รัน Jenkins จริง
 - PHP hardening ใน compose (`cap_drop`/`read_only`) ยังไม่ทำ ต้องลองบน build จริง · Dockerfile ไม่มี `USER` โดยตั้งใจ (python `volumes.md`)
@@ -26,6 +30,8 @@ Last updated: 2026-12-17
 - AI Studio อาการ 3: รอค่า `tailwindcss` + 3 บรรทัดแรก `app/globals.css` จากน้อง
 
 ## Done (newest first — keep only 10; older history lives in git and board.md)
+- 2026-12-17 **release core 2.27.2 + nextjs 4.108.0** (5ebd5f7, #150) หลัง #146–#149: `/ugt-help` แสดงลำดับ 8 ขั้นตอนโฟลเดอร์ว่าง/เมื่อถาม (push, `/setup-matt-pocock-skills`, system-test), `/ugt-requirements` ชี้ไปขั้นคุยความต้องการ, hook audit วาง `.claude/logs/.gitignore`, ไอคอนแอป · รีวิวหลัง merge 3 รอบ + eval help 9 เคส · pitfall: grader ตัดสินคำตอบที่ skill ตั้งใจให้ (ลำดับบนโฟลเดอร์ว่าง) ไม่ใช่ความสั้น, fixture ต้องไม่ขัดกันเอง (เตือนเพิ่ม → ตก short-shape), ปลั๊กอินจำลองสำหรับ eval อยู่ใต้ `scripts/eval-stubs/` (ใต้ evals/ ไม่ได้)
+- 2026-12-17 **release core 2.27.1 + nextjs 4.107.0** (8d15f3c, #144) เริ่มจากโฟลเดอร์ว่าง, auth hardening
 - 2026-12-17 **#135+#136** (d5868aa, c97a369) รีวิว #134: Jenkinsfile python pin bookworm, เกต `Base images pin the Debian codename` ใน `check-contract-drift` (33 เช็ก, Jenkinsfile ตรวจทั้งไฟล์) · python 0.10.8 · ยังไม่ tag
 - 2026-12-16 **#134** (90caf74) pin `php:8.3-cli-bookworm`, `python:3.12-slim-bookworm` (tag เดิมชี้ trixie แล้ว) · php 0.8.10 python 0.10.6
 - 2026-12-16 **#130** (2e1f8c3) gemini-tts รีวิว #129: ชื่อไฟล์ชน → `-2.wav`, ตรวจ symlink, `model` `[\w.-]+`
@@ -34,5 +40,3 @@ Last updated: 2026-12-17
 - 2026-12-16 #131–#133 (session อื่น): routing eval handoff/contribute/python/php — 9/9 ไม่แก้ description · pitfall: `plugins:` ไม่มี `../../../ugt-core` → skill ไม่โหลด ได้ 0.50
 - 2026-12-07 release nextjs 4.101.0 (cf365e0) CLAUDE-block "Before saying done" หลักฐานตรงประเภทงาน
 - 2026-12-06 release nextjs 4.100.0 (10c134a) PR 86–104 · PR 103 สาเหตุผิด เขียนใหม่ก่อน merge
-- 2026-12-02 PR 95 cicd `verify.mjs` +2 ข้อ · nextjs 4.99.1
-- 2026-11-24 PR 85 plugin `ugt-gemini-media` 0.1.0 (ยังไม่ tag)
