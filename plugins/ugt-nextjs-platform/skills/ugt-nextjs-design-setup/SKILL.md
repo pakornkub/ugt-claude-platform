@@ -272,6 +272,9 @@ different size — is the field bug this step exists to prevent.
    white-on-dark): `ube-logo-short.svg` for the shell header (sidebar/topbar),
    `ube-logo-long.svg` (with tagline) for login/landing. Usage rule lands in
    DESIGN.md §3.
+   **Then the app's own icon** (`references/app-icon.md`) — Gemini draws one that
+   fits this project → `app/icon.png` = favicon + sidebar header. No
+   `gemini-image` tool → keep the UBE mark and say so in the summary.
 7. Run `node <skill-dir>/scripts/check-contrast.mjs` (cwd = project root) —
    every ✘ pair must be fixed before closing.
 8. Install the harness rule: copy `assets/rules/ugt-nextjs-design.md` →
