@@ -1,11 +1,11 @@
 # Changelog — ugt-core
 
-## Unreleased
+## 2.27.2 (2026-12-17)
 
 - **`ugt-help`: แสดงลำดับคำสั่งทั้งหมดตั้งแต่โฟลเดอร์ว่างจนทำ feature** — 8 ขั้น แยกตาม bundle พร้อม "← ตอนนี้อยู่ตรงนี้" · แสดงเฉพาะเมื่อโปรเจคว่างหรือผู้ใช้ถามลำดับ กรณีอื่นยังบอกไม่เกิน 2 ขั้นเหมือนเดิม · bundle mattpocock เริ่มคุยความต้องการด้วย `/grill-with-docs` (เดิมแนะนำให้ใช้เฉพาะตอนทำ feature) · ชี้ไป `/setup-matt-pocock-skills` หลังติดตั้ง (เดิมไม่เคยชี้) · ระหว่างรอ admin ให้ทำ feature ต่อ ไม่ค้างที่ขั้นทดสอบระบบ · คำสั่งของ mattpocock ที่ผู้ใช้ต้องพิมพ์เองไม่ถูกนับว่า "ยังไม่ได้ติดตั้ง" · ลงสอง bundle พร้อมกัน → ถามก่อน
 - **`ugt-requirements`: ไม่มีเอกสารเลย → ชี้ไปขั้นคุยความต้องการแล้วหยุด** — เดิมถามแค่ว่าเอกสารอยู่ที่ไหน · แยกชัดว่า `01-overview.md` คือเอกสารแรกของโปรเจคที่ไม่มีเอกสาร ส่วน `00-decisions.md` คือคำตอบของคำถามที่เอกสารเดิมไม่ได้บอก
 - **audit log ไม่ติด commit ตั้งแต่คำสั่งแรก** — โปรเจคใหม่ commit brief ก่อน full-setup จะใส่ `.claude/logs/` ใน `.gitignore` และ plugin Python/PHP ไม่ได้ใส่ให้ → hook วาง `.claude/logs/.gitignore` เอง · log ที่ commit ไปแล้วต้อง `git rm -r --cached .claude/logs` เอง
-- **`ugt-help` ปิดข้อที่ค้างจากรีวิวหลัง merge** — ชี้ให้ push ทั้งสอง bundle (เดิมเฉพาะ mattpocock) · อ่าน pipeline จากหัวข้อใน block ของ `CLAUDE.md` ที่ `verify.mjs` ใช้ และ block ที่ไม่มี pipeline ไม่ถูกนับเป็นอะไร · ขั้นที่ไม่มีร่องรอยบนแอปเดิมขึ้น ➖ · hook ที่เขียน `.gitignore` พลาดยังบันทึก log ต่อ
+- **`ugt-help` ปิดข้อที่ค้างจากรีวิวหลัง merge** — ลำดับ 8 ขั้นขึ้นเฉพาะโฟลเดอร์ว่างหรือเมื่อผู้ใช้ถาม · ชี้ให้ push ทั้งสอง bundle (เดิมเฉพาะ mattpocock) · อ่าน pipeline จากหัวข้อใน block ของ `CLAUDE.md` ที่ `verify.mjs` ใช้ และ block ที่ไม่มี pipeline ไม่ถูกนับเป็นอะไร · ขั้นที่ไม่มีร่องรอยบนแอปเดิมขึ้น ➖ · hook ที่เขียน `.gitignore` พลาดยังบันทึก log ต่อ
 - evals ใหม่: `help-sequence-mattpocock`, `help-empty-mattpocock`, `help-after-setup-mattpocock`, `help-after-setup-superpowers`, `help-sequence-python` · `help-empty-project` ตรวจลำดับด้วย
 
 ## 2.27.1 (2026-12-17)
