@@ -57,7 +57,7 @@ import { dirname, join, relative, sep } from 'node:path';
 
 const ROOT = process.cwd();
 
-const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(?<!:)\/\/[^\n]*/g, '');
 
 // เก็บ opening tag ของ JSX element ชื่อหนึ่งทั้งอัน แบบรู้ quote/วงเล็บ — หยุดที่
 // `>` ที่ depth 0 เท่านั้น ไม่งั้น `onClick={() => …}` ตัดแท็กขาดกลางทางแล้วกฎ
@@ -197,7 +197,7 @@ for (const pluginDir of readdirSync(join(ROOT, 'plugins'))) {
       }
       for (const name of ['Avatar', 'AvatarFallback', 'AvatarImage']) {
         for (const tag of openingTags(body, name)) {
-          if (/\brounded-(?!full\b)/.test(tag)) {
+          if (/\brounded(?!-full\b)(?=[-\s"'`])/.test(tag)) {
             failures.push(`${rel} — square <${name}> (avatars are circles: drop the rounded-* override, DESIGN.md §3)`);
           }
         }

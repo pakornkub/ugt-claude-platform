@@ -5,8 +5,9 @@ One file, `app/icon.png`, does two jobs: Next.js serves it as the favicon, and
 exists the header shows the UBE mark. The login page keeps `ube-logo-long.svg`
 either way — that is where the company brand lives.
 
-Works the same on an existing project ("ทำไอคอนแอป"): `app-sidebar.tsx` without an
-`appIcon` prop → take the new version through `/ugt-nextjs-kit-sync` first.
+**Skip it** in preserve mode, or when the project already has its own icon or
+favicon (the create-next-app `favicon.ico` does not count): keep theirs. Run it
+there only when the user asks ("ทำไอคอนแอป").
 
 ## Steps
 
@@ -27,9 +28,12 @@ Works the same on an existing project ("ทำไอคอนแอป"): `app-s
    The tool is absent or failed to connect → stop here, keep the UBE mark, and
    tell the user: enable `ugt-gemini-media`, then ask for "ทำไอคอนแอป". Never
    draw a stand-in by hand.
-3. **Shrink** the chosen one with `process_image` (free, local): resize to
-   256 × 256, PNG → save as `app/icon.png` (`src/app/` in a src layout). Delete the
-   scaffold's `app/favicon.ico`, or browsers may keep showing it.
+3. **Shrink** the chosen one with `process_image` (free, local): `resize`
+   `{width: 256, height: 256}`, `format: "png"`, `outputDir` = the absolute path of
+   the project's `app/` (`src/app/` in a src layout), `filename: "icon"`.
+   - Replacing an icon → delete the old `app/icon.png` first: the tool never
+     overwrites, it writes `icon-v2.png`, which Next.js ignores.
+   - Delete `app/favicon.ico` only when it is the create-next-app default.
 4. **Wire** it in the project's `components/app-nav.tsx`:
 
    ```tsx
@@ -37,8 +41,23 @@ Works the same on an existing project ("ทำไอคอนแอป"): `app-s
    <AppSidebar appIcon={appIcon} … />
    ```
 
-   Import it, never a `/icon.png` string: the import carries the basePath and a
-   content hash, so a replaced icon shows up at once.
+   - Add `images.d.ts` at the project root and commit it, with this one line:
+     `/// <reference types="next/image-types/global" />`. Without it Jenkins fails
+     `tsc --noEmit` with TS2307 on the png: that type otherwise comes from
+     `next-env.d.ts`, which is gitignored and only exists after a build.
+   - Import it, never a `/icon.png` string: the import carries the basePath and a
+     content hash, so a replaced icon shows up at once.
+   - Topbar shell: where the UBE mark sits, render
+     `<Image src={appIcon} alt="" width={32} height={32} className="size-8 rounded-md" />`.
 5. **Look at it** in the sidebar, open and collapsed, light and dark, and in the
    browser tab. A subject you cannot name at 32 px → a simpler subject, not
    a bigger picture.
+
+## Existing project
+
+1. `app-sidebar.tsx` without an `appIcon` prop → take the new version through
+   `/ugt-nextjs-kit-sync` first, then the steps above.
+2. Its `docs/DESIGN.md` §3 still says the shell header is `ube-logo-short.svg`,
+   and DESIGN.md wins over code. Propose the three current lines from
+   `assets/DESIGN.template.md` §3 (ไอคอนแอป · Avatar · Logo บริษัท); on a yes, replace
+   the old logo line and add a dated มติ to §10.
