@@ -1,5 +1,7 @@
 # CI-only image — ใช้ใน Jenkins stage Install/Quality/Tests เท่านั้น ห้าม deploy
-FROM php:8.3-cli
+# pin codename เหมือน Dockerfile.web — tag `php:8.3-cli` เปล่า ๆ เลื่อนไป Debian trixie แล้ว
+# ทำให้ apt-get/pecl ข้างล่างเปลี่ยนพฤติกรรมเงียบ ๆ (ที่มา: Dockerfile.web, ยืนยัน 2026-08)
+FROM php:8.3-cli-bookworm
 # unzip ต้องมาก่อน composer: base image ไม่มีทั้ง zip extension และ binary unzip
 # → `composer install` ตายทันทีด้วย "zip extension and unzip/7z commands are both
 # missing" (ยืนยันจาก build จริงของโปรเจค pilot 2026-08) · composer แตก package

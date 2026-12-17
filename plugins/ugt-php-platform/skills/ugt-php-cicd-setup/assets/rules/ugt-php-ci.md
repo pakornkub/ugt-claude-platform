@@ -41,7 +41,7 @@ abortPipeline: true` คู่กับ timeout เสมอ — ถ้าไม
 ## Toolchain รันใน docker (มติ M8 — ไม่ใช้ Jenkins Global Tool)
 
 - **Install stage สร้าง CI image ครั้งเดียว** ด้วย `docker build -f Dockerfile.ci -t __PROJECT_NAME__-ci .`
-  (FROM php:8.3-cli + unzip + pecl pcov + composer — unzip ต้องมี ไม่งั้น
+  (FROM php:8.3-cli-bookworm + unzip + pecl pcov + composer — unzip ต้องมี ไม่งั้น
   `composer install` ตายด้วย "zip extension and unzip/7z commands are both
   missing") — ครั้งแรกช้า ครั้งถัดไปโดน cache
 - ทุก stage ถัดมา (Lint / Format Check / Static Analysis / Unit Tests) **ใช้ image เดิม**
