@@ -1,4 +1,4 @@
-// kit: ugt-nextjs-platform unreleased · ugt-nextjs-auth-setup/lib/password-policy.ts
+// kit: ugt-nextjs-platform 4.107.0 · ugt-nextjs-auth-setup/lib/password-policy.ts
 // kit-hash: 8bbed7347dd4
 // installed by ugt-nextjs-auth-setup — [METHOD: LOCAL] only
 //

@@ -1,4 +1,4 @@
-// kit: ugt-nextjs-platform unreleased · ugt-nextjs-auth-setup/lib/role-guard.ts
+// kit: ugt-nextjs-platform 4.107.0 · ugt-nextjs-auth-setup/lib/role-guard.ts
 // kit-hash: 3115410340e1
 // installed by ugt-nextjs-auth-setup — every project
 // กันคนที่ถือสิทธิ์ "จัดการผู้ใช้/บทบาท" แต่ไม่ใช่ Administrator ยกสิทธิ์ให้ตัวเอง

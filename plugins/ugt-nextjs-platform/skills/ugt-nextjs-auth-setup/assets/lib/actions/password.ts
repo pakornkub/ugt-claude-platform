@@ -1,4 +1,4 @@
-// kit: ugt-nextjs-platform unreleased · ugt-nextjs-auth-setup/lib/actions/password.ts
+// kit: ugt-nextjs-platform 4.107.0 · ugt-nextjs-auth-setup/lib/actions/password.ts
 // kit-hash: 40296b90f7ce
 'use server';
 

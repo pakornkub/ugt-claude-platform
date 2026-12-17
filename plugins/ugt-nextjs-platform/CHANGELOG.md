@@ -1,6 +1,6 @@
 # Changelog — ugt-nextjs-platform
 
-## Unreleased
+## 4.107.0 (2026-12-17)
 
 - **full-setup: เริ่มจากโฟลเดอร์ว่างได้** — ลำดับติดตั้งเริ่มที่ Database ซึ่งต้องมี `package.json` ก่อน แต่ขั้นที่สร้าง Next.js อยู่ใน Design (ลำดับ 3) → reference ใหม่ `new-project.md` สร้างแอปหลังถามจบ ก่อน Database · สร้างในโฟลเดอร์ temp แล้ว copy เข้ามาแบบไม่ทับไฟล์เดิม เพราะ `create-next-app .` ล้มเมื่อชื่อโฟลเดอร์มีตัวใหญ่/เว้นวรรค/ภาษาไทย (`npm naming restrictions`) หรือมี `README.md`/`CLAUDE.md` อยู่แล้ว · ลองจริงกับ Next 16.5.2: `shadcn init` org preset ต่อได้และ `next build` ผ่าน
 - **cicd-setup: build พังเพราะ `cacheComponents`** — `Route segment config "dynamic" is not compatible with nextConfig.cacheComponents` ที่ `app/api/health/route.ts` → `create-next-app` 16.5 เปิด `cacheComponents` + `partialPrefetching` มาให้ แต่ route ของ kit (health, cron) ใช้ `export const dynamic` → ลบทั้งสองบรรทัดใน `next.config.ts` (ลบแค่ตัวแรก build ก็ยังไม่ผ่าน) · full-setup ลบให้ตอนสร้างแอป · `verify.mjs` มีข้อตรวจใหม่สำหรับโปรเจคที่สร้างแอปเอง

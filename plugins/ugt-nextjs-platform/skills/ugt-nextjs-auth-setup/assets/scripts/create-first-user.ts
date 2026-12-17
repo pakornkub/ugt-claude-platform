@@ -1,4 +1,4 @@
-// kit: ugt-nextjs-platform unreleased · ugt-nextjs-auth-setup/scripts/create-first-user.ts
+// kit: ugt-nextjs-platform 4.107.0 · ugt-nextjs-auth-setup/scripts/create-first-user.ts
 // kit-hash: 7e012eed587a
 // installed by ugt-nextjs-auth-setup — [METHOD: LOCAL], run once
 //
