@@ -3,7 +3,7 @@
 ## 0.8.10 (2026-12-16)
 
 - **cicd-setup: `Dockerfile.ci` pin codename เป็น `php:8.3-cli-bookworm`** — tag `php:8.3-cli` เปล่า ๆ ชี้ Debian trixie แล้ว (ตรวจ manifest 2026-12-16 — เรื่องเดียวกับที่ทำ `Dockerfile.web` พังจน pin ไว้ตั้งแต่ 2026-08) ทำให้ `apt-get`/`pecl install pcov` ใน CI image เปลี่ยนพฤติกรรมได้เงียบ ๆ โดยไม่มีใครแก้ไฟล์ · ตอนนี้ CI image กับ web image อยู่ Debian รุ่นเดียวกัน · `Dockerfile.wordpress` ไม่ pin เพราะ `wordpress:*` ไม่มี tag แบบมี codename · โปรเจคที่ติดตั้งแล้วแก้บรรทัด `FROM` ใน `Dockerfile.ci` ของตัวเองได้เลย ไม่ต้อง sync ทั้งชุด
-- **eval เพิ่ม 3 เคสกันการส่งงานผิดระหว่าง `ugt-python-cicd-setup` กับ `ugt-php-cicd-setup`** (ไม่แตะ skill · ไม่ bump) — audit 2026-12-16 ระบุว่า trigger ของสองตัวซ้อนกัน · วัดแล้ว description ปัจจุบันส่งถูกทั้งหมด (3/3 ต่อเคส, sonnet): โปรเจค Laravel + prompt ที่ไม่ระบุภาษา → php เท่านั้น · โปรเจค FastAPI + prompt ที่ไม่ระบุภาษา → python เท่านั้น · Laravel ที่มี script python ช่วยเล็กน้อย → php เท่านั้น · เคสอยู่ใน `ugt-python-platform/evals/` (โหลดทั้งสอง plugin + `ugt-core` ที่เป็น dependency)
+- **eval เพิ่ม 3 เคสกันการส่งงานผิดระหว่าง `ugt-python-cicd-setup` กับ `ugt-php-cicd-setup`** (เพิ่มเฉพาะเคส ไม่แตะ skill) — audit 2026-12-16 ระบุว่า trigger ของสองตัวซ้อนกัน · วัดแล้ว description ปัจจุบันส่งถูกทั้งหมด (3/3 ต่อเคส, sonnet): โปรเจค Laravel + prompt ที่ไม่ระบุภาษา → php เท่านั้น · โปรเจค FastAPI + prompt ที่ไม่ระบุภาษา → python เท่านั้น · Laravel ที่มี script python ช่วยเล็กน้อย → php เท่านั้น · เคสอยู่ใน `ugt-python-platform/evals/` (โหลดทั้งสอง plugin + `ugt-core` ที่เป็น dependency)
 
 ## 0.8.9 (2026-11-18)
 

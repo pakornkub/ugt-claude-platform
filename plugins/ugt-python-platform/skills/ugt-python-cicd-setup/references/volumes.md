@@ -53,7 +53,7 @@ bind mount ที่ path ปลายทางหาย) แล้ว user `app
 
 - **หา UID จริงจาก image ที่เพิ่ง build** (`docker run --rm ${imageName}:${buildNum} id -u`)
   ไม่เดาว่า 999/1000 — เลข UID ของ `adduser --system` ขึ้นกับลำดับที่ base
-  image สร้าง system user ไว้ก่อนหน้า เปลี่ยนได้ทุกครั้งที่ `python:3.12-slim`
+  image สร้าง system user ไว้ก่อนหน้า เปลี่ยนได้ทุกครั้งที่ `python:3.12-slim-bookworm`
   bump เวอร์ชันหรือลำดับ `RUN` ใน Dockerfile ถูกแก้ — จึงต้องอ่านจาก image จริง
   ทุกครั้ง ไม่ hardcode
 - **`chown` เองไม่ได้เพราะ Jenkins user ไม่ใช่ root บนโฮสต์** — แต่ Jenkins
@@ -112,7 +112,7 @@ plugin resolve mount ที่ถูกต้องเองโดย inspect ru
 
 ```groovy
 script {
-    docker.image('python:3.12-slim').inside {
+    docker.image('python:3.12-slim-bookworm').inside {
         sh '.venv/bin/ruff check .'
     }
 }

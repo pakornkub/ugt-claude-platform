@@ -2,7 +2,7 @@
 
 ทำไม healthcheck ของ `Dockerfile.web` และ compose ทั้งสองไฟล์ยิงด้วย `python -c "urllib.request…"` ที่ `127.0.0.1:8000` (กติกาสรุปอยู่ `references/org-standards.md` §8)
 
-`python:3.12-slim` เป็น image ขั้นต่ำมาก — ไม่มี `wget`/`curl` ติดมาให้ (ต่างจาก
+`python:3.12-slim-bookworm` เป็น image ขั้นต่ำมาก — ไม่มี `wget`/`curl` ติดมาให้ (ต่างจาก
 `python:3.12` เต็ม) ดังนั้น healthcheck ทั้งใน Dockerfile (`Dockerfile.web`)
 และ compose (`docker-compose.yml`/`docker-compose.dev.yml`) ต้องยิงด้วย Python
 เอง — `urllib.request` เป็น standard library ไม่ต้องติดตั้งอะไรเพิ่ม:

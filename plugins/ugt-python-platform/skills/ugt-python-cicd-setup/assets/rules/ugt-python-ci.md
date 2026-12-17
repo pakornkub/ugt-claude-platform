@@ -41,7 +41,7 @@ abortPipeline: true` คู่กับ timeout เสมอ — ถ้าไม
 ## Toolchain รันใน docker (มติ M8 — ไม่ใช้ Jenkins Global Tool)
 
 - ทุก stage (Install / Lint / Format Check / Type Check / Unit Tests) เปิด
-  `docker.image('python:3.12-slim').inside { ... }` ของตัวเอง — Jenkins agent
+  `docker.image('python:3.12-slim-bookworm').inside { ... }` ของตัวเอง — Jenkins agent
   ไม่มี Python tool ติดตั้งไว้ล่วงหน้า
 - `.venv` ถูกสร้างในสเตจ Install แล้วอยู่ในไฟล์ workspace (ไม่ใช่ในตัว
   container ที่ถูกทิ้งเมื่อ stage จบ) จึงรอดข้าม stage ถัดไปได้ เพราะ

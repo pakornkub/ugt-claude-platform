@@ -353,6 +353,19 @@ const CHECKS = [
       [`${CORE}/hooks/hooks.json`]: [/"Stop"/, /check-done-block\.mjs/],
     },
   },
+  {
+    // review of #134: a floating php:8.3-cli / python:3.12-slim tag moved to Debian
+    // trixie by itself. Every image the PHP/Python templates build or run in CI must
+    // name its Debian release. Dockerfile.wordpress is exempt (wordpress:* has no codename tags).
+    name: 'Base images pin the Debian codename (php / python Dockerfiles + python Jenkinsfile toolchain)',
+    files: {
+      [`${PHP}/ugt-php-cicd-setup/assets/docker/Dockerfile.web`]: [/^FROM php:[\d.]+-apache-bookworm$/m],
+      [`${PHP}/ugt-php-cicd-setup/assets/docker/Dockerfile.ci`]: [/^FROM php:[\d.]+-cli-bookworm$/m],
+      [`${PY}/ugt-python-cicd-setup/assets/docker/Dockerfile.web`]: [/^FROM python:[\d.]+-slim-bookworm$/m],
+      [`${PY}/ugt-python-cicd-setup/assets/docker/Dockerfile.batch`]: [/^FROM python:[\d.]+-slim-bookworm$/m],
+      [`${PY}/ugt-python-cicd-setup/assets/Jenkinsfile`]: [/docker\.image\('python:[\d.]+-slim-bookworm'\)/],
+    },
+  },
 ];
 
 // Version sync — audit 2026-08-25: the README "รุ่นล่าสุด" table sat 1–4
