@@ -3,7 +3,7 @@
 # pin codename เสมอ ห้ามใช้ `python:3.12-slim` เปล่า — tag นั้นเลื่อนไป Debian trixie แล้ว
 # (ตรวจ manifest 2026-12-16) image ที่ deploy จึงเปลี่ยน base OS ตอน rebuild โดยไม่มีใครแก้ไฟล์
 # · ต้องตรงกับ `docker.image(...)` ใน Jenkinsfile (CI ทดสอบบน OS เดียวกับที่ deploy) · จะย้ายไป trixie
-# ให้เปลี่ยนทั้งสามที่พร้อมกัน แล้วรัน scripts/check-contract-drift.mjs
+# ให้เปลี่ยนทั้งสามที่พร้อมกัน (check-contract-drift.mjs มีเกตบังคับ — จะแดงถ้าไม่ตรง)
 FROM python:3.12-slim-bookworm
 WORKDIR /app
 
