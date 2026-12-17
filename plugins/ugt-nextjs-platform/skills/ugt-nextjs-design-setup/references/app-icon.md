@@ -42,9 +42,10 @@ there only when the user asks ("ทำไอคอนแอป").
    ```
 
    - Add `images.d.ts` at the project root and commit it, with this one line:
-     `/// <reference types="next/image-types/global" />`. Without it Jenkins fails
-     `tsc --noEmit` with TS2307 on the png: that type otherwise comes from
-     `next-env.d.ts`, which is gitignored and only exists after a build.
+     `/// <reference types="next/image-types/global" />`. Without it `tsc --noEmit`
+     fails with TS2307 on the png wherever `next-env.d.ts` is missing (gitignored):
+     a fresh clone, and Jenkins when the Jenkinsfile is older than kit 4.107.0 (no
+     `next typegen`).
    - Import it, never a `/icon.png` string: the import carries the basePath and a
      content hash, so a replaced icon shows up at once.
    - Topbar shell: where the UBE mark sits, render

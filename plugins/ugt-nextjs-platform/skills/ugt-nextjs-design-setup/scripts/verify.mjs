@@ -707,7 +707,7 @@ check('The app has its own icon, shown in the sidebar header', () => {
     return { ok: 'warn', msg: 'app/icon.png exists but no <AppSidebar appIcon={…}> — references/app-icon.md step 4' };
   }
   if (!['images.d.ts', 'image-types.d.ts'].some((f) => hasIn(f))) {
-    return { ok: 'warn', msg: 'icon.png is imported but there is no images.d.ts — `tsc --noEmit` fails with TS2307 on a clean CI checkout; references/app-icon.md step 4' };
+    return { ok: 'warn', msg: 'icon.png is imported but there is no images.d.ts — `tsc --noEmit` fails with TS2307 on a clean checkout (Jenkins too, unless its Install runs `next typegen`); references/app-icon.md step 4' };
   }
   return hasIn('app', 'favicon.ico')
     ? { ok: 'warn', msg: 'app/favicon.ico still competes with app/icon.png — delete it if it is the create-next-app default' }

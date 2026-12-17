@@ -1,4 +1,4 @@
-// kit: ugt-nextjs-platform unreleased · ugt-nextjs-auth-setup/lib/role-guard.test.ts
+// kit: ugt-nextjs-platform 4.107.0 · ugt-nextjs-auth-setup/lib/role-guard.test.ts
 // kit-hash: 3337b2c8e601
 // installed by ugt-nextjs-auth-setup alongside lib/role-guard.ts
 import { beforeEach, describe, expect, it, vi } from 'vitest';

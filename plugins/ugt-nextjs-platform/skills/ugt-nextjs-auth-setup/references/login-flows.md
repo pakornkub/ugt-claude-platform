@@ -147,6 +147,9 @@ takes the **last** hop (`.split(',').at(-1)`), and both login actions also count
 **per account** (`loginAttemptAllowed`, trimmed + lower-case), because a caller
 that reaches the app's own port without the proxy can forge every header.
 
+- The per-account count covers the two Server Actions only. Better Auth's own
+  `POST /api/auth/sign-in/email` (local login) is public and counted by IP alone,
+  so keep the app port reachable from the proxy only.
 - It needs the proxy to set `X-Forwarded-For`; a proxy that only passes the
   client's header through leaves nothing to trust.
 - One proxy is assumed. With a second one in front, the last hop is that proxy

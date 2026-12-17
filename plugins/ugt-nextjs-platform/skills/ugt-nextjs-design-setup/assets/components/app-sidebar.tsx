@@ -1,4 +1,4 @@
-// kit: ugt-nextjs-platform unreleased · ugt-nextjs-design-setup/components/app-sidebar.tsx
+// kit: ugt-nextjs-platform 4.107.0 · ugt-nextjs-design-setup/components/app-sidebar.tsx
 // kit-hash: 79097969c4da
 // source: ugt-hrms components/app-sidebar.tsx (visuals only) — installed by ugt-nextjs-design-setup (org UI kit)
 // The shell's sidebar, built on the shadcn `sidebar-*` block primitives

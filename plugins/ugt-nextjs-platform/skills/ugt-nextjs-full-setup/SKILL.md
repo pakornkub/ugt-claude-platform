@@ -417,7 +417,7 @@ How:
    and tell the user to forward that file (+ the SQL script) to the admin/DevOps team and wait for the returned values to fill
    `.env.local`. If CI was NOT installed, render that same cicd-setup template to the same file with only these tables, their
    overview and "ส่งกลับ" rows: Database whose database or login is still to be created → A, + `docs/admin-db-setup*.sql` from
-   cicd-setup's `assets/admin-db-setup.template.sql` (its RENDER RULES; never hand-written) · SSO → G. Neither → no file, and delete `handoff.md`'s "Request from admins" line.
+   cicd-setup's `assets/admin-db-setup.template.sql` (its RENDER RULES; never hand-written) · SSO → G. Neither → no file, and delete `handoff.md`'s "Request from admins" line. A file that is already there is never overwritten → cicd-setup §4.6 "already exists".
 3. **Testing the running system is `ugt-nextjs-system-test`'s job, and it
    starts only on the user's answer.** Never test on your own here — not on
    whatever database the machine happens to have, not against `CHANGE_ME`

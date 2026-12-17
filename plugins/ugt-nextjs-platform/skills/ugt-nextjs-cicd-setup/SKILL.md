@@ -258,6 +258,7 @@ Names derived automatically from `__PROJECT_NAME__`: dev image/container =
 
 ### 4.3 Adjust per interview answers
 
+- Next.js < 15.5 → delete the `next typegen` line in Install (no such command).
 - No DB → delete every block commented `[DB]` (prisma generate in Install +
   Dockerfile, builder image build, migrate step in Deploy, `DATABASE_URL` in
   compose, **and the `[DB]` block in `app/api/health/route.ts`** — after
@@ -372,6 +373,14 @@ not a style nit.
   `docs/admin-db-setup-prod.sql` + `docs/admin-db-setup-dev.sql`. Table A only links the
   script — the DBA runs it in SQLCMD mode (idempotent, `Thai_CI_AS`, check query at the end).
   `LoginPassword` stays `"CHANGE_ME"` — a typed password in a committed file is a leak (verify fails).
+  **`docs/admin-handoff.md` already exists** (database or auth was installed first, or this is a
+  re-run) → never write the render over it: the admin may have filled it in, and those values exist
+  nowhere else. Add only the sections, overview rows and "ส่งกลับ" rows it lacks, in template order,
+  renumber the overview's # column, and keep every existing row and filled-in value as it is.
+  **A `docs/admin-db-setup*.sql` that exists stays too** — the DBA may have run it already; fix in
+  place only what `verify.mjs` fails on (a typed password, a leftover placeholder). An
+  existing row or script that disagrees with the interview (names, one server or two, rights) →
+  show the user the difference and change it only on their yes.
   Shape is fixed: one overview table (who · system · what · link), then one
   table per system (menu path on top, `ช่อง | ใส่ค่า` rows), then one
   "ส่งกลับ" table — never add prose sections or explanations; the why lives
