@@ -25,7 +25,7 @@ post: emailext (success/unstable/failure/aborted) + cleanWs
 ## 2. Toolchain รันใน docker (มติ M8 — ไม่แตะ Jenkins Global Tools)
 
 ทุก stage ที่ต้องใช้ Python (`Install` / `Lint` / `Format Check` / `Type Check`
-/ `Unit Tests`) เปิด `docker.image('python:3.12-slim').inside { ... }` ของตัวเอง
+/ `Unit Tests`) เปิด `docker.image('python:3.12-slim-bookworm').inside { ... }` ของตัวเอง
 — Jenkins server ไม่ต้องติดตั้ง Python เพิ่มเลย. `.venv` ถูกสร้างในสเตจ
 `Install` แล้วอยู่ใน **workspace** (ไม่ใช่ในตัว container ที่ถูกทิ้งเมื่อ stage
 จบ) จึงรอดข้ามไปสเตจถัดไปได้ เพราะ `docker.image().inside` mount workspace เดิม
@@ -104,7 +104,7 @@ version หรือ commit hash ใน response**. Container healthcheck ยิ
 ผูก IPv4 (`--host 0.0.0.0`) — ระบุ IP ตรง ๆ ตัดตัวแปรนั้นทิ้ง ไม่ต้องลุ้น
 `/etc/hosts`/resolver order ของ base image ที่เปลี่ยนได้เงียบ ๆ ตอน bump.
 ยิง **port 8000 ภายใน container** เสมอ ไม่ใช่
-host port. `python:3.12-slim` ไม่มี `wget`/`curl` → healthcheck ใช้
+host port. `python:3.12-slim-bookworm` ไม่มี `wget`/`curl` → healthcheck ใช้
 `python -c "import urllib.request,sys; ..."` (stdlib ล้วน) ทั้งใน Dockerfile และ
 compose. Shape `[BATCH]` ไม่มี health endpoint เลย (ไม่มี long-running process
 ให้ poll) — ดู `references/healthcheck.md`

@@ -52,7 +52,7 @@ pipeline {
                 script {
                     // มติ M8: toolchain รันใน docker — Jenkins ไม่มี Python tool
                     // .venv อยู่ใน workspace จึงรอดข้าม stage (docker.inside mount workspace)
-                    docker.image('python:3.12-slim').inside {
+                    docker.image('python:3.12-slim-bookworm').inside {
                         sh '''
                             python -m venv .venv
                             .venv/bin/pip install --no-cache-dir -r requirements.txt
@@ -69,7 +69,7 @@ pipeline {
                 stage('Lint') {
                     steps {
                         script {
-                            docker.image('python:3.12-slim').inside {
+                            docker.image('python:3.12-slim-bookworm').inside {
                                 sh '.venv/bin/ruff check .'
                             }
                         }
@@ -78,7 +78,7 @@ pipeline {
                 stage('Format Check') {
                     steps {
                         script {
-                            docker.image('python:3.12-slim').inside {
+                            docker.image('python:3.12-slim-bookworm').inside {
                                 sh '.venv/bin/ruff format --check .'
                             }
                         }
@@ -87,7 +87,7 @@ pipeline {
                 stage('Type Check') {
                     steps {
                         script {
-                            docker.image('python:3.12-slim').inside {
+                            docker.image('python:3.12-slim-bookworm').inside {
                                 sh '.venv/bin/mypy .'
                             }
                         }
@@ -100,7 +100,7 @@ pipeline {
         stage('Unit Tests') {
             steps {
                 script {
-                    docker.image('python:3.12-slim').inside {
+                    docker.image('python:3.12-slim-bookworm').inside {
                         // junit/coverage paths มาจาก [tool.pytest.ini_options] ใน pyproject.toml
                         sh '.venv/bin/pytest'
                     }

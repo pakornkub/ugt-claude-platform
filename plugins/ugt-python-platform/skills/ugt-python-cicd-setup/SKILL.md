@@ -41,7 +41,7 @@ Skill layout:
 
 | Where | Contents |
 | --- | --- |
-| `assets/Jenkinsfile` | 10 stages ครบ · toolchain รันใน `docker.image('python:3.12-slim').inside` (มติ M8) · บล็อกติดป้าย `[DB]` `[VOLUME]` `[WEB]` `[BATCH]` |
+| `assets/Jenkinsfile` | 10 stages ครบ · toolchain รันใน `docker.image('python:3.12-slim-bookworm').inside` (มติ M8) · บล็อกติดป้าย `[DB]` `[VOLUME]` `[WEB]` `[BATCH]` |
 | `assets/sonar-project.properties` | projectKey/Name + `sonar.python.*` + import DC report |
 | `assets/owasp-suppressions.xml` | skeleton ว่าง + กติกาการเพิ่ม suppression |
 | `assets/docker/Dockerfile.web` · `Dockerfile.batch` | เลือกตัวเดียวตาม shape → copy เป็น `Dockerfile` ที่ root |
@@ -70,7 +70,7 @@ contract ร่วมที่ **ทุกโปรเจคทำเหมื�
   (2 ตัวท้ายเฉพาะ `main`/`develop`) + post `emailext` + `cleanWs` · สลับคำสั่งข้างในได้
   **ห้ามตัด stage** (`Build` เป็น no-op ก็คงไว้) — org-standards §1
 - **Toolchain ใน docker (มติ M8)** — ทุก stage ที่ใช้ Python เปิด
-  `docker.image('python:3.12-slim').inside` · server ต้องมีปลั๊กอิน `docker-workflow` +
+  `docker.image('python:3.12-slim-bookworm').inside` · server ต้องมีปลั๊กอิน `docker-workflow` +
   Jenkins user อยู่ใน `docker` group — org-standards §2
 - **Branch** — `main` = prod · `develop` = dev (ต่อท้าย `-dev` + คนละไฟล์ compose) ·
   resolve ใน `script {}` เสมอ — org-standards §3
@@ -411,7 +411,7 @@ push `develop` → ดู pipeline รันครบ 10 stages → ไล่ §
 
 | DO ✅ | DON'T ❌ |
 | --- | --- |
-| ทุก stage ที่ใช้ Python เปิด `docker.image('python:3.12-slim').inside` ของตัวเอง | ขอ admin ติดตั้ง Python/Global Tool บน Jenkins |
+| ทุก stage ที่ใช้ Python เปิด `docker.image('python:3.12-slim-bookworm').inside` ของตัวเอง | ขอ admin ติดตั้ง Python/Global Tool บน Jenkins |
 | สร้าง `.venv` ใน workspace แล้วใช้ต่อข้าม stage (`.venv/bin/ruff` …) | `pip install` ใหม่ทุก stage หรือ install ลง system python ของ container |
 | `waitForQualityGate abortPipeline: true` + timeout | ข้าม gate / ใส่ gate โดยไม่มี `abortPipeline` (แดงแต่ pipeline เขียว = มั่นใจหลอก) |
 | `dependencyCheckPublisher` นับ CVE | `grep` XML ดิบ (นับ suppressed ด้วย → fail หลอก) |
