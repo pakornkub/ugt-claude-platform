@@ -258,6 +258,7 @@ Names derived automatically from `__PROJECT_NAME__`: dev image/container =
 
 ### 4.3 Adjust per interview answers
 
+- Next.js < 15.5 → delete the `next typegen` line in Install (no such command).
 - No DB → delete every block commented `[DB]` (prisma generate in Install +
   Dockerfile, builder image build, migrate step in Deploy, `DATABASE_URL` in
   compose, **and the `[DB]` block in `app/api/health/route.ts`** — after

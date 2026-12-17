@@ -67,6 +67,11 @@ pipeline {
                 // [DB] Generate Prisma client types — required before tsc/lint/build.
                 // Delete this line if the project has no Prisma.
                 sh 'npx prisma generate'
+                // Route types (LayoutProps, PageProps) + next-env.d.ts — gitignored, so a clean
+                // checkout has none and `tsc --noEmit` fails with TS2304. Here, not in the
+                // TypeScript stage: typegen may rewrite tsconfig.json while format:check reads it.
+                // Delete this line on Next.js < 15.5 (no such command).
+                sh 'npx next typegen && git checkout -- tsconfig.json'
             }
         }
 

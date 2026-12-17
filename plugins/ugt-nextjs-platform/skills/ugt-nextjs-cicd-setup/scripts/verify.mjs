@@ -49,6 +49,24 @@ const jfActive = jfBody
   .filter((l) => !l.trim().startsWith('//'))
   .join('\n');
 
+check('Install generates Next.js route types before tsc', () => {
+  if (!jf || !pkg) return { ok: false, msg: 'No Jenkinsfile or package.json' };
+  // installed version first: a "^15.1.0" range may well resolve to 15.5
+  const next = has('node_modules/next/package.json')
+    ? JSON.parse(read('node_modules/next/package.json')).version
+    : (pkg.dependencies?.next ?? '');
+  const [major, minor = 0] = (/\d+(?:\.\d+)?/.exec(next)?.[0] ?? '16').split('.').map(Number);
+  const supported = major > 15 || (major === 15 && minor >= 5);
+  const typegen = /next typegen/.test(jfActive);
+  if (typegen && !supported) {
+    return { ok: false, msg: `next ${next} has no \`typegen\` command (15.5+) — delete that line from Install` };
+  }
+  if (!typegen && supported && /tsc --noEmit/.test(jfActive)) {
+    return { ok: 'warn', msg: "no `next typegen` before `tsc --noEmit` — LayoutProps/PageProps fail with TS2304 on a clean checkout; add sh 'npx next typegen && git checkout -- tsconfig.json' at the end of Install" };
+  }
+  return { ok: true };
+});
+
 // ── 1. Required files ──────────────────────────────────────────────────────
 check('CI files present', () => {
   const missing = CI_FILES.filter((f) => !has(f));
