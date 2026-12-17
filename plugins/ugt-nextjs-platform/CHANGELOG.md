@@ -3,7 +3,7 @@
 ## Unreleased
 
 - **design-setup: ไอคอนแอป — เก็บ 6 จุดที่ค้างจาก 4.107.0** · `next build` พังทั้งที่ `tsc` ผ่าน เมื่อยังไม่มี `app/icon.png` แต่ลืมตัดบรรทัด `import appIcon` (`images.d.ts` ทำให้ tsc เชื่อว่าไฟล์มีอยู่) → `app-icon.md` บอกให้ตัดทั้ง import และ prop · `verify.mjs` fail ถ้า import ไฟล์ที่ไม่มี · `verify.mjs` เลิกเตือน "no app/icon.png" กับโปรเจค preserve mode หรือที่มี `favicon.ico` ของตัวเอง และ `DESIGN.template.md` §3 เขียนข้อยกเว้นเดียวกันไว้ · แยก favicon เริ่มต้นของ create-next-app ออกจากของโปรเจคด้วย md5 2 ค่า (13.5–16.3 และ 16.4+) ใน `app-icon.md` และ `verify.mjs` · shell แบบ topbar ที่ import ไอคอนแต่ไม่มี `images.d.ts` ตอนนี้เตือนแล้ว · เช็ค avatar วงกลม (`verify.mjs`, `lint-kit-assets.mjs`) อ่านเฉพาะค่า `className`: `alt="a rounded face"` ไม่แดงอีก และ `cn()` ที่ซ้อน `{}` หลายชั้นไม่หลุด
-- **test-lint-setup: ไม่ตรวจ format ของ mockup** — `.prettierignore` เพิ่ม `docs/requirements/mockups/` เพราะ HTML นิ่งในนั้นทำให้ `format:check` ใน CI แดง
+- **test-lint-setup: ไม่ตรวจ format ของ mockup** — `.prettierignore` เพิ่ม `docs/requirements/mockups/` เพราะ HTML นิ่งในนั้นทำให้ `format:check` ใน CI แดง · โปรเจคที่ติดตั้งไปแล้วเติมบรรทัด `docs/requirements/mockups/` ใน `.prettierignore` เอง (kit-sync ไม่แตะไฟล์นี้) · asset: ugt-nextjs-test-lint-setup/assets/prettierignore
 
 ## 4.107.0 (2026-12-17)
 
