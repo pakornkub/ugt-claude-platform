@@ -104,6 +104,10 @@ project, don't ask).
 (`build` มักมีอยู่แล้วจาก create-next-app — ถ้ามี ให้คงของโปรเจคไว้; ที่ต้องมีเพราะ
 Jenkinsfile กับ verify script เรียกทั้งสี่ตัวตามชื่อเป๊ะ)
 
+**Root `CLAUDE.md` already has the ugt block** (full-setup ran earlier without
+this module) → add the Commands lines it left out: `npm run lint`,
+`npm run format:check`, `npm run test:coverage`.
+
 ### 3.5 gitignore ผลพลอยได้ของ test
 
 เติมสองบรรทัดนี้ลง `.gitignore` (ถ้ายังไม่มี) — checklist และ verify script
