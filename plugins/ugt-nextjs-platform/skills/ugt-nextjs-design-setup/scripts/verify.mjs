@@ -6,7 +6,8 @@
 // Anchors at process.cwd() as the project root — a file that should exist but
 // can't be found is a FAIL, never a pass.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { createHash } from 'node:crypto';
+import { dirname, join, relative } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const ROOT = process.cwd();
@@ -21,6 +22,51 @@ const hasIn = (...s) => has(...s) || has('src', ...s);
 const readIn = (...s) => (has(...s) ? read(...s) : read('src', ...s));
 /** Drop block, line and JSX comments — a JSDoc that only MENTIONS an idiom must not trip a scan */
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(?<!:)\/\/[^\n]*/g, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
+
+/** Opening tags of one JSX element — quote- and bracket-aware, so `=>` inside a prop does not end the tag */
+function openingTags(src, name) {
+  const tags = [];
+  const re = new RegExp('<' + name + '(?![A-Za-z0-9])', 'g');
+  let m;
+  while ((m = re.exec(src))) {
+    let depth = 0;
+    let quote = null;
+    let i = m.index + m[0].length;
+    for (; i < src.length; i++) {
+      const c = src[i];
+      if (quote) {
+        if (c === quote) quote = null;
+      } else if (c === '"' || c === "'" || c === '`') quote = c;
+      else if (c === '{' || c === '(') depth++;
+      else if (c === '}' || c === ')') depth--;
+      else if (c === '>' && depth === 0) break;
+    }
+    tags.push(src.slice(m.index, i));
+  }
+  return tags;
+}
+
+/** Every className value in a tag (its own and nested in render={…}) — other props are text: alt="a rounded face" */
+function classNames(tag) {
+  const values = [];
+  for (const m of tag.matchAll(/\bclassName\s*=\s*(?=["'{])/g)) {
+    const start = m.index + m[0].length;
+    let depth = 0;
+    let quote = null;
+    let i = start;
+    for (; i < tag.length; i++) {
+      const c = tag[i];
+      if (quote) {
+        if (c === quote) quote = null;
+      } else if (c === '"' || c === "'" || c === '`') quote = c;
+      else if (c === '{') depth++;
+      else if (c === '}') depth--;
+      if (!quote && depth === 0) break;
+    }
+    values.push(tag.slice(start, i + 1));
+  }
+  return values;
+}
 
 /** All .tsx under the app's own source dirs (skips build output and deps) */
 function sourceTsx() {
@@ -697,31 +743,51 @@ check('Shell header shows the brand logo, not the block demo icon', () => {
       };
 });
 
-check('The app has its own icon, shown in the sidebar header', () => {
-  if (!usesSidebarShell()) return { ok: true, msg: 'no shadcn sidebar shell mounted — nothing to check' };
-  if (!['png', 'svg', 'jpg', 'jpeg', 'ico', 'tsx'].some((ext) => hasIn('app', `icon.${ext}`))) {
-    return { ok: 'warn', msg: 'no app/icon.png — the header falls back to the UBE mark (fine when gemini-image was not available); references/app-icon.md' };
+// create-next-app's favicon.ico: 13.5–16.3, then 16.4+. Any other file is the project's own.
+const SCAFFOLD_FAVICONS = new Set(['c30c7d42707a47a3f4591831641e50dc', '2be26fb5639bc7a24d9c816567b0de5f']);
+
+check('The app has its own icon, shown in the shell header', () => {
+  // Any shell, preserve mode included: an import that cannot resolve breaks the build whoever wrote it
+  const appPng = [p('app', 'icon.png'), p('src', 'app', 'icon.png')];
+  const imports = sourceTsx().some((f) =>
+    [...stripComments(readFileSync(f, 'utf8')).matchAll(/from\s+['"]([^'"]*\bicon\.png)['"]/g)].some(([, spec]) =>
+      (spec.startsWith('@/') ? [p(spec.slice(2)), p('src', spec.slice(2))] : [join(dirname(f), spec)]).some((t) => appPng.includes(t))
+    )
+  );
+  if (imports && !hasIn('app', 'icon.png')) {
+    return { ok: false, msg: 'app/icon.png is imported but the file does not exist — `next build` fails (tsc does not notice once images.d.ts is there); drop the import and the appIcon prop until there is an icon (references/app-icon.md step 2)' };
   }
-  if (!hasIn('app', 'icon.png') || !hasIn('components', 'app-sidebar.tsx')) return { ok: true }; // the project's own icon / shell
-  if (!sourceTsx().some((f) => /\bappIcon=\{/.test(stripComments(readFileSync(f, 'utf8'))))) {
-    return { ok: 'warn', msg: 'app/icon.png exists but no <AppSidebar appIcon={…}> — references/app-icon.md step 4' };
-  }
-  if (!['images.d.ts', 'image-types.d.ts'].some((f) => hasIn(f))) {
+  if (imports && !['images.d.ts', 'image-types.d.ts'].some((f) => hasIn(f))) {
     return { ok: 'warn', msg: 'icon.png is imported but there is no images.d.ts — `tsc --noEmit` fails with TS2307 on a clean checkout (Jenkins too, unless its Install runs `next typegen`); references/app-icon.md step 4' };
   }
-  return hasIn('app', 'favicon.ico')
-    ? { ok: 'warn', msg: 'app/favicon.ico still competes with app/icon.png — delete it if it is the create-next-app default' }
+  const favicon = hasIn('app', 'favicon.ico')
+    ? createHash('md5').update(readFileSync(has('app', 'favicon.ico') ? p('app', 'favicon.ico') : p('src', 'app', 'favicon.ico'))).digest('hex')
+    : null;
+  const ownFavicon = favicon !== null && !SCAFFOLD_FAVICONS.has(favicon);
+  if (isPreserveMode() && !imports) return { ok: true, msg: 'preserve mode — the project keeps its own icon and header' };
+  if (!usesSidebarShell() && !imports) return { ok: true, msg: 'no shadcn sidebar shell mounted — nothing to check' };
+  if (!['png', 'svg', 'jpg', 'jpeg', 'ico', 'tsx'].some((ext) => hasIn('app', `icon.${ext}`))) {
+    return ownFavicon
+      ? { ok: true, msg: "app/favicon.ico is the project's own (not a known create-next-app default) — kept" }
+      : { ok: 'warn', msg: 'no app/icon.png — the header falls back to the UBE mark (fine when gemini-image was not available); references/app-icon.md' };
+  }
+  if (!hasIn('app', 'icon.png')) return { ok: true }; // the project's own icon
+  if (usesSidebarShell() && hasIn('components', 'app-sidebar.tsx') && !sourceTsx().some((f) => /\bappIcon=\{/.test(stripComments(readFileSync(f, 'utf8'))))) {
+    return { ok: 'warn', msg: 'app/icon.png exists but no <AppSidebar appIcon={…}> — references/app-icon.md step 4' };
+  }
+  return favicon && !ownFavicon
+    ? { ok: 'warn', msg: 'app/favicon.ico is the create-next-app default and competes with app/icon.png — delete it' }
     : { ok: true };
 });
 
 check('Avatars are round', () => {
   const square = sourceTsx()
-    .filter((f) =>
-      // attributes only: strings and {…} are skipped whole, so a `>` inside a prop does not end the tag
-      [...stripComments(readFileSync(f, 'utf8')).matchAll(/<Avatar(?:Fallback|Image)?\s(?:"[^"]*"|'[^']*'|\{(?:[^{}]|\{[^{}]*\})*\}|[^>"'{])*/g)].some(
-        ([tag]) => /\brounded(?!-full\b)(?=[-\s"'`])/.test(tag)
-      )
-    )
+    .filter((f) => {
+      const code = stripComments(readFileSync(f, 'utf8'));
+      return ['Avatar', 'AvatarFallback', 'AvatarImage'].some((name) =>
+        openingTags(code, name).some((tag) => classNames(tag).some((v) => /\brounded(?!-full\b)(?=[-\s"'`])/.test(v)))
+      );
+    })
     .map((f) => relative(ROOT, f).split('\\').join('/'));
   return square.length
     ? { ok: 'warn', msg: `${square.join(', ')} — drop the rounded-* override; ui/avatar is already a circle (DESIGN.md §3)` }

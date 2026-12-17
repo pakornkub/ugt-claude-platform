@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## Unreleased
+
+- **design-setup: ไอคอนแอป — เก็บ 6 จุดที่ค้างจาก 4.107.0** · `next build` พังทั้งที่ `tsc` ผ่าน เมื่อยังไม่มี `app/icon.png` แต่ลืมตัดบรรทัด `import appIcon` (`images.d.ts` ทำให้ tsc เชื่อว่าไฟล์มีอยู่) → `app-icon.md` บอกให้ตัดทั้ง import และ prop · `verify.mjs` fail ถ้า import ไฟล์ที่ไม่มี · `verify.mjs` เลิกเตือน "no app/icon.png" กับโปรเจค preserve mode หรือที่มี `favicon.ico` ของตัวเอง และ `DESIGN.template.md` §3 เขียนข้อยกเว้นเดียวกันไว้ · แยก favicon เริ่มต้นของ create-next-app ออกจากของโปรเจคด้วย md5 2 ค่า (13.5–16.3 และ 16.4+) ใน `app-icon.md` และ `verify.mjs` · shell แบบ topbar ที่ import ไอคอนแต่ไม่มี `images.d.ts` ตอนนี้เตือนแล้ว · เช็ค avatar วงกลม (`verify.mjs`, `lint-kit-assets.mjs`) อ่านเฉพาะค่า `className`: `alt="a rounded face"` ไม่แดงอีก และ `cn()` ที่ซ้อน `{}` หลายชั้นไม่หลุด
+
 ## 4.107.0 (2026-12-17)
 
 - **full-setup: เริ่มจากโฟลเดอร์ว่างได้** — ลำดับติดตั้งเริ่มที่ Database ซึ่งต้องมี `package.json` ก่อน แต่ขั้นที่สร้าง Next.js อยู่ใน Design (ลำดับ 3) → reference ใหม่ `new-project.md` สร้างแอปหลังถามจบ ก่อน Database · สร้างในโฟลเดอร์ temp แล้ว copy เข้ามาแบบไม่ทับไฟล์เดิม เพราะ `create-next-app .` ล้มเมื่อชื่อโฟลเดอร์มีตัวใหญ่/เว้นวรรค/ภาษาไทย (`npm naming restrictions`) หรือมี `README.md`/`CLAUDE.md` อยู่แล้ว · ลองจริงกับ Next 16.5.2: `shadcn init` org preset ต่อได้และ `next build` ผ่าน
