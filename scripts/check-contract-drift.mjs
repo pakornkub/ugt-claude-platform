@@ -249,6 +249,14 @@ const CHECKS = [
     },
   },
   {
+    // The writer's rule and the reviewer's check are two halves of one policy.
+    name: 'Edit scope: CLAUDE-block ↔ REVIEW.md',
+    files: {
+      [`${NEXT}/ugt-nextjs-full-setup/assets/CLAUDE-block.md`]: [/## Editing existing code/, /Every changed line traces to the request/],
+      [`${NEXT}/ugt-nextjs-full-setup/assets/REVIEW.md`]: [/drive-by rename or refactor/],
+    },
+  },
+  {
     // 4.95.0: the env exception list lives in three places and the guard hook
     // enforces it — a list edited in one place only makes the hook deny what
     // the rule allows (or the reverse).

@@ -772,7 +772,8 @@ CI=true npm run test:coverage &amp;&amp; ls test-results/junit.xml coverage/lcov
       <tr><td><code>lib/table-query.ts</code> · <code>table-prefs.ts</code> · <code>pagination.ts</code> · <code>http-error.ts</code></td><td>สถานะตารางใน URL · ค่าคอลัมน์ที่จำไว้ · หน้า · error ของ query</td></tr>
       <tr><td><code>lib/export.ts</code> + <code>ui/export-menu.tsx</code></td><td>เฉพาะเมื่อมี export Excel/CSV</td></tr>
       <tr><td><code>i18n/</code> · <code>messages/kit.*.ts</code></td><td><b>ทุกโปรเจค</b> (แม้ไทยล้วน) — kit อ่านข้อความผ่าน catalog</td></tr>
-      <tr><td><code>public/brand/</code></td><td>โลโก้ SVG <code>ube-logo-short.svg</code> (shell) และ <code>ube-logo-long.svg</code> (หน้า login)</td></tr>
+      <tr><td><code>public/brand/</code></td><td>โลโก้ SVG <code>ube-logo-short.svg</code> (shell เมื่อยังไม่มีไอคอนแอป) และ <code>ube-logo-long.svg</code> (หน้า login)</td></tr>
+      <tr><td><code>app/icon.png</code></td><td>ไอคอนของแอป ให้ Gemini วาดตามโปรเจค — ใช้ทั้ง favicon และหัว sidebar</td></tr>
       <tr><td><code>app/(app)/layout.tsx</code> + ไฟล์ของ sidebar block</td><td>shell จาก shadcn block (ไม่ลงใน preserve mode)</td></tr>
       <tr><td><code>.claude/rules/ugt-nextjs-design.md</code></td><td>กฎที่บังคับให้อ่าน DESIGN.md ก่อนแตะ UI</td></tr>
     </tbody>

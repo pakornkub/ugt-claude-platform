@@ -38,6 +38,10 @@ Naming, style and structure preferences are Nit at most.
 - A behaviour change with no test that would fail on the old code → Important.
 - The diff departs from the plan or spec it was built from → say where, and
   whether the departure looks intended.
+- A drive-by rename or refactor: changed lines that trace to neither the request
+  (PR title, description, linked spec) nor a project rule → say where; Nit
+  unless it changes behaviour. Not formatting — the pre-commit hook reformats
+  whole files.
 
 ## Cap the nits
 
