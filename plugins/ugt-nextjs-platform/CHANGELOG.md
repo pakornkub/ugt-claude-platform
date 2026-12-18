@@ -1,6 +1,6 @@
 # Changelog — ugt-nextjs-platform
 
-## 4.110.0 (2026-12-19)
+## 4.110.0 (2026-12-18)
 
 - **auth-setup: permission ที่เพิ่มหลัง bootstrap ไม่ถึง Administrator** — เพิ่ม key ใหม่ใน `ALL_PERMISSIONS` แล้วเมนู/หน้าใหม่ไม่ขึ้นแม้แต่ Administrator → `syncPermissionsIfNeeded()` แค่ upsert ไม่ผูกเข้า role และรันแค่ใน admin layout → sync grant ทุก key ให้ role Administrator (`isSystem` + ชื่อ `Administrator` — insert เฉพาะแถวที่ขาด · system role อื่นที่เพิ่มเองไม่ถูกยกสิทธิ์) + `getUserPermissions` รอ `ensurePermissionsSynced()` (ครั้งเดียวต่อ process · sync ล้ม → log แล้วอ่านสิทธิ์ต่อ ไม่ throw ทั้งระบบ · ลองใหม่หลัง 30 วินาที ไม่ใช่ทุก request) ก่อนอ่านสิทธิ์ · test ใหม่ `permissions-sync.test.ts` + `get-user-permissions.test.ts` · origin ugt-cyber-awareness · 2026-11-25 (เสนอโดย tongcomsci ใน #114 — แก้ต่อใน PR นี้) · asset: ugt-nextjs-auth-setup/assets/lib/permissions-sync.ts, get-user-permissions.ts, get-user-permissions.test.ts, permissions-sync.test.ts
 
