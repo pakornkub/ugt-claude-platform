@@ -8,19 +8,25 @@ paths:
 
 # Design rules (loads when touching any UI file)
 
-## Stop — mock first, then edit (every UI task, a single button included)
+## Stop — mock first when the screen gets something new
 
-A request that changes what a user sees gets a **mock as the reply, not the
-edit**: no Edit/Write to a `.tsx` until the user has picked. The team
-decided this for small tasks too — a button added in the wrong place costs a
-second round, a mock costs one message. The mock shows the real position on
-the page, every state (empty · loading · error · disabled · long text), the
-phone width, and the click order; two or three options side by side when
-there is a real choice. End the reply asking which one. After building,
-compare the running screen with the approved mock yourself before saying
-done. A choice the user settles that DESIGN.md does not cover → a dated มติ
-in its §10 in the same change. Skip the mock only when the user says so for
-this task.
+A request that adds a **new layout, a new control, or a new state** (a page
+or section arrangement, a dialog/menu/filter that does not exist yet, an
+empty · loading · error state nobody has seen) gets a **mock as the reply,
+not the edit**: no Edit/Write to a `.tsx` until the user has picked. A
+control placed in the wrong spot costs a second round; a mock costs one
+message. The mock shows the real position on the page, every state (empty ·
+loading · error · disabled · long text), the phone width, and the click
+order; two or three options side by side when there is a real choice. End
+the reply asking which one. After building, compare the running screen with
+the approved mock yourself before saying done. A choice the user settles
+that DESIGN.md does not cover → a dated มติ in its §10 in the same change.
+
+No mock needed: a text, colour or spacing tweak; a change inside an existing
+pattern (one more column in a DataTable, one more field in a FormDialog);
+work where a mock the user already approved covers the screen; a subagent
+task (no user to answer it — the caller owns the mock). Skip it as well when
+the user says so for this task.
 
 ## The rules
 

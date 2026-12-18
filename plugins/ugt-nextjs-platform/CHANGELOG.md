@@ -1,5 +1,10 @@
 # Changelog — ugt-nextjs-platform
 
+## Unreleased
+
+- **design-setup: กฎ mock-first แคบลงเหลืองานที่มี layout, control หรือ state ใหม่** — ข้อความ/สี/ระยะ, การเพิ่มคอลัมน์หรือฟิลด์ในแพทเทิร์นเดิม, งานที่มี mock อนุมัติแล้ว และงานของ subagent ไม่ต้องทำ mock (subagent ไม่มีผู้ใช้ให้ตอบ) · เดิมบังคับทุกงาน UI แม้ปุ่มเดียว · โปรเจกต์เดิมรัน `/ugt-nextjs-kit-sync` · asset: ugt-nextjs-design-setup/assets/rules/ugt-nextjs-design.md
+- **full-setup: เหตุผลที่ feature ไปที่ session ใหม่ไม่อ้าง "full context window" แล้ว** — context ใหญ่ขึ้นมาก เหตุผลที่เหลือคือ worktree แยกและลูป implementer/reviewer · asset: ugt-nextjs-full-setup/assets/CLAUDE-block.md
+
 ## 4.108.0 (2026-12-17)
 
 - **design-setup: ไอคอนแอป — เก็บ 6 จุดที่ค้างจาก 4.107.0** · `next build` พังทั้งที่ `tsc` ผ่าน เมื่อยังไม่มี `app/icon.png` แต่ลืมตัดบรรทัด `import appIcon` (`images.d.ts` ทำให้ tsc เชื่อว่าไฟล์มีอยู่) → `app-icon.md` บอกให้ตัดทั้ง import และ prop · `verify.mjs` fail ถ้า import ไฟล์ที่ไม่มี · `verify.mjs` เลิกเตือน "no app/icon.png" กับโปรเจค preserve mode หรือที่มี `favicon.ico` ของตัวเอง และ `DESIGN.template.md` §3 เขียนข้อยกเว้นเดียวกันไว้ · แยก favicon เริ่มต้นของ create-next-app ออกจากของโปรเจคด้วย md5 2 ค่า (13.5–16.3 และ 16.4+) ใน `app-icon.md` และ `verify.mjs` · shell แบบ topbar ที่ import ไอคอนแต่ไม่มี `images.d.ts` ตอนนี้เตือนแล้ว · เช็ค avatar วงกลม (`verify.mjs`, `lint-kit-assets.mjs`) อ่านเฉพาะค่า `className`: `alt="a rounded face"` ไม่แดงอีก และ `cn()` ที่ซ้อน `{}` หลายชั้นไม่หลุด
