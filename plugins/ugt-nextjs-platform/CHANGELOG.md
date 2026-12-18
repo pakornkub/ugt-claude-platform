@@ -1,6 +1,6 @@
 # Changelog — ugt-nextjs-platform
 
-## Unreleased
+## 4.109.0 (2026-12-18)
 
 - **design-setup: กฎ mock-first แคบลงเหลืองานที่มี layout, control หรือ state ใหม่** — ข้อความ/สี/ระยะ, การเพิ่มคอลัมน์หรือฟิลด์ในแพทเทิร์นเดิม, งานที่มี mock อนุมัติแล้ว และงานของ subagent ไม่ต้องทำ mock (subagent ไม่มีผู้ใช้ให้ตอบ) · เดิมบังคับทุกงาน UI แม้ปุ่มเดียว · โปรเจกต์เดิมรัน `/ugt-nextjs-kit-sync` · asset: ugt-nextjs-design-setup/assets/rules/ugt-nextjs-design.md
 - **full-setup: เหตุผลที่ feature ไปที่ session ใหม่ไม่อ้าง "full context window" แล้ว** — context ใหญ่ขึ้นมาก เหตุผลที่เหลือคือ worktree แยกและลูป implementer/reviewer · asset: ugt-nextjs-full-setup/assets/CLAUDE-block.md
