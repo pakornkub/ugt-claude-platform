@@ -1,5 +1,5 @@
-// kit: ugt-nextjs-platform unreleased · ugt-nextjs-auth-setup/lib/permissions-sync.test.ts
-// kit-hash: ae324727dd16
+// kit: ugt-nextjs-platform 4.110.0 · ugt-nextjs-auth-setup/lib/permissions-sync.test.ts
+// kit-hash: 0dcd05a266f2
 // installed by ugt-nextjs-auth-setup alongside lib/permissions-sync.ts
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -87,10 +87,18 @@ describe('ensurePermissionsSynced', () => {
     expect(db.$transaction).toHaveBeenCalledTimes(1);
   });
 
-  it('forgets a failed sync so the next call retries', async () => {
-    db.$transaction.mockRejectedValueOnce(new Error('db down'));
-    await expect(ensurePermissionsSynced()).rejects.toThrow('db down');
-    await expect(ensurePermissionsSynced()).resolves.toBeUndefined();
-    expect(db.$transaction).toHaveBeenCalledTimes(2);
+  it('does not re-run a failed sync on every call, only after 30 s', async () => {
+    vi.useFakeTimers();
+    try {
+      db.$transaction.mockRejectedValueOnce(new Error('db down'));
+      await expect(ensurePermissionsSynced()).rejects.toThrow('db down');
+      await expect(ensurePermissionsSynced()).rejects.toThrow('db down');
+      expect(db.$transaction).toHaveBeenCalledTimes(1);
+      vi.advanceTimersByTime(30_000);
+      await expect(ensurePermissionsSynced()).resolves.toBeUndefined();
+      expect(db.$transaction).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

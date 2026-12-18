@@ -1,5 +1,5 @@
-// kit: ugt-nextjs-platform unreleased · ugt-nextjs-auth-setup/lib/get-user-permissions.ts
-// kit-hash: 02f0ae931c7b
+// kit: ugt-nextjs-platform 4.110.0 · ugt-nextjs-auth-setup/lib/get-user-permissions.ts
+// kit-hash: 664cc1fe9c3c
 import { prisma } from '@/lib/prisma';
 import { ensurePermissionsSynced } from '@/lib/permissions-sync';
 
@@ -11,7 +11,7 @@ export async function getUserPermissions(userId: string): Promise<string[]> {
   // New permission keys must reach the Administrator before any guard reads
   // them (once per process — see ensurePermissionsSynced). If the sync fails the
   // read carries on with what is stored — one bad sync must not 500 every guard;
-  // the memo is cleared, so the next call retries.
+  // a failed sync is retried after 30 s.
   try {
     await ensurePermissionsSynced();
   } catch (error) {

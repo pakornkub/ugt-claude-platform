@@ -1,4 +1,4 @@
-// kit: ugt-nextjs-platform unreleased · ugt-nextjs-auth-setup/lib/get-user-permissions.test.ts
+// kit: ugt-nextjs-platform 4.110.0 · ugt-nextjs-auth-setup/lib/get-user-permissions.test.ts
 // kit-hash: c820b6462efe
 // installed by ugt-nextjs-auth-setup alongside lib/get-user-permissions.ts
 import { beforeEach, describe, expect, it, vi } from 'vitest';

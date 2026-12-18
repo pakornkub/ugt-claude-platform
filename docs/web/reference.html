@@ -152,7 +152,7 @@
     <tbody>
       <tr><td><code>ugt-nextjs-standard-superpowers</code></td><td>3.0.0</td><td>bundle — ติดตัวเดียวได้ <code>ugt-nextjs-platform</code> + <code>superpowers</code> (pipeline คิด → วางแผน → TDD → review ทำเอง) + <code>frontend-design</code> + <code>skill-creator</code></td><td><span class="badge ok">แนะนำ</span></td></tr>
       <tr><td><code>ugt-nextjs-standard-mattpocock</code></td><td>1.0.0</td><td>bundle แบบเบา — สลับ <code>superpowers</code> เป็น <code>mattpocock-skills</code> (เรียกทีละคำสั่งเอง ใช้ token น้อยกว่า)</td><td><span class="badge">ทางเลือก</span></td></tr>
-      <tr><td><code>ugt-nextjs-platform</code></td><td>4.109.0</td><td>ความรู้มาตรฐานของงาน Next.js — ตัวช่วยติดตั้ง 8 ตัว + ตัวทดสอบทั้งระบบ + ตัวที่ทำงานเองระหว่างเขียนโค้ด</td><td><span class="badge ok">ใช้งานหลัก</span></td></tr>
+      <tr><td><code>ugt-nextjs-platform</code></td><td>4.110.0</td><td>ความรู้มาตรฐานของงาน Next.js — ตัวช่วยติดตั้ง 8 ตัว + ตัวทดสอบทั้งระบบ + ตัวที่ทำงานเองระหว่างเขียนโค้ด</td><td><span class="badge ok">ใช้งานหลัก</span></td></tr>
       <tr><td><code>ugt-core</code></td><td>2.27.3</td><td>มาตรฐานกลางขององค์กร (contracts) + ระบบความจำทีม (handoff, context) — มาเองเมื่อติดตั้ง plugin ของ stack</td><td><span class="badge">มาเองอัตโนมัติ</span></td></tr>
       <tr><td><code>ugt-python-platform</code></td><td>0.10.8</td><td>เฉพาะส่วน deploy ของ Python (FastAPI / Flask / Django / batch) ขึ้น Jenkins + SonarQube + Docker</td><td><span class="badge warn">ยังไม่ผ่าน pilot</span></td></tr>
       <tr><td><code>ugt-php-platform</code></td><td>0.8.10</td><td>เฉพาะส่วน deploy ของ PHP (Laravel / CodeIgniter / PHP ล้วน / WordPress)</td><td><span class="badge warn">pilot deploy ผ่านแล้ว ยังไม่ tag</span></td></tr>
@@ -1016,7 +1016,7 @@ node &lt;skill-dir&gt;/scripts/check-i18n.mjs</pre>
       <tr><td><code>app/(auth)/login/page.tsx</code> · <code>components/login-shell.tsx</code> · <code>login-form.tsx</code></td><td>หน้า login: panel มืด indigo-950 ทั้งสองธีม (รูป <code>public/login-hero.webp</code> ถ้ามี · ไม่มี = แสงอินดิโก + ตารางจาง · ซูมช้า) + ฟอร์ม · มือถือฟอร์มอยู่บนการ์ดกระจกเหนือ panel เต็มจอ · ข้อความ hero มาจาก catalog ของโปรเจค (<code>references/login-page.md</code>)</td></tr>
       <tr><td><code>app/(admin-setup)/admin/setup/</code></td><td>หน้าตั้ง Administrator คนแรก</td></tr>
       <tr><td><code>app/(admin)/admin/users</code> · <code>roles</code> · <code>audit-logs</code></td><td>จัดการผู้ใช้ (แท็บ ทั้งหมด · ยังไม่มีบทบาท · ตั้งล่วงหน้า), บทบาท+สิทธิ์ (ฟอร์มใน <code>SettingsSheetContent</code> แบ่ง <code>SettingsSection</code> "ข้อมูลบทบาท" / "สิทธิ์" · แก้ค้างอยู่แล้วกดนอก Sheet/Esc ไม่ปิด), ดู audit log (รายละเอียดใน <code>DetailDialogShell</code>) · ทุกหน้ามี <code>loading.tsx</code> รวม <code>/admin/setup</code></td></tr>
-      <tr><td><code>lib/permissions.ts</code> · <code>permissions-sync.ts</code> · <code>get-user-permissions.ts</code></td><td>รายการสิทธิ์ <code>resource:action</code> · sync สิทธิ์ใหม่เข้า DB เมื่อเปิดหน้า admin</td></tr>
+      <tr><td><code>lib/permissions.ts</code> · <code>permissions-sync.ts</code> · <code>get-user-permissions.ts</code></td><td>รายการสิทธิ์ <code>resource:action</code> · sync สิทธิ์ใหม่เข้า DB และผูกให้ role Administrator (รันครั้งเดียวต่อ process ก่อนอ่านสิทธิ์ · และเมื่อเปิดหน้า admin)</td></tr>
       <tr><td><code>lib/audit-actions.ts</code></td><td>ที่เดียวที่เขียนชื่อ action ของ <code>ActivityLogs</code> ได้</td></tr>
       <tr><td><code>components/nav-user.tsx</code> · <code>session-expired-dialog.tsx</code></td><td>บล็อก "ฉันคือใคร / ออกจากระบบ" ใน shell · dialog เมื่อ session หมดกลางหน้า</td></tr>
       <tr><td><code>lib/directory.ts</code> · <code>scope.ts</code> · <code>approval-chain.ts</code></td><td>[มีฐานพนักงาน] เติมรหัสพนักงาน/หน่วยงาน/ตำแหน่ง/หัวหน้าทุกครั้งที่ login · ขอบเขตข้อมูล · สายอนุมัติ</td></tr>
@@ -1243,7 +1243,7 @@ node &lt;skill-dir&gt;/scripts/check-i18n.mjs</pre>
   </div></details>
   <details class="acc"><summary>เพิ่ม permission แล้วไม่ขึ้นในหน้า <code>/admin/roles</code></summary><div class="body">
     <p><b>สาเหตุ:</b> ไม่ได้ใส่ใน <code>ALL_PERMISSIONS</code> หรือ seed ด้วย <code>create</code> แทน <code>upsert</code></p>
-    <p><b>วิธีแก้:</b> ใส่ key + seed คู่กันเสมอ แล้วเปิดหน้า admin ใดก็ได้ (<code>syncPermissionsIfNeeded()</code> จะ upsert ให้)</p>
+    <p><b>วิธีแก้:</b> ใส่ key + seed คู่กันเสมอ แล้วเปิดหน้า admin ใดก็ได้ (<code>syncPermissionsIfNeeded()</code> จะ upsert และผูกเข้า role Administrator ให้)</p>
   </div></details>
   <details class="acc"><summary>ส่งคำขอสำเร็จ แต่ไม่มีผู้อนุมัติ (ค้างจนมีคนทวง)</summary><div class="body">
     <p><b>สาเหตุ:</b> ทำให้ <code>lib/approval-chain.ts</code> คืน <code>[]</code> เงียบ ๆ ตอน view ล่ม</p>
@@ -3259,7 +3259,7 @@ vendor/bin/phpunit</pre>
 </div><!-- /.with-toc -->
 </main>
 
-<footer class="site-foot"><div class="wrap"><span>UGT Claude Platform · IT Application</span><span>อัปเดตตาม ugt-nextjs-platform v4.109.0</span></div></footer>
+<footer class="site-foot"><div class="wrap"><span>UGT Claude Platform · IT Application</span><span>อัปเดตตาม ugt-nextjs-platform v4.110.0</span></div></footer>
 
 <script>
 (() => {
