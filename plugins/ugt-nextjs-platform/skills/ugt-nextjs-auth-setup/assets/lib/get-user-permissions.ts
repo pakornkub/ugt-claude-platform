@@ -1,12 +1,22 @@
-// kit: ugt-nextjs-platform 4.25.0 · ugt-nextjs-auth-setup/lib/get-user-permissions.ts
-// kit-hash: d13b315cc7aa
+// kit: ugt-nextjs-platform unreleased · ugt-nextjs-auth-setup/lib/get-user-permissions.ts
+// kit-hash: 02f0ae931c7b
 import { prisma } from '@/lib/prisma';
+import { ensurePermissionsSynced } from '@/lib/permissions-sync';
 
 /**
  * Load all permission keys for a user from their assigned role.
  * Returns an empty array if the user has no role.
  */
 export async function getUserPermissions(userId: string): Promise<string[]> {
+  // New permission keys must reach the Administrator before any guard reads
+  // them (once per process — see ensurePermissionsSynced). If the sync fails the
+  // read carries on with what is stored — one bad sync must not 500 every guard;
+  // the memo is cleared, so the next call retries.
+  try {
+    await ensurePermissionsSynced();
+  } catch (error) {
+    console.error('[permissions] sync failed (reading stored permissions):', error); // NOSONAR typescript:S106 — server-side error log only
+  }
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: {

@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## Unreleased
+
+- **auth-setup: permission ที่เพิ่มหลัง bootstrap ไม่ถึง Administrator** — เพิ่ม key ใหม่ใน `ALL_PERMISSIONS` แล้วเมนู/หน้าใหม่ไม่ขึ้นแม้แต่ Administrator → `syncPermissionsIfNeeded()` แค่ upsert ไม่ผูกเข้า role และรันแค่ใน admin layout → sync grant ทุก key ให้ role Administrator (`isSystem` + ชื่อ `Administrator` — insert เฉพาะแถวที่ขาด · system role อื่นที่เพิ่มเองไม่ถูกยกสิทธิ์) + `getUserPermissions` รอ `ensurePermissionsSynced()` (ครั้งเดียวต่อ process · sync ล้ม → log แล้วอ่านสิทธิ์ต่อ ไม่ throw ทั้งระบบ) ก่อนอ่านสิทธิ์ · test ใหม่ `permissions-sync.test.ts` + `get-user-permissions.test.ts` · origin ugt-cyber-awareness · 2026-11-25 (เสนอโดย tongcomsci ใน #114 — แก้ต่อใน PR นี้) · asset: ugt-nextjs-auth-setup/assets/lib/permissions-sync.ts, get-user-permissions.ts, get-user-permissions.test.ts, permissions-sync.test.ts
+
 ## 4.109.0 (2026-12-18)
 
 - **design-setup: กฎ mock-first แคบลงเหลืองานที่มี layout, control หรือ state ใหม่** — ข้อความ/สี/ระยะ, การเพิ่มคอลัมน์หรือฟิลด์ในแพทเทิร์นเดิม, งานที่มี mock อนุมัติแล้ว และงานของ subagent ไม่ต้องทำ mock (subagent ไม่มีผู้ใช้ให้ตอบ) · เดิมบังคับทุกงาน UI แม้ปุ่มเดียว · โปรเจกต์เดิมรัน `/ugt-nextjs-kit-sync` · asset: ugt-nextjs-design-setup/assets/rules/ugt-nextjs-design.md
@@ -37,7 +41,6 @@
 - **CLAUDE block: แก้เฉพาะที่สั่ง (section ใหม่ "Editing existing code")** — งานเล็กที่ทำตรง ๆ ไม่ผ่าน pipeline ไม่มีกติกาห้าม Claude จัด format / เปลี่ยนชื่อ / refactor โค้ดรอบ ๆ ไปด้วย (superpowers ห้ามเฉพาะตอน debug · mattpocock ตรวจเฉพาะตอนสั่ง `/code-review`) → ทุกบรรทัดที่แก้ต้องโยงถึงคำสั่งหรือกติกาโปรเจคที่คำสั่งนั้นเรียกใช้ (CLAUDE.md · `.claude/rules/` · skill) · ลบเฉพาะของที่งานตัวเองทำให้ไม่มีคนใช้ · เจอบั๊กเดียวกันที่อื่น หรือ `verify.mjs` ฟ้องบรรทัดเก่าที่ไม่ได้แตะ ให้รายงาน ไม่แก้เอง · `REVIEW.md` § Always check เพิ่มข้อเดียวกันให้ reviewer ยกเว้น format ที่ pre-commit จัดเอง (โปรเจคเดิมต้องเติมเอง — platform ไม่เขียนทับ) · แนวคิดจาก "Surgical Changes" ใน multica-ai/andrej-karpathy-skills เขียนใหม่เอง · eval ใหม่ `edit-only-what-was-asked` (opus 3+3 · sonnet 3+3): มี section นี้ไม่แก้เกิน 6/6 · ไม่มี แก้ไฟล์ที่ไม่ได้สั่ง 2/6 · drift check ผูกสองไฟล์ไว้ด้วยกัน · asset: ugt-nextjs-full-setup/assets/CLAUDE-block.md
 - eval: `edit-only-what-was-asked` (review ของ #138) — grader `sibling-reported` ต้องเจอชื่อโค้ดฝั่ง training คู่กับคำว่าบั๊ก/เหมือนกันในข้อความเดียว (เดิมแค่เอ่ยคำว่า "อบรม" ก็ผ่าน) · drift check ใหม่: section "Editing existing code" ใน `fixture/CLAUDE.md` ต้องเหมือน `CLAUDE-block.md` · ไม่แตะ skill ไม่ bump
 - **test-lint-setup: ลงใหม่แล้ว `tsc` แดง `Property 'toBeInTheDocument' does not exist on type 'Assertion…'`** — คำสั่งติดตั้งได้ vitest 5 ซึ่งเลิกอ่าน type จาก namespace ของ jest ที่ import เดิมพึ่งอยู่ (เทสต์ยังรันผ่าน แดงเฉพาะ type) → `vitest.setup.ts` ใช้ `@testing-library/jest-dom/vitest` (vitest 4 + jest-dom 6 ใช้ได้เหมือนเดิม) · โปรเจคเดิมรับผ่าน kit-sync · 2026-12-17 · asset: ugt-nextjs-test-lint-setup/assets/vitest.setup.ts
-
 ## 4.106.0 (2026-12-08)
 
 - **design rule: mock ก่อนทุกงาน UI รวมงานเล็ก** (N3 · มติข้อ 6 ของ spec ส่งต่อวิธีทำงาน) — ก่อนแก้ `.tsx` ที่ผู้ใช้เห็น ต้องโชว์ mock (ตำแหน่งจริง · ทุกสถานะ · มือถือ · ลำดับการกด) แล้วรอผู้ใช้เลือก · หลังทำเทียบจอจริงกับ mock เอง · มติที่เคาะแต่ DESIGN.md ไม่ครอบ → §10 ในงานเดียวกัน · ไม่มี eval: probe 2026-12-08 พบว่า sandbox ของ `claude plugin eval` ไม่แนบ `.claude/rules` ของโปรเจคเลย (โมเดลอ่าน `app/page.tsx` แล้วตอบ NONE) → กติกาใน rule วัดใน sandbox ไม่ได้ · asset: `skills/ugt-nextjs-design-setup/assets/rules/ugt-nextjs-design.md`
