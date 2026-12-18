@@ -1,5 +1,5 @@
-// kit: ugt-nextjs-platform unreleased · ugt-nextjs-auth-setup/lib/permissions-sync.ts
-// kit-hash: fa37588ab67d
+// kit: ugt-nextjs-platform 4.110.0 · ugt-nextjs-auth-setup/lib/permissions-sync.ts
+// kit-hash: 3f7746f7e3bd
 import { generateId } from 'better-auth';
 import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
@@ -71,7 +71,13 @@ async function grantAllToAdministrator(): Promise<void> {
   }
 }
 
+// A failed sync is remembered this long before the next read tries again, so a
+// persistent failure (e.g. a DB login that cannot write RolePermission) does not
+// re-run the whole sync on every guard and action.
+const RETRY_AFTER_MS = 30_000;
+
 let syncOnce: Promise<void> | null = null;
+let failedAt = 0;
 
 /**
  * Run `syncPermissionsIfNeeded()` once per process. Awaited by
@@ -79,12 +85,16 @@ let syncOnce: Promise<void> | null = null;
  * Route Handlers — sees new keys already granted to system roles. The layout's
  * own sync call cannot guarantee that: Next renders layout and page
  * concurrently, client navigation skips the layout, and actions/routes never
- * render it. A failed sync clears the memo so the next call retries (the error still
+ * render it. A failed sync is retried after RETRY_AFTER_MS (the error still
  * propagates — `getUserPermissions` is the one that decides to carry on).
  */
 export function ensurePermissionsSynced(): Promise<void> {
-  syncOnce ??= syncPermissionsIfNeeded().catch((error: unknown) => {
+  if (failedAt && Date.now() - failedAt >= RETRY_AFTER_MS) {
     syncOnce = null;
+    failedAt = 0;
+  }
+  syncOnce ??= syncPermissionsIfNeeded().catch((error: unknown) => {
+    failedAt = Date.now();
     throw error;
   });
   return syncOnce;
@@ -93,4 +103,5 @@ export function ensurePermissionsSynced(): Promise<void> {
 /** Test hook — forget that the sync ran. */
 export function resetPermissionsSyncForTests(): void {
   syncOnce = null;
+  failedAt = 0;
 }

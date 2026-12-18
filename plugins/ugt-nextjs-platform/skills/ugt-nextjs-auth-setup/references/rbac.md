@@ -194,7 +194,7 @@ role" and "a system role cannot be edited".
 ## Adding permissions after bootstrap
 
 The bootstrap seeds once. Permissions added to `ALL_PERMISSIONS` later must be
-**upserted** (safe to re-run) and attached to system roles — shipped as
+**upserted** (safe to re-run) and attached to the Administrator role — shipped as
 `lib/permissions-sync.ts`'s `syncPermissionsIfNeeded()`:
 
 ```ts
@@ -220,7 +220,7 @@ given (the sync never widens it on a restart) — grant it new keys on
 `/admin/roles` or in a migration.
 
 `getUserPermissions` awaits `ensurePermissionsSynced()` (the same sync, once
-per process; a failure clears the memo so the next call retries, and
+per process; a failure is retried after 30 s, and
 `getUserPermissions` logs it and reads the stored keys instead of throwing)
 before it reads a user's keys. The layout call alone is not enough: Next renders layout
 and page concurrently, client navigation skips the layout, and Server
