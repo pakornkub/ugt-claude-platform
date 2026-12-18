@@ -1,6 +1,6 @@
 # Changelog — ugt-core
 
-## Unreleased
+## 2.27.3 (2026-12-18)
 
 - **`ugt-requirements`: เหตุผลที่ feature ไปที่ session ใหม่ไม่อ้าง "full context window" แล้ว** — ตรงกับ CLAUDE-block ของ nextjs-platform
 
