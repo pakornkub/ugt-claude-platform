@@ -209,10 +209,27 @@ await prisma.$transaction(
 );
 ```
 
-`app/(admin)/layout.tsx` calls it on every request into the admin section, so
-navigating to any admin page applies new permissions — no manual migration
-needed. Note the sync only upserts by key; **renaming** a key requires a
-manual SQL `UPDATE` on the permission table or users silently lose the
+After the upsert it grants every permission to the Administrator role
+(`isSystem = true` and name `Administrator`, as `admin-setup` creates it), inserting only the missing `RolePermission` rows
+(`createMany` without `skipDuplicates` — SQL Server lacks it; a racing
+duplicate `P2002` is swallowed). Without that step a key added after bootstrap
+exists in the table but the Administrator never holds it, so the new page's
+guard and menu item stay hidden from everyone. Only the Administrator is raised
+this way: a second system role you add yourself keeps the permissions it was
+given (the sync never widens it on a restart) — grant it new keys on
+`/admin/roles` or in a migration.
+
+`getUserPermissions` awaits `ensurePermissionsSynced()` (the same sync, once
+per process; a failure clears the memo so the next call retries, and
+`getUserPermissions` logs it and reads the stored keys instead of throwing)
+before it reads a user's keys. The layout call alone is not enough: Next renders layout
+and page concurrently, client navigation skips the layout, and Server
+Actions / Route Handlers never render it. `app/(admin)/layout.tsx` still calls
+`syncPermissionsIfNeeded()` on every request into the admin section.
+
+The sync matches permissions by `key` — it inserts new keys and updates the
+label and group of existing ones; it never renames or deletes. **Renaming** a
+key requires a manual SQL `UPDATE` on the permission table or users silently lose the
 permission.
 
 ## Pitfalls
