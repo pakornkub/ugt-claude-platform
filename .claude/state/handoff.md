@@ -1,16 +1,14 @@
 # Handoff
 
-Last updated: 2026-12-17
+Last updated: 2026-12-18
 
 ## In progress
-- ไม่มีงานกลางทาง — main = 5ebd5f7 (#150), tag `ugt-core--v2.27.2` + `ugt-nextjs-platform--v4.108.0`, ไม่มี branch/worktree ค้าง
-- **#114** (tongcomsci, permission-sync-system-roles): รีวิวแล้ว 4 ข้อ (คอมเมนต์ 2026-12-16) รอผู้เขียนแก้ + มติข้อ 2
+- ไม่มีงานกลางทาง — main = f26be3d (#155), tag `ugt-core--v2.27.3` + `ugt-nextjs-platform--v4.110.0`, ไม่มี PR/branch/worktree ค้าง
 
 ## Next
 (รายละเอียดเต็มของแต่ละข้ออยู่ `.claude/state/archive/handoff-2026-12-17.md`)
-- **ผู้ใช้ลบ `D:\tmp-test146` เอง · Docker Desktop หยุดอยู่ — เมื่อเปิด: `docker rm -f test142-mssql; docker rmi test142-app:builder test142-app:run`**
-- **pilot 1 โปรเจคก่อนทุกทีมอัปเดต** (core 2.27.2 / nextjs 4.108.0) แล้วโปรเจคเดิมรัน `/ugt-nextjs-kit-sync`
-- **รอมติ:** กฎ mock-first (`ugt-nextjs-design.md:11`) แคบลงเฉพาะ layout/control/state ใหม่ + ยกเว้น subagent (ก, แนะนำ) หรือคงทุกงานแต่ยกเว้น subagent (ข) · เหตุผล "full context window" ล้าสมัยที่ ugt-requirements:232 และ CLAUDE-block:146 · model-mode ไม่มี effort
+- **pilot 1 โปรเจคก่อนทุกทีมอัปเดต** (core 2.27.3 / nextjs 4.110.0) แล้วโปรเจคเดิมรัน `/ugt-nextjs-kit-sync` · โปรเจคที่เคย commit `.claude/logs` ต้อง `git rm -r --cached .claude/logs` เอง (2.27.2)
+- model-mode ไม่มี effort (ยังไม่ทำ) · ไม่มี eval คุมกฎ mock-first และ permission sync (smoke `module-auth-after-design` บน Windows ใช้ไม่ได้: ขอ Bash ไม่ได้ + รันเกิน 10 นาที)
 - เก็บตก 2.27.2: ยังไม่ได้ทดสอบ plugin mattpocock ตัวจริงที่แสดงรายการ skill แบบเดียวกับตัวจำลอง · เก็บตก #146 F1–F9 (avatar quote, preserve mode appIcon ฯลฯ) · backlog: pitfalls data-fetching §4, rate limit sign-in, pin vitest ใน test-lint-setup
 - **pilot `ugt-gemini-media` 0.1.0** ก่อน tag (`/plugin install` บนเครื่องจริง, `/mcp` ขึ้นทั้ง 2 ตัว, `speak` ได้ .wav) · gemini-tts ยังไม่เคยลองผ่าน MCP จริงใน Claude Code
 - **pilot python 0.10.8 / php 0.8.10** ภาษาละ 1 โปรเจคก่อน tag · pin bookworm แล้ว (#134–#136) แต่ยังไม่เคย build image / รัน Jenkins จริง
@@ -23,13 +21,15 @@ Last updated: 2026-12-17
 - Post-deploy standard รอเช็ค infra 8 ข้อ (`docs/backlog.md` §1) · E2E Playwright เลื่อน (backlog §2) · pilot bundle mattpocock 1 โปรเจค
 
 ## Open Questions
-- #114 ข้อ 2: sync grant ให้ทุก role `isSystem` หรือเฉพาะ Administrator — ผู้ดูแลตัดสิน (kit สร้าง system role ตัวเดียวคือ Administrator)
 - infra 8 ข้อของ post-deploy — เจ้าของระบบตอบ
 - ugt-customer-request: root cause `SCANNER_UNAVAILABLE` ยังไม่จบ (ไล่ตาม upload-setup §7)
 - ทีมที่ใช้ `ugt-nextjs-standard` เดิม ต้องประกาศ migration (CHANGELOG 4.56.0) — ยังไม่ได้ประกาศ
 - AI Studio อาการ 3: รอค่า `tailwindcss` + 3 บรรทัดแรก `app/globals.css` จากน้อง
 
 ## Done (newest first — keep only 10; older history lives in git and board.md)
+- 2026-12-18 **release nextjs 4.110.0** (f26be3d, #155) หลังรีวิวช่วง merge ด้วย subagent: sync ที่ล้มลองใหม่หลัง 30 วินาที (ไม่ใช่ทุก request), rbac.md/CHANGELOG/reference.html แก้ตามโค้ด · ugt-core คงที่ 2.27.3
+- 2026-12-18 **#154** (fcf9155) แทน #114 (tongcomsci): permission ใหม่หลัง bootstrap ถึงเฉพาะ role Administrator (มติ ก), `getUserPermissions` log แล้วอ่านต่อเมื่อ sync ล้ม, เทสต์ใหม่ 2 ไฟล์ (10/10 ใน harness จำลอง ไม่ใช่โปรเจคจริง) · #114 ปิดพร้อมคอมเมนต์
+- 2026-12-18 **release core 2.27.3 + nextjs 4.109.0** (34d35b4, #153) หลัง #152: กฎ mock-first เฉพาะ layout/control/state ใหม่ (ยกเว้นแก้ข้อความ/สี/ระยะ, แพทเทิร์นเดิม, mock ที่อนุมัติแล้ว, subagent) + ตัดเหตุผล "full context window"
 - 2026-12-17 **release core 2.27.2 + nextjs 4.108.0** (5ebd5f7, #150) หลัง #146–#149: `/ugt-help` แสดงลำดับ 8 ขั้นตอนโฟลเดอร์ว่าง/เมื่อถาม (push, `/setup-matt-pocock-skills`, system-test), `/ugt-requirements` ชี้ไปขั้นคุยความต้องการ, hook audit วาง `.claude/logs/.gitignore`, ไอคอนแอป · รีวิวหลัง merge 3 รอบ + eval help 9 เคส · pitfall: grader ตัดสินคำตอบที่ skill ตั้งใจให้ (ลำดับบนโฟลเดอร์ว่าง) ไม่ใช่ความสั้น, fixture ต้องไม่ขัดกันเอง (เตือนเพิ่ม → ตก short-shape), ปลั๊กอินจำลองสำหรับ eval อยู่ใต้ `scripts/eval-stubs/` (ใต้ evals/ ไม่ได้)
 - 2026-12-17 **release core 2.27.1 + nextjs 4.107.0** (8d15f3c, #144) เริ่มจากโฟลเดอร์ว่าง, auth hardening
 - 2026-12-17 **#135+#136** (d5868aa, c97a369) รีวิว #134: Jenkinsfile python pin bookworm, เกต `Base images pin the Debian codename` ใน `check-contract-drift` (33 เช็ก, Jenkinsfile ตรวจทั้งไฟล์) · python 0.10.8 · ยังไม่ tag
@@ -37,6 +37,3 @@ Last updated: 2026-12-17
 - 2026-12-16 **#130** (2e1f8c3) gemini-tts รีวิว #129: ชื่อไฟล์ชน → `-2.wav`, ตรวจ symlink, `model` `[\w.-]+`
 - 2026-12-16 **#119–#125** merge ตามลำดับ · `--theirs` ทิ้งโค้ดทั้งไฟล์ `admin-users.ts` (systemRoleError หาย) → ใช้ `git merge-file` + restamp, gate ไม่ตรวจเนื้อหา ต้อง grep เอง · role-guard 8/8 · eval auth-after-design 26/26
 - 2026-12-16 รีวิว #114 (ยังไม่ merge) · ลบ branch merged local 16/origin 40 + worktree + 2 session (PR #69, #71)
-- 2026-12-16 #131–#133 (session อื่น): routing eval handoff/contribute/python/php — 9/9 ไม่แก้ description · pitfall: `plugins:` ไม่มี `../../../ugt-core` → skill ไม่โหลด ได้ 0.50
-- 2026-12-07 release nextjs 4.101.0 (cf365e0) CLAUDE-block "Before saying done" หลักฐานตรงประเภทงาน
-- 2026-12-06 release nextjs 4.100.0 (10c134a) PR 86–104 · PR 103 สาเหตุผิด เขียนใหม่ก่อน merge
