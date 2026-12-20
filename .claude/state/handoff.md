@@ -8,7 +8,7 @@ Last updated: 2026-12-21
 
 ## Next
 (รายละเอียดเต็มของแต่ละข้ออยู่ `.claude/state/archive/handoff-2026-12-17.md`)
-- **pilot 1 โปรเจคก่อนทุกทีมอัปเดต** (core 2.27.3 / nextjs 4.110.0): `ugt-wisdom-hub` merge แล้ว + ผ่านบน container · เหลือตรวจซ้ำบน dev DB จริงเมื่อ admin ส่งค่า · ก่อนบอกทีมอื่นให้รัน `/ugt-nextjs-kit-sync` ต้องให้ผู้ใช้ตัดสินว่าพอแค่ container หรือรอ dev จริง · โปรเจคที่เคย commit `.claude/logs` ต้อง `git rm -r --cached .claude/logs` เอง (2.27.2)
+- **pilot 1 โปรเจคก่อนทุกทีมอัปเดต** (core 2.27.3 / nextjs 4.110.0): `ugt-wisdom-hub` merge แล้ว + ผ่านบน container · เหลือตรวจซ้ำบน dev DB จริงเมื่อ admin ส่งค่า · **มติผู้ใช้ 2026-12-21: container พอ** — บอกทีมอื่นให้อัปเดต core 2.27.3 / nextjs 4.110.0 แล้วรัน `/ugt-nextjs-kit-sync` ได้เลย (ตรวจบน dev จริงตอน admin ส่งค่าเป็นของแต่ละโปรเจค ไม่ต้องรอ) · โปรเจคที่เคย commit `.claude/logs` ต้อง `git rm -r --cached .claude/logs` เอง (2.27.2)
 - model-mode ไม่มี effort (ยังไม่ทำ) · ไม่มี eval คุมกฎ mock-first และ permission sync (smoke `module-auth-after-design` บน Windows ใช้ไม่ได้: ขอ Bash ไม่ได้ + รันเกิน 10 นาที)
 - เก็บตก 2.27.2: ยังไม่ได้ทดสอบ plugin mattpocock ตัวจริงที่แสดงรายการ skill แบบเดียวกับตัวจำลอง · เก็บตก #146 F1–F9 (avatar quote, preserve mode appIcon ฯลฯ) · backlog: pitfalls data-fetching §4, rate limit sign-in, pin vitest ใน test-lint-setup
 - **pilot `ugt-gemini-media` 0.1.0** ก่อน tag (`/plugin install` บนเครื่องจริง, `/mcp` ขึ้นทั้ง 2 ตัว, `speak` ได้ .wav) · gemini-tts ยังไม่เคยลองผ่าน MCP จริงใน Claude Code
