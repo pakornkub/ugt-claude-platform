@@ -1,14 +1,14 @@
 # Handoff
 
-Last updated: 2026-12-20
+Last updated: 2026-12-21
 
 ## In progress
 - ไม่มีงานกลางทาง — main = f26be3d (#155), tag `ugt-core--v2.27.3` + `ugt-nextjs-platform--v4.110.0`, ไม่มี PR/branch/worktree ค้าง
-- **pilot kit-sync ที่ `ugt-wisdom-hub`**: [PR #1](https://github.com/pakornkub/ugt-wisdom-hub/pull/1) (`claude/kit-sync-4-110-de44f8` → `develop`, 24 ไฟล์) sync เป็น nextjs 4.110.0 แล้ว · tsc/lint ผ่าน, vitest 304/304, `next build` ผ่าน (ตามรายงาน session ลูก) · **รอผู้ใช้รีวิว/merge** · ก่อน merge: ดู sidebar + avatar วงกลมบน dev (มติ: รับตาม plugin) และเช็กบน dev DB ว่า Administrator ได้ key ใหม่จริง (sync ยังไม่เคยรันบน SQL Server จริง) · หลัง merge: archive session `wisdom-kit-sync2` + ลบ worktree `kit-sync-4-110-de44f8` ในโปรเจคนั้น
+- **pilot kit-sync ที่ `ugt-wisdom-hub`**: [PR #1](https://github.com/pakornkub/ugt-wisdom-hub/pull/1) merge เข้า `develop` แล้ว (`2f73f70`) · worktree/branch ของ pilot ลบแล้ว · ตรวจบน container จำลอง (SQL Server 2022 + Keycloak, `docker-compose.smoke.yml` ของโปรเจค) ผ่านทั้ง 2 ข้อ **ตามรายงานของ session โปรเจค** (platform ยืนยันเองได้แค่ว่า Docker ไม่เหลือของชุดทดสอบ): (1) หน้าจอ — sidebar ครบ 4 เมนู, avatar วงกลม, เมนู profile, หน้าบัญชีผู้ใช้ ไม่มี error (2) permission sync — Administrator ได้ 11/11 key, ลบ key แล้ว restart กลับมาครบ, system role `Auditor` ที่เพิ่มเองยังเป็น 0 สิทธิ์ · **ยังไม่ได้ตรวจ**: บน DB/Keycloak จริงของ dev (รอ admin ส่งค่า — `DATABASE_URL` ยังเป็น `CHANGE_ME`), Mailpit, บัญชี Local · พบ `[directory] lookup failed … thrygsd002` ตอน login (view พนักงานผ่าน linked server ที่ DB จำลองไม่มี — ไม่เกี่ยวกับ PR #1, login ผ่าน)
 
 ## Next
 (รายละเอียดเต็มของแต่ละข้ออยู่ `.claude/state/archive/handoff-2026-12-17.md`)
-- **pilot 1 โปรเจคก่อนทุกทีมอัปเดต** (core 2.27.3 / nextjs 4.110.0): กำลังทำที่ `ugt-wisdom-hub` (PR #1 ด้านบน) · ผ่านแล้วค่อยบอกทีมอื่นให้รัน `/ugt-nextjs-kit-sync` · โปรเจคที่เคย commit `.claude/logs` ต้อง `git rm -r --cached .claude/logs` เอง (2.27.2)
+- **pilot 1 โปรเจคก่อนทุกทีมอัปเดต** (core 2.27.3 / nextjs 4.110.0): `ugt-wisdom-hub` merge แล้ว + ผ่านบน container · เหลือตรวจซ้ำบน dev DB จริงเมื่อ admin ส่งค่า · ก่อนบอกทีมอื่นให้รัน `/ugt-nextjs-kit-sync` ต้องให้ผู้ใช้ตัดสินว่าพอแค่ container หรือรอ dev จริง · โปรเจคที่เคย commit `.claude/logs` ต้อง `git rm -r --cached .claude/logs` เอง (2.27.2)
 - model-mode ไม่มี effort (ยังไม่ทำ) · ไม่มี eval คุมกฎ mock-first และ permission sync (smoke `module-auth-after-design` บน Windows ใช้ไม่ได้: ขอ Bash ไม่ได้ + รันเกิน 10 นาที)
 - เก็บตก 2.27.2: ยังไม่ได้ทดสอบ plugin mattpocock ตัวจริงที่แสดงรายการ skill แบบเดียวกับตัวจำลอง · เก็บตก #146 F1–F9 (avatar quote, preserve mode appIcon ฯลฯ) · backlog: pitfalls data-fetching §4, rate limit sign-in, pin vitest ใน test-lint-setup
 - **pilot `ugt-gemini-media` 0.1.0** ก่อน tag (`/plugin install` บนเครื่องจริง, `/mcp` ขึ้นทั้ง 2 ตัว, `speak` ได้ .wav) · gemini-tts ยังไม่เคยลองผ่าน MCP จริงใน Claude Code
