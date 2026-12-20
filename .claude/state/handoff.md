@@ -3,7 +3,7 @@
 Last updated: 2026-12-21
 
 ## In progress
-- ไม่มีงานกลางทาง — main = f26be3d (#155), tag `ugt-core--v2.27.3` + `ugt-nextjs-platform--v4.110.0`, ไม่มี PR/branch/worktree ค้าง
+- ไม่มีงานกลางทาง — tag `ugt-core--v2.27.3` + `ugt-nextjs-platform--v4.110.0` (ออกแล้ว), ไม่มี PR/branch/worktree ค้างที่ platform และ ugt-wisdom-hub · **ค้างอย่างเดียว: ส่งประกาศให้ทีมอื่นอัปเดต** (ผู้ใช้ส่งเอง; ร่างอยู่ในบทสนทนา ไม่ได้เก็บเป็นไฟล์) — ข้อความคือ update plugin 2 ตัว → เปิด session ใหม่ → `/ugt-nextjs-kit-sync` ดู diff ทีละไฟล์ → โปรเจคที่ commit `.claude/logs` ต้อง `git rm -r --cached .claude/logs` เอง · ควรบอกว่า permission sync ผ่านแค่บน container ยังไม่เคยรันบน SQL Server จริง
 - **pilot kit-sync ที่ `ugt-wisdom-hub`**: [PR #1](https://github.com/pakornkub/ugt-wisdom-hub/pull/1) merge เข้า `develop` แล้ว (`2f73f70`) · worktree/branch ของ pilot ลบแล้ว · ตรวจบน container จำลอง (SQL Server 2022 + Keycloak, `docker-compose.smoke.yml` ของโปรเจค) ผ่านทั้ง 2 ข้อ **ตามรายงานของ session โปรเจค** (platform ยืนยันเองได้แค่ว่า Docker ไม่เหลือของชุดทดสอบ): (1) หน้าจอ — sidebar ครบ 4 เมนู, avatar วงกลม, เมนู profile, หน้าบัญชีผู้ใช้ ไม่มี error (2) permission sync — Administrator ได้ 11/11 key, ลบ key แล้ว restart กลับมาครบ, system role `Auditor` ที่เพิ่มเองยังเป็น 0 สิทธิ์ · **ยังไม่ได้ตรวจ**: บน DB/Keycloak จริงของ dev (รอ admin ส่งค่า — `DATABASE_URL` ยังเป็น `CHANGE_ME`), Mailpit, บัญชี Local · พบ `[directory] lookup failed … thrygsd002` ตอน login (view พนักงานผ่าน linked server ที่ DB จำลองไม่มี — ไม่เกี่ยวกับ PR #1, login ผ่าน)
 
 ## Next
