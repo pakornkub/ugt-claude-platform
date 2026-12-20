@@ -1,13 +1,14 @@
 # Handoff
 
-Last updated: 2026-12-18
+Last updated: 2026-12-20
 
 ## In progress
 - ไม่มีงานกลางทาง — main = f26be3d (#155), tag `ugt-core--v2.27.3` + `ugt-nextjs-platform--v4.110.0`, ไม่มี PR/branch/worktree ค้าง
+- **pilot kit-sync ที่ `ugt-wisdom-hub`**: [PR #1](https://github.com/pakornkub/ugt-wisdom-hub/pull/1) (`claude/kit-sync-4-110-de44f8` → `develop`, 24 ไฟล์) sync เป็น nextjs 4.110.0 แล้ว · tsc/lint ผ่าน, vitest 304/304, `next build` ผ่าน (ตามรายงาน session ลูก) · **รอผู้ใช้รีวิว/merge** · ก่อน merge: ดู sidebar + avatar วงกลมบน dev (มติ: รับตาม plugin) และเช็กบน dev DB ว่า Administrator ได้ key ใหม่จริง (sync ยังไม่เคยรันบน SQL Server จริง) · หลัง merge: archive session `wisdom-kit-sync2` + ลบ worktree `kit-sync-4-110-de44f8` ในโปรเจคนั้น
 
 ## Next
 (รายละเอียดเต็มของแต่ละข้ออยู่ `.claude/state/archive/handoff-2026-12-17.md`)
-- **pilot 1 โปรเจคก่อนทุกทีมอัปเดต** (core 2.27.3 / nextjs 4.110.0) แล้วโปรเจคเดิมรัน `/ugt-nextjs-kit-sync` · โปรเจคที่เคย commit `.claude/logs` ต้อง `git rm -r --cached .claude/logs` เอง (2.27.2)
+- **pilot 1 โปรเจคก่อนทุกทีมอัปเดต** (core 2.27.3 / nextjs 4.110.0): กำลังทำที่ `ugt-wisdom-hub` (PR #1 ด้านบน) · ผ่านแล้วค่อยบอกทีมอื่นให้รัน `/ugt-nextjs-kit-sync` · โปรเจคที่เคย commit `.claude/logs` ต้อง `git rm -r --cached .claude/logs` เอง (2.27.2)
 - model-mode ไม่มี effort (ยังไม่ทำ) · ไม่มี eval คุมกฎ mock-first และ permission sync (smoke `module-auth-after-design` บน Windows ใช้ไม่ได้: ขอ Bash ไม่ได้ + รันเกิน 10 นาที)
 - เก็บตก 2.27.2: ยังไม่ได้ทดสอบ plugin mattpocock ตัวจริงที่แสดงรายการ skill แบบเดียวกับตัวจำลอง · เก็บตก #146 F1–F9 (avatar quote, preserve mode appIcon ฯลฯ) · backlog: pitfalls data-fetching §4, rate limit sign-in, pin vitest ใน test-lint-setup
 - **pilot `ugt-gemini-media` 0.1.0** ก่อน tag (`/plugin install` บนเครื่องจริง, `/mcp` ขึ้นทั้ง 2 ตัว, `speak` ได้ .wav) · gemini-tts ยังไม่เคยลองผ่าน MCP จริงใน Claude Code
