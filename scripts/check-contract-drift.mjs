@@ -12,7 +12,7 @@
 // When a contract value changes: update the contract, update every copy listed
 // here, and update the check's regexes if the value itself changed.
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = process.cwd();
@@ -390,11 +390,12 @@ const VERSION_SOURCES = [
   'ugt-devops-mcp',
   'ugt-gemini-media',
 ];
-const versionCheck = { name: 'Doc versions match plugin.json (README.md + docs/web/index.html + reference.html)', files: {} };
+const versionCheck = { name: 'Doc versions match plugin.json (README.md + docs/web/index.html + reference.html + slides.html)', files: {} };
 try {
   const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
   const indexHtml = readFileSync(join(ROOT, 'docs/web/index.html'), 'utf8');
   const referenceHtml = readFileSync(join(ROOT, 'docs/web/reference.html'), 'utf8');
+  const slidesHtml = readFileSync(join(ROOT, 'docs/web/slides.html'), 'utf8');
   const problems = [];
   for (const name of VERSION_SOURCES) {
     const { version } = JSON.parse(
@@ -409,6 +410,25 @@ try {
     }
     if (!new RegExp(`<td><code>${name}</code></td><td>${v}</td>`).test(referenceHtml)) {
       problems.push(`  ✘ docs/web/reference.html — plugin table row for ${name} does not say ${version}`);
+    }
+    // slides.html: version rows + the embedded layer-stack skill count.
+    const slideRow = {
+      'ugt-nextjs-platform': `class="mono">ugt-nextjs-platform</span><span class="v">${v}<`,
+      'ugt-core': `class="mono">ugt-core</span><span class="badge">[^<]*</span><span class="v">${v}<`,
+      'ugt-python-platform': `ugt-python-platform ${v}<`,
+      'ugt-php-platform': `ugt-php-platform ${v}<`,
+    }[name];
+    if (slideRow && !new RegExp(slideRow).test(slidesHtml)) {
+      problems.push(`  ✘ docs/web/slides.html — version for ${name} does not say ${version}`);
+    }
+  }
+  // Layer-stack diagrams say "ตัวช่วย N ตัว" — N must equal the skill dirs of ugt-nextjs-platform.
+  const skillCount = readdirSync(join(ROOT, 'plugins/ugt-nextjs-platform/skills'), { withFileTypes: true })
+    .filter((d) => d.isDirectory()).length;
+  for (const f of ['docs/web/slides.html', 'docs/web/diagrams/plugin-layers.html']) {
+    const t = readFileSync(join(ROOT, f), 'utf8');
+    for (const m of t.matchAll(/ตัวช่วย(?: Next\.js)? (\d+) ตัว/g)) {
+      if (Number(m[1]) !== skillCount) problems.push(`  ✘ ${f} — says ${m[1]} helpers, ugt-nextjs-platform has ${skillCount}`);
     }
   }
   versionCheck.problems = problems;
