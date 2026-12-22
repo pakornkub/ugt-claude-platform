@@ -96,7 +96,7 @@ Rows tagged `[SSO]` / `[LDAP]` / `[Local]` / `[Directory]` / `[Scope]` /
 - [ ] The guard file matches the Next.js major: `proxy.ts` on ≥16,
       `middleware.ts` below it. Cheap proof it is loaded at all: log out, open a
       protected URL directly → you must land on `/login`, not the page
-- [ ] [Local] The better-auth rule really fires: 6 wrong `POST`s in a minute straight
+- [ ] [Local] The better-auth rule really fires: on a built app (better-auth turns this limiter off under `next dev`), 6 wrong `POST`s in a minute straight
       to `<basePath>/api/auth/sign-in/email` → the 6th gets 429 (a `customRules` key
       written with the `/api/auth` prefix silently never matches). Test the endpoint,
       not the login form: the form calls `auth.api`, which skips this limiter
