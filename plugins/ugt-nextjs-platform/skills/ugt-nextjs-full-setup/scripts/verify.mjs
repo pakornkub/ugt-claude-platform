@@ -10,7 +10,26 @@ import { join } from 'node:path';
 
 const ROOT = process.cwd();
 const results = [];
-const p = (...s) => join(ROOT, ...s);
+// The Next.js app may live one folder down (frontend/, web/) while the
+// Jenkinsfile, CLAUDE.md and docs/ stay at the repo root. Run from the repo
+// root; root files win, except package.json / node_modules, which are the app's.
+const hasNext = (dir) => {
+  try {
+    return Boolean(JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).dependencies?.next);
+  } catch {
+    return false;
+  }
+};
+const APP = hasNext(ROOT)
+  ? ROOT
+  : (readdirSync(ROOT, { withFileTypes: true })
+      .filter((e) => e.isDirectory() && !e.name.startsWith('.') && e.name !== 'node_modules')
+      .map((e) => join(ROOT, e.name))
+      .find(hasNext) ?? ROOT);
+const p = (...s) => {
+  const root = join(ROOT, ...s);
+  return /^(package\.json|node_modules)/.test(s[0]) || !existsSync(root) ? join(APP, ...s) : root;
+};
 const has = (...s) => existsSync(p(...s));
 const read = (...s) => readFileSync(p(...s), 'utf8');
 
@@ -229,6 +248,23 @@ check('No secrets leaked into committed state/knowledge files', () => {
   return bad.length
     ? { ok: false, msg: `${bad.join(', ')} may contain a secret — these files are committed` }
     : { ok: true };
+});
+
+// ── layout + document homes (references/project-layout.md) ─────────────────
+check('Next.js app sits at the repo root', () => {
+  if (APP === ROOT) return { ok: true };
+  const dirs = readdirSync(ROOT, { withFileTypes: true }).filter((e) => e.isDirectory() && !e.name.startsWith('.')).map((e) => e.name);
+  const service = dirs.find((d) => ['pyproject.toml', 'requirements.txt', 'Cargo.toml'].some((f) => existsSync(join(ROOT, d, f))));
+  return service
+    ? { ok: true, msg: `mixed repo (${service}/) — split layout kept` }
+    : { ok: 'warn', msg: 'the only app lives in a subfolder — move it to the root (references/project-layout.md §3), or record the ⚠ deviation' };
+});
+
+check('A repo that deploys has docs/admin-handoff.md', () => {
+  if (!has('Jenkinsfile')) return { ok: true };
+  return has('docs/admin-handoff.md')
+    ? { ok: true }
+    : { ok: false, msg: 'Jenkinsfile but no docs/admin-handoff.md — the admin steps live in a README or nowhere; render it from the cicd-setup template (references/project-layout.md §4)' };
 });
 
 // ── settings / gitignore ───────────────────────────────────────────────────

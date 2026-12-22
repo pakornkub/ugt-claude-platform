@@ -1,0 +1,14 @@
+pipeline {
+  agent any
+  stages {
+    stage('Lint') { steps { dir('frontend') { sh 'npm ci && npm run lint' } } }
+    stage('SonarQube') { steps { withSonarQubeEnv('SonarQube') { sh 'sonar-scanner' } } }
+    stage('Deploy') {
+      steps {
+        withCredentials([file(credentialsId: 'lead-finder-env', variable: 'ENV_FILE')]) {
+          sh 'cp "$ENV_FILE" .env && docker compose up -d --build --wait'
+        }
+      }
+    }
+  }
+}
