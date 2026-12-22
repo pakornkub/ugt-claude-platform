@@ -1,6 +1,6 @@
 # Changelog — ugt-nextjs-platform
 
-## Unreleased
+## 4.111.0 (2026-12-22)
 
 - **full-setup กรองโมดูลจากโปรเจคจริง แทนค่าเริ่มต้น "ลงทั้ง 5"** — แอปอ่านอย่างเดียวไม่ต้องมี Database/Auth แต่ยังได้ test, กติกาทีม และเอกสาร · มี `Jenkinsfile` อยู่แล้ว → เติม ไม่ทับ · ไม่แน่ใจ → ลง · `references/module-fit.md` · origin ugt-wits-lead-finder
 - **full-setup จัดโครงสร้าง folder ให้เป็นมาตรฐาน** — แอป Next.js ตัวเดียวใน `frontend/` → เสนอย้ายขึ้น root (commit แยก ก่อนลงโมดูล) · มี service Python/Rust → คง `frontend/` + `backend/` · หลายแอป → `apps/` + `packages/` · `references/project-layout.md`
