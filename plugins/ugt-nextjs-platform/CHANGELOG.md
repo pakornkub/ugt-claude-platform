@@ -5,6 +5,14 @@
 - **auth-setup: ข้อทดสอบ rate limit 5 ครั้ง/นาที ให้ยิง endpoint ตรง** — ฟอร์ม login ใช้ `auth.api` ซึ่งไม่ผ่านกฎนี้ (ฟอร์มจำกัด 10 ครั้ง/15 นาที มีข้อทดสอบอยู่แล้ว)
 - **system-test: checklist อัปโหลดเลิกคาดว่า `.html`/`.svg`/`.exe` ถูกปฏิเสธ** — upload-setup รับทุกชนิด ให้ตรวจว่าดาวน์โหลดเป็นไฟล์แนบแทน
 - **cicd-setup: docker-deploy.md บอกตรง ๆ ว่า Jenkinsfile ต้นแบบใส่ `--network host`** (ไม่เปลี่ยนเทมเพลต)
+## 4.111.0 (2026-12-22)
+
+- **full-setup กรองโมดูลจากโปรเจคจริง แทนค่าเริ่มต้น "ลงทั้ง 5"** — แอปอ่านอย่างเดียวไม่ต้องมี Database/Auth แต่ยังได้ test, กติกาทีม และเอกสาร · มี `Jenkinsfile` อยู่แล้ว → เติม ไม่ทับ · ไม่แน่ใจ → ลง · `references/module-fit.md` · origin ugt-wits-lead-finder
+- **full-setup จัดโครงสร้าง folder ให้เป็นมาตรฐาน** — แอป Next.js ตัวเดียวใน `frontend/` → เสนอย้ายขึ้น root (commit แยก ก่อนลงโมดูล) · มี service Python/Rust → คง `frontend/` + `backend/` · หลายแอป → `apps/` + `packages/` · `references/project-layout.md`
+- **เอกสารต้องอยู่ในไฟล์มาตรฐานเสมอ** — เดิม `docs/admin-handoff.md` ถูกสร้างเฉพาะเมื่อ full-setup เป็นคนลง CI → โปรเจคที่มี `Jenkinsfile` ของตัวเองถูกข้าม ขั้นตอน admin ค้างใน README → มี `Jenkinsfile` เมื่อไรต้องมีไฟล์นี้ และย้ายเนื้อหาจาก README มา เหลือลิงก์ไว้
+- **`verify.mjs` รองรับแอปในโฟลเดอร์ย่อย** (full-setup · test-lint · design · cicd รันจาก root ของ repo) — เดิมฟ้องว่าไม่มี `package.json` · ตรวจเพิ่ม 2 ข้อ: แอปอยู่ที่ root (เตือน) · มี `Jenkinsfile` แต่ไม่มี `docs/admin-handoff.md` (ไม่ผ่าน)
+- **โปรเจคเดิม**: รัน verify ของ full-setup แล้วอาจตกข้อ `admin-handoff.md` → สั่ง "สร้าง docs/admin-handoff.md จาก Jenkinsfile และ README"
+- evals: `subset-plan-nested-app` ใหม่
 
 ## 4.110.0 (2026-12-18)
 

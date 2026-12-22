@@ -25,7 +25,7 @@ Read-only: look at files, write nothing, start no setup. If the user answers
 
 | Check | Means |
 |---|---|
-| `package.json` has `next` · `pyproject.toml`/`requirements.txt` · `composer.json` | stack: Next.js · Python · PHP |
+| `package.json` has `next` (root, or one folder down: `frontend/`, `web/`) · `pyproject.toml`/`requirements.txt` · `composer.json` | stack: Next.js · Python · PHP |
 | none of those and no source code | **empty project** — the stack is the installed plugin's (`ugt-nextjs-*` · `ugt-python-*` · `ugt-php-*`); several → name the Next.js step and say so |
 | `CLAUDE.md` contains `<!-- ugt:start` | Next.js full-setup harness installed (Python/PHP don't write one) |
 | `docs/requirements/` has files · `docs/requirements-brief/00-overview.md` exists | requirement docs present · already summarised |
@@ -33,6 +33,7 @@ Read-only: look at files, write nothing, start no setup. If the user answers
 | `.claude/state/handoff.md` (its "In progress" / "Next") | work in flight |
 | `docs/DESIGN.md` | design agreement done (Next.js) |
 | `Jenkinsfile` | CI/CD done |
+| `prisma/schema.prisma` · `better-auth` in deps, or `middleware.ts` / `proxy.ts` · `vitest` in deps · what the pages save and where | the Database / Login / Test rows of §3 |
 | `docs/project-context/board.md` | feature status |
 | `ONBOARDING.md` | the team's start-here guide exists |
 
@@ -58,7 +59,7 @@ commands (`/grill-with-docs`, `/to-spec`, `/to-tickets`, `/implement`,
 | No stack plugin skills (only `ugt-core`) | install the stack bundle: `/plugin install ugt-nextjs-standard-superpowers@ugt` (or `-mattpocock`, `ugt-python-platform`, `ugt-php-platform`) → `/reload-plugins` |
 | `docs/requirements/` has docs, no brief | `/ugt-requirements` |
 | Empty project, no requirement docs and no brief | write down what to build first — give the line to type from §4 step 1 (the installed pipeline's column) · second step: `/ugt-requirements` · Next.js: show the §4 sequence as well |
-| Next.js (or an empty project with the Next.js plugin), no `ugt:start` block | `/ugt-nextjs-full-setup` (asks once, creates the Next.js app when there is none, installs database → test-lint → design → auth → cicd) |
+| Next.js (or an empty project with the Next.js plugin), no `ugt:start` block | `/ugt-nextjs-full-setup` + the parts this app needs (§3 "Full setup is a menu"; creates the Next.js app when there is none) · second step: none — it runs `ugt-context` itself |
 | Empty project, Python / PHP plugin, brief exists | build the first feature from the brief — those plugins install delivery only, they do not create the app |
 | Python / PHP, no `Jenkinsfile` | `/ugt-python-cicd-setup` · `/ugt-php-cicd-setup` |
 | Setup done (`ugt:start` block or `Jenkinsfile`), no `docs/project-context/00-index.md` (a lone `board.md` from `/ugt-requirements` does not count) | `/ugt-context` |
@@ -70,27 +71,62 @@ commands (`/grill-with-docs`, `/to-spec`, `/to-tickets`, `/implement`,
 | Setup done, no `ONBOARDING.md` | `/ugt-onboard` — the page a new teammate starts from |
 | Everything present | nothing to set up — point to `ONBOARDING.md` §3 ("งานแบบไหน ใช้อะไร") for which command fits the work instead of restating it; end each chunk with `/ugt-handoff` |
 
-## 3. Answer — Thai, short, this shape
+## 3. Answer — Thai, always this shape
 
 ```
-**โปรเจคนี้ตอนนี้:** <stack> · <2–4 ข้อที่มี/ยังไม่มี>
+**<ชื่อโปรเจค>** · <stack> · **พร้อม <ที่มีแล้ว>/<ที่ต้องมี>**
 
-**ทำต่อ:** <คำสั่งหรือประโยคที่พิมพ์ได้เลย> — <เหตุผลครึ่งบรรทัด>
-(ถ้ามีขั้นที่สอง ใส่อีกบรรทัดเดียว)
+| | ส่วน | สถานะ |
+|---|---|---|
+| ✅ | <ส่วนที่มีแล้ว> | <ไม่เกินครึ่งบรรทัด> |
+| ⬜ | <ส่วนที่ยังไม่มี> | <ไม่เกินครึ่งบรรทัด> |
+| ➖ | <ส่วนที่แอปนี้ไม่ต้องใช้ รวมเป็นแถวเดียว> | <เหตุผลจากไฟล์ที่อ่าน> |
 
-**ทำงานเอง ไม่ต้องสั่ง:** <บรรทัดเดียว ไม่เกิน 3 อย่างที่เกี่ยวกับงานถัดไปที่สุด>
-**ต้องสั่งเอง:** <บรรทัดเดียว — `/ugt-handoff` ก่อนเสมอ + อีกไม่เกิน 2>
+**👉 พิมพ์ต่อ:** `<คำสั่งหรือประโยคที่พิมพ์ได้เลย>`
+**แล้วค่อย:** `<ขั้นที่สอง ถ้ามี>`
+
+⚠️ <ข้อที่ต้องรู้ก่อนพิมพ์ ข้อเดียว — ไม่มีก็ตัดบรรทัดนี้>
+
+จบงานทุกรอบพิมพ์ `/ugt-handoff`
 ```
 
-The whole answer fits on one screen (~15 lines). The full lists below are
-for choosing from, not for copying out.
+- **Rows**, in this order, done ones first. Next.js: Database · Login ·
+  Test + lint · Design · CI/CD · กติกาทีม (`CLAUDE.md`) · สารบัญโปรเจค — plus
+  Requirement when `docs/requirements/` has docs. Python / PHP: CI/CD ·
+  สารบัญโปรเจค. The score counts ✅ over ✅ + ⬜; ➖ is not counted.
+- **Everything ✅** → no table, only the heading line (`พร้อม 7/7 ✅`).
+- **Empty project** → no table and no score: heading "โฟลเดอร์ยังว่าง", the 👉
+  line, then the §4 sequence.
+- An in-progress item → `**👉 ทำต่อ:**` with the item quoted and what is left.
+- Two steps at most, counted honestly: no third one hidden in the ⚠️ line or in
+  a condition. A risk that does not change the next step stays out.
+- Nothing outside these lines: no extra sentence between the 👉 line and the end,
+  such as what else the command will create.
+- The 👉 line is the thing to type and nothing after it: the ⬜ rows are the reason.
+- Every status is a fact from a file you read; never predict what a pipeline or
+  command will do.
+- Say what to do, never how you chose it: no "ตามตารางปกติจะแนะนำ…".
+- What runs by itself vs what must be asked for is **not** in this answer —
+  the last section below is for when the user asks ("อันไหนทำเอง"). A narrower
+  question gets only its own part.
 
-Two steps at most, counted honestly: no third step slipped in as a
-conditional ("ถ้ามี requirement ให้…") or a side note ("ข้อสังเกต: ควรติดตั้ง…").
-What comes after those two, the user gets by asking `/ugt-help` again — except
-where §4 says to show the whole sequence, which then goes under the two steps.
+### Full setup is a menu
 
-If the user asked something narrower ("อันไหนทำเอง"), answer only that part.
+`/ugt-nextjs-full-setup` installs the parts that fit; no app has to take all of
+them. So for a Next.js app without the `ugt:start` block it is always the next
+step — a missing database, an existing `Jenkinsfile` or a finished UI changes
+**which parts**, never whether. Put the parts in the line to type:
+
+`/ugt-nextjs-full-setup เอา test-lint กับกติกาทีม คง Jenkinsfile เดิม`
+
+A lone app in `frontend/` or admin steps kept in the README are also part of what
+full-setup puts right — another reason to run it, never a reason not to.
+
+➖ needs evidence from a file: the app only reads (a data file, another system's
+API) → Database, Login, Mail, Upload are ➖. A form that saves, an ORM, SQLite /
+`localStorage` data or a mock login → they are ⬜. Unsure → ⬜, and full-setup asks.
+An app that has its own gate (Basic auth, SSO proxy) → say so in the ➖ row; no
+gate on company data → that is the ⚠️ line.
 
 ## 4. The whole sequence — Next.js, empty folder to features
 
@@ -167,6 +203,7 @@ when the user says so.
 | Don't | Instead |
 |---|---|
 | List every skill | Name the 1–2 that apply now |
+| "ไม่แนะนำ full-setup เพราะไม่มี database" | Recommend it with the parts that fit (§3) |
 | Start the setup because it is "obviously next" | Say the command; wait for "ทำเลย" |
 | Recommend a skill not listed in this session (§1 has the mattpocock exception) | Tell them which plugin to install first |
 | Guess state you didn't check | Read the file, or say "ยังไม่ได้เช็ค" |

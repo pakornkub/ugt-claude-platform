@@ -158,8 +158,8 @@
     <tbody>
       <tr><td><code>ugt-nextjs-standard-superpowers</code></td><td>3.0.0</td><td>bundle — ติดตัวเดียวได้ <code>ugt-nextjs-platform</code> + <code>superpowers</code> (pipeline คิด → วางแผน → TDD → review ทำเอง) + <code>frontend-design</code> + <code>skill-creator</code></td><td><span class="badge ok">แนะนำ</span></td></tr>
       <tr><td><code>ugt-nextjs-standard-mattpocock</code></td><td>1.0.0</td><td>bundle แบบเบา — สลับ <code>superpowers</code> เป็น <code>mattpocock-skills</code> (เรียกทีละคำสั่งเอง ใช้ token น้อยกว่า)</td><td><span class="badge">ทางเลือก</span></td></tr>
-      <tr><td><code>ugt-nextjs-platform</code></td><td>4.110.0</td><td>ความรู้มาตรฐานของงาน Next.js — ตัวช่วยติดตั้ง 8 ตัว + ตัวทดสอบทั้งระบบ + ตัวที่ทำงานเองระหว่างเขียนโค้ด</td><td><span class="badge ok">ใช้งานหลัก</span></td></tr>
-      <tr><td><code>ugt-core</code></td><td>2.27.3</td><td>มาตรฐานกลางขององค์กร (contracts) + ระบบความจำทีม (handoff, context) และตัวช่วยงานประจำวัน (case, done, coordinator, business-comms, onboard) — มาเองเมื่อติดตั้ง plugin ของ stack</td><td><span class="badge">มาเองอัตโนมัติ</span></td></tr>
+      <tr><td><code>ugt-nextjs-platform</code></td><td>4.111.0</td><td>ความรู้มาตรฐานของงาน Next.js — ตัวช่วยติดตั้ง 8 ตัว + ตัวทดสอบทั้งระบบ + ตัวที่ทำงานเองระหว่างเขียนโค้ด</td><td><span class="badge ok">ใช้งานหลัก</span></td></tr>
+      <tr><td><code>ugt-core</code></td><td>2.28.0</td><td>มาตรฐานกลางขององค์กร (contracts) + ระบบความจำทีม (handoff, context) และตัวช่วยงานประจำวัน (case, done, coordinator, business-comms, onboard) — มาเองเมื่อติดตั้ง plugin ของ stack</td><td><span class="badge">มาเองอัตโนมัติ</span></td></tr>
       <tr><td><code>ugt-python-platform</code></td><td>0.10.8</td><td>เฉพาะส่วน deploy ของ Python (FastAPI / Flask / Django / batch) ขึ้น Jenkins + SonarQube + Docker</td><td><span class="badge warn">ยังไม่ผ่าน pilot</span></td></tr>
       <tr><td><code>ugt-php-platform</code></td><td>0.8.10</td><td>เฉพาะส่วน deploy ของ PHP (Laravel / CodeIgniter / PHP ล้วน / WordPress)</td><td><span class="badge warn">pilot ผ่านเฉพาะ PHP legacy ยังไม่ tag</span></td></tr>
       <tr><td><code>ugt-devops-mcp</code></td><td>0.1.6</td><td>ไม่บังคับ ใช้ได้ทุก stack — ให้ Claude อ่าน Jenkins (สถานะ build, stage ที่พัง, console log) และ SonarQube (issue, Quality Gate) ได้เอง · อ่านอย่างเดียว · แทนสคริปต์ <code>install-*-mcp.ps1</code> เดิม</td><td><span class="badge warn">ยังไม่ผ่าน pilot</span></td></tr>
@@ -278,7 +278,7 @@
       <tr><td>Q0 ของเดิมที่ใช้งานอยู่ — คงไว้ไหม? <i>(ถามเมื่อเจอหน้าจอจริง / ข้อมูล prototype / login จำลอง)</i></td><td>default <b>คงของเดิม</b> → เปิด preserve mode ส่งต่อให้ตัวช่วยลูกทุกตัว</td></tr>
       <tr><td>Q0b ย้ายข้อมูลจาก store เดิม (SQLite, mock, JSON, localStorage) ไป SQL Server ตอนนี้ไหม?</td><td>default <b>ย้าย</b> — ตอบ "ทีหลัง" ได้ แต่ต้องประกาศในสรุปและบันทึกเป็นมติ</td></tr>
       <tr><td>Q0c ถอด login จำลองเดิมแล้วใช้ login จริง?</td><td>default <b>ถอด</b> — เก็บไว้ทั้งสองอันไม่ได้ เพราะอันจำลองยังปล่อยคนเข้า</td></tr>
-      <tr><td>Q1 ติดตั้งอะไรบ้าง: Database / Quality / Design / Auth / CI</td><td>default <b>ทั้งห้า</b></td></tr>
+      <tr><td>Q1 ติดตั้งอะไรบ้าง: Database / Quality / Design / Auth / CI</td><td>default <b>เฉพาะส่วนที่แอปต้องใช้</b> จากการสำรวจโปรเจค (ไม่มีอะไรตัดออก = ทั้งห้า · สงสัย = เปิด) เช่น แอปอ่านอย่างเดียวไม่ต้องมี Database / Auth · มี <code>Jenkinsfile</code> แล้ว → เติมเฉพาะที่ขาด ไม่เขียนทับ</td></tr>
       <tr><td>Q2 ต้องส่งอีเมลแจ้งเตือนไหม? ผู้ใช้ต้องแนบไฟล์ไหม?</td><td>default <b>ไม่</b> ทั้งคู่ — แต่ละตัวเพิ่ม infra จริง (SMTP relay / volume ที่ต้อง backup)</td></tr>
       <tr><td>Q3 วิธี login: SSO / LDAP / Local</td><td>default <b>SSO อย่างเดียว</b></td></tr>
       <tr><td>Q4–Q5 รายละเอียด Mail / Upload</td><td>ถามเฉพาะเมื่อเลือก — ดูหัวข้อของ <a href="#skill-ugt-nextjs-mail-setup">mail</a> / <a href="#skill-ugt-nextjs-upload-setup">upload</a></td></tr>
@@ -305,7 +305,7 @@
       <tr><td><code>CODING_STANDARDS.md</code></td><td>เฉพาะ bundle mattpocock — ให้ <code>/code-review</code> มองเห็นกฎขององค์กร</td></tr>
       <tr><td><code>REVIEW.md</code></td><td>ทุก bundle — กติกา review ของทีม (3 รอบ bug / security / กฎองค์กร · อะไรนับเป็น Important · ข้อติเล็กน้อยไม่เกิน 5 · ไม่รายงานสิ่งที่ Quality Gate ตรวจอยู่แล้ว) · Claude Code Review บน GitHub อ่านเอง ส่วน reviewer อื่นอ่านเพราะ block ugt ใน CLAUDE.md สั่งไว้ · สร้างครั้งเดียว ไม่ทับ</td></tr>
       <tr><td><code>.gitignore</code></td><td>เพิ่ม <code>.claude/logs/</code> — แต่ <code>.claude/state/</code> และ <code>docs/project-context/</code> ต้อง commit · กันไฟล์ข้อมูลจริง (PDPA): <code>requirements/raw/**</code> ไฟล์ xlsx / xls / csv / docx / pdf และ <code>docs/business/</code></td></tr>
-      <tr><td><code>docs/admin-handoff.md</code></td><td>ไฟล์เดิมไม่ถูกเขียนทับ · มี Database ต้องส่ง <code>docs/admin-db-setup*.sql</code> คู่กัน · ไฟล์ส่งทีม admin (เขียนโดย cicd-setup · ไม่ลง CI → full-setup เขียนเฉพาะตาราง Database / Keycloak ที่ต้องขอ · ไม่มีอะไรต้องขอ → ไม่มีไฟล์) — ตัวนี้ตรวจว่ามีและไม่มี <code>__...__</code> เหลือ</td></tr>
+      <tr><td><code>docs/admin-handoff.md</code></td><td>ไฟล์เดิมไม่ถูกเขียนทับ · มี Database ต้องส่ง <code>docs/admin-db-setup*.sql</code> คู่กัน · ไฟล์ส่งทีม admin (เขียนโดย cicd-setup · มี <code>Jenkinsfile</code> ของโปรเจคเอง = ลง CI แล้ว ต้องมีไฟล์นี้ · ไม่มี <code>Jenkinsfile</code> เลย → full-setup เขียนเฉพาะตาราง Database / Keycloak ที่ต้องขอ · ไม่มีอะไรต้องขอ → ไม่มีไฟล์) — ตัวนี้ตรวจว่ามีและไม่มี <code>__...__</code> เหลือ</td></tr>
       <tr><td><code>docs/setup-finish.md</code></td><td>เกิดเฉพาะเมื่อจำเป็น: เก็บไฟล์ที่เขียนไม่ได้ และบรรทัด <code>⚠ deviation</code> ก่อนที่ <code>docs/project-context/</code> จะถูกสร้าง</td></tr>
     </tbody>
   </table></div>
@@ -330,6 +330,7 @@
     <li class="no">ห้ามรายงานว่า "ต่อ database แล้ว" ทั้งที่หน้าจอยังอ่าน store เดิม</li>
     <li>แก้ <code>CLAUDE.md</code> เฉพาะใน block <code>ugt:start/end</code> · ห้ามรีเซ็ต <code>.claude/state/</code> ที่มีอยู่</li>
     <li>ติดตั้ง harness ทุกครั้ง แม้เลือกโมดูลเดียว</li>
+    <li>แอป Next.js ตัวเดียวอยู่ใน <code>frontend/</code> → เสนอย้ายขึ้น root (commit แยก ก่อนลงโมดูล)</li>
     <li>ข้อความปิดงานต้องมีครบ 6 ส่วน: ไฟล์ที่เพิ่ม/แก้ · env ที่ต้องเติมค่าจริง · ส่งต่อ admin · ผู้ดูแลคนแรก (<code>/admin/setup</code>) · ยังไม่ได้รัน · ปิดด้วยคำถามเดียว "ทดสอบใน container ตอนนี้ / รอ admin" (<a href="#skill-ugt-nextjs-system-test">system-test</a>) — ห้ามทดสอบเองก่อนได้คำตอบ — เขียนในแชทเลย ไม่ใช่แค่ "ดูไฟล์ docs/…"</li>
     <li>bundle mattpocock: บอกผู้ใช้ให้รัน <code>/setup-matt-pocock-skills</code> เอง (ตัวช่วยรันแทนไม่ได้)</li>
   </ul>
@@ -2662,7 +2663,7 @@ node &lt;skill-dir&gt;/scripts/check-kit-freshness.mjs --json   # สำหร�
     <ol class="steps">
       <li>อ่านไฟล์ในโปรเจค: stack · บล็อก <code>ugt:start</code> ใน CLAUDE.md · <code>docs/requirements*</code> · <code>docs/project-context/</code> · <code>handoff.md</code> · <code>DESIGN.md</code> · <code>Jenkinsfile</code></li>
       <li>เลือกขั้นถัดไปตามลำดับ: ติดตั้ง bundle → (โฟลเดอร์ว่าง: เขียนความต้องการก่อน) → requirements → full-setup / cicd-setup → context → งานค้างใน handoff → push (mattpocock: แล้ว <code>/setup-matt-pocock-skills</code>) → ทำ feature → ทดสอบระบบหลัง admin ตอบ · setup ครบแต่ไม่มี <code>ONBOARDING.md</code> → <code>/ugt-onboard</code></li>
-      <li>ตอบสั้น ๆ: สถานะ · ทำต่อ · ทำงานเอง vs ต้องสั่ง (เฉพาะของ stack นั้น) — โปรเจค Next.js ที่ว่างหรือผู้ใช้ถามลำดับ จะเห็นลำดับ 8 ขั้นพร้อมจุดที่อยู่ตอนนี้ด้วย</li>
+      <li>ตอบรูปแบบเดียวทุกครั้ง: คะแนนความพร้อม · ตาราง ✅ มีแล้ว / ⬜ ยังไม่มี / ➖ ไม่ต้องใช้ · 👉 สิ่งที่พิมพ์ต่อ ("ทำงานเอง vs ต้องสั่ง" ตอบเมื่อถาม) — โปรเจค Next.js ที่ว่างหรือผู้ใช้ถามลำดับ จะเห็นลำดับ 8 ขั้นพร้อมจุดที่อยู่ตอนนี้ด้วย</li>
     </ol>
   </div>
 </section>
@@ -3471,7 +3472,7 @@ vendor/bin/phpunit</pre>
 </div><!-- /.with-toc -->
 </main>
 
-<footer class="site-foot"><div class="wrap"><span>UGT Claude Platform · IT Application</span><span>อัปเดตตาม ugt-nextjs-platform v4.110.0</span></div></footer>
+<footer class="site-foot"><div class="wrap"><span>UGT Claude Platform · IT Application</span><span>อัปเดตตาม ugt-nextjs-platform v4.111.0</span></div></footer>
 
 <script>
 (() => {

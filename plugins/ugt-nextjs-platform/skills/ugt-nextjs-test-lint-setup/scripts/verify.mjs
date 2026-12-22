@@ -5,12 +5,31 @@
 //
 // Anchors at process.cwd() as the project root — a file that should exist but
 // can't be found is a FAIL, never a pass.
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = process.cwd();
 const results = [];
-const p = (...s) => join(ROOT, ...s);
+// The Next.js app may live one folder down (frontend/, web/) while the
+// Jenkinsfile, CLAUDE.md and docs/ stay at the repo root. Run from the repo
+// root; root files win, except package.json / node_modules, which are the app's.
+const hasNext = (dir) => {
+  try {
+    return Boolean(JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).dependencies?.next);
+  } catch {
+    return false;
+  }
+};
+const APP = hasNext(ROOT)
+  ? ROOT
+  : (readdirSync(ROOT, { withFileTypes: true })
+      .filter((e) => e.isDirectory() && !e.name.startsWith('.') && e.name !== 'node_modules')
+      .map((e) => join(ROOT, e.name))
+      .find(hasNext) ?? ROOT);
+const p = (...s) => {
+  const root = join(ROOT, ...s);
+  return /^(package\.json|node_modules)/.test(s[0]) || !existsSync(root) ? join(APP, ...s) : root;
+};
 const has = (...s) => existsSync(p(...s));
 const read = (...s) => readFileSync(p(...s), 'utf8');
 

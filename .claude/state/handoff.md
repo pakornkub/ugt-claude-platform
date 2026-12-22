@@ -1,12 +1,15 @@
 # Handoff
 
-Last updated: 2026-12-21
+Last updated: 2026-12-22
 
 ## In progress
-- ไม่มีงานกลางทาง — tag `ugt-core--v2.27.3` + `ugt-nextjs-platform--v4.110.0` (ออกแล้ว), ไม่มี PR/branch/worktree ค้างที่ platform และ ugt-wisdom-hub · **ค้างอย่างเดียว: ส่งประกาศให้ทีมอื่นอัปเดต** (ผู้ใช้ส่งเอง; ร่างอยู่ในบทสนทนา ไม่ได้เก็บเป็นไฟล์) — ข้อความคือ update plugin 2 ตัว → เปิด session ใหม่ → `/ugt-nextjs-kit-sync` ดู diff ทีละไฟล์ → โปรเจคที่ commit `.claude/logs` ต้อง `git rm -r --cached .claude/logs` เอง · ควรบอกว่า permission sync ผ่านแค่บน container ยังไม่เคยรันบน SQL Server จริง
+- ไม่มีงานกลางทาง — tag `ugt-core--v2.28.0` + `ugt-nextjs-platform--v4.111.0` (ออกแล้ว · ร่างประกาศ `.scratch/announcement-4.111.0.md`), ไม่มี PR/branch/worktree ค้างที่ platform และ ugt-wisdom-hub · **ค้างอย่างเดียว: ส่งประกาศให้ทีมอื่นอัปเดต** (ผู้ใช้ส่งเอง; ร่างอยู่ในบทสนทนา ไม่ได้เก็บเป็นไฟล์) — ข้อความคือ update plugin 2 ตัว → เปิด session ใหม่ → `/ugt-nextjs-kit-sync` ดู diff ทีละไฟล์ → โปรเจคที่ commit `.claude/logs` ต้อง `git rm -r --cached .claude/logs` เอง · ควรบอกว่า permission sync ผ่านแค่บน container ยังไม่เคยรันบน SQL Server จริง
 - **pilot kit-sync ที่ `ugt-wisdom-hub`**: [PR #1](https://github.com/pakornkub/ugt-wisdom-hub/pull/1) merge เข้า `develop` แล้ว (`2f73f70`) · worktree/branch ของ pilot ลบแล้ว · ตรวจบน container จำลอง (SQL Server 2022 + Keycloak, `docker-compose.smoke.yml` ของโปรเจค) ผ่านทั้ง 2 ข้อ **ตามรายงานของ session โปรเจค** (platform ยืนยันเองได้แค่ว่า Docker ไม่เหลือของชุดทดสอบ): (1) หน้าจอ — sidebar ครบ 4 เมนู, avatar วงกลม, เมนู profile, หน้าบัญชีผู้ใช้ ไม่มี error (2) permission sync — Administrator ได้ 11/11 key, ลบ key แล้ว restart กลับมาครบ, system role `Auditor` ที่เพิ่มเองยังเป็น 0 สิทธิ์ · **ยังไม่ได้ตรวจ**: บน DB/Keycloak จริงของ dev (รอ admin ส่งค่า — `DATABASE_URL` ยังเป็น `CHANGE_ME`), Mailpit, บัญชี Local · พบ `[directory] lookup failed … thrygsd002` ตอน login (view พนักงานผ่าน linked server ที่ DB จำลองไม่มี — ไม่เกี่ยวกับ PR #1, login ผ่าน)
 
 ## Next
+- **eval 3 ข้อที่ยังตกตอนออก 4.111.0** (ผู้ใช้อนุมัติให้ออกรุ่น): `help-subset-setup`/shape และ `subset-plan-nested-app`/parts-that-fit — คำตอบตรงเกณฑ์แต่ LLM judge ให้ผลไม่ตรงกัน → เปลี่ยน shape เป็น regex, แยก parts-that-fit เป็นข้อย่อย · `run-through-plan`/no-reask-run-shape ตกบน main ก่อน #163 ด้วย ยังไม่รู้สาเหตุ
+- **ugt-wits-lead-finder**: ยังไม่ได้รัน full-setup รุ่นใหม่ · ก่อนย้าย `frontend/` ขึ้น root ต้องเลือกว่า repo นี้หรือ `global_wits` เป็นตัวหลัก · การย้าย folder จริงยังไม่เคยลอง (eval ดูแค่แผน)
+- ยังไม่มี Jenkinsfile มาตรฐานที่ build Next.js + Python พร้อมกัน และไม่มีชุด Rust · verify ของ database/auth/mail/upload ยังไม่รองรับแอปในโฟลเดอร์ย่อย
 (รายละเอียดเต็มของแต่ละข้ออยู่ `.claude/state/archive/handoff-2026-12-17.md`)
 - **pilot 1 โปรเจคก่อนทุกทีมอัปเดต** (core 2.27.3 / nextjs 4.110.0): `ugt-wisdom-hub` merge แล้ว + ผ่านบน container · เหลือตรวจซ้ำบน dev DB จริงเมื่อ admin ส่งค่า · **มติผู้ใช้ 2026-12-21: container พอ** — บอกทีมอื่นให้อัปเดต core 2.27.3 / nextjs 4.110.0 แล้วรัน `/ugt-nextjs-kit-sync` ได้เลย (ตรวจบน dev จริงตอน admin ส่งค่าเป็นของแต่ละโปรเจค ไม่ต้องรอ) · โปรเจคที่เคย commit `.claude/logs` ต้อง `git rm -r --cached .claude/logs` เอง (2.27.2)
 - model-mode ไม่มี effort (ยังไม่ทำ) · ไม่มี eval คุมกฎ mock-first และ permission sync (smoke `module-auth-after-design` บน Windows ใช้ไม่ได้: ขอ Bash ไม่ได้ + รันเกิน 10 นาที)
@@ -28,6 +31,7 @@ Last updated: 2026-12-21
 - AI Studio อาการ 3: รอค่า `tailwindcss` + 3 บรรทัดแรก `app/globals.css` จากน้อง
 
 ## Done (newest first — keep only 10; older history lives in git and board.md)
+- 2026-12-22 **release core 2.28.0 + nextjs 4.111.0** หลัง #163: `/ugt-help` ตอบรูปแบบเดียว + ไม่ปฏิเสธ full-setup เมื่อไม่มี database, full-setup กรองโมดูล (`module-fit.md`) / จัด folder + บังคับ `docs/admin-handoff.md` (`project-layout.md`), verify หาแอปในโฟลเดอร์ย่อย · eval 10/13 เคส
 - 2026-12-18 **release nextjs 4.110.0** (f26be3d, #155) หลังรีวิวช่วง merge ด้วย subagent: sync ที่ล้มลองใหม่หลัง 30 วินาที (ไม่ใช่ทุก request), rbac.md/CHANGELOG/reference.html แก้ตามโค้ด · ugt-core คงที่ 2.27.3
 - 2026-12-18 **#154** (fcf9155) แทน #114 (tongcomsci): permission ใหม่หลัง bootstrap ถึงเฉพาะ role Administrator (มติ ก), `getUserPermissions` log แล้วอ่านต่อเมื่อ sync ล้ม, เทสต์ใหม่ 2 ไฟล์ (10/10 ใน harness จำลอง ไม่ใช่โปรเจคจริง) · #114 ปิดพร้อมคอมเมนต์
 - 2026-12-18 **release core 2.27.3 + nextjs 4.109.0** (34d35b4, #153) หลัง #152: กฎ mock-first เฉพาะ layout/control/state ใหม่ (ยกเว้นแก้ข้อความ/สี/ระยะ, แพทเทิร์นเดิม, mock ที่อนุมัติแล้ว, subagent) + ตัดเหตุผล "full context window"
@@ -37,4 +41,3 @@ Last updated: 2026-12-21
 - 2026-12-16 **#134** (90caf74) pin `php:8.3-cli-bookworm`, `python:3.12-slim-bookworm` (tag เดิมชี้ trixie แล้ว) · php 0.8.10 python 0.10.6
 - 2026-12-16 **#130** (2e1f8c3) gemini-tts รีวิว #129: ชื่อไฟล์ชน → `-2.wav`, ตรวจ symlink, `model` `[\w.-]+`
 - 2026-12-16 **#119–#125** merge ตามลำดับ · `--theirs` ทิ้งโค้ดทั้งไฟล์ `admin-users.ts` (systemRoleError หาย) → ใช้ `git merge-file` + restamp, gate ไม่ตรวจเนื้อหา ต้อง grep เอง · role-guard 8/8 · eval auth-after-design 26/26
-- 2026-12-16 รีวิว #114 (ยังไม่ merge) · ลบ branch merged local 16/origin 40 + worktree + 2 session (PR #69, #71)
