@@ -1197,7 +1197,7 @@ node &lt;skill-dir&gt;/scripts/check-i18n.mjs</pre>
   </div></details>
   <details class="acc"><summary>rate limit ของการ login ไม่ทำงาน (ใส่รหัสผิดกี่ครั้งก็ไม่โดนบล็อก)</summary><div class="body">
     <p><b>สาเหตุ:</b> key ใน <code>customRules</code> เขียนมี prefix <code>/api/auth</code> เลยไม่เคยตรง</p>
-    <p><b>วิธีแก้:</b> เขียน key โดยไม่มี <code>/api/auth</code> · ทดสอบโดยยิง <code>POST &lt;basePath&gt;/api/auth/sign-in/email</code> ตรง (ฟอร์ม login ไม่ผ่านกฎนี้): ผิด 6 ครั้งในนาทีเดียว ครั้งที่ 6 ต้องโดน limiter</p>
+    <p><b>วิธีแก้:</b> เขียน key โดยไม่มี <code>/api/auth</code> · ทดสอบโดยยิง <code>POST &lt;basePath&gt;/api/auth/sign-in/email</code> ตรง บนแอปที่ build แล้ว (ตอน <code>next dev</code> กฎนี้ปิด · ฟอร์ม login ก็ไม่ผ่านกฎนี้): ผิด 6 ครั้งในนาทีเดียว ครั้งที่ 6 ต้องโดน limiter</p>
   </div></details>
   <details class="acc"><summary>ทุกหน้าของ auth แสดง key ดิบ เช่น <code>auth.login.submit</code> แทนข้อความ</summary><div class="body">
     <p><b>สาเหตุ:</b> copy catalog แล้วไม่ได้ลงทะเบียนใน <code>i18n/messages.ts</code> — build ผ่าน ไม่มี error ให้เห็น</p>
