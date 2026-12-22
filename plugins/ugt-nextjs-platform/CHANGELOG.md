@@ -1,5 +1,10 @@
 # Changelog — ugt-nextjs-platform
 
+## Unreleased
+
+- **auth-setup: ข้อทดสอบ rate limit 5 ครั้ง/นาที ให้ยิง endpoint ตรง** — ฟอร์ม login ใช้ `auth.api` ซึ่งไม่ผ่านกฎนี้ (ฟอร์มจำกัด 10 ครั้ง/15 นาที มีข้อทดสอบอยู่แล้ว)
+- **system-test: checklist อัปโหลดเลิกคาดว่า `.html`/`.svg`/`.exe` ถูกปฏิเสธ** — upload-setup รับทุกชนิด ให้ตรวจว่าดาวน์โหลดเป็นไฟล์แนบแทน
+- **cicd-setup: docker-deploy.md บอกตรง ๆ ว่า Jenkinsfile ต้นแบบใส่ `--network host`** (ไม่เปลี่ยนเทมเพลต)
 ## 4.111.0 (2026-12-22)
 
 - **full-setup กรองโมดูลจากโปรเจคจริง แทนค่าเริ่มต้น "ลงทั้ง 5"** — แอปอ่านอย่างเดียวไม่ต้องมี Database/Auth แต่ยังได้ test, กติกาทีม และเอกสาร · มี `Jenkinsfile` อยู่แล้ว → เติม ไม่ทับ · ไม่แน่ใจ → ลง · `references/module-fit.md` · origin ugt-wits-lead-finder

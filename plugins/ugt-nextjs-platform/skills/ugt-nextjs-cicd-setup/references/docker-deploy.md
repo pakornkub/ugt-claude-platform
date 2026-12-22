@@ -12,7 +12,8 @@ Build, deploy, compose, healthcheck and reverse proxy. Scheduled jobs →
 | `__PROJECT_NAME__:latest` + `:<BUILD_NUMBER>` | runner | the real image docker-compose deploys (standalone, small) |
 
 - Always tag with `BUILD_NUMBER` (not bare `latest`) → rollback possible
-- `--network host` on the build: **not** a blanket requirement. A build already
+- `--network host` on the build: the `Jenkinsfile` template ships it because the
+  org kit loads fonts with `next/font/google`. It is **not** a blanket requirement. A build already
   has network access through the default bridge, so add it only when the build
   actually reaches out (typically `next/font/google`, which downloads the font
   files at build time) **and** the bridge path is blocked on that host — e.g. an

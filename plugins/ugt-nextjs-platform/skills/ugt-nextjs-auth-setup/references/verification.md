@@ -96,9 +96,10 @@ Rows tagged `[SSO]` / `[LDAP]` / `[Local]` / `[Directory]` / `[Scope]` /
 - [ ] The guard file matches the Next.js major: `proxy.ts` on ≥16,
       `middleware.ts` below it. Cheap proof it is loaded at all: log out, open a
       protected URL directly → you must land on `/login`, not the page
-- [ ] [Local] The sign-in rate limit really fires: 6 wrong passwords in a minute
-      → the 6th is refused by the limiter, not by the password check (a
-      `customRules` key written with the `/api/auth` prefix silently never matches)
+- [ ] [Local] The better-auth rule really fires: 6 wrong `POST`s in a minute straight
+      to `<basePath>/api/auth/sign-in/email` → the 6th gets 429 (a `customRules` key
+      written with the `/api/auth` prefix silently never matches). Test the endpoint,
+      not the login form: the form calls `auth.api`, which skips this limiter
 - [ ] [LDAP/Local] The limit cannot be dodged: 11 wrong passwords from the login
       form, each with a different `X-Forwarded-For` → the 11th says "ลองเข้าสู่ระบบบ่อยเกินไป"
 - [ ] `grep -rn "action: '" lib app` finds nothing — every `ActivityLogs.action`

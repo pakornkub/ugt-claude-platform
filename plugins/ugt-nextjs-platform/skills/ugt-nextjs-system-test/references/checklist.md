@@ -49,7 +49,7 @@ line: **PASS** (with what you saw) · **FAIL** (with what you saw + where) ·
 
 - [ ] Attach an allowed file → it lists on the record → download returns the same bytes
 - [ ] A file over the size limit is refused with a readable message (not a 413 page / hang)
-- [ ] A forbidden type (`.html`, `.svg`, `.exe`) is refused
+- [ ] An uploaded `.svg` / `.html` downloads as an attachment (`application/octet-stream`) and never renders in the browser — every file type is accepted
 - [ ] The download URL opened as a user without access returns 403/404, not the file
 - [ ] Deleting the record (or the attachment) removes it from the list and the download stops working
 

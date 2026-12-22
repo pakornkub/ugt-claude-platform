@@ -11,7 +11,7 @@
 
 - **One shared Keycloak server** with a central realm federated to the
   corporate directory (LDAP)
-- **One OIDC client per project** — Client ID = the project slug; clients are
+- **One OIDC client per project per environment** — Client ID = the project slug (`-dev` suffix for dev); clients are
   never shared between projects (separate secret, redirect URIs, audit trail)
 - **Authorization Code + PKCE (S256) only** — no implicit flow, no direct
   access grants, no service-account login for user auth

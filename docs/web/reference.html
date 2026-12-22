@@ -1197,7 +1197,7 @@ node &lt;skill-dir&gt;/scripts/check-i18n.mjs</pre>
   </div></details>
   <details class="acc"><summary>rate limit ของการ login ไม่ทำงาน (ใส่รหัสผิดกี่ครั้งก็ไม่โดนบล็อก)</summary><div class="body">
     <p><b>สาเหตุ:</b> key ใน <code>customRules</code> เขียนมี prefix <code>/api/auth</code> เลยไม่เคยตรง</p>
-    <p><b>วิธีแก้:</b> เขียน key โดยไม่มี <code>/api/auth</code> · ทดสอบ: ผิด 6 ครั้งในนาทีเดียว ครั้งที่ 6 ต้องโดน limiter</p>
+    <p><b>วิธีแก้:</b> เขียน key โดยไม่มี <code>/api/auth</code> · ทดสอบโดยยิง <code>POST &lt;basePath&gt;/api/auth/sign-in/email</code> ตรง (ฟอร์ม login ไม่ผ่านกฎนี้): ผิด 6 ครั้งในนาทีเดียว ครั้งที่ 6 ต้องโดน limiter</p>
   </div></details>
   <details class="acc"><summary>ทุกหน้าของ auth แสดง key ดิบ เช่น <code>auth.login.submit</code> แทนข้อความ</summary><div class="body">
     <p><b>สาเหตุ:</b> copy catalog แล้วไม่ได้ลงทะเบียนใน <code>i18n/messages.ts</code> — build ผ่าน ไม่มี error ให้เห็น</p>
@@ -1825,7 +1825,7 @@ npx prisma migrate dev --name add-attachments &amp;&amp; npx prisma generate</pr
   </div></details>
   <details class="acc"><summary>Build / docker build ล้มตอนโหลดฟ้อนต์ (<code>next/font/google</code>) — <code>Can't resolve '@vercel/turbopack-next/internal/font/google/font'</code> บางรอบ</summary><div class="body">
     <p><b>สาเหตุ:</b> <code>next/font/google</code> ดาวน์โหลดฟ้อนต์ตอน build — agent หรือเครือข่าย bridge ของ host ออกไป Google ไม่ได้ (proxy / DNS องค์กร) รอบถัดไปผ่านเลยดูเหมือน flaky</p>
-    <p><b>วิธีแก้:</b> ใส่ <code>--network host</code> เฉพาะเมื่ออาการนี้เกิดจริง · หรือย้ายเป็น <code>next/font/local</code> — ฟ้อนต์เดิมเป็นไฟล์ใน <code>app/fonts/</code> ตัวแปร CSS เดิม (สูตรใน design-setup <code>references/root-layout.md</code>) แล้วบันทึกมติใน DESIGN.md §10</p>
+    <p><b>วิธีแก้:</b> Jenkinsfile ต้นแบบใส่ <code>--network host</code> มาให้แล้ว (ฟอนต์โหลดตอน build) ถ้าถอดออกไปให้ใส่กลับเมื่ออาการนี้เกิดจริง · หรือย้ายเป็น <code>next/font/local</code> — ฟ้อนต์เดิมเป็นไฟล์ใน <code>app/fonts/</code> ตัวแปร CSS เดิม (สูตรใน design-setup <code>references/root-layout.md</code>) แล้วบันทึกมติใน DESIGN.md §10</p>
   </div></details>
   <details class="acc"><summary>โฟลเดอร์ย่อยของ volume เป็นของ <code>root:root</code> แอปเขียนไม่ได้</summary><div class="body">
     <p><b>สาเหตุ:</b> ไม่ได้ใส่ชื่อ volume จริงในบรรทัด <code>for p in</code> ของ Jenkinsfile — dockerd สร้างโฟลเดอร์ให้เอง</p>
@@ -3085,6 +3085,7 @@ Cleanup: n/a (still open)</pre>
   <p><span class="badge">ugt-python-platform 0.10.8</span> <span class="badge">เรียกเอง</span> <span class="badge warn">pilot — ยังไม่ tag</span></p>
 
   <div class="prose">
+    <div class="callout"><b>งานตามรอบ: ช่วงเปลี่ยนผ่าน</b>ชุดนี้ยังใช้ host cron เป็นค่าเริ่มต้น โปรเจคใหม่ให้ทำตามมาตรฐานกลาง คือ service <code>cron</code> ใน compose prod (ต้องเพิ่มเอง)</div>
     <div class="callout warn"><b>ยังไม่ผ่าน pilot ทุก shape</b>FastAPI · Flask · Django · Batch job ยังไม่เคยรันกับโปรเจคจริง — ค่าคงที่ถูกตรวจด้วยเหตุผลแล้วแต่ยังไม่ผ่าน build จริง · โปรเจคแรกของแต่ละ shape ต้องเผื่อเวลาไล่แก้ แล้วส่ง feedback กลับเป็น PR ที่ platform · plugin นี้ครอบแค่ delivery pipeline ยังไม่มี database/auth</div>
 
     <dl class="glance" aria-label="สรุปย่อ">
@@ -3184,6 +3185,7 @@ Cleanup: n/a (still open)</pre>
   <p><span class="badge">ugt-php-platform 0.8.10</span> <span class="badge">เรียกเอง</span> <span class="badge warn">pilot — ยังไม่ tag</span></p>
 
   <div class="prose">
+    <div class="callout"><b>งานตามรอบ: ช่วงเปลี่ยนผ่าน</b>ชุดนี้ยังใช้ host cron เป็นค่าเริ่มต้น โปรเจคใหม่ให้ทำตามมาตรฐานกลาง คือ service <code>cron</code> ใน compose prod (ต้องเพิ่มเอง)</div>
     <div class="callout warn"><b>สถานะ pilot ราย shape</b>PHP legacy (ไม่มี framework) <b>ผ่าน pilot</b> — <code>ugt-mscpl-ana</code> (2026-08) · <code>ugt-bd-forecast</code> (2026-09-03) · Laravel · CodeIgniter (CI3/CI4) · WordPress <b>ยังไม่ผ่าน</b> · plugin ยังไม่ tag · ครอบแค่ delivery pipeline ยังไม่มี database/auth</div>
 
     <dl class="glance" aria-label="สรุปย่อ">
