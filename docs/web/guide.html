@@ -322,8 +322,8 @@
         <tr><td>2</td><td>env vars ที่ต้องเติมค่าจริง</td><td>เติมใน <code>.env.local</code> เมื่อได้ค่าจาก admin</td></tr>
         <tr><td>3</td><td>ส่งต่อ admin (<code>docs/admin-handoff.md</code>)</td><td>ส่ง<b>ไฟล์</b>นี้ให้ทีม admin/DevOps</td></tr>
         <tr><td>4</td><td>ผู้ดูแลคนแรก</td><td>ให้คนที่ควรเป็น admin login คนแรก</td></tr>
-        <tr><td>5</td><td>คำถามทดสอบ (ท้ายสุด)</td><td>เลือก "ทดสอบใน container ตอนนี้" (ต้องมี Docker) หรือ "ยังไม่ทดสอบ — รอ admin"</td></tr>
-        <tr><td>6</td><td>ยังไม่ได้รัน</td><td>รันคำสั่งที่ Claude รันเองไม่ได้</td></tr>
+        <tr><td>5</td><td>ยังไม่ได้รัน</td><td>รันคำสั่งที่ Claude รันเองไม่ได้</td></tr>
+        <tr><td>6</td><td>ทดสอบระบบ (คำถามท้ายสุด)</td><td>เลือก "ทดสอบใน container ตอนนี้" (ต้องมี Docker) หรือ "ยังไม่ทดสอบ — รอ admin"</td></tr>
       </tbody>
     </table></div>
 
@@ -335,6 +335,7 @@
       </li>
       <li>
         <h3>ส่ง <code>docs/admin-handoff.md</code> ให้ admin</h3>
+        <p>ถ้าโปรเจคมีฐานข้อมูล ส่ง <code>docs/admin-db-setup*.sql</code> ไปคู่กันด้วย</p>
         <p>ในไฟล์มีขั้นตอนรวมและตารางแยกระบบ: SQL Server (login ของเจ้าของโปรเจคตัวเดียว ใช้ทั้ง prod/dev), folder บน server, Jenkins (2 job แบบ Pipeline), GitHub webhook, SonarQube, Keycloak, reverse proxy (เขียนเป็นคำ ไม่แนบ config) — มีเฉพาะที่โปรเจคใช้ · งานตั้งเวลาไม่ต้องให้ admin ตั้ง (service <code>cron</code> deploy ไปกับแอป)</p>
         <p>ท้ายไฟล์มีตาราง "ส่งกลับ" ให้ admin กรอก รหัสผ่านและ secret ให้ส่งทางช่องทางปลอดภัย ไม่กรอกในไฟล์</p>
       </li>
@@ -682,6 +683,7 @@
         <tr><td>งานค้าง / คิว / คำถามรอคำตอบ</td><td><code>.claude/state/handoff.md</code></td><td>—</td></tr>
         <tr><td>จริงเฉพาะโปรเจคนี้</td><td>ไฟล์ที่ตรงเรื่องใน <code>docs/project-context/</code></td><td>เก็บเรื่องเดียวกันสองที่</td></tr>
         <tr><td>จริงกับทุกโปรเจค</td><td><code>/ugt-contribute</code> (บทที่ 8)</td><td>แก้ไฟล์ตัวช่วยที่ติดตั้งมา</td></tr>
+        <tr><td>สไตล์ส่วนตัวที่อยากแชร์ให้ทีม</td><td>behavior plugin <code>ugt-behavior-&lt;ชื่อ&gt;</code></td><td>ยัดลงไฟล์โปรเจคของทุกคน</td></tr>
         <tr><td>ความชอบส่วนตัว</td><td>memory ของ Claude</td><td>ยัดลงไฟล์ที่ commit</td></tr>
       </tbody>
     </table></div>
