@@ -1,5 +1,9 @@
 # Changelog — ugt-core
 
+## Unreleased
+
+- **contracts/auth: OIDC client เป็น 1 ตัวต่อโปรเจคต่อ environment** (prod และ `-dev`) ให้ตรงกับ auth-setup และแบบฟอร์ม admin · โปรเจคที่ตั้งไว้แล้วไม่ต้องแก้
+
 ## 2.27.3 (2026-12-18)
 
 - **`ugt-requirements`: เหตุผลที่ feature ไปที่ session ใหม่ไม่อ้าง "full context window" แล้ว** — ตรงกับ CLAUDE-block ของ nextjs-platform
