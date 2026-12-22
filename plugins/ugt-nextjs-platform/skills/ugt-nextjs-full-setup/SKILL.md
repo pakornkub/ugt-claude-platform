@@ -71,8 +71,8 @@ Read `package.json` and the file layout to learn:
   - **A fake login** — a mock user context, a hard-coded credential check, a
     `token` in localStorage. Better Auth installed beside it does nothing;
     the old gate keeps deciding who gets in.
-  Report all three as findings **before** the interview — they set the
-  defaults of §2 Q0–Q0c.
+  Report all three as findings **before** the interview — they set the defaults of §2 Q0–Q0c.
+- **Layout + documents**: app not at the repo root, or setup notes outside `docs/` → `references/project-layout.md` (Q0d; the move runs before §3).
 
 ### 2. Interview — one combined batch of questions
 
@@ -117,8 +117,8 @@ prototype data layer or a fake login; skip on a bare scaffold):**
 
 **Module selection:**
 
-1. What to install? Database / Quality (test+lint) / Design / Auth / CI —
-   **default: all five**
+1. What to install? Database / Quality (test+lint) / Design / Auth / CI — **default: the
+   parts §1 shows this app needs** (`references/module-fit.md`; all five when nothing rules one out)
 2. Does the project need either of the optional feature modules? Ask both as a
    yes/no, phrased in terms of what the app does, not the module name:
    - **Mail** — "ระบบนี้ต้องส่งอีเมลแจ้งเตือนไหม (เช่น แจ้งผู้อนุมัติ / แจ้งผลกลับผู้ขอ)"
@@ -415,7 +415,7 @@ How:
    (DB, server folders, Jenkins, GitHub, SonarQube, Keycloak, reverse proxy) + one "ส่งกลับ" table); confirm
    it exists, has no `__...__` left (with [DB]: so does `docs/admin-db-setup*.sql`, password `CHANGE_ME`),
    and tell the user to forward that file (+ the SQL script) to the admin/DevOps team and wait for the returned values to fill
-   `.env.local`. If CI was NOT installed, render that same cicd-setup template to the same file with only these tables, their
+   `.env.local`. **A `Jenkinsfile` the project wrote itself counts as CI installed**: the file is still required, values from that Jenkinsfile (`references/project-layout.md` §4). No `Jenkinsfile` at all → render that same cicd-setup template to the same file with only these tables, their
    overview and "ส่งกลับ" rows: Database whose database or login is still to be created → A, + `docs/admin-db-setup*.sql` from
    cicd-setup's `assets/admin-db-setup.template.sql` (its RENDER RULES; never hand-written) · SSO → G. Neither → no file, and delete `handoff.md`'s "Request from admins" line. A file that is already there is never overwritten → cicd-setup §4.6 "already exists".
 3. **Testing the running system is `ugt-nextjs-system-test`'s job, and it
@@ -463,6 +463,7 @@ How:
 | One combined interview batch (incl. child-skill questions) | Ask one-by-one / let child skills re-ask |
 | Propose one run shape (§2.5) and confirm it once | Split or stop on account of context limits — split only when the user wants to review between modules |
 | Always Database → Quality → Design → Auth → CI | Install auth before a DB exists / before the design kit (its admin pages render with kit DataTable) / CI before test scripts exist |
+| A module does not fit → drop that module, give the reason, install the rest | Refuse the setup, or install all five, because one module does not fit |
 | Not Next.js → say it plainly | Adapt the assets to another stack yourself |
 | Summarize files + admin requests at the end | Finish silently with no checklist |
 | End with the one test question (§5.3) — container now, or wait for the admin | Smoke-test on your own: a LocalDB / proxy / stand-in DB, `CHANGE_ME` values, an edited `.env.local` |

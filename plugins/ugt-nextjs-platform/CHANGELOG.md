@@ -1,5 +1,14 @@
 # Changelog — ugt-nextjs-platform
 
+## 4.111.0 (2026-12-22)
+
+- **full-setup กรองโมดูลจากโปรเจคจริง แทนค่าเริ่มต้น "ลงทั้ง 5"** — แอปอ่านอย่างเดียวไม่ต้องมี Database/Auth แต่ยังได้ test, กติกาทีม และเอกสาร · มี `Jenkinsfile` อยู่แล้ว → เติม ไม่ทับ · ไม่แน่ใจ → ลง · `references/module-fit.md` · origin ugt-wits-lead-finder
+- **full-setup จัดโครงสร้าง folder ให้เป็นมาตรฐาน** — แอป Next.js ตัวเดียวใน `frontend/` → เสนอย้ายขึ้น root (commit แยก ก่อนลงโมดูล) · มี service Python/Rust → คง `frontend/` + `backend/` · หลายแอป → `apps/` + `packages/` · `references/project-layout.md`
+- **เอกสารต้องอยู่ในไฟล์มาตรฐานเสมอ** — เดิม `docs/admin-handoff.md` ถูกสร้างเฉพาะเมื่อ full-setup เป็นคนลง CI → โปรเจคที่มี `Jenkinsfile` ของตัวเองถูกข้าม ขั้นตอน admin ค้างใน README → มี `Jenkinsfile` เมื่อไรต้องมีไฟล์นี้ และย้ายเนื้อหาจาก README มา เหลือลิงก์ไว้
+- **`verify.mjs` รองรับแอปในโฟลเดอร์ย่อย** (full-setup · test-lint · design · cicd รันจาก root ของ repo) — เดิมฟ้องว่าไม่มี `package.json` · ตรวจเพิ่ม 2 ข้อ: แอปอยู่ที่ root (เตือน) · มี `Jenkinsfile` แต่ไม่มี `docs/admin-handoff.md` (ไม่ผ่าน)
+- **โปรเจคเดิม**: รัน verify ของ full-setup แล้วอาจตกข้อ `admin-handoff.md` → สั่ง "สร้าง docs/admin-handoff.md จาก Jenkinsfile และ README"
+- evals: `subset-plan-nested-app` ใหม่
+
 ## 4.110.0 (2026-12-18)
 
 - **auth-setup: permission ที่เพิ่มหลัง bootstrap ไม่ถึง Administrator** — เพิ่ม key ใหม่ใน `ALL_PERMISSIONS` แล้วเมนู/หน้าใหม่ไม่ขึ้นแม้แต่ Administrator → `syncPermissionsIfNeeded()` แค่ upsert ไม่ผูกเข้า role และรันแค่ใน admin layout → sync grant ทุก key ให้ role Administrator (`isSystem` + ชื่อ `Administrator` — insert เฉพาะแถวที่ขาด · system role อื่นที่เพิ่มเองไม่ถูกยกสิทธิ์) + `getUserPermissions` รอ `ensurePermissionsSynced()` (ครั้งเดียวต่อ process · sync ล้ม → log แล้วอ่านสิทธิ์ต่อ ไม่ throw ทั้งระบบ · ลองใหม่หลัง 30 วินาที ไม่ใช่ทุก request) ก่อนอ่านสิทธิ์ · test ใหม่ `permissions-sync.test.ts` + `get-user-permissions.test.ts` · origin ugt-cyber-awareness · 2026-11-25 (เสนอโดย tongcomsci ใน #114 — แก้ต่อใน PR นี้) · asset: ugt-nextjs-auth-setup/assets/lib/permissions-sync.ts, get-user-permissions.ts, get-user-permissions.test.ts, permissions-sync.test.ts

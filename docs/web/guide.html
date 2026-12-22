@@ -201,7 +201,7 @@
       <div class="bar"><i></i><i></i><i></i> Claude Code · โปรเจค expense-portal</div>
       <div class="msg me"><span class="who">คุณ</span>ทำให้โปรเจคนี้ deploy ได้ตามมาตรฐานบริษัทหน่อย</div>
       <div class="msg ai"><span class="who">Claude</span>ตรวจโปรเจคแล้ว พบหน้าจอที่ใช้งานอยู่, ข้อมูลเก็บใน SQLite และ login จำลอง · ขอถามคำถามชุดเดียว:
-        <ol><li>ของเดิมที่ใช้งานอยู่ คงไว้ไหม? (ค่าเริ่มต้น: คงของเดิม)</li><li>ติดตั้งอะไรบ้าง? (ค่าเริ่มต้น: ทั้ง 5 อย่าง)</li><li>ต้องส่งอีเมลแจ้งเตือนไหม …</li></ol></div>
+        <ol><li>ของเดิมที่ใช้งานอยู่ คงไว้ไหม? (ค่าเริ่มต้น: คงของเดิม)</li><li>ติดตั้งอะไรบ้าง? (แอปนี้เข้าได้ทั้ง 5 อย่าง)</li><li>ต้องส่งอีเมลแจ้งเตือนไหม …</li></ol></div>
       <div class="msg me"><span class="who">คุณ</span>คงของเดิม ติดทั้งหมด ไม่ส่งเมล ไม่แนบไฟล์ login ด้วย SSO …</div>
       <div class="msg ai"><span class="who">Claude</span>แผน: Database → Quality → Design → Auth → CI รันรวดเดียวใน session นี้ — พิมพ์ "ลุย" เพื่อเริ่ม</div>
     </div>
@@ -226,7 +226,8 @@
             <tr><td>คงของเดิมที่ใช้งานอยู่ไหม (preserve mode)</td><td>คงของเดิม: flow, route, หน้าตา และเมนูเดิมอยู่ครบ</td></tr>
             <tr><td>ย้ายข้อมูลจากที่เก็บชั่วคราวไป SQL Server เลยไหม</td><td>ย้าย</td></tr>
             <tr><td>ถอด login จำลอง ใส่ login จริงไหม</td><td>ถอด (เก็บไว้คู่กันไม่ได้)</td></tr>
-            <tr><td>ติดตั้งอะไรบ้าง</td><td>ทั้ง 5: Database / Quality / Design / Auth / CI</td></tr>
+            <tr><td>ติดตั้งอะไรบ้าง</td><td>เฉพาะส่วนที่เข้ากับแอป จาก Database / Quality / Design / Auth / CI (ปกติคือครบ 5 · แอปอ่านอย่างเดียวไม่ต้องมี Database กับ Auth)</td></tr>
+            <tr><td>แอปอยู่ในโฟลเดอร์ย่อย เช่น <code>frontend/</code></td><td>ย้ายขึ้น root (มี backend Python/Rust ด้วย → คงแยกโฟลเดอร์)</td></tr>
             <tr><td>ส่งอีเมล / แนบไฟล์</td><td>ไม่ (ทั้งคู่ต้องขอโครงสร้างจาก admin เพิ่ม)</td></tr>
             <tr><td>วิธี login</td><td>SSO อย่างเดียว</td></tr>
           </tbody>
@@ -869,7 +870,7 @@
   </main>
 </div>
 
-<footer class="site-foot"><div class="wrap"><span>UGT Claude Platform · IT Application</span><span>อัปเดตตาม ugt-nextjs-platform v4.110.0</span></div></footer>
+<footer class="site-foot"><div class="wrap"><span>UGT Claude Platform · IT Application</span><span>อัปเดตตาม ugt-nextjs-platform v4.111.0</span></div></footer>
 
 <script>
   // highlight the TOC entry of the chapter in view

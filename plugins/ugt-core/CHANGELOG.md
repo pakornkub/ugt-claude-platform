@@ -1,5 +1,11 @@
 # Changelog — ugt-core
 
+## 2.28.0 (2026-12-22)
+
+- **`ugt-help`: คำตอบมีรูปแบบเดียวทุกโปรเจค** — หัวข้อหนึ่งบรรทัดพร้อมคะแนน `พร้อม 1/5` → ตารางสถานะ ✅ / ⬜ / ➖ → `👉 พิมพ์ต่อ` บรรทัดเดียว → ⚠️ ไม่เกิน 1 ข้อ → `/ugt-handoff` · รายการ "ทำงานเอง / ต้องสั่งเอง" แสดงเมื่อถามเท่านั้น
+- **`ugt-help` ไม่แนะนำ full-setup ให้แอปที่ไม่มี database** — เจอที่ ugt-wits-lead-finder: ข้อความเดิมบอกว่า full-setup ลง database → … → cicd จึงถูกอ่านว่าต้องลงครบชุด → full-setup เป็นเมนู แนะนำพร้อมชื่อส่วนที่เข้ากับแอปเสมอ · หาแอปที่อยู่ใน `frontend/` เจอด้วย
+- evals: `help-subset-setup` ใหม่ · `short-shape` 6 เคสตามรูปแบบใหม่
+
 ## 2.27.3 (2026-12-18)
 
 - **`ugt-requirements`: เหตุผลที่ feature ไปที่ session ใหม่ไม่อ้าง "full context window" แล้ว** — ตรงกับ CLAUDE-block ของ nextjs-platform

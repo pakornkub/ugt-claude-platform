@@ -12,7 +12,26 @@ import { spawnSync } from 'node:child_process';
 
 const ROOT = process.cwd();
 const results = [];
-const p = (...s) => join(ROOT, ...s);
+// The Next.js app may live one folder down (frontend/, web/) while the
+// Jenkinsfile, CLAUDE.md and docs/ stay at the repo root. Run from the repo
+// root; root files win, except package.json / node_modules, which are the app's.
+const hasNext = (dir) => {
+  try {
+    return Boolean(JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).dependencies?.next);
+  } catch {
+    return false;
+  }
+};
+const APP = hasNext(ROOT)
+  ? ROOT
+  : (readdirSync(ROOT, { withFileTypes: true })
+      .filter((e) => e.isDirectory() && !e.name.startsWith('.') && e.name !== 'node_modules')
+      .map((e) => join(ROOT, e.name))
+      .find(hasNext) ?? ROOT);
+const p = (...s) => {
+  const root = join(ROOT, ...s);
+  return /^(package\.json|node_modules)/.test(s[0]) || !existsSync(root) ? join(APP, ...s) : root;
+};
 const has = (...s) => existsSync(p(...s));
 const read = (...s) => readFileSync(p(...s), 'utf8');
 // src/ layouts move app/components/lib/i18n/messages wholesale under src/ —
@@ -306,7 +325,7 @@ check('Kit pieces ship with their companions (date-picker · period-navigator ·
   };
   const missing = [];
   for (const [file, needs] of Object.entries(KIT_COMPANIONS)) {
-    const path = [join(ROOT, 'components', 'ui', `${file}.tsx`), join(ROOT, 'src', 'components', 'ui', `${file}.tsx`)].find(existsSync);
+    const path = [p('components', 'ui', `${file}.tsx`), p('src', 'components', 'ui', `${file}.tsx`)].find(existsSync);
     if (!path) continue;
     // only what this copy imports — a pre-4.83 date-picker (raw Popover) needs no responsive-popover
     const body = readFileSync(path, 'utf8');
@@ -970,7 +989,7 @@ check('next-intl wired end to end (plugin · request config · provider · catal
 
 check('i18n catalogs consistent (delegates to check-i18n.mjs)', () => {
   const script = join(import.meta.dirname, 'check-i18n.mjs');
-  const r = spawnSync(process.execPath, [script, ROOT], { encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [script, APP], { encoding: 'utf8' });
   return r.status === 0
     ? { ok: true }
     : { ok: false, msg: (r.stdout + r.stderr).trim().split('\n').slice(-3).join(' · ') };
