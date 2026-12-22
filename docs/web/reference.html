@@ -108,6 +108,12 @@
     <a href="#skill-ugt-nextjs-clean-code">clean-code</a>
     <a href="#skill-ugt-nextjs-pitfalls">pitfalls</a>
     <a href="#skill-ugt-nextjs-kit-sync">kit-sync</a>
+    <div class="grp">งานประจำวัน (ugt-core)</div>
+    <a href="#skill-ugt-case">ugt-case</a>
+    <a href="#skill-ugt-done">ugt-done</a>
+    <a href="#skill-ugt-coordinator">ugt-coordinator</a>
+    <a href="#skill-ugt-business-comms">ugt-business-comms</a>
+    <a href="#skill-ugt-onboard">ugt-onboard</a>
     <div class="grp">ความจำทีม (ugt-core)</div>
     <a href="#skill-ugt-help">ugt-help</a>
     <a href="#skill-ugt-context">ugt-context</a>
@@ -146,24 +152,25 @@
   </div>
 
   <h2 class="h-ico"><span class="ico-chip"><svg class="ico" aria-hidden="true"><use href="#i-layers"/></svg></span>plugin ทั้งหมดในชุด</h2>
-  <p class="sub">เวอร์ชันอ่านจาก <code>plugin.json</code> ของแต่ละตัว — ติดตั้ง bundle ตัวเดียวก็ได้ครบ</p>
+  <p class="sub">เวอร์ชันอ่านจาก <code>plugin.json</code> ของแต่ละตัว — งาน Next.js ติดตั้ง bundle ตัวเดียวก็ครบ · Python / PHP และ plugin เสริมติดตั้งแยก</p>
   <div class="table-wrap"><table>
     <thead><tr><th>Plugin</th><th>เวอร์ชัน</th><th>คืออะไร</th><th>สถานะ</th></tr></thead>
     <tbody>
       <tr><td><code>ugt-nextjs-standard-superpowers</code></td><td>3.0.0</td><td>bundle — ติดตัวเดียวได้ <code>ugt-nextjs-platform</code> + <code>superpowers</code> (pipeline คิด → วางแผน → TDD → review ทำเอง) + <code>frontend-design</code> + <code>skill-creator</code></td><td><span class="badge ok">แนะนำ</span></td></tr>
       <tr><td><code>ugt-nextjs-standard-mattpocock</code></td><td>1.0.0</td><td>bundle แบบเบา — สลับ <code>superpowers</code> เป็น <code>mattpocock-skills</code> (เรียกทีละคำสั่งเอง ใช้ token น้อยกว่า)</td><td><span class="badge">ทางเลือก</span></td></tr>
       <tr><td><code>ugt-nextjs-platform</code></td><td>4.111.0</td><td>ความรู้มาตรฐานของงาน Next.js — ตัวช่วยติดตั้ง 8 ตัว + ตัวทดสอบทั้งระบบ + ตัวที่ทำงานเองระหว่างเขียนโค้ด</td><td><span class="badge ok">ใช้งานหลัก</span></td></tr>
-      <tr><td><code>ugt-core</code></td><td>2.28.0</td><td>มาตรฐานกลางขององค์กร (contracts) + ระบบความจำทีม (handoff, context) — มาเองเมื่อติดตั้ง plugin ของ stack</td><td><span class="badge">มาเองอัตโนมัติ</span></td></tr>
+      <tr><td><code>ugt-core</code></td><td>2.28.0</td><td>มาตรฐานกลางขององค์กร (contracts) + ระบบความจำทีม (handoff, context) และตัวช่วยงานประจำวัน (case, done, coordinator, business-comms, onboard) — มาเองเมื่อติดตั้ง plugin ของ stack</td><td><span class="badge">มาเองอัตโนมัติ</span></td></tr>
       <tr><td><code>ugt-python-platform</code></td><td>0.10.8</td><td>เฉพาะส่วน deploy ของ Python (FastAPI / Flask / Django / batch) ขึ้น Jenkins + SonarQube + Docker</td><td><span class="badge warn">ยังไม่ผ่าน pilot</span></td></tr>
-      <tr><td><code>ugt-php-platform</code></td><td>0.8.10</td><td>เฉพาะส่วน deploy ของ PHP (Laravel / CodeIgniter / PHP ล้วน / WordPress)</td><td><span class="badge warn">pilot deploy ผ่านแล้ว ยังไม่ tag</span></td></tr>
+      <tr><td><code>ugt-php-platform</code></td><td>0.8.10</td><td>เฉพาะส่วน deploy ของ PHP (Laravel / CodeIgniter / PHP ล้วน / WordPress)</td><td><span class="badge warn">pilot ผ่านเฉพาะ PHP legacy ยังไม่ tag</span></td></tr>
       <tr><td><code>ugt-devops-mcp</code></td><td>0.1.6</td><td>ไม่บังคับ ใช้ได้ทุก stack — ให้ Claude อ่าน Jenkins (สถานะ build, stage ที่พัง, console log) และ SonarQube (issue, Quality Gate) ได้เอง · อ่านอย่างเดียว · แทนสคริปต์ <code>install-*-mcp.ps1</code> เดิม</td><td><span class="badge warn">ยังไม่ผ่าน pilot</span></td></tr>
       <tr><td><code>ugt-gemini-media</code></td><td>0.1.0</td><td>ไม่บังคับ ใช้ได้ทุก stack — ให้ Claude สร้างเสียงพูด (<code>.wav</code> ไทย/อังกฤษ) และสร้าง/แต่งรูปด้วย Gemini · ใช้ Gemini API key ส่วนตัว ทุกครั้งที่เรียกเสียเงินจาก key นั้น (ยกเว้น <code>process_image</code>)</td><td><span class="badge warn">ยังไม่ผ่าน pilot</span></td></tr>
+      <tr><td><code>ugt-behavior-pakorn</code></td><td>0.1.2</td><td>ไม่บังคับ ใช้ได้ทุก stack — สไตล์การทำงานของ pakorn: ตอบสั้นก่อน ให้ทางเลือก ก/ข และคำสั่ง <code>/pakorn-mock-first</code> (mock หน้าจอให้เลือกก่อนเขียนโค้ด)</td><td><span class="badge">เลือกติดตั้ง</span></td></tr>
     </tbody>
   </table></div>
   <figure class="diagram">
     <div class="canvas" tabindex="0" role="region" aria-label="แผนภาพชั้นของ plugin"><!-- diagram:plugin-layers --><svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="plugin-layers-title plugin-layers-desc" id="plugin-layers-root">
         <title id="plugin-layers-title">ชั้นของ plugin ใน UGT Claude Platform</title>
-        <desc id="plugin-layers-desc">Layer stack: bundle ugt-nextjs-standard (superpowers หรือ mattpocock) ดึง ugt-nextjs-platform ที่มีตัวช่วย 11 ตัว ซึ่งพึ่ง ugt-core (contracts และความจำของทีม); ugt-python-platform และ ugt-php-platform เป็น plugin แยกสำหรับ deploy อย่างเดียวที่พึ่ง ugt-core เช่นกัน</desc>
+        <desc id="plugin-layers-desc">Layer stack: bundle ugt-nextjs-standard (superpowers หรือ mattpocock) ดึง ugt-nextjs-platform ที่มีตัวช่วย 12 ตัว ซึ่งพึ่ง ugt-core (contracts และความจำของทีม); ugt-python-platform และ ugt-php-platform เป็น plugin แยกสำหรับ deploy อย่างเดียวที่พึ่ง ugt-core เช่นกัน; ugt-behavior-pakorn, ugt-devops-mcp และ ugt-gemini-media เป็น plugin เสริมที่ติดตั้งแยกเมื่อต้องการ</desc>
         <defs>
       <style>#plugin-layers-root { --color-paper:   #ffffff;
       --color-paper-2: #f6f6f5;
@@ -190,7 +197,7 @@
           <marker id="plugin-layers-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0b5cad"/></marker>
         </defs>
         <rect width="100%" height="100%" fill="#ffffff"/>
-<text x="40" y="128" class="dd-th" style="fill:#1f1f1e">ติดตั้ง</text><text x="40" y="152" class="dd-th">ชั้นบน</text><line x1="72" y1="172" x2="72" y2="476" stroke="#6b6b66" stroke-width="1.5" marker-end="url(#plugin-layers-arrow)"/><text x="40" y="512" class="dd-th" style="fill:#1f1f1e">ชั้นล่าง</text><text x="40" y="536" class="dd-th">มาเอง</text><rect x="216" y="248" width="664" height="152" fill="#ffffff" stroke="#52524e" stroke-width="1.5"/><rect x="216" y="400" width="1024" height="152" fill="#f6f6f5" stroke="#52524e" stroke-width="1.5"/><rect x="216" y="96" width="664" height="152" fill="#e3edf8" stroke="#0b5cad" stroke-width="2"/><text x="244" y="156" class="dd-name">Bundle — ติดตั้งตัวเดียวจบ</text><text x="244" y="196" class="dd-mono" style="fill:#1f1f1e">ugt-nextjs-standard-*</text><text x="244" y="224" class="dd-th">-superpowers (แนะนำ) หรือ -mattpocock</text><text x="244" y="308" class="dd-name">ตัวช่วย Next.js 11 ตัว</text><text x="244" y="348" class="dd-mono" style="fill:#1f1f1e">ugt-nextjs-platform</text><text x="244" y="376" class="dd-th">DB · login · ดีไซน์ · ทดสอบ · deploy</text><text x="244" y="460" class="dd-name">มาตรฐานกลาง + ความจำทีม</text><text x="244" y="500" class="dd-mono" style="fill:#1f1f1e">ugt-core</text><text x="244" y="528" class="dd-th">contracts · handoff · context · contribute</text><g data-node="pyphp"><rect x="904" y="96" width="336" height="288" rx="8" fill="#ffffff"/><rect x="904" y="96" width="336" height="288" rx="8" fill="#1f1f1e" stroke="#6b6b66" stroke-width="1.5" stroke-dasharray="6,4" fill-opacity="0.02"/><text x="928" y="156" class="dd-name">Python · PHP</text><text x="928" y="192" class="dd-th">deploy อย่างเดียว · ยังไม่ tag</text><text x="928" y="244" class="dd-mono" style="fill:#1f1f1e">ugt-python-platform</text><text x="928" y="276" class="dd-mono" style="fill:#1f1f1e">ugt-php-platform</text></g><line x1="40" y1="652" x2="1240" y2="652" stroke="#e4e4e1" stroke-width="1.5"/><rect x="40" y="672" width="36" height="24" rx="5" fill="#e3edf8" stroke="#0b5cad" stroke-width="2"/><text x="88" y="690" class="dd-th">ติดตั้งเอง (เลือก 1 bundle)</text><rect x="376" y="672" width="36" height="24" rx="5" fill="#ffffff" stroke="#1f1f1e" stroke-width="1.5"/><text x="424" y="690" class="dd-th">มาเองตาม dependency</text><rect x="668" y="672" width="36" height="24" rx="5" fill="#1f1f1e" stroke="#6b6b66" stroke-width="1.5" stroke-dasharray="6,4" fill-opacity="0.02"/><text x="716" y="690" class="dd-th">plugin แยก · deploy อย่างเดียว</text>
+<text x="40" y="128" class="dd-th" style="fill:#1f1f1e">ติดตั้ง</text><text x="40" y="152" class="dd-th">ชั้นบน</text><line x1="72" y1="172" x2="72" y2="476" stroke="#6b6b66" stroke-width="1.5" marker-end="url(#plugin-layers-arrow)"/><text x="40" y="512" class="dd-th" style="fill:#1f1f1e">ชั้นล่าง</text><text x="40" y="536" class="dd-th">มาเอง</text><rect x="216" y="248" width="664" height="152" fill="#ffffff" stroke="#52524e" stroke-width="1.5"/><rect x="216" y="400" width="1024" height="152" fill="#f6f6f5" stroke="#52524e" stroke-width="1.5"/><rect x="216" y="96" width="664" height="152" fill="#e3edf8" stroke="#0b5cad" stroke-width="2"/><text x="244" y="156" class="dd-name">Bundle — ติดตั้งตัวเดียวจบ</text><text x="244" y="196" class="dd-mono" style="fill:#1f1f1e">ugt-nextjs-standard-*</text><text x="244" y="224" class="dd-th">-superpowers (แนะนำ) หรือ -mattpocock</text><text x="244" y="308" class="dd-name">ตัวช่วย Next.js 12 ตัว</text><text x="244" y="348" class="dd-mono" style="fill:#1f1f1e">ugt-nextjs-platform</text><text x="244" y="376" class="dd-th">DB · login · ดีไซน์ · ทดสอบ · deploy</text><text x="244" y="460" class="dd-name">มาตรฐานกลาง + ความจำทีม</text><text x="244" y="500" class="dd-mono" style="fill:#1f1f1e">ugt-core</text><text x="244" y="528" class="dd-th">contracts · handoff · context · contribute</text><g data-node="pyphp"><rect x="904" y="96" width="336" height="288" rx="8" fill="#ffffff"/><rect x="904" y="96" width="336" height="288" rx="8" fill="#1f1f1e" stroke="#6b6b66" stroke-width="1.5" stroke-dasharray="6,4" fill-opacity="0.02"/><text x="928" y="156" class="dd-name">Python · PHP</text><text x="928" y="192" class="dd-th">deploy อย่างเดียว · ยังไม่ tag</text><text x="928" y="244" class="dd-mono" style="fill:#1f1f1e">ugt-python-platform</text><text x="928" y="276" class="dd-mono" style="fill:#1f1f1e">ugt-php-platform</text></g><g data-node="extras"><rect x="216" y="570" width="1024" height="76" rx="8" fill="#1f1f1e" stroke="#6b6b66" stroke-width="1.5" stroke-dasharray="6,4" fill-opacity="0.02"/><text x="244" y="600" class="dd-name">เสริม — ติดตั้งแยกเมื่อต้องการ</text><text x="244" y="628" class="dd-mono" style="fill:#1f1f1e">ugt-behavior-pakorn · ugt-devops-mcp (ยังไม่ tag) · ugt-gemini-media</text><text x="1216" y="600" text-anchor="end" class="dd-th">สไตล์การคุย · Jenkins/Sonar MCP · ภาพ/เสียง</text></g><line x1="40" y1="652" x2="1240" y2="652" stroke="#e4e4e1" stroke-width="1.5"/><rect x="40" y="672" width="36" height="24" rx="5" fill="#e3edf8" stroke="#0b5cad" stroke-width="2"/><text x="88" y="690" class="dd-th">ติดตั้งเอง (เลือก 1 bundle)</text><rect x="376" y="672" width="36" height="24" rx="5" fill="#ffffff" stroke="#1f1f1e" stroke-width="1.5"/><text x="424" y="690" class="dd-th">มาเองตาม dependency</text><rect x="668" y="672" width="36" height="24" rx="5" fill="#1f1f1e" stroke="#6b6b66" stroke-width="1.5" stroke-dasharray="6,4" fill-opacity="0.02"/><text x="716" y="690" class="dd-th">plugin แยก · deploy อย่างเดียว</text>
       </svg><!-- /diagram:plugin-layers --></div>
     <figcaption><span>bundle → <code>ugt-nextjs-platform</code> → <code>ugt-core</code> · Python / PHP เป็น plugin แยกที่พึ่ง <code>ugt-core</code> เหมือนกัน</span><span class="hint">เลื่อนซ้าย–ขวาเพื่อดูทั้งภาพ</span><a href="diagrams/plugin-layers.svg" target="_blank" rel="noopener">เปิดภาพเต็ม ↗</a></figcaption>
   </figure>
@@ -199,7 +206,7 @@
   <figure class="diagram">
     <div class="canvas" tabindex="0" role="region" aria-label="แผนภาพลำดับการติดตั้ง"><!-- diagram:install-order --><svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="install-order-title install-order-desc" id="install-order-root">
         <title id="install-order-title">ลำดับการติดตั้งของ ugt-nextjs-full-setup</title>
-        <desc id="install-order-desc">ลำดับติดตั้ง Database, Test-Lint, Design, Auth, Mail (เลือกได้), Upload (เลือกได้), CI/CD แล้วจบด้วยไฟล์ harness พร้อมเหตุผลสั้น ๆ ว่าแต่ละขั้นพึ่งอะไรจากขั้นก่อนหน้า</desc>
+        <desc id="install-order-desc">ลำดับติดตั้ง Database, Test-Lint, Design, Auth, Mail (เลือกได้), Upload (เลือกได้), CI/CD แล้วจบด้วยไฟล์ harness (สร้าง docs/project-context/ ด้วย ugt-context) และถามว่าจะทดสอบใน container ทันทีไหม พร้อมเหตุผลสั้น ๆ ว่าแต่ละขั้นพึ่งอะไรจากขั้นก่อนหน้า</desc>
         <defs>
       <style>#install-order-root { --color-paper:   #ffffff;
       --color-paper-2: #f6f6f5;
@@ -226,7 +233,7 @@
           <marker id="install-order-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0b5cad"/></marker>
         </defs>
         <rect width="100%" height="100%" fill="#ffffff"/>
-<path d="M 304,184 H 351" fill="none" stroke="#52524e" stroke-width="1.5" marker-end="url(#install-order-arrow)"/><path d="M 616,184 H 663" fill="none" stroke="#52524e" stroke-width="1.5" marker-end="url(#install-order-arrow)"/><path d="M 928,184 H 975" fill="none" stroke="#52524e" stroke-width="1.5" marker-end="url(#install-order-arrow)"/><path d="M 304,472 H 351" fill="none" stroke="#52524e" stroke-width="1.5" marker-end="url(#install-order-arrow)"/><path d="M 616,472 H 663" fill="none" stroke="#52524e" stroke-width="1.5" marker-end="url(#install-order-arrow)"/><path d="M 928,472 H 975" fill="none" stroke="#52524e" stroke-width="1.5" marker-end="url(#install-order-arrow)"/><path d="M 1108,264 V 320 Q 1108,328 1100,328 H 180 Q 172,328 172,336 V 391" fill="none" stroke="#52524e" stroke-width="1.5" marker-end="url(#install-order-arrow)"/><g data-node="1"><rect x="40" y="104" width="264" height="160" rx="8" fill="#ffffff"/><rect x="40" y="104" width="264" height="160" rx="8" fill="#ffffff" stroke="#1f1f1e" stroke-width="1.5"/><rect x="64" y="128" width="36" height="32" rx="5" fill="#1f1f1e"/><text x="82" y="151" class="dd-mono" text-anchor="middle" style="fill:#ffffff;font-weight:600">1</text><text x="116" y="153" class="dd-name">ฐานข้อมูล</text><text x="64" y="204" class="dd-th" style="fill:#1f1f1e">login เก็บ user</text><text x="64" y="232" class="dd-th" style="fill:#52524e">ไว้ใน Prisma</text></g><g data-node="2"><rect x="352" y="104" width="264" height="160" rx="8" fill="#ffffff"/><rect x="352" y="104" width="264" height="160" rx="8" fill="#ffffff" stroke="#1f1f1e" stroke-width="1.5"/><rect x="376" y="128" width="36" height="32" rx="5" fill="#1f1f1e"/><text x="394" y="151" class="dd-mono" text-anchor="middle" style="fill:#ffffff;font-weight:600">2</text><text x="428" y="153" class="dd-name">Test + Lint</text><text x="376" y="204" class="dd-th" style="fill:#1f1f1e">CI เรียก lint, test</text><text x="376" y="232" class="dd-th" style="fill:#52524e">ตามชื่อสคริปต์</text></g><g data-node="3"><rect x="664" y="104" width="264" height="160" rx="8" fill="#ffffff"/><rect x="664" y="104" width="264" height="160" rx="8" fill="#ffffff" stroke="#1f1f1e" stroke-width="1.5"/><rect x="688" y="128" width="36" height="32" rx="5" fill="#1f1f1e"/><text x="706" y="151" class="dd-mono" text-anchor="middle" style="fill:#ffffff;font-weight:600">3</text><text x="740" y="153" class="dd-name">ดีไซน์</text><text x="688" y="204" class="dd-th" style="fill:#1f1f1e">หน้า login</text><text x="688" y="232" class="dd-th" style="fill:#52524e">ต้องใช้ธีมนี้</text></g><g data-node="4"><rect x="976" y="104" width="264" height="160" rx="8" fill="#ffffff"/><rect x="976" y="104" width="264" height="160" rx="8" fill="#ffffff" stroke="#1f1f1e" stroke-width="1.5"/><rect x="1000" y="128" width="36" height="32" rx="5" fill="#1f1f1e"/><text x="1018" y="151" class="dd-mono" text-anchor="middle" style="fill:#ffffff;font-weight:600">4</text><text x="1052" y="153" class="dd-name">Login</text><text x="1000" y="204" class="dd-th" style="fill:#1f1f1e">ให้ตัวตน สิทธิ์</text><text x="1000" y="232" class="dd-th" style="fill:#52524e">และ audit log</text></g><g data-node="5"><rect x="40" y="392" width="264" height="160" rx="8" fill="#ffffff"/><rect x="40" y="392" width="264" height="160" rx="8" fill="#1f1f1e" stroke="#6b6b66" stroke-width="1.5" stroke-dasharray="6,4" fill-opacity="0.02"/><rect x="64" y="416" width="36" height="32" rx="5" fill="#ffffff" stroke="#6b6b66" stroke-width="1.5" stroke-dasharray="4,3"/><text x="82" y="439" class="dd-mono" text-anchor="middle" style="fill:#1f1f1e;font-weight:600">5</text><text x="116" y="441" class="dd-name">อีเมล</text><text x="284" y="439" class="dd-th" text-anchor="end" style="fill:#6b6b66">เลือกได้</text><text x="64" y="492" class="dd-th" style="fill:#1f1f1e">ใช้ตัวตน</text><text x="64" y="520" class="dd-th" style="fill:#52524e">จาก Login</text></g><g data-node="6"><rect x="352" y="392" width="264" height="160" rx="8" fill="#ffffff"/><rect x="352" y="392" width="264" height="160" rx="8" fill="#1f1f1e" stroke="#6b6b66" stroke-width="1.5" stroke-dasharray="6,4" fill-opacity="0.02"/><rect x="376" y="416" width="36" height="32" rx="5" fill="#ffffff" stroke="#6b6b66" stroke-width="1.5" stroke-dasharray="4,3"/><text x="394" y="439" class="dd-mono" text-anchor="middle" style="fill:#1f1f1e;font-weight:600">6</text><text x="428" y="441" class="dd-name">แนบไฟล์</text><text x="596" y="439" class="dd-th" text-anchor="end" style="fill:#6b6b66">เลือกได้</text><text x="376" y="492" class="dd-th" style="fill:#1f1f1e">ใช้สิทธิ์</text><text x="376" y="520" class="dd-th" style="fill:#52524e">จาก Login</text></g><g data-node="7"><rect x="664" y="392" width="264" height="160" rx="8" fill="#ffffff"/><rect x="664" y="392" width="264" height="160" rx="8" fill="#ffffff" stroke="#1f1f1e" stroke-width="1.5"/><rect x="688" y="416" width="36" height="32" rx="5" fill="#1f1f1e"/><text x="706" y="439" class="dd-mono" text-anchor="middle" style="fill:#ffffff;font-weight:600">7</text><text x="740" y="441" class="dd-name">CI/CD</text><text x="688" y="492" class="dd-th" style="fill:#1f1f1e">ต้องรู้ว่ามี DB</text><text x="688" y="520" class="dd-th" style="fill:#52524e">และ build ผ่าน</text></g><g data-node="8"><rect x="976" y="392" width="264" height="160" rx="8" fill="#ffffff"/><rect x="976" y="392" width="264" height="160" rx="8" fill="#e3edf8" stroke="#0b5cad" stroke-width="2"/><rect x="1000" y="416" width="36" height="32" rx="5" fill="#0b5cad"/><text x="1018" y="439" class="dd-mono" text-anchor="middle" style="fill:#ffffff;font-weight:600">8</text><text x="1052" y="441" class="dd-name">Harness</text><text x="1000" y="492" class="dd-th" style="fill:#1f1f1e">ติดตั้งเสมอ</text><text x="1000" y="520" class="dd-th" style="fill:#52524e">ความรู้ไม่หาย</text></g><line x1="40" y1="652" x2="1240" y2="652" stroke="#e4e4e1" stroke-width="1.5"/><rect x="40" y="672" width="36" height="24" rx="5" fill="#ffffff" stroke="#1f1f1e" stroke-width="1.5"/><text x="88" y="690" class="dd-th">ติดตั้งเมื่อเลือก</text><rect x="244" y="672" width="36" height="24" rx="5" fill="#1f1f1e" stroke="#6b6b66" stroke-width="1.5" stroke-dasharray="6,4" fill-opacity="0.02"/><text x="292" y="690" class="dd-th">ถามก่อน (ค่าเริ่มต้น: ไม่)</text><rect x="548" y="672" width="36" height="24" rx="5" fill="#e3edf8" stroke="#0b5cad" stroke-width="2"/><text x="596" y="690" class="dd-th">ติดตั้งเสมอ</text><text x="1240" y="690" class="dd-th" text-anchor="end" style="fill:#1f1f1e">ข้ามได้ แต่ห้ามสลับลำดับ</text>
+<path d="M 304,184 H 351" fill="none" stroke="#52524e" stroke-width="1.5" marker-end="url(#install-order-arrow)"/><path d="M 616,184 H 663" fill="none" stroke="#52524e" stroke-width="1.5" marker-end="url(#install-order-arrow)"/><path d="M 928,184 H 975" fill="none" stroke="#52524e" stroke-width="1.5" marker-end="url(#install-order-arrow)"/><path d="M 304,472 H 351" fill="none" stroke="#52524e" stroke-width="1.5" marker-end="url(#install-order-arrow)"/><path d="M 616,472 H 663" fill="none" stroke="#52524e" stroke-width="1.5" marker-end="url(#install-order-arrow)"/><path d="M 928,472 H 975" fill="none" stroke="#52524e" stroke-width="1.5" marker-end="url(#install-order-arrow)"/><path d="M 1108,264 V 320 Q 1108,328 1100,328 H 180 Q 172,328 172,336 V 391" fill="none" stroke="#52524e" stroke-width="1.5" marker-end="url(#install-order-arrow)"/><g data-node="1"><rect x="40" y="104" width="264" height="160" rx="8" fill="#ffffff"/><rect x="40" y="104" width="264" height="160" rx="8" fill="#ffffff" stroke="#1f1f1e" stroke-width="1.5"/><rect x="64" y="128" width="36" height="32" rx="5" fill="#1f1f1e"/><text x="82" y="151" class="dd-mono" text-anchor="middle" style="fill:#ffffff;font-weight:600">1</text><text x="116" y="153" class="dd-name">ฐานข้อมูล</text><text x="64" y="204" class="dd-th" style="fill:#1f1f1e">login เก็บ user</text><text x="64" y="232" class="dd-th" style="fill:#52524e">ไว้ใน Prisma</text></g><g data-node="2"><rect x="352" y="104" width="264" height="160" rx="8" fill="#ffffff"/><rect x="352" y="104" width="264" height="160" rx="8" fill="#ffffff" stroke="#1f1f1e" stroke-width="1.5"/><rect x="376" y="128" width="36" height="32" rx="5" fill="#1f1f1e"/><text x="394" y="151" class="dd-mono" text-anchor="middle" style="fill:#ffffff;font-weight:600">2</text><text x="428" y="153" class="dd-name">Test + Lint</text><text x="376" y="204" class="dd-th" style="fill:#1f1f1e">CI เรียก lint, test</text><text x="376" y="232" class="dd-th" style="fill:#52524e">ตามชื่อสคริปต์</text></g><g data-node="3"><rect x="664" y="104" width="264" height="160" rx="8" fill="#ffffff"/><rect x="664" y="104" width="264" height="160" rx="8" fill="#ffffff" stroke="#1f1f1e" stroke-width="1.5"/><rect x="688" y="128" width="36" height="32" rx="5" fill="#1f1f1e"/><text x="706" y="151" class="dd-mono" text-anchor="middle" style="fill:#ffffff;font-weight:600">3</text><text x="740" y="153" class="dd-name">ดีไซน์</text><text x="688" y="204" class="dd-th" style="fill:#1f1f1e">หน้า login</text><text x="688" y="232" class="dd-th" style="fill:#52524e">ต้องใช้ธีมนี้</text></g><g data-node="4"><rect x="976" y="104" width="264" height="160" rx="8" fill="#ffffff"/><rect x="976" y="104" width="264" height="160" rx="8" fill="#ffffff" stroke="#1f1f1e" stroke-width="1.5"/><rect x="1000" y="128" width="36" height="32" rx="5" fill="#1f1f1e"/><text x="1018" y="151" class="dd-mono" text-anchor="middle" style="fill:#ffffff;font-weight:600">4</text><text x="1052" y="153" class="dd-name">Login</text><text x="1000" y="204" class="dd-th" style="fill:#1f1f1e">ให้ตัวตน สิทธิ์</text><text x="1000" y="232" class="dd-th" style="fill:#52524e">และ audit log</text></g><g data-node="5"><rect x="40" y="392" width="264" height="160" rx="8" fill="#ffffff"/><rect x="40" y="392" width="264" height="160" rx="8" fill="#1f1f1e" stroke="#6b6b66" stroke-width="1.5" stroke-dasharray="6,4" fill-opacity="0.02"/><rect x="64" y="416" width="36" height="32" rx="5" fill="#ffffff" stroke="#6b6b66" stroke-width="1.5" stroke-dasharray="4,3"/><text x="82" y="439" class="dd-mono" text-anchor="middle" style="fill:#1f1f1e;font-weight:600">5</text><text x="116" y="441" class="dd-name">อีเมล</text><text x="284" y="439" class="dd-th" text-anchor="end" style="fill:#6b6b66">เลือกได้</text><text x="64" y="492" class="dd-th" style="fill:#1f1f1e">ใช้ตัวตน</text><text x="64" y="520" class="dd-th" style="fill:#52524e">จาก Login</text></g><g data-node="6"><rect x="352" y="392" width="264" height="160" rx="8" fill="#ffffff"/><rect x="352" y="392" width="264" height="160" rx="8" fill="#1f1f1e" stroke="#6b6b66" stroke-width="1.5" stroke-dasharray="6,4" fill-opacity="0.02"/><rect x="376" y="416" width="36" height="32" rx="5" fill="#ffffff" stroke="#6b6b66" stroke-width="1.5" stroke-dasharray="4,3"/><text x="394" y="439" class="dd-mono" text-anchor="middle" style="fill:#1f1f1e;font-weight:600">6</text><text x="428" y="441" class="dd-name">แนบไฟล์</text><text x="596" y="439" class="dd-th" text-anchor="end" style="fill:#6b6b66">เลือกได้</text><text x="376" y="492" class="dd-th" style="fill:#1f1f1e">ใช้สิทธิ์</text><text x="376" y="520" class="dd-th" style="fill:#52524e">จาก Login</text></g><g data-node="7"><rect x="664" y="392" width="264" height="160" rx="8" fill="#ffffff"/><rect x="664" y="392" width="264" height="160" rx="8" fill="#ffffff" stroke="#1f1f1e" stroke-width="1.5"/><rect x="688" y="416" width="36" height="32" rx="5" fill="#1f1f1e"/><text x="706" y="439" class="dd-mono" text-anchor="middle" style="fill:#ffffff;font-weight:600">7</text><text x="740" y="441" class="dd-name">CI/CD</text><text x="688" y="492" class="dd-th" style="fill:#1f1f1e">ต้องรู้ว่ามี DB</text><text x="688" y="520" class="dd-th" style="fill:#52524e">และ build ผ่าน</text></g><g data-node="8"><rect x="976" y="392" width="264" height="160" rx="8" fill="#ffffff"/><rect x="976" y="392" width="264" height="160" rx="8" fill="#e3edf8" stroke="#0b5cad" stroke-width="2"/><rect x="1000" y="416" width="36" height="32" rx="5" fill="#0b5cad"/><text x="1018" y="439" class="dd-mono" text-anchor="middle" style="fill:#ffffff;font-weight:600">8</text><text x="1052" y="441" class="dd-name">Harness</text><text x="1000" y="492" class="dd-th" style="fill:#1f1f1e">ติดตั้งเสมอ</text><text x="1000" y="520" class="dd-th" style="fill:#52524e">ความรู้ไม่หาย</text></g><text x="40" y="604" class="dd-th" style="fill:#1f1f1e">ขั้น 8 สร้าง docs/project-context/ ด้วย /ugt-context</text><text x="40" y="632" class="dd-th" style="fill:#1f1f1e">ปิดท้ายถามหนึ่งข้อ: ทดสอบใน container ตอนนี้ (/ugt-nextjs-system-test) หรือรอทีม admin</text><line x1="40" y1="652" x2="1240" y2="652" stroke="#e4e4e1" stroke-width="1.5"/><rect x="40" y="672" width="36" height="24" rx="5" fill="#ffffff" stroke="#1f1f1e" stroke-width="1.5"/><text x="88" y="690" class="dd-th">ติดตั้งเมื่อเลือก</text><rect x="244" y="672" width="36" height="24" rx="5" fill="#1f1f1e" stroke="#6b6b66" stroke-width="1.5" stroke-dasharray="6,4" fill-opacity="0.02"/><text x="292" y="690" class="dd-th">ถามก่อน (ค่าเริ่มต้น: ไม่)</text><rect x="548" y="672" width="36" height="24" rx="5" fill="#e3edf8" stroke="#0b5cad" stroke-width="2"/><text x="596" y="690" class="dd-th">ติดตั้งเสมอ</text><text x="1240" y="690" class="dd-th" text-anchor="end" style="fill:#1f1f1e">ข้ามได้ แต่ห้ามสลับลำดับ</text>
       </svg><!-- /diagram:install-order --></div>
     <figcaption><span>Database → Test-lint → Design → Auth → [Mail] → [Upload] → CI/CD แล้วปิดด้วยไฟล์ harness · แต่ละกล่องบอกเหตุผลว่าทำไมต้องมาก่อน</span><span class="hint">เลื่อนซ้าย–ขวาเพื่อดูทั้งภาพ</span><a href="diagrams/install-order.svg" target="_blank" rel="noopener">เปิดภาพเต็ม ↗</a></figcaption>
   </figure>
@@ -271,17 +278,18 @@
       <tr><td>Q0 ของเดิมที่ใช้งานอยู่ — คงไว้ไหม? <i>(ถามเมื่อเจอหน้าจอจริง / ข้อมูล prototype / login จำลอง)</i></td><td>default <b>คงของเดิม</b> → เปิด preserve mode ส่งต่อให้ตัวช่วยลูกทุกตัว</td></tr>
       <tr><td>Q0b ย้ายข้อมูลจาก store เดิม (SQLite, mock, JSON, localStorage) ไป SQL Server ตอนนี้ไหม?</td><td>default <b>ย้าย</b> — ตอบ "ทีหลัง" ได้ แต่ต้องประกาศในสรุปและบันทึกเป็นมติ</td></tr>
       <tr><td>Q0c ถอด login จำลองเดิมแล้วใช้ login จริง?</td><td>default <b>ถอด</b> — เก็บไว้ทั้งสองอันไม่ได้ เพราะอันจำลองยังปล่อยคนเข้า</td></tr>
-      <tr><td>Q1 ติดตั้งอะไรบ้าง: Database / Quality / Design / Auth / CI</td><td>default <b>ทั้งห้า</b></td></tr>
+      <tr><td>Q1 ติดตั้งอะไรบ้าง: Database / Quality / Design / Auth / CI</td><td>default <b>เฉพาะส่วนที่แอปต้องใช้</b> จากการสำรวจโปรเจค (ไม่มีอะไรตัดออก = ทั้งห้า · สงสัย = เปิด) เช่น แอปอ่านอย่างเดียวไม่ต้องมี Database / Auth · มี <code>Jenkinsfile</code> แล้ว → เติมเฉพาะที่ขาด ไม่เขียนทับ</td></tr>
       <tr><td>Q2 ต้องส่งอีเมลแจ้งเตือนไหม? ผู้ใช้ต้องแนบไฟล์ไหม?</td><td>default <b>ไม่</b> ทั้งคู่ — แต่ละตัวเพิ่ม infra จริง (SMTP relay / volume ที่ต้อง backup)</td></tr>
       <tr><td>Q3 วิธี login: SSO / LDAP / Local</td><td>default <b>SSO อย่างเดียว</b></td></tr>
       <tr><td>Q4–Q5 รายละเอียด Mail / Upload</td><td>ถามเฉพาะเมื่อเลือก — ดูหัวข้อของ <a href="#skill-ugt-nextjs-mail-setup">mail</a> / <a href="#skill-ugt-nextjs-upload-setup">upload</a></td></tr>
       <tr><td>Q6 ชื่อโปรเจค (kebab-case) + ชื่อแสดง</td><td>ใช้ทุกโมดูล เช่น <code>expense-portal</code></td></tr>
       <tr><td>Q7 deploy ใต้ basePath ไหม? prod/dev</td><td>เช่น <code>/expense-portal</code>, <code>/expense-portal-dev</code></td></tr>
       <tr><td>Q8 host port prod / dev</td><td>เช่น 3000 / 3001</td></tr>
-      <tr><td>Q9 URL เต็มของแอป prod / dev (รวม basePath)</td><td>ใช้ทำ redirect URI ของ Keycloak และ env ของ compose — ต้องถามแยกจาก Q7</td></tr>
+      <tr><td>Q9 โดเมน</td><td>default <code>https://ugtweb.ube.co.th</code> → URL prod <code>&lt;domain&gt;/&lt;project&gt;</code> และ dev <code>&lt;domain&gt;/&lt;project&gt;-dev</code> · ไม่มี basePath → ถาม URL เต็มแทน · ใช้ทำ redirect URI ของ Keycloak และ env</td></tr>
     </tbody>
   </table></div>
   <div class="callout warn"><b>ไม่ถาม "ใครเป็น admin คนแรก"</b>คนแรกที่ login จะถูกพาไป <code>/admin/setup</code> แล้วกดปุ่มเดียวเป็น Administrator — ประโยคนี้จะอยู่ในสรุปและใน <code>docs/admin-handoff.md</code></div>
+  <p>ตัวติดตั้งเติม <code>.env.local</code> / <code>.env.dev</code> / <code>.env</code> จากคำตอบ และสร้าง secret ด้วยคำสั่ง (ไม่มี shell → <code>CHANGE_ME</code>) เหลือ <code>CHANGE_ME</code> เฉพาะค่าที่ admin ส่งกลับ</p>
 
   <h3 class="sec-h"><span class="n">4</span>ได้อะไรในโปรเจค</h3>
   <p>ไฟล์ของแต่ละโมดูลมาจากตัวช่วยลูก (ดูหัวข้อของแต่ละตัว) ส่วนที่ตัวนี้ติดตั้งเองคือ <b>harness</b> — ไฟล์ที่ทำให้ความรู้อยู่ต่อข้าม session:</p>
@@ -296,8 +304,8 @@
       <tr><td><code>docs/project-context/</code></td><td>สารบัญความรู้ของโปรเจค (สร้างผ่าน <a href="#skill-ugt-context">ugt-context</a>) — 7 ไฟล์ หรือ 6 ไฟล์บน bundle mattpocock</td></tr>
       <tr><td><code>CODING_STANDARDS.md</code></td><td>เฉพาะ bundle mattpocock — ให้ <code>/code-review</code> มองเห็นกฎขององค์กร</td></tr>
       <tr><td><code>REVIEW.md</code></td><td>ทุก bundle — กติกา review ของทีม (3 รอบ bug / security / กฎองค์กร · อะไรนับเป็น Important · ข้อติเล็กน้อยไม่เกิน 5 · ไม่รายงานสิ่งที่ Quality Gate ตรวจอยู่แล้ว) · Claude Code Review บน GitHub อ่านเอง ส่วน reviewer อื่นอ่านเพราะ block ugt ใน CLAUDE.md สั่งไว้ · สร้างครั้งเดียว ไม่ทับ</td></tr>
-      <tr><td><code>.gitignore</code></td><td>เพิ่ม <code>.claude/logs/</code> — แต่ <code>.claude/state/</code> และ <code>docs/project-context/</code> ต้อง commit</td></tr>
-      <tr><td><code>docs/admin-handoff.md</code></td><td>ไฟล์ส่งทีม admin (เขียนโดย cicd-setup · ไม่ลง CI → full-setup เขียนเฉพาะตาราง Database / Keycloak ที่ต้องขอ · ไม่มีอะไรต้องขอ → ไม่มีไฟล์) — ตัวนี้ตรวจว่ามีและไม่มี <code>__...__</code> เหลือ</td></tr>
+      <tr><td><code>.gitignore</code></td><td>เพิ่ม <code>.claude/logs/</code> — แต่ <code>.claude/state/</code> และ <code>docs/project-context/</code> ต้อง commit · กันไฟล์ข้อมูลจริง (PDPA): <code>requirements/raw/**</code> ไฟล์ xlsx / xls / csv / docx / pdf และ <code>docs/business/</code></td></tr>
+      <tr><td><code>docs/admin-handoff.md</code></td><td>ไฟล์เดิมไม่ถูกเขียนทับ · มี Database ต้องส่ง <code>docs/admin-db-setup*.sql</code> คู่กัน · ไฟล์ส่งทีม admin (เขียนโดย cicd-setup · มี <code>Jenkinsfile</code> ของโปรเจคเอง = ลง CI แล้ว ต้องมีไฟล์นี้ · ไม่มี <code>Jenkinsfile</code> เลย → full-setup เขียนเฉพาะตาราง Database / Keycloak ที่ต้องขอ · ไม่มีอะไรต้องขอ → ไม่มีไฟล์) — ตัวนี้ตรวจว่ามีและไม่มี <code>__...__</code> เหลือ</td></tr>
       <tr><td><code>docs/setup-finish.md</code></td><td>เกิดเฉพาะเมื่อจำเป็น: เก็บไฟล์ที่เขียนไม่ได้ และบรรทัด <code>⚠ deviation</code> ก่อนที่ <code>docs/project-context/</code> จะถูกสร้าง</td></tr>
     </tbody>
   </table></div>
@@ -322,6 +330,7 @@
     <li class="no">ห้ามรายงานว่า "ต่อ database แล้ว" ทั้งที่หน้าจอยังอ่าน store เดิม</li>
     <li>แก้ <code>CLAUDE.md</code> เฉพาะใน block <code>ugt:start/end</code> · ห้ามรีเซ็ต <code>.claude/state/</code> ที่มีอยู่</li>
     <li>ติดตั้ง harness ทุกครั้ง แม้เลือกโมดูลเดียว</li>
+    <li>แอป Next.js ตัวเดียวอยู่ใน <code>frontend/</code> → เสนอย้ายขึ้น root (commit แยก ก่อนลงโมดูล)</li>
     <li>ข้อความปิดงานต้องมีครบ 6 ส่วน: ไฟล์ที่เพิ่ม/แก้ · env ที่ต้องเติมค่าจริง · ส่งต่อ admin · ผู้ดูแลคนแรก (<code>/admin/setup</code>) · ยังไม่ได้รัน · ปิดด้วยคำถามเดียว "ทดสอบใน container ตอนนี้ / รอ admin" (<a href="#skill-ugt-nextjs-system-test">system-test</a>) — ห้ามทดสอบเองก่อนได้คำตอบ — เขียนในแชทเลย ไม่ใช่แค่ "ดูไฟล์ docs/…"</li>
     <li>bundle mattpocock: บอกผู้ใช้ให้รัน <code>/setup-matt-pocock-skills</code> เอง (ตัวช่วยรันแทนไม่ได้)</li>
   </ul>
@@ -361,7 +370,7 @@
   </div></details>
   <details class="acc"><summary>clone repo แล้ว Claude Code ถามหา plugin <code>ugt-nextjs-standard@ugt</code> ที่หาไม่เจอ</summary><div class="body">
     <p><b>สาเหตุ:</b> key ของ bundle รุ่นก่อนแยก (ไม่มีใน marketplace แล้ว) ค้างใน <code>.claude/settings.json</code></p>
-    <p><b>วิธีแก้:</b> ลบ key <code>"ugt-nextjs-standard@ugt"</code> ตอน merge settings แล้วใส่ชื่อ bundle ที่ทีมใช้จริง</p>
+    <p><b>วิธีแก้:</b> รัน <code>claude plugin uninstall ugt-nextjs-standard@ugt --scope project</code> ในโปรเจค (ห้ามลบ key ด้วยมือก่อน) · ไม่เขียน <code>enabledPlugins</code> กลับ เพราะ bundle ติดตั้งระดับ user</p>
   </div></details>
   <details class="acc"><summary>verify ฟ้อง "raw [PIPELINE:*] marker found inside the ugt block"</summary><div class="body">
     <p><b>สาเหตุ:</b> แปะ <code>CLAUDE-block.md</code> โดยไม่ได้เลือก span ของ pipeline — แถวของสอง pipeline ขัดกันเอง</p>
@@ -393,9 +402,9 @@
     <li>ไฟล์ rule ทุกตัวมี <code>paths:</code> และมีครบตามโมดูลที่ติดตั้ง</li>
     <li>ไม่มีไฟล์ state รุ่น v2.x · <code>handoff.md</code> มีครบทุกหัวข้อและถูกอัปเดตแล้ว · <code>model-mode.md</code> มีโหมดที่ถูกต้อง</li>
     <li>มี <code>docs/project-context/</code> · มี <code>REVIEW.md</code> · มี <code>CODING_STANDARDS.md</code> บน bundle mattpocock</li>
-    <li>ไม่มี secret หลุดเข้าไฟล์ state/ความรู้ · <code>.claude/settings.json</code> ประกาศ marketplace + plugin · <code>.gitignore</code> ignore logs แต่ commit state</li>
+    <li>ไม่มี secret หลุดเข้าไฟล์ state/ความรู้ · <code>.claude/settings.json</code> ประกาศ marketplace และไม่มี <code>enabledPlugins</code> ของ <code>@ugt</code> · <code>.gitignore</code> ignore logs แต่ commit state</li>
   </ul>
-  <p>แล้วเดินเช็คด้วยมือ: <code>npm run build</code> ผ่าน · login ได้ทุกวิธีที่เปิด → เข้าหน้าที่ป้องกันได้ → logout ล้าง cookie · <code>/admin/setup</code> กดครั้งเดียวได้ Administrator · push <code>develop</code> แล้ว pipeline เขียวทุก stage</p>
+  <p>ตรวจเอง: <code>npm run build</code> ผ่าน · เรื่อง login, <code>/admin/setup</code> และ pipeline ตรวจด้วย <code>ugt-nextjs-system-test</code> หลังตอบคำถามปิดงาน (container ตอนนี้ หรือ live หลัง admin ทำเสร็จ)</p>
 </section>
 
 <!-- ═══════════════════════ database-setup ═══════════════════════ -->
@@ -431,7 +440,7 @@
     <thead><tr><th>คำถาม</th><th>ทำไมสำคัญ / ค่าเริ่มต้น</th></tr></thead>
     <tbody>
       <tr><td>ชื่อ database และมีอยู่แล้วหรือยัง</td><td>มีแล้ว → introspect + baseline (<code>migrate resolve</code>) · ใหม่ → <code>migrate dev</code> ตั้งแต่ต้น</td></tr>
-      <tr><td>Server / instance + port</td><td>ตัวนี้ตั้ง <code>DATABASE_URL</code> ตัวเดียว (DB dev ใน <code>.env.local</code>) — การแยก dev/prod มาทีหลังกับ cicd-setup จึงไม่ถาม</td></tr>
+      <tr><td>Server / instance + port</td><td>ถามเจ้าของโปรเจคด้วย: ใช้ SQL login ของเจ้าของชื่อเดียวทั้ง prod และ dev · ตัวนี้ตั้ง <code>DATABASE_URL</code> ตัวเดียว (DB dev ใน <code>.env.local</code>) — การแยก dev/prod มาทีหลังกับ cicd-setup จึงไม่ถาม</td></tr>
       <tr><td>เรียก stored procedure หรืออ่านข้าม linked server ไหม</td><td>มี SP → timeout 5 นาที (ค่าใน <code>lib/prisma.ts</code>) · ไม่มี → ลดเหลือ 15 วินาที · linked server → ขอชื่อเต็ม 4 ส่วนของทุก object และคอลัมน์ · SP → ขอรายการ parameter</td></tr>
       <tr><td>[โปรเจคเดิม] มี data layer เดิมไหม ย้ายตอนนี้ไหม</td><td>default <b>ย้าย</b> (§4b) — ถ้ารันผ่าน full-setup ใช้คำตอบ Q0b ไม่ถามซ้ำ</td></tr>
     </tbody>
@@ -450,6 +459,7 @@
       <tr><td><code>.gitignore</code></td><td>เติมบรรทัดที่ขาด ไม่ทับของเดิม</td></tr>
       <tr><td><code>.claude/rules/ugt-nextjs-database.md</code></td><td>กฎที่โหลดเองเมื่อแตะ <code>prisma/**</code>, <code>lib/prisma.ts</code>, <code>lib/env.ts</code>, <code>lib/actions/**</code></td></tr>
       <tr><td><code>scripts/seed-from-prototype.ts</code></td><td>เฉพาะเมื่อย้าย prototype และเลือกเก็บข้อมูลตัวอย่าง — ใช้ครั้งเดียวแล้วลบ</td></tr>
+      <tr><td><code>next.config.ts</code></td><td><code>serverExternalPackages: ['@prisma/adapter-mssql','mssql','tedious']</code> (ไม่ใส่ <code>next build</code> บน Windows จะ panic) · <code>basePath: process.env.NEXT_PUBLIC_BASE_PATH</code> และเติม prefix ให้ <code>fetch('/api/…')</code></td></tr>
     </tbody>
   </table></div>
   <p>Package (Prisma 3 ตัวลงด้วย <code>--save-exact</code> ให้เลขไม่ขยับ): <code>@prisma/client@7.9.1</code>, <code>@prisma/adapter-mssql@7.9.1</code>, <code>@t3-oss/env-nextjs</code>, <code>zod@^4</code> · dev: <code>prisma@7.9.1</code>, <code>tsx</code>, <code>dotenv</code>, <code>@types/mssql</code> · <code>overrides</code>: <code>deepmerge-ts</code>, <code>effect</code>, <code>mysql2</code> (ล้าง 5 high ของ Prisma 7.9.1)</p>
@@ -623,11 +633,12 @@
       <tr><td><code>vitest.config.ts</code></td><td>jsdom · <code>SKIP_ENV_VALIDATION: '1'</code> · JUnit เฉพาะ <code>CI=true</code> → <code>test-results/junit.xml</code> · coverage v8 รวม <code>lcov</code> · <code>coverage.include</code> ปรับตามโฟลเดอร์จริง</td></tr>
       <tr><td><code>vitest.setup.ts</code></td><td>setup ของ testing-library</td></tr>
       <tr><td><code>vitest.server-only-stub.js</code></td><td>stub ของ <code>server-only</code> อยู่ในโปรเจค (ไม่ alias เข้า <code>node_modules/next</code>)</td></tr>
-      <tr><td><code>eslint.config.mjs</code></td><td>ignore <code>.next/</code>, <code>out/</code>, <code>build/</code>, <code>next-env.d.ts</code>, <code>coverage/</code></td></tr>
-      <tr><td><code>.prettierrc</code> · <code>.prettierignore</code></td><td>รูปแบบโค้ดกลาง (มี <code>prettier-plugin-tailwindcss</code> ถ้าใช้ Tailwind)</td></tr>
+      <tr><td><code>eslint.config.mjs</code></td><td>ignore <code>.next/</code>, <code>out/</code>, <code>build/</code>, <code>next-env.d.ts</code>, <code>.claude/worktrees/</code>, <code>coverage/</code></td></tr>
+      <tr><td><code>.prettierrc</code> · <code>.prettierignore</code></td><td>ข้าม <code>.claude/worktrees/</code> และ <code>docs/requirements/mockups/</code> · รูปแบบโค้ดกลาง (มี <code>prettier-plugin-tailwindcss</code> ถ้าใช้ Tailwind)</td></tr>
       <tr><td><code>.husky/pre-commit</code></td><td>รัน <code>npx lint-staged</code></td></tr>
       <tr><td><code>package.json</code></td><td>merge script <code>lint</code>, <code>format</code>, <code>format:check</code>, <code>test</code>, <code>test:watch</code>, <code>test:coverage</code>, <code>build</code>, <code>prepare</code> + block <code>lint-staged</code></td></tr>
       <tr><td><code>.gitignore</code></td><td>เพิ่ม <code>coverage/</code> และ <code>test-results/</code></td></tr>
+      <tr><td><code>.claude/rules/ugt-nextjs-code.md</code></td><td>กฎเขียนโค้ดที่โหลดเองตาม path · ถ้า CLAUDE.md มี block ugt อยู่แล้วจะเติมคำสั่ง lint / format:check / test:coverage</td></tr>
     </tbody>
   </table></div>
 
@@ -759,21 +770,21 @@ CI=true npm run test:coverage &amp;&amp; ls test-results/junit.xml coverage/lcov
       <tr><td><code>docs/DESIGN.md</code></td><td>ข้อตกลงดีไซน์ = แหล่งความจริง · §9 Deviations · §10 บันทึกมติ</td></tr>
       <tr><td><code>docs/design-questions.md</code></td><td>คำถามดีไซน์ที่ค้าง</td></tr>
       <tr><td><code>docs/MOTION.md</code></td><td>เฉพาะเมื่อเลือก custom motion (คู่กับ <code>lib/motion.ts</code>)</td></tr>
-      <tr><td><code>app/globals.css</code></td><td>token สี · สถานะ 7 ตัว · สีแยกหมวด <code>--cat-1..8</code> (light + dark) · สเกล radius ตายตัว (sm 4 · md 6 · lg 7.2 การ์ด · xl 14) แทน <code>calc()</code> ของ preset · บล็อก reduced-motion · utility <code>scroll-thin</code></td></tr>
+      <tr><td><code>app/globals.css</code></td><td>root font โตตามจอ <code>clamp(100%, 50% + 0.52vw, 125%)</code> · token สี · สถานะ 7 ตัว · สีแยกหมวด <code>--cat-1..8</code> (light + dark) · สเกล radius ตายตัว (sm 4 · md 6 · lg 7.2 การ์ด · xl 14) แทน <code>calc()</code> ของ preset · บล็อก reduced-motion · utility <code>scroll-thin</code></td></tr>
       <tr><td><code>components.json</code></td><td>preset องค์กร: <code>base-mira</code> (Base UI) · <code>lucide</code> · <code>rtl:false</code> · neutral</td></tr>
       <tr><td><code>app/layout.tsx</code></td><td>ฟ้อนต์ Inter + Noto Sans Thai + Geist Mono · provider stack · แถบ DEV + title <code>[DEV] </code></td></tr>
       <tr><td><code>next.config.ts</code></td><td><code>createNextIntlPlugin('./i18n/request.ts')</code></td></tr>
-      <tr><td><code>components/ui/*</code></td><td>primitive ของ shadcn (แก้ class ตาม <code>assets/ui/primitive-edits.md</code>: การ์ดเงา <code>shadow-xs ring-1 ring-border</code> · dialog/sheet 3 โซน · ตาราง <code>text-xs 2xl:text-sm</code> · <code>input</code>/<code>textarea</code> <code>text-base md:text-xs</code> กัน iOS ซูม) + kit องค์กร: <code>data-table</code>, <code>stat-card</code>, <code>card-heading</code>, <code>form-dialog</code>, <code>reason-dialog</code>, <code>confirm-action-dialog</code>, <code>detail-*</code>, <code>settings-sheet</code>, <code>responsive-popover</code>, <code>filter-popover</code>, <code>period-navigator</code>, <code>year-select</code>/<code>month-select</code>, <code>time-input</code>, <code>view-toggle</code>, <code>status-badge</code>, <code>icon-action</code>, <code>date-picker</code>, <code>date-range-picker</code>, <code>combobox</code>, <code>page-shell</code>, <code>callout</code>, <code>bulk-action-bar</code>, <code>query-state</code> ฯลฯ</td></tr>
+      <tr><td><code>components/ui/*</code></td><td>primitive ของ shadcn (แก้ class ตาม <code>assets/ui/primitive-edits.md</code>: การ์ดเงา <code>shadow-xs ring-1 ring-border</code> · dialog/sheet 3 โซน · ตาราง <code>text-xs</code> (ถ้ามี <code>2xl:text-sm</code> ค้างให้ถอด) · <code>input</code>/<code>textarea</code> <code>text-base md:text-xs</code> กัน iOS ซูม) + kit องค์กร: <code>data-table</code>, <code>stat-card</code>, <code>card-heading</code>, <code>form-dialog</code>, <code>reason-dialog</code>, <code>confirm-action-dialog</code>, <code>detail-*</code>, <code>settings-sheet</code>, <code>responsive-popover</code>, <code>filter-popover</code>, <code>period-navigator</code>, <code>year-select</code>/<code>month-select</code>, <code>time-input</code>, <code>view-toggle</code>, <code>status-badge</code>, <code>icon-action</code>, <code>date-picker</code>, <code>date-range-picker</code>, <code>combobox</code>, <code>page-shell</code>, <code>callout</code>, <code>bulk-action-bar</code>, <code>query-state</code> ฯลฯ</td></tr>
       <tr><td><code>components/app-sidebar.tsx</code> · <code>lib/nav.ts</code> (+ test)</td><td>sidebar ของ kit: เมนูจาก nav config ชุดเดียวกับ header · ช่องค้นหาเมนู · จุดสีหัวกลุ่ม <code>--cat-*</code> · เมนูที่เลือกทึบ · <code>findActiveHref</code> ตัวเดียวที่ sidebar และ breadcrumb ใช้</td></tr>
       <tr><td><code>components/site-header.tsx</code> (+ test)</td><td>หัวหน้าของ shell แบบ sidebar (แผงขาว): ปุ่มย่อ เส้นคั่น breadcrumb บ้าน › ●กลุ่ม › หน้า (มือถือเหลือหน้าปัจจุบัน) ช่องวางปุ่มสลับ ป้าย DEV</td></tr>
       <tr><td><code>components/dev-environment-bar.tsx</code> · <code>lib/environment.ts</code> (+ test)</td><td>แถบเหลืองบนสุดของทุกหน้าบน dev · <code>isDevEnvironment()</code> = basePath ลงท้าย <code>-dev</code></td></tr>
       <tr><td><code>components/query-provider.tsx</code> · <code>theme-provider.tsx</code> · <code>theme-toggle.tsx</code> · <code>language-switcher.tsx</code></td><td>provider / ปุ่มสลับธีม (dark = มี) / ปุ่มสลับภาษา (th+en)</td></tr>
       <tr><td><code>lib/format.ts</code> (+ test) · <code>lib/avatar.ts</code> (+ test)</td><td>formatter ตัวเดียวของวันที่และตัวเลข · สี avatar <code>--cat-*</code> + อักษรย่อที่ข้ามสระนำไทย</td></tr>
-      <tr><td><code>lib/table-query.ts</code> · <code>table-prefs.ts</code> · <code>pagination.ts</code> · <code>http-error.ts</code></td><td>สถานะตารางใน URL · ค่าคอลัมน์ที่จำไว้ · หน้า · error ของ query</td></tr>
+      <tr><td><code>lib/table-query.ts</code> · <code>table-prefs.ts</code> · <code>pagination.ts</code> · <code>http-error.ts</code> · <code>table-filter.ts</code></td><td>สถานะตารางใน URL · ค่าคอลัมน์ที่จำไว้ · หน้า · error ของ query</td></tr>
       <tr><td><code>lib/export.ts</code> + <code>ui/export-menu.tsx</code></td><td>เฉพาะเมื่อมี export Excel/CSV</td></tr>
       <tr><td><code>i18n/</code> · <code>messages/kit.*.ts</code></td><td><b>ทุกโปรเจค</b> (แม้ไทยล้วน) — kit อ่านข้อความผ่าน catalog</td></tr>
       <tr><td><code>public/brand/</code></td><td>โลโก้ SVG <code>ube-logo-short.svg</code> (shell เมื่อยังไม่มีไอคอนแอป) และ <code>ube-logo-long.svg</code> (หน้า login)</td></tr>
-      <tr><td><code>app/icon.png</code></td><td>ไอคอนของแอป ให้ Gemini วาดตามโปรเจค — ใช้ทั้ง favicon และหัว sidebar</td></tr>
+      <tr><td><code>app/icon.png</code></td><td>ไอคอนของแอป (ข้ามใน preserve mode หรือมีไอคอนเองแล้ว · ไม่มี Gemini ใช้โลโก้ UBE)  ให้ Gemini วาดตามโปรเจค — ใช้ทั้ง favicon และหัว sidebar</td></tr>
       <tr><td><code>app/(app)/layout.tsx</code> + ไฟล์ของ sidebar block</td><td>shell จาก shadcn block (ไม่ลงใน preserve mode)</td></tr>
       <tr><td><code>.claude/rules/ugt-nextjs-design.md</code></td><td>กฎที่บังคับให้อ่าน DESIGN.md ก่อนแตะ UI</td></tr>
     </tbody>
@@ -806,6 +817,7 @@ CI=true npm run test:coverage &amp;&amp; ls test-results/junit.xml coverage/lcov
     <li>ติดตั้ง shell block <b>ก่อน</b>แก้ <code>button.tsx</code> · ติด <code>site-header</code> ทุก shell แบบ sidebar · ปุ่มสลับที่ copy มาต้อง render ใน <code>actions</code> ของ site-header</li>
     <li>ไฟล์ <code>components/ui/</code> ที่มีอยู่แล้ว → diff แล้วถาม ห้ามทับเงียบ</li>
     <li>DESIGN.md ชนะโค้ด และชนะตัวช่วยตกแต่ง (<code>frontend-design</code>, <code>impeccable</code>) — เสนอได้ แต่ทับไม่ได้</li>
+    <li>layout, control หรือ state ใหม่ → ทำ mock ให้ผู้ใช้เลือกก่อนแก้ <code>.tsx</code> (ยกเว้นแก้ข้อความ/สี/ระยะ, แพทเทิร์นเดิม, mock ที่อนุมัติแล้ว, subagent หรือผู้ใช้บอกข้าม)</li>
   </ul>
 
   <h3 class="sec-h"><span class="n">7</span>อาการที่เจอบ่อย</h3>
@@ -953,7 +965,7 @@ node &lt;skill-dir&gt;/scripts/check-i18n.mjs</pre>
     <li><code>layout.tsx</code> ต่อฟ้อนต์ที่ตกลงผ่าน <code>next/font</code> · มีแถบ DEV + title <code>[DEV] </code> · next-intl ต่อครบ (plugin · request config · provider · catalog)</li>
     <li>มี <code>lib/format.ts</code> · ทุก <code>&lt;DataTable&gt;</code> มี <code>id</code> ไม่ซ้ำ · ไม่มีอะไรตัดเนื้อหาเงียบ ๆ · ตัวกรองใช้ control ladder · export ผ่าน <code>lib/export.ts</code></li>
     <li>shell แบบ sidebar ใช้ <code>app-sidebar</code> ของ kit + site-header · เมนู active ทึบ · ปุ่มสลับที่ copy มาถูก render · <code>SelectTrigger</code> มี <code>w-full</code> · โลโก้ไม่ใช่ไอคอน demo</li>
-    <li>primitive edits ครบ (การ์ด · ตาราง · dialog/sheet/alert-dialog 3 โซน) · ชิ้น kit มาพร้อมคู่ (<code>period-navigator</code>/<code>filter-popover</code>/<code>responsive-popover</code>/<code>combobox</code> → <code>hooks/use-mobile</code> · <code>data-table</code> → <code>responsive-popover</code>) · ไม่มี <code>type="time"</code> นอก <code>components/ui/</code> · <code>SheetContent</code> ไม่ใช้ <code>sm:max-w-*</code> เปล่า</li>
+    <li>primitive edits ครบ (การ์ด · <code>input</code>/<code>textarea</code> <code>text-base</code> · dialog/sheet/alert-dialog 3 โซน — ขาดเป็นคำเตือน) · ชิ้น kit มาพร้อมคู่ (<code>period-navigator</code>/<code>filter-popover</code>/<code>responsive-popover</code>/<code>combobox</code> → <code>hooks/use-mobile</code> · <code>data-table</code> → <code>responsive-popover</code>) · ไม่มี <code>type="time"</code> นอก <code>components/ui/</code> · <code>SheetContent</code> ไม่ใช้ <code>sm:max-w-*</code> เปล่า</li>
     <li>preserve mode: token ถูก rebase จริง · มี <code>.claude/rules/ugt-nextjs-design.md</code></li>
   </ul>
   <p>ด้วยมือ: <code>npm run build</code> ผ่าน · หน้า Button/Input/Table ใช้ token ใหม่ทั้ง light และ dark · หน้าตาตรงกับ <a href="design-preview.html">design-preview.html</a> · dev deploy เห็นแถบเหลืองรวมหน้า login, prod ไม่เห็น · (th+en) สลับภาษาแล้วข้อความของตารางเปลี่ยนจริง</p>
@@ -1016,7 +1028,7 @@ node &lt;skill-dir&gt;/scripts/check-i18n.mjs</pre>
       <tr><td><code>app/(auth)/login/page.tsx</code> · <code>components/login-shell.tsx</code> · <code>login-form.tsx</code></td><td>หน้า login: panel มืด indigo-950 ทั้งสองธีม (รูป <code>public/login-hero.webp</code> ถ้ามี · ไม่มี = แสงอินดิโก + ตารางจาง · ซูมช้า) + ฟอร์ม · มือถือฟอร์มอยู่บนการ์ดกระจกเหนือ panel เต็มจอ · ข้อความ hero มาจาก catalog ของโปรเจค (<code>references/login-page.md</code>)</td></tr>
       <tr><td><code>app/(admin-setup)/admin/setup/</code></td><td>หน้าตั้ง Administrator คนแรก</td></tr>
       <tr><td><code>app/(admin)/admin/users</code> · <code>roles</code> · <code>audit-logs</code></td><td>จัดการผู้ใช้ (แท็บ ทั้งหมด · ยังไม่มีบทบาท · ตั้งล่วงหน้า), บทบาท+สิทธิ์ (ฟอร์มใน <code>SettingsSheetContent</code> แบ่ง <code>SettingsSection</code> "ข้อมูลบทบาท" / "สิทธิ์" · แก้ค้างอยู่แล้วกดนอก Sheet/Esc ไม่ปิด), ดู audit log (รายละเอียดใน <code>DetailDialogShell</code>) · ทุกหน้ามี <code>loading.tsx</code> รวม <code>/admin/setup</code></td></tr>
-      <tr><td><code>lib/permissions.ts</code> · <code>permissions-sync.ts</code> · <code>get-user-permissions.ts</code></td><td>รายการสิทธิ์ <code>resource:action</code> · sync สิทธิ์ใหม่เข้า DB และผูกให้ role Administrator (รันครั้งเดียวต่อ process ก่อนอ่านสิทธิ์ · และเมื่อเปิดหน้า admin)</td></tr>
+      <tr><td><code>lib/permissions.ts</code> · <code>permissions-sync.ts</code> · <code>get-user-permissions.ts</code> · <code>role-guard.ts</code></td><td>รายการสิทธิ์ <code>resource:action</code> · sync สิทธิ์ใหม่เข้า DB และผูกให้ role Administrator (รันครั้งเดียวต่อ process ก่อนอ่านสิทธิ์ · และเมื่อเปิดหน้า admin)</td></tr>
       <tr><td><code>lib/audit-actions.ts</code></td><td>ที่เดียวที่เขียนชื่อ action ของ <code>ActivityLogs</code> ได้</td></tr>
       <tr><td><code>components/nav-user.tsx</code> · <code>session-expired-dialog.tsx</code></td><td>บล็อก "ฉันคือใคร / ออกจากระบบ" ใน shell · dialog เมื่อ session หมดกลางหน้า</td></tr>
       <tr><td><code>lib/directory.ts</code> · <code>scope.ts</code> · <code>approval-chain.ts</code></td><td>[มีฐานพนักงาน] เติมรหัสพนักงาน/หน่วยงาน/ตำแหน่ง/หัวหน้าทุกครั้งที่ login · ขอบเขตข้อมูล · สายอนุมัติ</td></tr>
@@ -1024,7 +1036,7 @@ node &lt;skill-dir&gt;/scripts/check-i18n.mjs</pre>
       <tr><td><code>lib/ldap.ts</code></td><td>[LDAP] bind AD ด้วย <code>ldapts</code></td></tr>
       <tr><td><code>lib/password-policy.ts</code> · <code>lib/actions/password.ts</code> · <code>change-password-dialog.tsx</code> · <code>admin-user-actions.tsx</code> · <code>scripts/create-first-user.ts</code></td><td>[Local] นโยบายรหัสผ่านไฟล์เดียว · เปลี่ยนรหัสเอง · admin สร้างผู้ใช้/ตั้งรหัส · สร้างผู้ใช้คนแรก</td></tr>
       <tr><td><code>forgot-password-dialog.tsx</code> · <code>reset-password-form.tsx</code> · <code>app/(auth)/reset-password/</code></td><td>[Local + Mail] ลืม/รีเซ็ตรหัสผ่านทางอีเมล</td></tr>
-      <tr><td><code>prisma/schema.prisma</code> (วาง <code>schema-auth.prisma</code>)</td><td>ตาราง auth 8 ตัว (ชื่อเอกพจน์) + <code>ActivityLogs</code></td></tr>
+      <tr><td><code>prisma/schema.prisma</code> (วาง <code>schema-auth.prisma</code>)</td><td>ตาราง auth 8 ตัว (ชื่อเอกพจน์) + <code>PendingRoleAssignments</code> + <code>ActivityLogs</code></td></tr>
       <tr><td><code>messages/auth.th.ts</code> · <code>auth.en.ts</code></td><td>catalog ข้อความ — ต้องลงทะเบียนใน <code>i18n/messages.ts</code></td></tr>
       <tr><td><code>.env.example</code> ส่วนที่ 3 · <code>.npmrc</code></td><td>env ของ auth · <code>legacy-peer-deps=true</code> (commit ด้วย)</td></tr>
       <tr><td><code>.claude/rules/ugt-nextjs-auth.md</code></td><td>กฎที่โหลดเองเมื่อแตะไฟล์ auth</td></tr>
@@ -1050,8 +1062,10 @@ node &lt;skill-dir&gt;/scripts/check-i18n.mjs</pre>
     <li>Permission ≠ scope: route ที่รับ empCode/owner id จากฝั่ง client ต้องเช็ค <code>lib/scope.ts</code> และตอบ <b>404</b> เมื่อไม่อยู่ในขอบเขต</li>
     <li>ไม่มีการสมัครเอง (<code>disableSignUp: true</code>) · ไม่สร้างบัญชี SSO/LDAP ล่วงหน้า · ตั้ง role ล่วงหน้าได้ โดยผูกกับ EmpCode/AD login (ไม่ใช่อีเมล)</li>
     <li>อีเมลโดเมนองค์กรเป็นของ SSO/LDAP — สร้างบัญชี Local บนโดเมนเหล่านั้นไม่ได้</li>
+    <li>ห้ามให้สิทธิ์เกินที่ตัวเองมี (<code>lib/role-guard.ts</code>): เฉพาะผู้ถือ role ระบบที่ให้/ถอน role ระบบ หรือแตะบัญชี Administrator ได้ · คนอื่นแก้ role ที่ตัวเองถือไม่ได้ และเติมได้เฉพาะสิทธิ์ที่ตัวเองมี</li>
     <li><code>@ube.com</code> = <code>@ube.co.th</code> (กล่องเดียวกัน · เก็บ/แสดงเป็น <code>ube.co.th</code>) <b>ในโค้ด feature ด้วย</b> ไม่ใช่แค่ login — เทียบด้วย <code>toCanonicalEmail</code> ทั้งสองฝั่ง · ค้น DB ด้วย <code>email: { in: orgEmailVariants(x) }</code> · ห้ามเทียบอีเมลดิบ</li>
     <li>[Local] นโยบายรหัสผ่านอยู่ใน <code>lib/password-policy.ts</code> ไฟล์เดียว · ลิงก์ reset ใช้ได้ครั้งเดียว 1 ชั่วโมง · ตอบเหมือนกันไม่ว่าอีเมลมีจริงหรือไม่ · เปลี่ยนรหัสแล้วตัด session อื่นทิ้ง · เปลี่ยนรหัสเองต้องใส่รหัสเดิม</li>
+    <li>login จำกัด 10 ครั้ง / 15 นาที ทั้งต่อ IP และต่อบัญชี · อ่าน IP จากค่าท้ายสุดของ <code>X-Forwarded-For</code> · เปิด port แอปให้ reverse proxy เท่านั้น</li>
     <li>Audit log ทุก event ของ auth และทุก mutation ที่มีสิทธิ์พิเศษ — ห้ามทำให้ login พัง · ชื่อ action มาจาก <code>AUDIT_ACTIONS</code> เท่านั้น · ห้าม UPDATE/DELETE <code>ActivityLogs</code></li>
     <li>Logout ใช้ <code>&lt;form action={logoutAction}&gt;</code> (SSO ใช้ <code>ssoLogoutAction</code>) ห้าม <code>signOut()</code> จาก auth-client</li>
     <li>UI ใช้ API ของ Base UI (<code>render</code>, <code>onClick</code>) · ลบด้วย <code>ConfirmActionDialog</code> ไม่ใช่ <code>window.confirm</code></li>
@@ -1189,6 +1203,7 @@ node &lt;skill-dir&gt;/scripts/check-i18n.mjs</pre>
     <p><b>สาเหตุ:</b> copy catalog แล้วไม่ได้ลงทะเบียนใน <code>i18n/messages.ts</code> — build ผ่าน ไม่มี error ให้เห็น</p>
     <p><b>วิธีแก้:</b> ลงทะเบียน <code>auth</code> ตาม <code>references/i18n-wiring.md</code> แล้วรัน verify ของ design-setup (เรียก <code>check-i18n.mjs</code>)</p>
   </div></details>
+  <details class="acc"><summary>Local login บอกรหัสผิดทั้งที่ถูก (log <code>User not found</code>)</summary><div class="body"><p><b>สาเหตุ:</b> better-auth ≥ 1.7 หาแถว credential ด้วย <code>accountId = user.id</code> แต่ kit เก่าเขียนอีเมล<br><b>วิธีแก้:</b> ใช้ kit ปัจจุบัน + SQL ซ่อมแถวเดิม (<code>troubleshooting-upgrades.md</code>)</p></div></details>
   <details class="acc"><summary>เปิดหน้าที่ต้อง login ได้โดยไม่ต้อง login เลย (บน Next.js 15 หรือเก่ากว่า)</summary><div class="body">
     <p><b>สาเหตุ:</b> Next.js &lt; 16 ไม่โหลด <code>proxy.ts</code> — ไม่มี guard และไม่มีอะไรเตือน</p>
     <p><b>วิธีแก้:</b> ใช้ <code>middleware.ts</code> (export <code>middleware</code>) หรืออัปเกรด Next · ทดสอบ: logout แล้วเปิด URL ที่ป้องกันตรง ๆ ต้องเด้งไป <code>/login</code></p>
@@ -1402,6 +1417,7 @@ node &lt;skill-dir&gt;/scripts/check-i18n.mjs</pre>
     <p><b>สาเหตุ:</b> ยังไม่ได้คืนบรรทัด <code>[MAIL]</code> ให้ auth (§4.6)</p>
     <p><b>วิธีแก้:</b> คืน import, การเรียก <code>void notifyAdminsIfNoRole(…)</code> และฟังก์ชันจาก asset ของ auth</p>
   </div></details>
+  <details class="acc"><summary>build ล้ม <code>Cannot find namespace 'nodemailer'</code></summary><div class="body"><p><b>วิธีแก้:</b> รัน kit-sync · ห้าม pin nodemailer กลับไป 7</p></div></details>
 
   <h3 class="sec-h"><span class="n">8</span>ตรวจว่าเสร็จ</h3>
   <pre class="code">node &lt;skill-dir&gt;/scripts/verify.mjs
@@ -1470,6 +1486,7 @@ npx prisma migrate dev --name add-app-settings &amp;&amp; npx prisma generate</p
       <tr><td><code>messages/upload.th.ts</code> · <code>upload.en.ts</code></td><td>catalog — ต้องลงทะเบียนใน <code>i18n/messages.ts</code></td></tr>
       <tr><td><code>.env.example</code> ส่วนที่ 5 · <code>lib/env.ts</code></td><td><code>STORAGE_ROOT</code>, <code>UPLOAD_MAX_BYTES</code> (+ <code>CLAMAV_*</code> เมื่อสแกน)</td></tr>
       <tr><td>Dockerfile + compose ทั้งสอง + Jenkinsfile</td><td>จุด mount ของ <code>nextjs</code> · bind mount ใต้ <code>/home/docker02/appdata</code> · <code>mkdir -p</code> ใน <code>[VOLUME]</code> (+ service <code>clamav</code> เมื่อสแกน)</td></tr>
+      <tr><td><code>next.config.ts</code></td><td>body limit ของ proxy (<code>experimental.proxyClientMaxBodySize</code>) ให้เท่าขนาดไฟล์สูงสุด</td></tr>
       <tr><td><code>docs/admin-handoff.md</code></td><td>แถว backup ของ <code>storage</code>, ขนาด upload ใน reverse proxy (เขียนเป็นคำ), sweep ในหมายเหตุ <code>[CRON]</code> (+ <code>clamav-db</code>)</td></tr>
       <tr><td><code>.claude/rules/ugt-nextjs-upload.md</code></td><td>กฎที่โหลดเองเมื่อแตะไฟล์ upload</td></tr>
     </tbody>
@@ -1504,6 +1521,7 @@ npx prisma migrate dev --name add-app-settings &amp;&amp; npx prisma generate</p
     <p><b>สาเหตุ:</b> Server Action มี <code>bodySizeLimit</code> ค่าเริ่มต้น 1 MB</p>
     <p><b>วิธีแก้:</b> ใช้ Route Handler <code>app/api/files/route.ts</code> ของ kit</p>
   </div></details>
+  <details class="acc"><summary>ไฟล์เกิน 10 MB ได้ 500 (log <code>Request body exceeded 10MB</code>)</summary><div class="body"><p><b>สาเหตุ:</b> <code>proxy.ts</code> buffer body ได้แค่ 10 MB<br><b>วิธีแก้:</b> ตั้ง <code>experimental.proxyClientMaxBodySize</code> (Next 15: <code>middlewareClientMaxBodySize</code>) ให้เท่า <code>UPLOAD_MAX_BYTES</code></p></div></details>
   <details class="acc"><summary>ได้ 413 ที่ไม่เคยถึงแอป</summary><div class="body">
     <p><b>สาเหตุ:</b> body limit ของ reverse proxy</p>
     <p><b>วิธีแก้:</b> ขยาย <code>client_max_body_size</code> ให้เท่า <code>UPLOAD_MAX_BYTES</code> (ข้อในตาราง H ของ admin-handoff)</p>
@@ -1609,8 +1627,8 @@ npx prisma migrate dev --name add-attachments &amp;&amp; npx prisma generate</pr
     <tbody>
       <tr><td>1 ชื่อโปรเจค (kebab-case) + ชื่อแสดง</td><td>กลายเป็นชื่อ image, container, credential, sonar key</td></tr>
       <tr><td>2 host port prod / dev</td><td>เช่น 3000 / 3001</td></tr>
-      <tr><td>3 deploy ใต้ basePath ไหม</td><td>ใช่ → ขอ path + URL เต็ม prod/dev · basePath ของ dev ต้องลงท้าย <code>-dev</code></td></tr>
-      <tr><td>4 มี database ไหม</td><td>มี Prisma → เก็บบล็อก <code>[DB]</code> (stage migrate + builder image) · ไม่มี → ตัดออก</td></tr>
+      <tr><td>3 deploy ใต้ basePath ไหม</td><td>ถามโดเมน (default <code>https://ugtweb.ube.co.th</code>) + basePath (default <code>/&lt;project&gt;</code> prod, <code>/&lt;project&gt;-dev</code> dev) แล้วคำนวณ URL เอง · ขอ URL เต็มเฉพาะแอปที่ไม่อยู่ใต้ basePath</td></tr>
+      <tr><td>4 มี database ไหม</td><td>มี DB ถามต่อ: ชื่อ SQL login ของเจ้าของ · prod/dev อยู่ server เดียวกันไหม · สิทธิ์ (<code>db_owner</code>) · เวอร์ชัน SQL Server — ไม่ถามรหัสผ่าน · มี Prisma → เก็บบล็อก <code>[DB]</code> (stage migrate + builder image) · ไม่มี → ตัดออก</td></tr>
       <tr><td>5 ใช้ Sentry ไหม</td><td>ไม่ใช้ → ตัดบล็อก <code>[SENTRY]</code> + credential</td></tr>
       <tr><td>6 ปลายทาง deploy</td><td>Docker host ไหน, Jenkins อยู่เครื่องเดียวกับ Docker หรือ mount socket, compose v1/v2, host ของ Jenkins (สำหรับ webhook) · repo URL อ่านจาก <code>git remote</code></td></tr>
       <tr><td>7 มี path ที่ต้องเก็บข้าม deploy ไหม (volume)</td><td>มี → บล็อก <code>[VOLUME]</code> · ไม่มี → ลบทุกบล็อก <code>[VOLUME]</code> รวมใน Jenkinsfile</td></tr>
@@ -1697,6 +1715,7 @@ npx prisma migrate dev --name add-attachments &amp;&amp; npx prisma generate</pr
     <li><code>.env</code> / <code>.env.dev</code> / <code>.env.local</code> ต้อง gitignore แต่ <code>.env.example</code> ต้องไม่ถูก ignore</li>
     <li>ทุก suppression / CPD exclusion มีคอมเมนต์เหตุผล และเพิ่มหลังเจอ finding จริงเท่านั้น</li>
     <li>ไฟล์ส่ง admin คือ <b>ไฟล์</b> <code>docs/admin-handoff.md</code> รูปแบบตารางตายตัว ไม่ใช่ข้อความในแชท — บอกผู้ใช้ให้ส่งไฟล์แล้วรอค่ากลับมาใส่ <code>.env.local</code></li>
+    <li>มี <code>docs/admin-handoff.md</code> หรือ <code>admin-db-setup*.sql</code> อยู่แล้ว ห้ามเขียนทับ — เติมเฉพาะส่วนที่ขาด ค่าที่ขัดกันต้องถามก่อน</li>
   </ul>
 
   <h3 class="sec-h"><span class="n">7</span>อาการที่เจอบ่อย</h3>
@@ -1859,6 +1878,8 @@ npx prisma migrate dev --name add-attachments &amp;&amp; npx prisma generate</pr
     <div class="say">admin ทำเสร็จแล้ว</div>
     <div class="say">ทดสอบทั้งระบบ</div>
     <div class="say">เช็คว่าใช้งานได้จริงไหม</div>
+    <div class="say">ดูบนจอ / ลองกดดู</div>
+    <p>ตรวจเฉพาะการเปลี่ยนแปลงเดียว: ทุกหน้า × บทบาทที่งานแตะ · dev ที่ใช้ DB ร่วมกับ prod ดูได้อย่างเดียว · รายงานสิ่งที่ยังไม่ได้ดูพร้อมเหตุผล</p>
     <div class="callout"><b>ไม่ใช่งานของตัวนี้</b>เขียน unit test → งานปกติ (<a href="#skill-ugt-nextjs-test-lint-setup">test-lint-setup</a> ตั้งเครื่องมือไว้แล้ว) · ทดสอบบน prod → ไม่ทำ (dev เท่านั้น)</div>
 
     <h3 class="sec-h"><span class="n"><svg class="ico" aria-hidden="true"><use href="#i-workflow"/></svg></span>2 โหมด</h3>
@@ -1962,7 +1983,7 @@ npx prisma migrate dev --name add-attachments &amp;&amp; npx prisma generate</pr
       <li>ก่อน suppress ให้เช็คก่อนว่ากฎนั้นเปิดอยู่ใน Quality Profile ของโปรเจคจริงไหม</li>
     </ul>
 
-    <h3 class="sec-h"><span class="n"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg></span>กฎทั้งหมด (อ่านครบได้ที่นี่)</h3>
+    <h3 class="sec-h"><span class="n"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg></span>กฎหลัก (ครบทั้งหมดใน SKILL.md)</h3>
     <p>หัวข้อสรุปจาก SKILL.md ของ skill นี้ (ไม่มีโฟลเดอร์ references แยก) — กดเปิดทีละข้อ</p>
 
     <h4>1. สำนวน JS สมัยใหม่ที่ SonarQube บังคับ</h4>
@@ -1977,7 +1998,7 @@ npx prisma migrate dev --name add-attachments &amp;&amp; npx prisma generate</pr
     <details class="acc"><summary>Sonar แจ้ง S7735 ที่ ternary แบบเงื่อนไขปฏิเสธ (<code>if (!notReady)</code>)</summary><div class="body"><p><b>วิธีแก้:</b> สลับสองฝั่งให้เงื่อนไขเป็นบวก</p></div></details>
     <details class="acc"><summary>Sonar แจ้ง S7718 ที่ <code>catch (problem)</code></summary><div class="body"><p><b>สาเหตุ:</b> ชื่อตัวแปรใน catch อยู่นอกชุดที่กฎยอม<br><b>วิธีแก้:</b> ใช้ <code>catch (error)</code> (ซ้อนกัน: <code>catch (error_)</code>)</p><div class="callout tip"><b>อย่าแก้เกิน</b>กฎนี้ยอมอยู่แล้ว: <code>e</code>, <code>ex</code>, ชื่อที่ลงท้ายด้วย <code>err</code> หรือ <code>exception</code>, <code>cause</code>, <code>reason</code> และชื่อที่ขึ้นต้นด้วย <code>_</code> — ไม่ต้องเปิด PR เพื่อเปลี่ยน <code>e</code> เป็น <code>error</code></div></div></details>
     <details class="acc"><summary>Sonar แจ้ง S4325 ที่ <code>value as Foo</code></summary><div class="body"><p><b>สาเหตุ:</b> TypeScript รู้ type อยู่แล้ว การ cast ซ้ำไม่จำเป็น<br><b>วิธีแก้:</b> ลบ assertion ทิ้ง</p></div></details>
-    <details class="acc"><summary>Sonar แจ้ง S3735 ที่ <code>void someExpr;</code></summary><div class="body"><p><b>วิธีแก้:</b> ลบ expression ที่ไม่มีผลทิ้ง · ถ้าเป็น promise ลอย ให้ <code>.catch(...)</code> แทนการ void</p></div></details>
+    <details class="acc"><summary>Sonar แจ้ง S3735 ที่ <code>void someExpr;</code></summary><div class="body"><p><b>วิธีแก้:</b> ลบ expression ที่ไม่มีผล · promise ที่ตั้งใจไม่รอ เขียน <code>void promise</code> ได้ — ที่โดนคือปล่อยลอยโดยไม่มี <code>await</code> / <code>.catch</code> / <code>void</code> (S9383)</p></div></details>
 
     <details class="acc"><summary>แก้ Sonar S7735 (negated condition) แล้ว record ที่ไม่มีฟิลด์ถูกตีตกทั้งหมด</summary><div class="body"><p><b>สาเหตุ:</b> พลิก <code>!(x &gt; 0)</code> เป็น <code>x &lt;= 0</code> — ไม่เท่ากันเมื่อ <code>x</code> เป็น <code>undefined</code>/<code>null</code>/<code>NaN</code> · เทสของไฟล์ที่แก้ยังผ่าน ผู้เรียกในไฟล์อื่นพัง<br><b>วิธีแก้:</b> ตั้งชื่อผลเปรียบเทียบแล้วปฏิเสธตัวแปร <code>const required = x &gt; 0; !required || …</code> · รันเทสทั้งชุดหลังแก้ Sonar</p></div></details>
 
@@ -2023,17 +2044,17 @@ node &lt;skill-dir&gt;/scripts/verify.mjs --all</pre>
 <section id="skill-ugt-nextjs-pitfalls" class="skill">
   <h2><code>ugt-nextjs-pitfalls</code></h2>
   <p class="lead">กับดักที่เคยพังจริงบน production ของโปรเจคองค์กร — อ่านก่อนเขียนโค้ด ไม่ใช่หลังเจออาการ</p>
-  <p><span class="badge">ugt-nextjs-platform</span> <span class="badge ok">ทำงานเอง เมื่อแตะ app/ · components/ · lib/</span></p>
+  <p><span class="badge">ugt-nextjs-platform</span> <span class="badge ok">ทำงานเอง เมื่อแตะ app/ · components/ · lib/ · hooks/</span></p>
 
   <div class="prose">
     <dl class="glance" aria-label="สรุปย่อ">
-    <div><dt><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg>ใช้เมื่อ</dt><dd>แก้ไฟล์ใน <code>app/</code> <code>components/</code> <code>lib/</code> หรือเจออาการ เช่น วันที่เลื่อน −1 วัน</dd></div>
+    <div><dt><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg>ใช้เมื่อ</dt><dd>แก้ไฟล์ใน <code>app/</code> <code>components/</code> <code>lib/</code> <code>hooks/</code> หรือเจออาการ เช่น วันที่เลื่อน −1 วัน</dd></div>
     <div><dt><svg class="ico" aria-hidden="true"><use href="#i-listcheck"/></svg>ต้องมีก่อน</dt><dd>ไม่ต้องติดตั้งเพิ่ม · หลายข้ออ้างของจาก kit ของ design-setup / auth-setup</dd></div>
     <div><dt><svg class="ico" aria-hidden="true"><use href="#i-package"/></svg>ได้อะไร</dt><dd>Claude อ่านเรื่องที่ตรงงานก่อนเขียนโค้ด: วันที่ · การดึงข้อมูล · query ของ Prisma · ฟอร์ม · hardening · ขอบเขต use server/use client · การแสดงผล · พฤติกรรม browser · version skew</dd></div>
   </dl>
 
   <h3 class="sec-h"><span class="n"><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg></span>ใช้เมื่อไหร่</h3>
-    <p>โหลดเองเมื่อ Claude แก้ไฟล์ <code>app/**</code>, <code>components/**</code>, <code>lib/**</code> (.ts/.tsx) · หรือเล่าอาการตรง ๆ</p>
+    <p>โหลดเองเมื่อ Claude แก้ไฟล์ <code>app/**</code>, <code>components/**</code>, <code>lib/**</code>, <code>hooks/**</code> (.ts/.tsx) · หรือเล่าอาการตรง ๆ</p>
     <div class="say">วันที่เลื่อน −1 วัน</div>
     <div class="say">บันทึกแล้วหน้าไม่อัปเดต</div>
     <div class="say">ติ๊กแถวนึงได้อีกแถว</div>
@@ -2081,7 +2102,7 @@ node &lt;skill-dir&gt;/scripts/verify.mjs --all</pre>
       <li>ตารางที่เลือกแถวได้ต้องมี <code>getRowId</code> · component ที่เรียก <code>useReactTable</code> ต้องมี <code>'use no memo'</code></li>
     </ul>
 
-    <h3 class="sec-h"><span class="n"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg></span>กับดักทั้งหมด (อ่านครบได้ที่นี่)</h3>
+    <h3 class="sec-h"><span class="n"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg></span>กับดักหลัก (ครบทั้งหมดในตารางอาการของ SKILL.md)</h3>
     <p>จัดกลุ่มตามไฟล์ต้นทาง — หัวข้อคืออาการที่เห็น กดเปิดดูสาเหตุและวิธีแก้</p>
 
     <h4>Quick Rules (ใน SKILL.md)</h4>
@@ -2206,7 +2227,7 @@ fetch('/api/some-endpoint');                             // ❌ 404 ทุก en
       <li>batch ข้ามรายการได้ แต่ต้องรายงานทุกรายการที่ข้ามพร้อมเหตุผล</li>
       <li>log แบบต่อท้ายต่อ entity ต่อรอบ ต้อง dedupe เอาล่าสุดต่อ key ตอนอ่าน — ไม่งั้นดูเหมือนแก้ไม่หาย</li>
     </ul></div></details>
-    <details class="acc"><summary>cron ตัดยอดลบข้อมูลก่อนกำหนดหลายเดือน</summary><div class="body"><p><b>สาเหตุ:</b> guard วันที่มีแค่ใน JSDoc ไม่ได้อยู่ในโค้ด<br><b>วิธีแก้:</b> เช็ควันใน<b>โค้ด</b> (helper ที่มี unit test) · ทาง cron (<code>app/api/cron/&lt;job&gt;/route.ts</code> เรียกจาก host cron เท่านั้น ห้าม <code>node-cron</code>/<code>setInterval</code>) ส่ง <code>{ enforceDeadline: true }</code> · ทาง admin ไม่ส่ง และมี confirm ที่ย้อนไม่ได้</p><p>จุดบอดของ pipeline: step ที่ "exit 0 เมื่อไม่มี input" (migrate, seed, sync) เขียวได้ตลอดโดยไม่ทำอะไร — อ่าน log หาหลักฐานว่าทำงานจริง</p></div></details>
+    <details class="acc"><summary>cron ตัดยอดลบข้อมูลก่อนกำหนดหลายเดือน</summary><div class="body"><p><b>สาเหตุ:</b> guard วันที่มีแค่ใน JSDoc ไม่ได้อยู่ในโค้ด<br><b>วิธีแก้:</b> เช็ควันใน<b>โค้ด</b> (helper ที่มี unit test) · ทาง cron (<code>app/api/cron/&lt;job&gt;/route.ts</code> เรียกจาก service <code>cron</code> ใน compose prod เท่านั้น ห้าม host crontab / <code>node-cron</code> / <code>setInterval</code>) ส่ง <code>{ enforceDeadline: true }</code> · ทาง admin ไม่ส่ง และมี confirm ที่ย้อนไม่ได้</p><p>จุดบอดของ pipeline: step ที่ "exit 0 เมื่อไม่มี input" (migrate, seed, sync) เขียวได้ตลอดโดยไม่ทำอะไร — อ่าน log หาหลักฐานว่าทำงานจริง</p></div></details>
     <details class="acc"><summary>type ไม่ตรงกับ Zod หรือมีค่านอก enum หลุดเข้ามา</summary><div class="body"><p><b>วิธีแก้:</b> field ที่ตรงกับ <code>z.enum()</code> ต้องเป็น literal union ในทุก DTO · ค่า default ต้องเป็นสมาชิกที่ถูกต้อง · Prisma คืน <code>string</code> สำหรับ enum ที่ไม่ใช่ native → cast (<code>as 'A' | 'B'</code>) ครั้งเดียวที่ชั้น DB→DTO</p></div></details>
     <details class="acc"><summary>เปิดแก้ไขรายการที่เคยแก้แล้ว ช่องว่างหรือเป็นค่าเก่า และค่าที่แก้ไว้หาย</summary><div class="body"><p><b>สาเหตุ:</b> ใช้ field nullable ตัวเดียวแทนทั้งค่าดิบและค่าที่แก้<br><b>วิธีแก้:</b> dialog เติมค่าจาก<b>ค่าที่มีผลปัจจุบัน</b> และแสดงค่าดิบแยกแบบอ่านอย่างเดียว — เก็บเป็นสอง field</p></div></details>
     <details class="acc"><summary>ข้อความบนจอขึ้นเป็น key ดิบ หรือมีภาษาไทย/อังกฤษ hardcode</summary><div class="body"><p>เช็คลิสต์ i18n ทุก feature</p><ul>
@@ -2236,6 +2257,7 @@ fetch('/api/some-endpoint');                             // ❌ 404 ทุก en
         <li>ห้าม <code>router.refresh()</code>/polling เบื้องหลังในหน้าฟอร์ม</li>
         <li>ฝั่ง deploy (<code>deploymentId</code>) ติดตั้งโดย <a href="#skill-ugt-nextjs-cicd-setup">ugt-nextjs-cicd-setup</a> — ใช้คู่กัน ไม่แทนกัน</li>
       </ul></div></details>
+    <h4>prisma-queries.md · module-boundaries.md · ui-rendering.md</h4>
     <details class="acc"><summary>กรองแล้วได้ทุกแถว — กฎเฉพาะตำแหน่งไปใช้กับคนที่ไม่มีตำแหน่ง ไม่มี error</summary><div class="body"><p><b>สาเหตุ:</b> <code>{ positionCode: x ?? undefined }</code> ใน <code>where</code> ของ Prisma — <code>undefined</code> = ไม่มีเงื่อนไข branch นั้นกลายเป็น <code>{}</code> ที่จับทุกแถว<br><b>วิธีแก้:</b> สร้าง <code>OR</code> จากเงื่อนไขจริงแบบแยก branch หรือใช้ <code>null</code> · เทสตัว <code>where</code> กับ fixture ไม่ใช่ mock <code>findMany</code> (prisma-queries.md §1)</p></div></details>
     <details class="acc"><summary>กดอนุมัติ/ยกเลิกซ้ำเร็ว ๆ แล้วผ่านทั้งสองครั้ง (หักโควต้าซ้ำ · เมลไปหาใบที่ถูกปฏิเสธ)</summary><div class="body"><p><b>สาเหตุ:</b> <code>update({ where: { id, status } })</code> บน SQL Server เป็น SELECT แล้ว UPDATE โดยไม่เช็คจำนวนแถว ฝั่งที่แพ้ race ก็ไปต่อ<br><b>วิธีแก้:</b> <code>updateMany</code> ที่ใส่ทุกฟิลด์ที่ใช้ตัดสินใจ ใน interactive <code>$transaction</code> + เช็ค <code>count === 1</code> + ผลข้างเคียงอยู่ใน transaction เดียวกัน (prisma-queries.md §3)</p></div></details>
     <details class="acc"><summary>ฟังก์ชันภายในที่ export จากไฟล์ <code>'use server'</code> (ตัวช่วย cron, ชื่อขึ้นต้น <code>_</code>) ใครก็เรียกได้</summary><div class="body"><p><b>สาเหตุ:</b> ทุก export ของไฟล์ <code>'use server'</code> คือ Server Action สาธารณะ — ขีดล่างนำหน้าไม่ช่วยอะไร<br><b>วิธีแก้:</b> ตัวเขียนที่ไม่มี guard ย้ายไป <code>lib/services/*</code> · read action ทุกตัวเรียก <code>requireSession()</code> · เทสว่าชื่อภายในไม่ถูก export (module-boundaries.md §1)</p></div></details>
@@ -2294,6 +2316,7 @@ node &lt;skill-dir&gt;/scripts/verify.mjs --all    # ทั้งโปรเจ
       <li><b>ถามทีละไฟล์</b> (หรือ "ทำตามข้อเสนอทั้งหมด") — ไม่ได้รับคำตอบ = ไม่เขียนอะไร</li>
       <li><b>UPDATE</b>: copy asset ใหม่ทับ · ถ้ามี placeholder <code>__…__</code> ให้ดึงค่าจริงจากไฟล์เดิมมาใส่คืน</li>
       <li><b>MERGE</b>: อ่านไฟล์โปรเจค + asset ใหม่ + CHANGELOG แล้วรวมสองฝั่ง — ของที่โปรเจคแก้ชนะ และแจ้งจุดที่ชนให้ผู้ใช้ตัดสิน</li>
+      <li><b>Dependency ใหม่</b>: หลัง UPDATE/MERGE ไล่ <code>@/…</code> import ของไฟล์ที่เขียน ตัวที่ยังไม่มีในโปรเจคคือ asset ใหม่ เสนอ copy ในรอบเดียวกัน</li>
       <li><b>REMOVED</b>: ทำตาม CHANGELOG (ปกติคือเปลี่ยนชื่อ หรือเลิกใช้)</li>
       <li><b>ปิดงาน</b>: บันทึกมติในบ้านมติของโปรเจค แล้วรัน verify ของ skill เจ้าของ + เทสต์ ให้ build เขียว</li>
     </ol>
@@ -2402,7 +2425,7 @@ node &lt;skill-dir&gt;/scripts/check-kit-freshness.mjs --json   # สำหร�
     </ul>
 
     <h3 class="sec-h"><span class="n"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg></span>อาการที่เจอบ่อย</h3>
-    <details class="acc"><summary>เรียกซ้ำแล้วมันไม่ทำอะไร</summary><div class="body"><p><b>สาเหตุ:</b> โฟลเดอร์มีอยู่แล้ว — skill นี้สร้างครั้งเดียว<br><b>วิธีแก้:</b> อัปเดตด้วย <code>/ugt-handoff</code> · ถ้าต้องการสร้างไฟล์ใดใหม่หลังปรับโครงใหญ่ ให้สั่งระบุชื่อไฟล์ชัด ๆ</p></div></details>
+    <details class="acc"><summary>เรียกซ้ำแล้วมันไม่ทำอะไร</summary><div class="body"><p><b>สาเหตุ:</b> มี <code>00-index.md</code> อยู่แล้ว — skill นี้สร้างครั้งเดียว<br><b>วิธีแก้:</b> อัปเดตด้วย <code>/ugt-handoff</code> · ถ้าต้องการสร้างไฟล์ใดใหม่หลังปรับโครงใหญ่ ให้สั่งระบุชื่อไฟล์ชัด ๆ</p></div></details>
     <details class="acc"><summary>มีทั้ง <code>decisions.md</code> และ <code>docs/adr/</code></summary><div class="body"><p><b>สาเหตุ:</b> บ้านมติสองที่ — สิ่งที่โฟลเดอร์นี้ห้ามทำให้เกิด<br><b>วิธีแก้:</b> โปรเจคที่ใช้ ADR ให้แถว decisions ใน <code>00-index.md</code> ชี้ไป <code>docs/adr/</code> แทน</p></div></details>
     <details class="acc"><summary>session ใหม่ไม่รู้จัก context เลย</summary><div class="body"><p><b>สาเหตุ:</b> <code>CLAUDE.md</code> ไม่ได้ import <code>@docs/project-context/00-index.md</code><br><b>วิธีแก้:</b> import นี้ติดตั้งโดย full-setup — รันขั้น harness ของ <a href="#skill-ugt-nextjs-full-setup">full-setup</a> ใหม่</p></div></details>
     <details class="acc"><summary>ร่างจากการสแกนมีกติกาที่โค้ดไม่ได้บอกจริง</summary><div class="body"><p><b>วิธีแก้:</b> ทุกข้อที่อนุมานต้องติด <code>(assumption)</code> · ถ้ามี <code>docs/requirements-brief/</code> ให้เทียบแล้วตั้งคำถามจุดที่ขัดกัน · แก้ในขั้นตรวจร่างก่อนเขียน</p></div></details>
@@ -2444,7 +2467,7 @@ node &lt;skill-dir&gt;/scripts/check-kit-freshness.mjs --json   # สำหร�
 
     <h3 class="sec-h"><span class="n"><svg class="ico" aria-hidden="true"><use href="#i-workflow"/></svg></span>ทำงานยังไง</h3>
     <ol class="steps">
-      <li><b>อัปเดต <code>.claude/state/handoff.md</code></b> ทุกครั้ง — 4 หัวข้อตายตัว: In progress · Next · Open Questions · Done (เก็บ ~10 รายการล่าสุด)</li>
+      <li><b>อัปเดต <code>.claude/state/handoff.md</code></b> ทุกครั้ง — 4 หัวข้อตายตัว: In progress · Next · Open Questions · Done (เก็บ ≤ 10 รายการ · ไฟล์ ≤ 8 KB)</li>
       <li><b>กระจายผล</b>เฉพาะแถวที่เกิดขึ้นจริงในรอบนี้ (ตารางด้านล่าง)</li>
       <li><b>commit ทั้งชุดพร้อมกัน</b> — handoff + context ใน commit เดียว</li>
     </ol>
@@ -2495,6 +2518,7 @@ node &lt;skill-dir&gt;/scripts/check-kit-freshness.mjs --json   # สำหร�
         <tr><td>มีมติ</td><td><code>decisions.md</code> หรือ <code>docs/adr/</code></td><td><b>ต่อท้าย</b>: <code>- YYYY-MM-DD &lt;อะไร&gt; — **because** &lt;เหตุผล&gt; · rejected: &lt;ทางเลือก&gt;</code></td></tr>
         <tr><td>บั๊กที่เสียเวลาจริง</td><td><code>troubleshooting.md</code></td><td><code>- **&lt;อาการ&gt;** → &lt;สาเหตุ&gt; → &lt;วิธีแก้&gt; (date)</code></td></tr>
         <tr><td>สารบัญไม่ตรง</td><td><code>00-index.md</code></td><td>แก้ให้ตรง</td></tr>
+        <tr><td>setup / สิทธิ์ / MCP / คำสั่งที่ทีมใช้เปลี่ยน</td><td><code>ONBOARDING.md</code></td><td>ไม่มีไฟล์ → <code>/ugt-onboard</code></td></tr>
       </tbody>
     </table></div>
     <p><b>ความรู้ใหม่ไปไหน (แยก 5 ทาง)</b></p>
@@ -2505,6 +2529,7 @@ node &lt;skill-dir&gt;/scripts/check-kit-freshness.mjs --json   # สำหร�
         <tr><td>จริงเฉพาะโปรเจคนี้</td><td>ไฟล์ที่ตรงเรื่องใน <code>docs/project-context/</code> หรือ <code>.claude/rules/&lt;project&gt;-*.md</code> ถ้าผูกกับ path</td></tr>
         <tr><td>จริงกับทุกโปรเจคใน stack นี้</td><td><a href="#skill-ugt-contribute">/ugt-contribute</a> เปิด PR เข้า platform</td></tr>
         <tr><td>ความชอบส่วนตัว</td><td>auto memory ของ Claude</td></tr>
+        <tr><td>สไตล์ส่วนตัวที่อยากแชร์ให้ทีม</td><td>behavior plugin <code>ugt-behavior-&lt;ชื่อ&gt;</code> (เพื่อนเลือกติดตั้งเอง)</td></tr>
       </tbody>
     </table></div>
 
@@ -2519,7 +2544,7 @@ node &lt;skill-dir&gt;/scripts/check-kit-freshness.mjs --json   # สำหร�
     </ul>
 
     <h3 class="sec-h"><span class="n"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg></span>อาการที่เจอบ่อย</h3>
-    <details class="acc"><summary><code>handoff.md</code> ยาวขึ้นเรื่อย ๆ จน session ช้า</summary><div class="body"><p><b>สาเหตุ:</b> ไฟล์นี้โหลดทุก session ต้องสั้น (~60 บรรทัด)<br><b>วิธีแก้:</b> Done เก็บ ~10 รายการ ตัดของเก่าออกตอนเพิ่ม — ประวัติอยู่ใน git และ <code>board.md</code></p></div></details>
+    <details class="acc"><summary><code>handoff.md</code> ยาวขึ้นเรื่อย ๆ จน session ช้า</summary><div class="body"><p><b>สาเหตุ:</b> ไฟล์นี้โหลดทุก session ต้องไม่เกิน 8 KB และ Done ไม่เกิน 10<br><b>วิธีแก้:</b> ลบ Done เก่า · Next / In progress ที่จบแล้วหรือนิ่งเกิน 14 วันให้ถามผู้ใช้ · ยังเกินให้ย่อเหลือบรรทัดเดียวชี้ไปที่เก็บรายละเอียด</p></div></details>
     <details class="acc"><summary>มติเรื่องเดียวกันอยู่สองที่ และเริ่มขัดกัน</summary><div class="body"><p><b>วิธีแก้:</b> หนึ่งมติหนึ่งบ้าน — ดีไซน์อยู่ <code>DESIGN.md</code> §10 · อย่างอื่นอยู่ <code>decisions.md</code> (หรือ <code>docs/adr/</code> ตามที่ <code>00-index.md</code> บอก)</p></div></details>
     <details class="acc"><summary>สถานะใน board ไม่ตรงกับ handoff</summary><div class="body"><p><b>วิธีแก้:</b> รัน <code>/ugt-handoff</code> ให้สถานะใน <code>board.md</code> ตรงกับ In progress/Done ของ handoff</p></div></details>
     <details class="acc"><summary>memory ของ Claude บอกอย่าง แต่ไฟล์ที่ commit บอกอีกอย่าง</summary><div class="body"><p><b>วิธีแก้:</b> ไฟล์ที่ commit ชนะเสมอ — auto memory อยู่แค่เครื่องเดียว</p></div></details>
@@ -2527,7 +2552,7 @@ node &lt;skill-dir&gt;/scripts/check-kit-freshness.mjs --json   # สำหร�
 
     <h3 class="sec-h"><span class="n"><svg class="ico" aria-hidden="true"><use href="#i-checkcircle"/></svg></span>ตรวจว่าเสร็จ</h3>
     <ul class="checklist">
-      <li><code>handoff.md</code> มีครบ 4 หัวข้อ · "Last updated" เป็นวันนี้ · Done ≤ ~10</li>
+      <li><code>handoff.md</code> มีครบ 4 หัวข้อ · "Last updated" เป็นวันนี้ · Done ≤ 10 · ไฟล์ ≤ 8 KB</li>
       <li>สถานะใน <code>board.md</code> ตรงกับ handoff</li>
       <li>มติรอบนี้อยู่ในบ้านมติครบ พร้อมเหตุผล + ทางเลือกที่ไม่เอา</li>
       <li>feature ที่เสร็จรอบนี้มีกติกาใน <code>business-rules.md</code></li>
@@ -2587,6 +2612,7 @@ node &lt;skill-dir&gt;/scripts/check-kit-freshness.mjs --json   # สำหร�
       <li>ทุกข้อที่เดาให้ติด <code>(assumption)</code></li>
       <li>เขียนเป็นภาษาไทย (ชื่อตาราง/identifier/path คงเป็นอังกฤษ)</li>
       <li>หยุดที่ handoff — ไม่ออกแบบ ไม่เขียนโค้ด</li>
+    <li>กติกาเรื่องเงิน สิทธิ์ หรือประเภทวัน ต้องมีตารางกรณีพร้อมตัวเลขให้เจ้าของธุรกิจยืนยันก่อนเริ่มโค้ด</li>
       <li>ไม่เขียน <code>.claude/state/</code> เอง — คำถามที่ค้างให้ <code>/ugt-handoff</code> จด</li>
       <li>หนึ่ง feature ต่อหนึ่ง session ใหม่ ไม่ใช่ subagent</li>
     </ul>
@@ -2636,7 +2662,7 @@ node &lt;skill-dir&gt;/scripts/check-kit-freshness.mjs --json   # สำหร�
     <h3 class="sec-h"><span class="n"><svg class="ico" aria-hidden="true"><use href="#i-workflow"/></svg></span>ทำงานยังไง</h3>
     <ol class="steps">
       <li>อ่านไฟล์ในโปรเจค: stack · บล็อก <code>ugt:start</code> ใน CLAUDE.md · <code>docs/requirements*</code> · <code>docs/project-context/</code> · <code>handoff.md</code> · <code>DESIGN.md</code> · <code>Jenkinsfile</code></li>
-      <li>เลือกขั้นถัดไปตามลำดับ: ติดตั้ง bundle → (โฟลเดอร์ว่าง: เขียนความต้องการก่อน) → requirements → full-setup / cicd-setup → context → งานค้างใน handoff → push (mattpocock: แล้ว <code>/setup-matt-pocock-skills</code>) → ทำ feature → ทดสอบระบบหลัง admin ตอบ</li>
+      <li>เลือกขั้นถัดไปตามลำดับ: ติดตั้ง bundle → (โฟลเดอร์ว่าง: เขียนความต้องการก่อน) → requirements → full-setup / cicd-setup → context → งานค้างใน handoff → push (mattpocock: แล้ว <code>/setup-matt-pocock-skills</code>) → ทำ feature → ทดสอบระบบหลัง admin ตอบ · setup ครบแต่ไม่มี <code>ONBOARDING.md</code> → <code>/ugt-onboard</code></li>
       <li>ตอบรูปแบบเดียวทุกครั้ง: คะแนนความพร้อม · ตาราง ✅ มีแล้ว / ⬜ ยังไม่มี / ➖ ไม่ต้องใช้ · 👉 สิ่งที่พิมพ์ต่อ ("ทำงานเอง vs ต้องสั่ง" ตอบเมื่อถาม) — โปรเจค Next.js ที่ว่างหรือผู้ใช้ถามลำดับ จะเห็นลำดับ 8 ขั้นพร้อมจุดที่อยู่ตอนนี้ด้วย</li>
     </ol>
   </div>
@@ -2669,7 +2695,7 @@ node &lt;skill-dir&gt;/scripts/check-kit-freshness.mjs --json   # สำหร�
       <li>ยืนยันโหมดใหม่ — มีผลตั้งแต่งานถัดไปที่ส่งให้ subagent ไม่ต้อง restart</li>
       <li>เตือนว่าไฟล์ถูก commit ทั้งทีมได้โหมดเดียวกัน</li>
     </ol>
-    <p>โปรเจคใหม่เริ่มที่ <code>auto</code> (full-setup สร้างให้) · "โหมดประหยัด" = <code>easy</code> · "โหมด god" / "อัดคุณภาพ" = <code>god</code> · "โหมด auto" / "เลือกความแรงตามงาน" = <code>auto</code></p>
+    <p>โปรเจคใหม่เริ่มที่ <code>auto</code> (full-setup สร้างให้) · "โหมดประหยัด" = <code>easy</code> · "โหมด god" / "อัดคุณภาพ" = <code>god</code> · "โหมด auto" / "เลือกความแรงตามงาน" = <code>auto</code> · ถามโหมดในโปรเจคที่ใช้ easy/default/god จะแนะนำ <code>auto</code> หนึ่งครั้ง ไม่สลับเอง</p>
     <div class="table-wrap"><table>
       <thead><tr><th>ประเภทงาน</th><th><code>easy</code></th><th><code>default</code></th><th><code>god</code></th><th><code>auto</code></th></tr></thead>
       <tbody>
@@ -2679,7 +2705,7 @@ node &lt;skill-dir&gt;/scripts/check-kit-freshness.mjs --json   # สำหร�
         <tr><td>หาสาเหตุบั๊ก (ยังไม่รู้)</td><td>opus</td><td>fable</td><td>fable</td><td>fable</td></tr>
         <tr><td>แก้บั๊ก (รู้สาเหตุแล้ว)</td><td>sonnet</td><td>sonnet</td><td>opus</td><td>sonnet</td></tr>
         <tr><td>รันเทสต์ / verify script</td><td>haiku</td><td>haiku</td><td>haiku</td><td>haiku</td></tr>
-        <tr><td>เอกสาร / แก้เล็กน้อย</td><td>haiku</td><td>haiku</td><td>haiku</td><td>haiku</td></tr>
+        <tr><td>เอกสาร / แก้เล็กน้อย</td><td>haiku · sonnet ถ้าระบุกติกาธุรกิจ</td><td>haiku</td><td>haiku</td><td>haiku</td></tr>
       </tbody>
     </table></div>
     <p><code>auto</code> ตัดสินจาก 3 สัญญาณเท่านั้น: ความกำกวม · ขอบเขตไฟล์/module ที่แตะ · โดเมนเสี่ยง (auth, เงิน, concurrency)</p>
@@ -2735,6 +2761,8 @@ node &lt;skill-dir&gt;/scripts/check-kit-freshness.mjs --json   # สำหร�
     <div class="say">ส่ง PR ไป platform</div>
     <div class="say">ยกขึ้น pitfalls</div>
     <div class="say">ให้ทีมอื่นไม่ต้องเจออีก</div>
+    <div class="say">แก้ pipeline ที่พังจนผ่านแล้ว</div>
+    <p>ก่อนเปิด PR จะค้น PR ที่เปิดอยู่และ skill ที่ติดตั้งก่อน มีแล้วไม่เปิดซ้ำ · เรื่องที่จริงกับทุก stack (Jenkins/Sonar/Docker host) แก้ <code>contracts/cicd.md</code> และ cicd-setup ทุกตัวใน PR เดียว</p>
     <div class="say">อันนี้น่าจะเจอทุกโปรเจค</div>
     <p>หรือเมื่อการแยกความรู้ของ <code>/ugt-handoff</code> ตกที่ "จริงกับทุกโปรเจคใน stack นี้"</p>
     <div class="callout"><b>ไม่ใช่งานของตัวนี้</b>บั๊กเฉพาะโปรเจค → <a href="#skill-ugt-handoff">/ugt-handoff</a> เขียน <code>troubleshooting.md</code> · มติดีไซน์ → <code>DESIGN.md</code> §10 · ห้ามแก้ไฟล์ plugin ใน cache (หายตอน update และไม่มีใครได้)</div>
@@ -2864,6 +2892,189 @@ node evals/claude/run.mjs --keep       # เก็บสำเนาไว้ด
       <li>ตรวจแบบ deterministic เท่านั้น — case ที่ผ่านบ้างตกบ้างบนผลเดิมให้แก้หรือลบทิ้ง</li>
       <li>regex ใน JSON ใช้ <code>[.]</code> แทน <code>\.</code> · <code>notContains</code> บนไฟล์ที่ไม่ถูกเขียนถือว่าผ่าน ให้คู่กับ <code>contains</code></li>
       <li>ทุก case เสียเงินจริง (default ไม่เกิน $2/case) · การรันใน Jenkins ต้องมี CLI + API key บน agent — เป็นการตัดสินใจของ admin</li>
+    </ul>
+  </div>
+</section>
+
+<section id="skill-ugt-case" class="skill">
+  <h2><code>ugt-case</code></h2>
+  <p class="lead">สืบเคสที่ผู้ใช้หรือฝั่งธุรกิจแจ้งมา ให้พิสูจน์สาเหตุจากข้อมูลต้นทางก่อนตอบหรือแก้</p>
+  <p><span class="badge">ugt-core</span> <span class="badge">เรียกเอง หรือพิมพ์ภาษาธรรมดา</span></p>
+
+  <div class="prose">
+    <dl class="glance" aria-label="สรุปย่อ">
+    <div><dt><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg>ใช้เมื่อ</dt><dd>มีคนแจ้งว่าข้อมูลหรือผลบนจอผิด พร้อมรหัส วันที่ หรือ screenshot</dd></div>
+    <div><dt><svg class="ico" aria-hidden="true"><use href="#i-listcheck"/></svg>ต้องมีก่อน</dt><dd>มี <code>docs/project-context/</code> และ runbook จะช่วยได้มาก แต่ไม่บังคับ</dd></div>
+    <div><dt><svg class="ico" aria-hidden="true"><use href="#i-package"/></svg>ได้อะไร</dt><dd>คำอธิบายสาเหตุด้วยตัวเลขของเคสนั้น + ทางออกที่เลือกแล้ว</dd></div>
+  </dl>
+
+    <h3 class="sec-h"><span class="n"><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg></span>ใช้เมื่อไหร่</h3>
+    <div class="say">เช็คเคสนี้</div>
+    <div class="say">ดูให้หน่อยทำไม…</div>
+    <div class="say">พนักงาน … บอกว่า…</div>
+    <div class="say">/ugt-case</div>
+    <div class="callout"><b>ไม่ใช่งานของตัวนี้</b>ขอ feature ใหม่ → pipeline ของทีม · ถามเรื่องโค้ดที่ไม่มีเคสจริง → ถามตรง ๆ</div>
+
+    <h3 class="sec-h"><span class="n"><svg class="ico" aria-hidden="true"><use href="#i-workflow"/></svg></span>ทำงานยังไง</h3>
+    <ol class="steps">
+      <li><b>เก็บข้อมูล 5 ข้อ</b> — ใคร (รหัส) · วันที่เกิดปัญหา · เห็นอะไร · ควรเป็นอะไร · ให้ตรวจหรือแก้ ขาดข้อไหนถามเฉพาะข้อนั้นแล้วรอ</li>
+      <li><b>อ่านความรู้ของโปรเจคก่อนโค้ด</b> — project-context, troubleshooting, runbook</li>
+      <li><b>พิสูจน์จากข้อมูลต้นทาง</b> ทุกแหล่ง ตั้งแต่ raw ถึงหน้าจอ เทียบกับระบบเก่าหรือไฟล์ของฝั่งธุรกิจ</li>
+      <li><b>อธิบาย</b> เป็นภาษาของผู้ใช้ด้วยตัวเลขของเคส</li>
+      <li><b>ชั่งผลกระทบ</b> — นับแถวและคนที่โดนด้วย query</li>
+      <li><b>เลือกทางออก</b> — ตามออกแบบแล้ว · ถามกติกา (<code>/ugt-business-comms</code>) · แก้เลย 1–3 ไฟล์ · เปิด session ใหม่</li>
+    </ol>
+    <h3 class="sec-h"><span class="n"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg></span>กฎที่ห้ามพลาด</h3>
+    <ul>
+      <li>ไม่เดาวันที่หรือรหัส</li>
+      <li>ต้องมีอย่างน้อยสองแหล่งตรงกันก่อนบอกว่า "สาเหตุคือ"</li>
+      <li>query อ่านอย่างเดียว การแก้ข้อมูลส่งเป็นสคริปต์ให้ผู้ใช้รัน (dry run → จำนวนที่คาด → apply → ตรวจซ้ำ)</li>
+    </ul>
+  </div>
+</section>
+
+<section id="skill-ugt-done" class="skill">
+  <h2><code>ugt-done</code></h2>
+  <p class="lead">ตรวจงานกับ Definition of Done แล้วเติมบล็อกปิดงาน 8 บรรทัดจากหลักฐานจริง</p>
+  <p><span class="badge">ugt-core</span> <span class="badge">เรียกเอง · ก่อนบอกว่าเสร็จ</span></p>
+
+  <div class="prose">
+    <dl class="glance" aria-label="สรุปย่อ">
+    <div><dt><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg>ใช้เมื่อ</dt><dd>ก่อนปิดงาน หรือถูกถามว่า "เสร็จหรือยัง"</dd></div>
+    <div><dt><svg class="ico" aria-hidden="true"><use href="#i-listcheck"/></svg>ต้องมีก่อน</dt><dd>repo git · มีอะไรตรวจไม่ได้จะเป็น ✗ พร้อมเหตุผล</dd></div>
+    <div><dt><svg class="ico" aria-hidden="true"><use href="#i-package"/></svg>ได้อะไร</dt><dd>บล็อก Tests · Screen · User docs · Quality · Delivery · Record · Business notice · Cleanup</dd></div>
+  </dl>
+
+    <h3 class="sec-h"><span class="n"><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg></span>ใช้เมื่อไหร่</h3>
+    <div class="say">เสร็จหรือยัง</div>
+    <div class="say">ครบไหม</div>
+    <div class="say">เช็คก่อนปิดงาน</div>
+    <div class="say">/ugt-done</div>
+    <div class="callout"><b>ไม่ใช่งานของตัวนี้</b>จดสถานะงาน → <code>/ugt-handoff</code> · รีวิวคุณภาพโค้ด → flow review ของโปรเจค</div>
+
+    <h3 class="sec-h"><span class="n"><svg class="ico" aria-hidden="true"><use href="#i-workflow"/></svg></span>ทำงานยังไง</h3>
+    <p>เก็บหลักฐานแบบอ่านอย่างเดียว (รันเทสต์ที่เก่ากว่าการแก้ล่าสุดใหม่, เปิดหน้าจอจริง, ดู git / PR / build / Sonar) แล้วค่อยเขียนบล็อกเป็นท้ายคำตอบ</p>
+<pre class="code">Tests: ✓ unit 412/412 · lint · types · ✗ build (not run: no shell)
+Screen: ✗ not viewed — no browser; open /leave/new as an approver on dev
+User docs: n/a
+Quality: ✗ not checked — Sonar dev runs after the develop build
+Delivery: ✓ branch fix/x · commit abc123 · PR #12 open · ✗ not merged
+Record: ✗ handoff not updated → /ugt-handoff
+Business notice: none
+Cleanup: n/a (still open)</pre>
+    <h3 class="sec-h"><span class="n"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg></span>กฎที่ห้ามพลาด</h3>
+    <ul>
+    <li>โปรเจคที่มีบล็อก <code>ugt:start</code> ถ้าแก้ไฟล์แล้วจบโดยไม่มีบล็อกปิดงาน hook จะส่งกลับให้เขียนหนึ่งครั้ง</li>
+      <li>รายงานอย่างเดียว ไม่ commit / push / merge / ลบ</li>
+      <li>ห้าม ✓ จากความจำหรือจากการอ่านโค้ด</li>
+      <li>ทุก ✗ ต้องบอกขั้นต่อไปและใครทำ</li>
+    </ul>
+  </div>
+</section>
+
+<section id="skill-ugt-coordinator" class="skill">
+  <h2><code>ugt-coordinator</code></h2>
+  <p class="lead">session เดียวที่แจกงานให้ worker หลาย session ส่งให้ Tester ตรวจ แล้ว merge / release / เก็บกวาด</p>
+  <p><span class="badge">ugt-core</span> <span class="badge">เรียกเอง · งานหลาย session</span></p>
+
+  <div class="prose">
+    <dl class="glance" aria-label="สรุปย่อ">
+    <div><dt><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg>ใช้เมื่อ</dt><dd>หลายงานขนานกันและต้องมีคนคุมประตู merge</dd></div>
+    <div><dt><svg class="ico" aria-hidden="true"><use href="#i-listcheck"/></svg>ต้องมีก่อน</dt><dd>แต่ละงานมี worktree และ branch ของตัวเอง แตกจาก develop</dd></div>
+    <div><dt><svg class="ico" aria-hidden="true"><use href="#i-package"/></svg>ได้อะไร</dt><dd>ตาราง งาน | สถานะ | ขั้นต่อไป + เรื่องที่ผู้ใช้ต้องตัดสินใจ</dd></div>
+  </dl>
+
+    <h3 class="sec-h"><span class="n"><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg></span>ใช้เมื่อไหร่</h3>
+    <div class="say">เป็น coordinator</div>
+    <div class="say">คุมหลาย session</div>
+    <div class="say">worker บอกว่าเสร็จแล้ว</div>
+    <div class="say">release รอบนี้</div>
+    <div class="say">/ugt-coordinator</div>
+    <div class="callout"><b>ไม่ใช่งานของตัวนี้</b>งานเดียวจบใน session เดียว</div>
+
+    <p>หลัง merge Coordinator เฝ้า build เองและรายงานผล</p>
+    <h3 class="sec-h"><span class="n"><svg class="ico" aria-hidden="true"><use href="#i-workflow"/></svg></span>ทำงานยังไง</h3>
+    <ol class="steps">
+      <li><b>แจกงาน</b> — brief ของ worker จบด้วยการรายงาน branch, HEAD, ไฟล์, ผลเทสต์, จุดที่ต้องเทส</li>
+      <li><b>ตรวจจาก git ไม่ใช่จากข้อความ</b> — HEAD บน origin ต้องตรงกับที่ worker รายงาน ก่อนส่งเทสและก่อน merge</li>
+      <li><b>Tester</b> เป็น subagent context ใหม่ ได้แค่ branch + HEAD + จุดเทส</li>
+      <li><b>merge</b> — เจ้าของงาน merge เข้า develop หลังผ่าน · Coordinator คนเดียวที่ merge develop → main</li>
+      <li><b>เก็บกวาด</b> เฉพาะ branch ที่ merge เข้า develop และ main แล้ว</li>
+    </ol>
+    <h3 class="sec-h"><span class="n"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg></span>กฎที่ห้ามพลาด</h3>
+    <ul>
+      <li>push ลบ branch/worktree และเขียนข้อมูล ต้องให้ผู้ใช้ยืนยันก่อน</li>
+      <li>ไม่มี commit ใหม่บน branch ระหว่าง Tester ตรวจ</li>
+      <li>ไม่มี Coordinator สองตัวพร้อมกัน จบรอบ release ด้วย <code>/ugt-handoff</code></li>
+    </ul>
+  </div>
+</section>
+
+<section id="skill-ugt-business-comms" class="skill">
+  <h2><code>ugt-business-comms</code></h2>
+  <p class="lead">เขียนสิ่งที่ฝั่งธุรกิจอ่าน: เอกสารถามกติกา ประกาศ release และรายการเอกสารอบรมที่ต้องแก้</p>
+  <p><span class="badge">ugt-core</span> <span class="badge">เรียกเอง</span></p>
+
+  <div class="prose">
+    <dl class="glance" aria-label="สรุปย่อ">
+    <div><dt><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg>ใช้เมื่อ</dt><dd>กติกาที่ทีมตัดสินเองไม่ได้ หรือปล่อยของแล้วต้องบอกคนใช้</dd></div>
+    <div><dt><svg class="ico" aria-hidden="true"><use href="#i-listcheck"/></svg>ต้องมีก่อน</dt><dd>รู้ว่าโปรเจคเก็บบันทึกการแจ้งที่ไหน (<code>.claude/rules/&lt;project&gt;-done.md</code>)</dd></div>
+    <div><dt><svg class="ico" aria-hidden="true"><use href="#i-package"/></svg>ได้อะไร</dt><dd>เอกสารถาม (พร้อมตัวอย่างเป็นตัวเลข) หรือประกาศ: อะไรเปลี่ยน · ใครโดน · กี่รายการ · เงิน · ต้องทำอะไร</dd></div>
+  </dl>
+
+    <h3 class="sec-h"><span class="n"><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg></span>ใช้เมื่อไหร่</h3>
+    <div class="say">แจ้ง HR</div>
+    <div class="say">แจ้งฝั่งธุรกิจ</div>
+    <div class="say">สรุปให้ user</div>
+    <div class="say">release แล้วต้องบอกใคร</div>
+    <div class="say">/ugt-business-comms</div>
+    <div class="callout"><b>ไม่ใช่งานของตัวนี้</b>handoff ของทีมเอง → <code>/ugt-handoff</code> · คู่มือการใช้งานในแอป</div>
+
+    <h3 class="sec-h"><span class="n"><svg class="ico" aria-hidden="true"><use href="#i-workflow"/></svg></span>ทำงานยังไง</h3>
+    <ol class="steps">
+      <li><b>เอกสารถาม</b> — หนึ่งเรื่องต่อหนึ่งไฟล์ แต่ละเคสมีตัวอย่างตัวเลข สิ่งที่ระบบทำวันนี้ และช่องให้ติ๊กคำตอบ</li>
+      <li><b>ประกาศ release</b> — จำนวนและยอดเงินมาจาก query จริง</li>
+      <li><b>เอกสารอบรม</b> — เมื่อ flow เปลี่ยน ระบุว่าสไลด์หรือคู่มือส่วนไหนต้องแก้</li>
+    </ol>
+    <h3 class="sec-h"><span class="n"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg></span>กฎที่ห้ามพลาด</h3>
+    <ul>
+      <li>เรื่องเงิน สิทธิ์ หรือประเภทวัน ยังไม่เขียนโค้ดจนได้คำตอบ</li>
+      <li>ไฟล์ที่ commit มีแค่รหัสและจำนวน ห้ามชื่อคนหรือเงินเดือน</li>
+      <li>ยังไม่ติ๊กว่าแจ้งแล้วจนผู้ใช้ยืนยันว่าส่งจริง</li>
+    </ul>
+  </div>
+</section>
+
+<section id="skill-ugt-onboard" class="skill">
+  <h2><code>ugt-onboard</code></h2>
+  <p class="lead">สร้างหรืออัปเดต <code>ONBOARDING.md</code> คู่มือเริ่มงานของคนใหม่ในทีม</p>
+  <p><span class="badge">ugt-core</span> <span class="badge">เรียกเอง</span></p>
+
+  <div class="prose">
+    <dl class="glance" aria-label="สรุปย่อ">
+    <div><dt><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg>ใช้เมื่อ</dt><dd>มีคนใหม่ หรือ SessionStart บอกว่ายังไม่มี <code>ONBOARDING.md</code></dd></div>
+    <div><dt><svg class="ico" aria-hidden="true"><use href="#i-listcheck"/></svg>ต้องมีก่อน</dt><dd><code>CLAUDE.md</code> และ <code>docs/project-context/</code> ยิ่งครบยิ่งดี</dd></div>
+    <div><dt><svg class="ico" aria-hidden="true"><use href="#i-package"/></svg>ได้อะไร</dt><dd><code>ONBOARDING.md</code> 5 หัวข้อ: ระบบคืออะไร · ตั้งเครื่อง · งานแบบไหนใช้อะไร · ข้อห้าม · วิธีป้อนงานให้ agent</dd></div>
+  </dl>
+
+    <h3 class="sec-h"><span class="n"><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg></span>ใช้เมื่อไหร่</h3>
+    <div class="say">ทำ ONBOARDING</div>
+    <div class="say">คู่มือน้องใหม่</div>
+    <div class="say">แชร์วิธีทำงานให้ทีม</div>
+    <div class="say">/ugt-onboard</div>
+    <div class="callout"><b>ไม่ใช่งานของตัวนี้</b>ถามว่าโปรเจคถึงไหน → <code>/ugt-help</code> · จดสถานะงาน → <code>/ugt-handoff</code></div>
+
+    <h3 class="sec-h"><span class="n"><svg class="ico" aria-hidden="true"><use href="#i-workflow"/></svg></span>ทำงานยังไง</h3>
+    <ol class="steps">
+      <li>อ่านของจริงในโปรเจค (CLAUDE.md, settings, scripts, rules, troubleshooting)</li>
+      <li>เขียนที่ root ของ repo ให้สั้นราว 2 หน้าจอ มีไฟล์เดิมให้แก้เฉพาะที่เปลี่ยนและโชว์ diff</li>
+      <li>ให้ผู้ใช้ตรวจก่อน แล้วค่อยเสนอลิงก์แชร์</li>
+    </ol>
+    <h3 class="sec-h"><span class="n"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg></span>กฎที่ห้ามพลาด</h3>
+    <ul>
+      <li>ใส่เฉพาะคำสั่งที่มีจริงใน repo หรือ session</li>
+      <li>ข้อห้ามทุกข้อมีเหตุผล</li>
+      <li>ไม่มีรหัสผ่าน token หรือ connection string</li>
     </ul>
   </div>
 </section>
@@ -3088,7 +3299,7 @@ vendor/bin/phpunit</pre>
     <figure class="diagram">
     <div class="canvas" tabindex="0" role="region" aria-label="แผนภาพ flow การทำ feature ของสอง bundle"><!-- diagram:feature-flow --><svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="feature-flow-title feature-flow-desc" id="feature-flow-root">
         <title id="feature-flow-title">Flow การทำ feature: superpowers เทียบ mattpocock</title>
-        <desc id="feature-flow-desc">สองเลน: bundle superpowers เดินเองจาก brainstorming ไป plan, TDD และ code review (งานเล็กข้ามไป TDD ได้) ส่วน bundle mattpocock ผู้ใช้เรียกเองตามลำดับ /grill-with-docs, /to-spec, /to-tickets, /implement (ซึ่งขับ /tdd และ /code-review ในตัว) และ /code-review ก่อน merge หลังตั้งค่าครั้งแรกด้วย /setup-matt-pocock-skills</desc>
+        <desc id="feature-flow-desc">สองเลน: bundle superpowers เดินเองจาก brainstorming ไป plan, TDD และ code review (งานเล็กข้ามไป TDD ได้) ส่วน bundle mattpocock ผู้ใช้เรียกเองตามลำดับ /grill-with-docs, /to-spec, /to-tickets, /implement (ซึ่งขับ /tdd และ /code-review ในตัว) และ /code-review ก่อน merge หลังตั้งค่าครั้งแรกด้วย /setup-matt-pocock-skills; ก่อนเริ่มใช้ /wayfinder ได้กับทั้งโปรเจค และทั้งสองสายปิดงานด้วย /ugt-handoff แล้ว /ugt-nextjs-system-test</desc>
         <defs>
       <style>#feature-flow-root { --color-paper:   #ffffff;
       --color-paper-2: #f6f6f5;
@@ -3115,7 +3326,7 @@ vendor/bin/phpunit</pre>
           <marker id="feature-flow-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0b5cad"/></marker>
         </defs>
         <rect width="100%" height="100%" fill="#ffffff"/>
-<line x1="40" y1="64" x2="1240" y2="64" stroke="#1f1f1e" stroke-width="1.2" stroke-opacity="0.30"/><line x1="40" y1="352" x2="1240" y2="352" stroke="#1f1f1e" stroke-width="1.2" stroke-opacity="0.30"/><text x="40" y="104" class="dd-name">superpowers</text><text x="220" y="104" class="dd-th">เดินเองอัตโนมัติ · แนะนำ</text><text x="40" y="392" class="dd-name">mattpocock-skills</text><text x="300" y="392" class="dd-th">สั่งเองทีละคำสั่ง</text><text x="924" y="392" class="dd-th" text-anchor="end">ครั้งแรก:</text><text x="1240" y="392" class="dd-mono" text-anchor="end" style="fill:#1f1f1e">/setup-matt-pocock-skills</text><circle cx="64" cy="260" r="7" fill="#1f1f1e"/><path d="M 71,260 H 103" fill="none" stroke="#52524e" stroke-width="1.5" marker-end="url(#feature-flow-arrow)"/><path d="M 352,260 H 399" fill="none" stroke="#52524e" stroke-width="1.5" marker-end="url(#feature-flow-arrow)"/><path d="M 648,260 H 695" fill="none" stroke="#52524e" stroke-width="1.5" marker-end="url(#feature-flow-arrow)"/><path d="M 944,260 H 991" fill="none" stroke="#52524e" stroke-width="1.5" marker-end="url(#feature-flow-arrow)"/><path d="M 64,252 V 168 Q 64,160 72,160 H 812 Q 820,160 820,168 V 191" fill="none" stroke="#52524e" stroke-width="1.5" stroke-dasharray="6,5" marker-end="url(#feature-flow-arrow)"/><g class="dd-lbl"><rect x="282" y="128" width="236" height="24" rx="3" fill="#ffffff"/><text x="400" y="146" class="dd-lblth" text-anchor="middle" fill="#6b6b66">งานเล็ก: ข้ามไปเทสต์เลย</text></g><path d="M 248,508 H 287" fill="none" stroke="#52524e" stroke-width="1.5" marker-end="url(#feature-flow-arrow)"/><path d="M 496,508 H 535" fill="none" stroke="#52524e" stroke-width="1.5" marker-end="url(#feature-flow-arrow)"/><path d="M 744,508 H 783" fill="none" stroke="#52524e" stroke-width="1.5" marker-end="url(#feature-flow-arrow)"/><path d="M 992,508 H 1031" fill="none" stroke="#52524e" stroke-width="1.5" marker-end="url(#feature-flow-arrow)"/><g data-node="sp0"><rect x="104" y="192" width="248" height="136" rx="8" fill="#ffffff"/><rect x="104" y="192" width="248" height="136" rx="8" fill="#ffffff" stroke="#1f1f1e" stroke-width="1.5"/><text x="128" y="248" class="dd-name">คิดก่อน</text><text x="128" y="288" class="dd-mono" style="fill:#1f1f1e">brainstorming</text></g><g data-node="sp1"><rect x="400" y="192" width="248" height="136" rx="8" fill="#ffffff"/><rect x="400" y="192" width="248" height="136" rx="8" fill="#ffffff" stroke="#1f1f1e" stroke-width="1.5"/><text x="424" y="248" class="dd-name">วางแผน</text><text x="424" y="288" class="dd-mono" style="fill:#1f1f1e">plan</text></g><g data-node="sp2"><rect x="696" y="192" width="248" height="136" rx="8" fill="#ffffff"/><rect x="696" y="192" width="248" height="136" rx="8" fill="#ffffff" stroke="#1f1f1e" stroke-width="1.5"/><text x="720" y="248" class="dd-name">เทสต์ก่อนโค้ด</text><text x="720" y="288" class="dd-mono" style="fill:#1f1f1e">TDD</text></g><g data-node="sp3"><rect x="992" y="192" width="248" height="136" rx="8" fill="#ffffff"/><rect x="992" y="192" width="248" height="136" rx="8" fill="#ffffff" stroke="#1f1f1e" stroke-width="1.5"/><text x="1016" y="248" class="dd-name">ตรวจโค้ด</text><text x="1016" y="288" class="dd-mono" style="fill:#1f1f1e">code review</text></g><g data-node="mp0"><rect x="40" y="432" width="208" height="152" rx="8" fill="#ffffff"/><rect x="40" y="432" width="208" height="152" rx="8" fill="#ffffff" stroke="#1f1f1e" stroke-width="1.5"/><text x="56" y="484" class="dd-name">ไล่ถาม</text><text x="56" y="522" class="dd-mono" style="fill:#1f1f1e">/grill-with-docs</text></g><g data-node="mp1"><rect x="288" y="432" width="208" height="152" rx="8" fill="#ffffff"/><rect x="288" y="432" width="208" height="152" rx="8" fill="#ffffff" stroke="#1f1f1e" stroke-width="1.5"/><text x="304" y="484" class="dd-name">สเปก</text><text x="304" y="522" class="dd-mono" style="fill:#1f1f1e">/to-spec</text></g><g data-node="mp2"><rect x="536" y="432" width="208" height="152" rx="8" fill="#ffffff"/><rect x="536" y="432" width="208" height="152" rx="8" fill="#ffffff" stroke="#1f1f1e" stroke-width="1.5"/><text x="552" y="484" class="dd-name">แตกงาน</text><text x="552" y="522" class="dd-mono" style="fill:#1f1f1e">/to-tickets</text></g><g data-node="mp3"><rect x="784" y="432" width="208" height="152" rx="8" fill="#ffffff"/><rect x="784" y="432" width="208" height="152" rx="8" fill="#ffffff" stroke="#1f1f1e" stroke-width="1.5"/><text x="800" y="484" class="dd-name">ลงมือ</text><text x="800" y="522" class="dd-mono" style="fill:#1f1f1e">/implement</text><text x="800" y="558" class="dd-th" style="fill:#52524e">ขับ /tdd เอง</text></g><g data-node="mp4"><rect x="1032" y="432" width="208" height="152" rx="8" fill="#ffffff"/><rect x="1032" y="432" width="208" height="152" rx="8" fill="#e3edf8" stroke="#0b5cad" stroke-width="2"/><text x="1048" y="484" class="dd-name">ตรวจโค้ด</text><text x="1048" y="522" class="dd-mono" style="fill:#0b5cad">/code-review</text><text x="1048" y="558" class="dd-th" style="fill:#0b5cad">ก่อน merge เสมอ</text></g><line x1="40" y1="652" x2="1240" y2="652" stroke="#e4e4e1" stroke-width="1.5"/><path d="M 40,684 H 80" fill="none" stroke="#52524e" stroke-width="1.5" marker-end="url(#feature-flow-arrow)"/><text x="96" y="690" class="dd-th">ขั้นถัดไป</text><path d="M 200,684 H 240" fill="none" stroke="#52524e" stroke-width="1.5" stroke-dasharray="6,5" marker-end="url(#feature-flow-arrow)"/><text x="256" y="690" class="dd-th">ทางลัดงานเล็ก</text><rect x="412" y="672" width="36" height="24" rx="5" fill="#e3edf8" stroke="#0b5cad" stroke-width="2"/><text x="460" y="690" class="dd-th">ห้ามข้ามก่อน merge</text>
+<line x1="40" y1="64" x2="1240" y2="64" stroke="#1f1f1e" stroke-width="1.2" stroke-opacity="0.30"/><line x1="40" y1="352" x2="1240" y2="352" stroke="#1f1f1e" stroke-width="1.2" stroke-opacity="0.30"/><text x="40" y="104" class="dd-name">superpowers</text><text x="220" y="104" class="dd-th">เดินเองอัตโนมัติ · แนะนำ</text><text x="40" y="392" class="dd-name">mattpocock-skills</text><text x="300" y="392" class="dd-th">สั่งเองทีละคำสั่ง</text><text x="924" y="392" class="dd-th" text-anchor="end">ครั้งแรก:</text><text x="1240" y="392" class="dd-mono" text-anchor="end" style="fill:#1f1f1e">/setup-matt-pocock-skills</text><circle cx="64" cy="260" r="7" fill="#1f1f1e"/><path d="M 71,260 H 103" fill="none" stroke="#52524e" stroke-width="1.5" marker-end="url(#feature-flow-arrow)"/><path d="M 352,260 H 399" fill="none" stroke="#52524e" stroke-width="1.5" marker-end="url(#feature-flow-arrow)"/><path d="M 648,260 H 695" fill="none" stroke="#52524e" stroke-width="1.5" marker-end="url(#feature-flow-arrow)"/><path d="M 944,260 H 991" fill="none" stroke="#52524e" stroke-width="1.5" marker-end="url(#feature-flow-arrow)"/><path d="M 64,252 V 168 Q 64,160 72,160 H 812 Q 820,160 820,168 V 191" fill="none" stroke="#52524e" stroke-width="1.5" stroke-dasharray="6,5" marker-end="url(#feature-flow-arrow)"/><g class="dd-lbl"><rect x="282" y="128" width="236" height="24" rx="3" fill="#ffffff"/><text x="400" y="146" class="dd-lblth" text-anchor="middle" fill="#6b6b66">งานเล็ก: ข้ามไปเทสต์เลย</text></g><path d="M 248,508 H 287" fill="none" stroke="#52524e" stroke-width="1.5" marker-end="url(#feature-flow-arrow)"/><path d="M 496,508 H 535" fill="none" stroke="#52524e" stroke-width="1.5" marker-end="url(#feature-flow-arrow)"/><path d="M 744,508 H 783" fill="none" stroke="#52524e" stroke-width="1.5" marker-end="url(#feature-flow-arrow)"/><path d="M 992,508 H 1031" fill="none" stroke="#52524e" stroke-width="1.5" marker-end="url(#feature-flow-arrow)"/><g data-node="sp0"><rect x="104" y="192" width="248" height="136" rx="8" fill="#ffffff"/><rect x="104" y="192" width="248" height="136" rx="8" fill="#ffffff" stroke="#1f1f1e" stroke-width="1.5"/><text x="128" y="248" class="dd-name">คิดก่อน</text><text x="128" y="288" class="dd-mono" style="fill:#1f1f1e">brainstorming</text></g><g data-node="sp1"><rect x="400" y="192" width="248" height="136" rx="8" fill="#ffffff"/><rect x="400" y="192" width="248" height="136" rx="8" fill="#ffffff" stroke="#1f1f1e" stroke-width="1.5"/><text x="424" y="248" class="dd-name">วางแผน</text><text x="424" y="288" class="dd-mono" style="fill:#1f1f1e">plan</text></g><g data-node="sp2"><rect x="696" y="192" width="248" height="136" rx="8" fill="#ffffff"/><rect x="696" y="192" width="248" height="136" rx="8" fill="#ffffff" stroke="#1f1f1e" stroke-width="1.5"/><text x="720" y="248" class="dd-name">เทสต์ก่อนโค้ด</text><text x="720" y="288" class="dd-mono" style="fill:#1f1f1e">TDD</text></g><g data-node="sp3"><rect x="992" y="192" width="248" height="136" rx="8" fill="#ffffff"/><rect x="992" y="192" width="248" height="136" rx="8" fill="#ffffff" stroke="#1f1f1e" stroke-width="1.5"/><text x="1016" y="248" class="dd-name">ตรวจโค้ด</text><text x="1016" y="288" class="dd-mono" style="fill:#1f1f1e">code review</text></g><g data-node="mp0"><rect x="40" y="432" width="208" height="152" rx="8" fill="#ffffff"/><rect x="40" y="432" width="208" height="152" rx="8" fill="#ffffff" stroke="#1f1f1e" stroke-width="1.5"/><text x="56" y="484" class="dd-name">ไล่ถาม</text><text x="56" y="522" class="dd-mono" style="fill:#1f1f1e">/grill-with-docs</text></g><g data-node="mp1"><rect x="288" y="432" width="208" height="152" rx="8" fill="#ffffff"/><rect x="288" y="432" width="208" height="152" rx="8" fill="#ffffff" stroke="#1f1f1e" stroke-width="1.5"/><text x="304" y="484" class="dd-name">สเปก</text><text x="304" y="522" class="dd-mono" style="fill:#1f1f1e">/to-spec</text></g><g data-node="mp2"><rect x="536" y="432" width="208" height="152" rx="8" fill="#ffffff"/><rect x="536" y="432" width="208" height="152" rx="8" fill="#ffffff" stroke="#1f1f1e" stroke-width="1.5"/><text x="552" y="484" class="dd-name">แตกงาน</text><text x="552" y="522" class="dd-mono" style="fill:#1f1f1e">/to-tickets</text></g><g data-node="mp3"><rect x="784" y="432" width="208" height="152" rx="8" fill="#ffffff"/><rect x="784" y="432" width="208" height="152" rx="8" fill="#ffffff" stroke="#1f1f1e" stroke-width="1.5"/><text x="800" y="484" class="dd-name">ลงมือ</text><text x="800" y="522" class="dd-mono" style="fill:#1f1f1e">/implement</text><text x="800" y="558" class="dd-th" style="fill:#52524e">ขับ /tdd เอง</text></g><g data-node="mp4"><rect x="1032" y="432" width="208" height="152" rx="8" fill="#ffffff"/><rect x="1032" y="432" width="208" height="152" rx="8" fill="#e3edf8" stroke="#0b5cad" stroke-width="2"/><text x="1048" y="484" class="dd-name">ตรวจโค้ด</text><text x="1048" y="522" class="dd-mono" style="fill:#0b5cad">/code-review</text><text x="1048" y="558" class="dd-th" style="fill:#0b5cad">ก่อน merge เสมอ</text></g><text x="500" y="392" class="dd-th">ทั้งโปรเจค:</text><text x="610" y="392" class="dd-mono" style="fill:#1f1f1e">/wayfinder</text><text x="40" y="628" class="dd-th">ปิดงานทั้งสองสาย:</text><text x="236" y="628" class="dd-mono" style="fill:#1f1f1e">/ugt-handoff → /ugt-nextjs-system-test</text><line x1="40" y1="652" x2="1240" y2="652" stroke="#e4e4e1" stroke-width="1.5"/><path d="M 40,684 H 80" fill="none" stroke="#52524e" stroke-width="1.5" marker-end="url(#feature-flow-arrow)"/><text x="96" y="690" class="dd-th">ขั้นถัดไป</text><path d="M 200,684 H 240" fill="none" stroke="#52524e" stroke-width="1.5" stroke-dasharray="6,5" marker-end="url(#feature-flow-arrow)"/><text x="256" y="690" class="dd-th">ทางลัดงานเล็ก</text><rect x="412" y="672" width="36" height="24" rx="5" fill="#e3edf8" stroke="#0b5cad" stroke-width="2"/><text x="460" y="690" class="dd-th">ห้ามข้ามก่อน merge</text>
       </svg><!-- /diagram:feature-flow --></div>
     <figcaption><span>superpowers เดินเองทั้งสาย · mattpocock เรียกเองทีละคำสั่ง หลัง <code>/setup-matt-pocock-skills</code> ครั้งแรก</span><span class="hint">เลื่อนซ้าย–ขวาเพื่อดูทั้งภาพ</span><a href="diagrams/feature-flow.svg" target="_blank" rel="noopener">เปิดภาพเต็ม ↗</a></figcaption>
   </figure>
@@ -3155,7 +3366,7 @@ vendor/bin/phpunit</pre>
         <p>ได้พฤติกรรมเดิมทุกอย่าง (ข้างในไม่เปลี่ยน)</p>
 <pre class="code">/plugin install ugt-nextjs-standard-superpowers@ugt
 /reload-plugins</pre>
-        <p>แล้วรันขั้น harness ของ full-setup ในแต่ละโปรเจค — ตอน merge <code>.claude/settings.json</code> มันลบ key <code>"ugt-nextjs-standard@ugt"</code> ที่ค้างให้</p>
+        <p>แล้วรันขั้น harness ของ full-setup ในแต่ละโปรเจค — ตอน merge <code>.claude/settings.json</code> มันจะรัน (หรือบอกให้คุณรัน) <code>claude plugin uninstall ugt-nextjs-standard@ugt --scope project</code> เพื่อลบ key ที่ค้าง</p>
       </div>
       <div class="card">
         <h3>ทางที่ 2: เปลี่ยนไป mattpocock</h3>
@@ -3198,7 +3409,7 @@ vendor/bin/phpunit</pre>
             <li>session อายุ <b>8 ชั่วโมง</b> ต่ออายุเมื่อเหลือ <b>30 นาที</b></li>
             <li>permission เป็น <code>resource:action</code> · ลำดับ guard: session → permission → action → audit log</li>
             <li>audit บังคับ: <code>login.success</code> · <code>login.failed</code> · <code>logout</code> · <code>logout.sso</code></li>
-            <li>ห้ามบัญชี Local บนโดเมนอีเมลองค์กร · บัญชี SSO/LDAP สร้างตอน login ครั้งแรกเท่านั้น</li>
+            <li>ห้ามบัญชี Local บนโดเมนอีเมลองค์กร · บัญชี SSO/LDAP สร้างตอน login ครั้งแรกเท่านั้น · <code>@ube.com</code> กับ <code>@ube.co.th</code> คือกล่องเดียวกัน เก็บเป็น <code>ube.co.th</code> และ normalize ก่อนเทียบ</li>
           </ul></td>
           <td><a href="#skill-ugt-nextjs-auth-setup">ugt-nextjs-auth-setup</a></td>
         </tr>
@@ -3208,7 +3419,7 @@ vendor/bin/phpunit</pre>
           <td><ul>
             <li><b>10 stage</b> ตามลำดับ · <code>main</code> = prod · <code>develop</code> = dev (ต่อท้าย <code>-dev</code>)</li>
             <li>Quality Gate: <code>new_violations</code> = 0 · duplication ≤ 3% · coverage ≥ 60% · hotspot reviewed = 100% · OWASP fail CRITICAL ≥ 1 / unstable HIGH ≥ 1</li>
-            <li>credential: <code>nvd</code> · <code>env-&lt;project&gt;</code> · <code>env-&lt;project&gt;-dev</code></li>
+            <li>credential: <code>nvd</code> · <code>env-&lt;project&gt;</code> · <code>env-&lt;project&gt;-dev</code> · Jenkins แยก 2 Pipeline job (prod / -dev) ไม่ใช้ Multibranch</li>
             <li>health ไม่ต้อง login: 200 healthy / 503 degraded ไม่มี version · healthcheck ยิง <code>127.0.0.1</code></li>
             <li>volume: <code>/home/docker02/appdata/&lt;project&gt;/&lt;name&gt;</code> · <b>งานตามรอบ = cron service ใน compose prod ของโปรเจค</b> (มติ 2026-10-09 · container อย่างเดียว 2026-11-16 — ห้าม host crontab; kit Python/PHP ยัง host cron รอย้าย)</li>
           </ul></td>
@@ -3218,7 +3429,7 @@ vendor/bin/phpunit</pre>
           <td><code>design.md</code></td>
           <td>มาตรฐาน UI: กฎเหล็ก 7 ข้อ + ค่าเริ่มต้นขององค์กร</td>
           <td><ul>
-            <li>สีหลัก indigo <code>oklch(0.488 0.243 264.4)</code> · สีสถานะ<b>ครบ 6</b>: <code>status-amber</code> <code>-emerald</code> <code>-red</code> <code>-coral</code> <code>-sky</code> <code>-gray</code></li>
+            <li>สีหลัก indigo <code>oklch(0.488 0.243 264.4)</code> · สีสถานะ<b>ครบ 7</b>: <code>status-amber</code> <code>-emerald</code> <code>-red</code> <code>-coral</code> <code>-violet</code> <code>-sky</code> <code>-gray</code></li>
             <li>ฟอนต์ <b>Inter + Noto Sans Thai</b> · monospace Geist Mono · ขนาดฐาน 16px</li>
             <li>บนจอ <code>DD/MM/YYYY</code> <b>ค.ศ. เสมอ</b> · ไฟล์ export ใช้ ISO <code>yyyy-MM-dd</code></li>
             <li>contrast WCAG AA ≥ 4.5:1 · สถานะห้ามใช้สีอย่างเดียว (สี + icon)</li>
@@ -3232,7 +3443,7 @@ vendor/bin/phpunit</pre>
           <td><ul>
             <li>block ใน <code>CLAUDE.md</code> อยู่ระหว่าง <code>&lt;!-- ugt:start --&gt;</code> … <code>&lt;!-- ugt:end --&gt;</code> · ของโปรเจคอยู่นอก marker ไม่ถูกแตะ</li>
             <li><code>CLAUDE.md</code> ไม่เกิน ~200 บรรทัด · import ตายตัว 3 ไฟล์: <code>handoff.md</code> · <code>00-index.md</code> · <code>model-mode.md</code></li>
-            <li><code>handoff.md</code> 4 หัวข้อ (Done ~10) · มติต่อท้ายอย่างเดียว หนึ่งมติหนึ่งบ้าน</li>
+            <li><code>handoff.md</code> 4 หัวข้อ (Done ≤ 10 · ไฟล์ ≤ 8 KB) · มติต่อท้ายอย่างเดียว หนึ่งมติหนึ่งบ้าน</li>
             <li><code>model-mode.md</code> เริ่มที่ <code>auto</code> · ไฟล์ที่ commit ชนะ auto memory</li>
             <li>แยกความรู้ 5 ทาง · ห้ามสร้าง <code>.claude/skills/</code> ชื่อทับ skill ของ platform</li>
           </ul></td>

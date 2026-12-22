@@ -388,6 +388,7 @@ const VERSION_SOURCES = [
   'ugt-php-platform',
   'ugt-python-platform',
   'ugt-devops-mcp',
+  'ugt-behavior-pakorn',
   'ugt-gemini-media',
 ];
 const versionCheck = { name: 'Doc versions match plugin.json (README.md + docs/web/index.html + reference.html + slides.html)', files: {} };
@@ -422,18 +423,54 @@ try {
       problems.push(`  ✘ docs/web/slides.html — version for ${name} does not say ${version}`);
     }
   }
-  // Layer-stack diagrams say "ตัวช่วย N ตัว" — N must equal the skill dirs of ugt-nextjs-platform.
-  const skillCount = readdirSync(join(ROOT, 'plugins/ugt-nextjs-platform/skills'), { withFileTypes: true })
-    .filter((d) => d.isDirectory()).length;
-  for (const f of ['docs/web/slides.html', 'docs/web/diagrams/plugin-layers.html']) {
-    const t = readFileSync(join(ROOT, f), 'utf8');
-    for (const m of t.matchAll(/ตัวช่วย(?: Next\.js)? (\d+) ตัว/g)) {
-      if (Number(m[1]) !== skillCount) problems.push(`  ✘ ${f} — says ${m[1]} helpers, ugt-nextjs-platform has ${skillCount}`);
-    }
-  }
   versionCheck.problems = problems;
 } catch (e) {
   versionCheck.problems = [`  ✘ could not read version sources: ${e.message}`];
+}
+
+// Web coverage — 2026-12-22: five ugt-core skills had no web page at all, and
+// the diagrams were updated in diagrams/ while the inline copies stayed stale.
+const webCheck = { name: 'Web pages cover every skill and inline diagrams match docs/web/diagrams/', files: {} };
+try {
+  const read = (f) => readFileSync(join(ROOT, f), 'utf8');
+  const problems = [];
+  const reference = read('docs/web/reference.html');
+  for (const p of ['ugt-core', 'ugt-nextjs-platform', 'ugt-python-platform', 'ugt-php-platform']) {
+    for (const d of readdirSync(join(ROOT, `plugins/${p}/skills`), { withFileTypes: true })) {
+      if (d.isDirectory() && !reference.includes(`<section id="skill-${d.name}"`)) {
+        problems.push(`  ✘ docs/web/reference.html — no section for skill ${d.name}`);
+      }
+    }
+  }
+  const pages = ['index', 'guide', 'reference', 'cheatsheet', 'slides'].map((n) => `docs/web/${n}.html`);
+  for (const f of pages) {
+    for (const [, id] of read(f).matchAll(/reference\.html#([a-z0-9-]+)/g)) {
+      if (!reference.includes(`id="${id}"`)) problems.push(`  ✘ ${f} — link to missing anchor reference.html#${id}`);
+    }
+  }
+  const skillCount = readdirSync(join(ROOT, 'plugins/ugt-nextjs-platform/skills'), { withFileTypes: true })
+    .filter((d) => d.isDirectory()).length;
+  const diagrams = readdirSync(join(ROOT, 'docs/web/diagrams')).filter((f) => f.endsWith('.html'));
+  for (const f of [...pages, ...diagrams.map((d) => `docs/web/diagrams/${d}`)]) {
+    for (const m of read(f).matchAll(/ตัวช่วย(?: Next\.js)? (\d+) ตัว/g)) {
+      if (Number(m[1]) !== skillCount) problems.push(`  ✘ ${f} — says ${m[1]} helpers, ugt-nextjs-platform has ${skillCount}`);
+    }
+  }
+  // Compare text only: inline copies restyle colours and prefix their ids.
+  const svgs = (html) => html.match(/<svg\b[\s\S]*?<\/svg>/g) ?? [];
+  const texts = (svg) => (svg.match(/<text\b[^>]*>[\s\S]*?<\/text>/g) ?? []).map((t) => t.replace(/<[^>]+>/g, '').trim()).join('\n');
+  for (const d of diagrams) {
+    const name = d.replace('.html', '');
+    const source = texts(svgs(read(`docs/web/diagrams/${d}`))[0]);
+    for (const f of pages) {
+      for (const svg of svgs(read(f)).filter((s) => s.includes(`id="${name}-title"`))) {
+        if (texts(svg) !== source) problems.push(`  ✘ ${f} — inline diagram ${name} differs from docs/web/diagrams/${d}`);
+      }
+    }
+  }
+  webCheck.problems = problems;
+} catch (e) {
+  webCheck.problems = [`  ✘ could not read web pages: ${e.message}`];
 }
 
 // Bundle parity — review 2026-09-01: the two pipeline bundles promise
@@ -524,7 +561,7 @@ try {
   editScopeCheck.problems = [`  ✘ ${e.message}`];
 }
 
-const SPECIAL = [versionCheck, bundleCheck, ignoreCheck, ttsCheck, editScopeCheck];
+const SPECIAL = [versionCheck, webCheck, bundleCheck, ignoreCheck, ttsCheck, editScopeCheck];
 
 let failed = 0;
 for (const check of CHECKS) {
