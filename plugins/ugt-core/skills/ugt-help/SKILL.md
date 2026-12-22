@@ -82,7 +82,7 @@ commands (`/grill-with-docs`, `/to-spec`, `/to-tickets`, `/implement`,
 | ⬜ | <ส่วนที่ยังไม่มี> | <ไม่เกินครึ่งบรรทัด> |
 | ➖ | <ส่วนที่แอปนี้ไม่ต้องใช้ รวมเป็นแถวเดียว> | <เหตุผลจากไฟล์ที่อ่าน> |
 
-**👉 พิมพ์ต่อ:** `<คำสั่งหรือประโยคที่พิมพ์ได้เลย>` — <เหตุผลครึ่งบรรทัด>
+**👉 พิมพ์ต่อ:** `<คำสั่งหรือประโยคที่พิมพ์ได้เลย>`
 **แล้วค่อย:** `<ขั้นที่สอง ถ้ามี>`
 
 ⚠️ <ข้อที่ต้องรู้ก่อนพิมพ์ ข้อเดียว — ไม่มีก็ตัดบรรทัดนี้>
@@ -100,6 +100,11 @@ commands (`/grill-with-docs`, `/to-spec`, `/to-tickets`, `/implement`,
 - An in-progress item → `**👉 ทำต่อ:**` with the item quoted and what is left.
 - Two steps at most, counted honestly: no third one hidden in the ⚠️ line or in
   a condition. A risk that does not change the next step stays out.
+- Nothing outside these lines: no extra sentence between the 👉 line and the end,
+  such as what else the command will create.
+- The 👉 line is the thing to type and nothing after it: the ⬜ rows are the reason.
+- Every status is a fact from a file you read; never predict what a pipeline or
+  command will do.
 - Say what to do, never how you chose it: no "ตามตารางปกติจะแนะนำ…".
 - What runs by itself vs what must be asked for is **not** in this answer —
   the last section below is for when the user asks ("อันไหนทำเอง"). A narrower
