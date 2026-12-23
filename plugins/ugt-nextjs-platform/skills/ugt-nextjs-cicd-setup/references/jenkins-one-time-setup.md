@@ -148,7 +148,7 @@ host, not a normal configuration.
 | --- | --- | --- |
 | `docker: command not found` in Jenkins | Docker CLI missing in the Jenkins container | custom image (A5) |
 | `permission denied /var/run/docker.sock` | docker group GID mismatch with the host | `groupmod -g <host-gid> docker` in the custom image |
-| `waitForQualityGate` hangs forever | SonarQube webhook not configured | SonarQube → Administration → Webhooks → `http://<jenkins-host>:8080/sonarqube-webhook/` |
+| `waitForQualityGate` hangs forever | SonarQube webhook not configured | SonarQube → Administration → Webhooks → `<jenkins-url>/sonarqube-webhook/` |
 | Quality Gate always passes despite issues | wrong `sonar.sources` path | check paths relative to the workspace root |
 | OWASP DC extremely slow (hours) | no NVD API key / first run | create the `nvd` credential · accept the first-run wait (cached → ~5 min after) |
 | Suppressed CVEs still fail the build | grepping raw XML (counts `<suppressedVulnerabilities>` too) | use `dependencyCheckPublisher` only — it counts unsuppressed CVEs |

@@ -23,13 +23,13 @@ rows below. Full checklist: `jenkins-one-time-setup.md` §A.
 | 2 | Jenkins | Credential — dev env | `env-__PROJECT_NAME__-dev` (Secret file) | Dev database in `DATABASE_URL` + fresh app secrets (`BETTER_AUTH_SECRET`, `CRON_SECRET`, …) — never prod's. The SQL login is the one shared value: the project owner's single login on prod and dev (org rule 2026-11-16, admin-handoff table A). |
 | 3 | Jenkins | Credential — Sentry DSN | `sentry-dsn-__PROJECT_NAME__` (Secret text) | Only if the project uses Sentry — delete this row otherwise. |
 | 4 | Jenkins | Pipeline jobs | Two **Pipeline** jobs: `__PROJECT_NAME__` (`*/main`) + `__PROJECT_NAME__-dev` (`*/develop`) — never Multibranch · Pipeline script from SCM, Script Path `Jenkinsfile`, **Lightweight checkout disabled**, trigger "GitHub hook trigger for GITScm polling" | See `jenkins-project-setup.md` §B2. |
-| 5 | Jenkins | GitHub webhook | `http://<jenkins-host>:8080/github-webhook/`, event: push only | See `jenkins-project-setup.md` §B3. |
+| 5 | Jenkins | GitHub webhook | `<jenkins-url>/github-webhook/`, event: push only | See `jenkins-project-setup.md` §B3. |
 | 6 | Reverse proxy | Project entry (prod + dev) | `__BASE_PATH_PROD__` → port `APP_PORT` prod · `__BASE_PATH_DEV__` → port `APP_PORT` dev (+ upload size limit, + block `<basePath>/api/cron/` from outside, when those apply) | In words only — the admin writes the entry like the server's other projects; no config snippet (`jenkins-project-setup.md` §B4). Ports `__PORT_PROD__`/`__PORT_DEV__` are proposed defaults — row 7 returns the real ones. |
 | 7 | Jenkins | **→ Return to dev team:** `APP_PORT` (prod + dev) | Host ports actually assigned for this project's containers | **Required — dev team is holding `3000`/`3001` as a placeholder until this comes back.** Feeds `APP_PORT` in `.env`/`.env.dev` (§4.2) and the reverse-proxy block above (row 6). |
 | 8 | SonarQube | Project — prod | Key `__PROJECT_NAME__`, name `__PROJECT_DISPLAY_NAME__` | |
 | 9 | SonarQube | Project — dev | Key `__PROJECT_NAME__-dev`, name `__PROJECT_DISPLAY_NAME__ (Dev)` | |
 | 10 | SonarQube | Quality Gate | Org-standard gate (§2.3 of `ugt-nextjs-cicd-setup`) assigned to **both** projects above | |
-| 11 | SonarQube | Webhook → Jenkins | `http://<jenkins-host>:8080/sonarqube-webhook/` | Without this, `waitForQualityGate` hangs forever. |
+| 11 | SonarQube | Webhook → Jenkins | `<jenkins-url>/sonarqube-webhook/` | Without this, `waitForQualityGate` hangs forever. |
 | 12 | Keycloak [SSO only] | Clients | Two confidential clients, PKCE S256: `__PROJECT_NAME__` (redirect `__APP_URL_PROD__/api/auth/callback/keycloak`) and `__PROJECT_NAME__-dev` (redirect `__APP_URL_DEV__/api/auth/callback/keycloak` + `http://localhost:3000__BASE_PATH_DEV__/api/auth/callback/keycloak`) | Delete this row and #13 if SSO is not selected. |
 | 13 | Keycloak [SSO only] | Env vars to collect | `KEYCLOAK_CLIENT_SECRET` of each client — issuer (`<domain>/keycloak/realms/ugt`) and client IDs are already in the env files | Verify the issuer via `<issuer>/.well-known/openid-configuration`. |
 

@@ -1,5 +1,9 @@
 # Changelog — ugt-php-platform
 
+## 0.8.11 (2026-12-23)
+
+- **cicd-setup: URL webhook ใน admin-handoff ถูกต้องแล้ว** — เดิม `http://<host>:8080/github-webhook/` และ `/sonarqube-webhook/` ขาด path `/jenkins` → placeholder `__JENKINS_HOST__` เปลี่ยนเป็น `__JENKINS_URL__` (ค่าองค์กร `https://<host องค์กร>/jenkins`) ใน template, SKILL, comment ใน Jenkinsfile · โปรเจคที่ส่ง handoff ไปแล้วและ webhook ทำงานอยู่ ไม่ต้องแก้
+
 ## 0.8.10 (2026-12-16)
 
 - **cicd-setup: `Dockerfile.ci` pin codename เป็น `php:8.3-cli-bookworm`** — tag `php:8.3-cli` เปล่า ๆ ชี้ Debian trixie แล้ว (ตรวจ manifest 2026-12-16 — เรื่องเดียวกับที่ทำ `Dockerfile.web` พังจน pin ไว้ตั้งแต่ 2026-08) ทำให้ `apt-get`/`pecl install pcov` ใน CI image เปลี่ยนพฤติกรรมได้เงียบ ๆ โดยไม่มีใครแก้ไฟล์ · ตอนนี้ CI image กับ web image อยู่ Debian รุ่นเดียวกัน · `Dockerfile.wordpress` ไม่ pin เพราะ `wordpress:*` ไม่มี tag แบบมี codename · โปรเจคที่ติดตั้งแล้วแก้บรรทัด `FROM` ใน `Dockerfile.ci` ของตัวเองได้เลย ไม่ต้อง sync ทั้งชุด

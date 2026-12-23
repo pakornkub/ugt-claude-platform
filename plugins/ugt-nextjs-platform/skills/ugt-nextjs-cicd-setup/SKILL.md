@@ -180,8 +180,8 @@ chown ให้ตรง UID ใน container (idempotent); admin เตรี�
      DBA types it at run time and sends it back over a secure channel
 5. **Sentry?** — absent → cut the [SENTRY] sections + credential
 6. **Deploy target** — which Docker host, is Jenkins on the same machine as the
-   Docker daemon or socket-mounted, `docker-compose` v1 or v2 · **Jenkins host**
-   (`__JENKINS_HOST__`, for the webhook URLs) · repo URL = `git remote get-url origin`
+   Docker daemon or socket-mounted, `docker-compose` v1 or v2 · **Jenkins URL**
+   (`__JENKINS_URL__`, for the webhook URLs — org: `https://<org-host>/jenkins`) · repo URL = `git remote get-url origin`
    (`__REPO_URL__` — ask only when there is no remote)
 7. **Volume?** — มี path ที่ต้อง persist ข้าม deploy ไหม (เช่น uploads) →
    รายชื่อ → บล็อก `[VOLUME]` ในทั้ง 2 compose; ไม่มี → ลบบล็อก `[VOLUME]`
@@ -236,7 +236,7 @@ Names derived automatically from `__PROJECT_NAME__`: dev image/container =
 | `__DATE__` | วันที่ render เอกสาร |
 | `__REQUESTER__` | ชื่อ/อีเมลผู้ขอ (คนที่ admin ติดต่อกลับ) |
 | `__REPO_URL__` | URL ของ git repo |
-| `__JENKINS_HOST__` | โฮสต์ Jenkins ขององค์กร |
+| `__JENKINS_URL__` | URL เต็มของ Jenkins รวม path ไม่มี `/` ท้าย — ค่าองค์กร `https://<org-host>/jenkins` |
 | `__DB_NAME_PROD__` / `__DB_NAME_DEV__` | ชื่อ database — จากคำตอบ database-setup; ไม่รู้ → เสนอ `<ชื่อระบบ>` / `<ชื่อระบบ>_DEV` จากชื่อโปรเจค (`ugt-rd-laboratory` → `UGT_RdLaboratory` / `UGT_RdLaboratory_DEV`) (ไม่มี shadow database — login ได้ `dbcreator` บน dev แทน) |
 | `__DB_ROLES__` | Q4c — `` `db_owner` `` (default) หรือ `` `db_datareader` · `db_datawriter` · `db_ddladmin` · `GRANT EXECUTE` `` |
 | `__COMPAT_LEVEL__` | Q4d — `150` (SQL Server 2019, default) · `160` (2022) — also in the SQL template |
