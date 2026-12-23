@@ -107,7 +107,10 @@ async function run({ prod, dev, local, args = [], credentialExists = false, oldC
     if (req.url.includes('/openid-connect/auth')) return send(400, 'Client not found');
     if (req.url.includes('/clients-registrations/')) return send(201, '{"secret":"new-secret"}');
     if (req.url.includes('get_by_project')) return send(200, JSON.stringify({ qualityGate: { name: req.url.endsWith('-dev') ? 'dev gate' : 'prod gate' } }));
-    if (req.url.includes('webhooks/list')) return send(200, JSON.stringify({ webhooks: hooks[new URL(req.url, 'http://x').searchParams.get('project') ?? ''] ?? [] }));
+    if (req.url.includes('webhooks/list')) {
+      const list = hooks[new URL(req.url, 'http://x').searchParams.get('project') ?? ''] ?? [];
+      return list === 403 ? send(403, '{"errors":[{"msg":"Insufficient privileges"}]}') : send(200, JSON.stringify({ webhooks: list }));
+    }
     const j = req.method === 'GET' && jobs[req.url.match(/\/job\/([^/]+)\//)?.[1]];
     if (j) return send(200, req.url.includes('config.xml') ? `github.com/o/new<name>*/${j.branch}</name><disabled>${Boolean(j.disabled)}</disabled>` : JSON.stringify({ lastBuild: j.built ? { number: 1 } : null }));
     if (req.url.includes('/credential/')) return send(credentialExists ? 200 : 404, '{}');
@@ -197,7 +200,11 @@ test('webhook SonarQube → Jenkins: คัดลอกจากต้นแบ�
   assert.deepEqual(made(await run({ ...good, args: ['--only', 'sonarqube'] })), []); // dry run
   assert.deepEqual(made(await run({ ...good, args, hooks: { ...twins, new: [HOOK], 'new-dev': [HOOK] } })), []); // มีแล้ว
   assert.deepEqual(made(await run({ ...good, args, hooks: { '': [HOOK] } })), []); // ระดับ server
-  for (const hooks of [{}, { ref: [{ ...HOOK, hasSecret: true }], 'ref-dev': [{ ...HOOK, hasSecret: true }] }]) {
+  assert.equal(made(await run({ ...good, args, hooks: { ...twins, '': 403 } })).length, 2); // token ไม่มีสิทธิ์ระดับ server
+  const byHand = await run({ ...good, args, hooks: { 'ref-dev': 403, new: [HOOK], 'new-dev': [HOOK] } }); // สร้างเองแล้ว ต้นแบบไม่มีหรืออ่านไม่ได้
+  assert.equal(byHand.code, 0, byHand.out);
+  assert.deepEqual(made(byHand), []);
+  for (const hooks of [{}, { ref: 403, 'ref-dev': 403 }, { ref: [{ ...HOOK, hasSecret: true }], 'ref-dev': [{ ...HOOK, hasSecret: true }] }]) {
     const r = await run({ ...good, args, hooks });
     assert.equal(r.code, 1);
     assert.deepEqual(made(r), []);
