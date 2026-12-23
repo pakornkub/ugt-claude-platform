@@ -34,12 +34,12 @@ Create at: My Account → Security → Generate Token
 
 Quality Gates → Create (or use the org's central gate) → Conditions **on New Code**:
 
-| Condition | Threshold | Notes |
-| --- | --- | --- |
-| `new_coverage` | ≥ 60% | coverage of new code |
-| `new_violations` | = 0 | new issues of every severity must be zero |
-| `new_duplicated_lines_density` | ≤ 3% | duplication in new code |
-| `new_security_hotspots_reviewed` | = 100% | every hotspot must be reviewed |
+| Condition | prod (`UGT way`) | dev (`UGT develop way`) | Notes |
+| --- | --- | --- | --- |
+| `new_violations` | ≤ 10 | ≤ 50 | issues of every severity in the New Code period, imported CVEs included |
+| `new_duplicated_lines_density` | ≤ 5% | ≤ 100% | duplication in new code |
+| `new_coverage` | ≥ 0% | ≥ 0% | shown, never blocks |
+| `new_security_hotspots_reviewed` | = 100% | = 100% | every hotspot must be reviewed |
 
 Assign per project: prod → `UGT way` · dev → `UGT develop way`.
 
@@ -207,4 +207,4 @@ is CRITICAL (CVSS ≥ 9).
 `sonar.javascript.lcov.reportPaths=coverage/lcov.info` — this file comes from
 `npm run test:coverage`, whose `lcov` reporter `ugt-nextjs-test-lint-setup` already
 configures. If the path holds no real file, Sonar reports `new_coverage` as 0%
-and the Quality Gate blocks every build with no error pointing at the cause.
+and nothing warns, because the gate has no coverage minimum.

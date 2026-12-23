@@ -1,5 +1,11 @@
 # Changelog — ugt-nextjs-platform
 
+## 4.112.2 (2026-12-23)
+
+- **แก้เกณฑ์ Quality Gate** ใน cicd-setup, clean-code, test-lint-setup และไฟล์ harness ให้ตรงกับ SonarQube จริง: prod (`UGT way`) issue ≤ 10 · ซ้ำ ≤ 5% · dev (`UGT develop way`) ≤ 50 · ≤ 100% · coverage ไม่มีขั้นต่ำ · hotspot 100% (มติผู้ดูแล 2026-12-23 เดิมเขียน 0 / 3% / 60%)
+- coverage 0% ไม่ทำให้ gate แดงแล้ว → แก้ข้อความใน verify และคู่มือ · พิสูจน์ gate ด้วย security hotspot แทน violation 1 จุด
+- โปรเจคเดิม: เกณฑ์ใน `CLAUDE.md` และ `.claude/rules/ugt-nextjs-ci.md` ยังเป็นค่าเก่า ต้องแก้เอง
+
 ## 4.112.1 (2026-12-23)
 
 - **cicd-setup: admin-handoff บอกให้ Disable job prod ไว้จนทดสอบ dev ผ่าน** (review ของ #170) — push เข้า branch ไหนก็ปลุก job ที่ยังไม่เคย build ทำให้ขึ้น prod เอง

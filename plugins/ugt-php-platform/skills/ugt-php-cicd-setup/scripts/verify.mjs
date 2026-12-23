@@ -496,7 +496,7 @@ check('sonar points at clover.xml + junit.xml reports', () => {
   if (!sonar) return { ok: false, msg: 'No sonar-project.properties' };
   const problems = [];
   const cov = sonarProp('sonar.php.coverage.reportPaths');
-  if (!cov) problems.push('no sonar.php.coverage.reportPaths → new_coverage = 0% → gate blocks');
+  if (!cov) problems.push('no sonar.php.coverage.reportPaths → new_coverage = 0% and nothing warns');
   else if (!cov.includes('clover.xml')) problems.push(`sonar.php.coverage.reportPaths="${cov}" — normally clover.xml`);
   const tst = sonarProp('sonar.php.tests.reportPath');
   if (!tst) problems.push('no sonar.php.tests.reportPath → JUnit results not imported into Sonar');
@@ -621,9 +621,9 @@ check('phpunit.xml emits junit.xml + clover.xml', () => {
   }
   // clover comes either from phpunit.xml itself or from the Jenkinsfile's
   // --coverage-clover flag (the asset uses the flag) — one of the two must be
-  // there, or sonar reads no coverage at all and the gate blocks silently.
+  // there, or sonar reads no coverage at all and nothing warns.
   if (!/clover/i.test(body) && !/--coverage-clover\s+clover\.xml/.test(jfActive)) {
-    problems.push('nothing produces clover.xml (neither phpunit.xml nor `--coverage-clover clover.xml` in the Unit Tests stage) → new_coverage = 0% → gate blocks');
+    problems.push('nothing produces clover.xml (neither phpunit.xml nor `--coverage-clover clover.xml` in the Unit Tests stage) → new_coverage = 0% and nothing warns');
   }
   return problems.length ? { ok: false, msg: problems.join(' · ') } : { ok: true };
 });
@@ -631,7 +631,7 @@ check('phpunit.xml emits junit.xml + clover.xml', () => {
 check('phpunit.xml schema matches the PHPUnit version composer resolved', () => {
   // §5.4 + references/shapes.md §legacy: PHPUnit 9 cannot read the <source> element of the schema-10 asset →
   // coverage is never configured, clover.xml comes out empty, new_coverage
-  // reads 0% and the gate blocks with no error pointing at the cause.
+  // reads 0% and nothing warns (the gate has no coverage minimum).
   if (!has('phpunit.xml') || !has('composer.lock')) return { ok: true };
   const lock = JSON.parse(read('composer.lock'));
   const pkg = [...(lock.packages ?? []), ...(lock['packages-dev'] ?? [])].find((x) => x.name === 'phpunit/phpunit');
@@ -641,7 +641,7 @@ check('phpunit.xml schema matches the PHPUnit version composer resolved', () => 
   const schema10 = /<source\b/.test(body);
   if (Number.isNaN(major)) return { ok: true };
   if (major <= 9 && schema10) {
-    return { ok: false, msg: `composer resolved phpunit ${pkg.version} but phpunit.xml uses the schema-10 <source> element — PHPUnit 9 ignores it, clover.xml comes out empty and the gate blocks (references/shapes.md §legacy: bump PHPUnit, or convert phpunit.xml to <coverage><include>)` };
+    return { ok: false, msg: `composer resolved phpunit ${pkg.version} but phpunit.xml uses the schema-10 <source> element — PHPUnit 9 ignores it, clover.xml comes out empty and coverage reads 0% (references/shapes.md §legacy: bump PHPUnit, or convert phpunit.xml to <coverage><include>)` };
   }
   if (major >= 10 && !schema10 && /<coverage\b[\s\S]*?<include\b/.test(body)) {
     return { ok: false, msg: `composer resolved phpunit ${pkg.version} but phpunit.xml still uses the schema-9 <coverage><include> shape — PHPUnit 10 removed it (references/shapes.md §legacy)` };

@@ -137,5 +137,6 @@ path ใน `sonar.sources` มีจริง, compose, tooling, health, ไฟ
 - [ ] shape = wordpress: อัปโหลดไฟล์/ติดตั้ง plugin 1 ตัว → deploy ซ้ำ → ของยัง
       อยู่ (พิสูจน์ว่า `wp-content` bind mount ทำงานจริง)
 - [ ] อีเมลผลลัพธ์ถึง `NOTIFY_EMAIL`
-- [ ] พิสูจน์ว่า gate บล็อกจริง: ใส่ violation เข้าไป 1 จุด → pipeline ต้อง abort
+- [ ] พิสูจน์ว่า gate บล็อกจริง: ปล่อย security hotspot ใหม่ 1 จุดโดยไม่ review
+      (violation จุดเดียวยังอยู่ในโควตา) → pipeline ต้อง abort
       ที่สเตจ Quality Gate

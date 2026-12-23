@@ -61,12 +61,12 @@ container ที่ถูกทิ้งเมื่อ stage จบ) จึง�
 
 ## 4. Quality Gate thresholds (org standard — วัดที่ New Code)
 
-| Condition | Threshold |
-| --- | --- |
-| `new_violations` | = 0 |
-| `new_duplicated_lines_density` | ≤ 3% |
-| `new_coverage` | ≥ 60% |
-| `new_security_hotspots_reviewed` | = 100% |
+| Condition | prod (`UGT way`) | dev (`UGT develop way`) |
+| --- | --- | --- |
+| `new_violations` | ≤ 10 | ≤ 50 |
+| `new_duplicated_lines_density` | ≤ 5% | ≤ 100% |
+| `new_coverage` | ≥ 0% (no minimum) | ≥ 0% |
+| `new_security_hotspots_reviewed` | = 100% | = 100% |
 
 OWASP publisher: **fail** at CRITICAL ≥ 1 · **unstable** at HIGH ≥ 1
 (suppression-aware — นับเฉพาะ CVE ที่ไม่ถูก suppress)

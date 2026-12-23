@@ -1,5 +1,5 @@
-// kit: ugt-nextjs-platform 4.14.0 · ugt-nextjs-test-lint-setup/vitest.config.ts
-// kit-hash: 8c8cc78b2ed8
+// kit: ugt-nextjs-platform 4.112.2 · ugt-nextjs-test-lint-setup/vitest.config.ts
+// kit-hash: b88764690671
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'path';
@@ -27,8 +27,8 @@ export default defineConfig({
       // lcov is required by SonarQube (sonar.javascript.lcov.reportPaths)
       reporter: ['text', 'html', 'lcov'],
       // include must cover ALL real source — listing only dirs that already
-      // have tests inflates coverage and makes the Quality Gate
-      // (new_coverage >= 60%) meaningless. Adjust to the project's layout.
+      // have tests inflates coverage and makes new_coverage in SonarQube
+      // meaningless. Adjust to the project's layout.
       include: ['app/**', 'components/**', 'lib/**', 'hooks/**'],
       exclude: ['**/*.d.ts', '**/*.config.*', '**/generated/**'],
     },

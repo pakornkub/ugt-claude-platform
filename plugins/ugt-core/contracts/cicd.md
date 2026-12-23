@@ -39,14 +39,16 @@ Jenkins: prod and dev are always **two separate Pipeline jobs** on the same
 
 ## Quality Gate thresholds (on New Code — identical for every language)
 
-| Condition | Threshold |
-| --- | --- |
-| `new_violations` | = 0 |
-| `new_duplicated_lines_density` | ≤ 3% |
-| `new_coverage` | ≥ 60% |
-| `new_security_hotspots_reviewed` | = 100% |
+| Condition | prod (`UGT way`) | dev (`UGT develop way`) |
+| --- | --- | --- |
+| `new_violations` | ≤ 10 | ≤ 50 |
+| `new_duplicated_lines_density` | ≤ 5% | ≤ 100% |
+| `new_coverage` | ≥ 0% (no minimum) | ≥ 0% |
+| `new_security_hotspots_reviewed` | = 100% | = 100% |
 
-Server gate names: prod project → `UGT way` · `-dev` project → `UGT develop way`.
+These are the live server values (มติผู้ดูแล 2026-12-23: the docs follow the
+server). `new_violations` counts everything in the New Code period, imported
+CVEs included, not one push.
 
 Dependency scan: **fail** at CRITICAL ≥ 1 · **unstable** at HIGH ≥ 1,
 suppression-aware; every suppression carries a written rationale and is added

@@ -18,7 +18,7 @@ npm run dev            # develop
 npm run build          # must pass before every push
 npm run lint           # eslint
 npm run format:check   # prettier (the pipeline calls this exact name)
-npm run test:coverage  # vitest + coverage (Quality Gate needs >= 60% on new code)
+npm run test:coverage  # vitest + coverage (Quality Gate has no coverage minimum)
 ```
 
 ## Rules that break the build every time
@@ -38,7 +38,7 @@ private key in a committed file — when it refuses, fix the edit, don't route a
 - Never use a T-SQL reserved word as a column name (`key`, `value`, `group`, `count`, `order`) — add a qualifier
 - Every privileged Server Action: **session → permission → action → audit log**, in that order
 - Never `$queryRawUnsafe` / `$executeRawUnsafe` with user input — use tagged templates
-- New TS/TSX code must pass the SonarQube Quality Gate on the first scan (`new_violations = 0`)
+- New TS/TSX code must pass the SonarQube Quality Gate on the first scan (prod: `new_violations` ≤ 10)
   — invoke `ugt-nextjs-clean-code` before writing (its `paths` only lists it, it does not load it)
 
 ## Editing existing code

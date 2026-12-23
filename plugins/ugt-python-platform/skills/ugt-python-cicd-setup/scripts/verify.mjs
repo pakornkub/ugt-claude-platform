@@ -317,7 +317,7 @@ check('Every path in sonar.sources / sonar.tests exists', () => {
 check('sonar points at the coverage.xml report', () => {
   if (!sonar) return { ok: false, msg: 'No sonar-project.properties' };
   const val = sonarProp('sonar.python.coverage.reportPaths');
-  if (!val) return { ok: false, msg: 'No sonar.python.coverage.reportPaths → new_coverage = 0% → gate blocks' };
+  if (!val) return { ok: false, msg: 'No sonar.python.coverage.reportPaths → new_coverage = 0% and nothing warns' };
   return val.includes('coverage.xml')
     ? { ok: true }
     : { ok: 'warn', msg: `Configured value is "${val}" — normally coverage.xml` };
@@ -461,15 +461,15 @@ check('pyproject.toml has [tool.ruff] and [tool.pytest.ini_options] wired for CI
       problems.push('[tool.pytest.ini_options] does not point at test-results/junit.xml — Unit Tests stage cannot publish JUnit results');
     }
     // §5.3: pytest must emit coverage.xml too — sonar.python.coverage.reportPaths
-    // reads it, and without it new_coverage is 0% and the gate blocks with no
-    // error saying why.
+    // reads it, and without it new_coverage is 0% and nothing warns
+    // (the gate has no coverage minimum).
     // tests/ ships without __init__.py and Jenkins calls `.venv/bin/pytest` (not
     // `python -m pytest`), so the app package is importable only via pythonpath
     if (!/pythonpath\s*=\s*\[[^\]]*"\."/.test(pytestSection[1])) {
       problems.push('[tool.pytest.ini_options] has no pythonpath = ["."] → tests/test_smoke.py cannot import the app module under .venv/bin/pytest');
     }
     if (!/--cov-report[= ]xml/.test(pytestSection[1])) {
-      problems.push('[tool.pytest.ini_options] has no --cov-report=xml → no coverage.xml → new_coverage = 0% → gate blocks silently');
+      problems.push('[tool.pytest.ini_options] has no --cov-report=xml → no coverage.xml → new_coverage = 0% and nothing warns');
     }
   }
   return problems.length ? { ok: false, msg: problems.join(' · ') } : { ok: true };

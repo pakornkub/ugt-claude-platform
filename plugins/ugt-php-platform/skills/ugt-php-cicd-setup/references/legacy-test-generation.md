@@ -144,8 +144,8 @@ vendor/bin/phpunit --coverage-clover clover.xml --coverage-html coverage
    จุดที่ assert ค่าที่ดู "แปลก" — อาจเป็น bug จริงที่ควรถูก track เป็น issue
    แยกต่างหาก (ไม่ใช่แก้เงียบ ๆ ในรอบนี้ เพราะจะทำให้ characterization test
    ไม่ตรงกับพฤติกรรม production ที่รันอยู่จริง)
-2. **นี่ไม่ใช่เงื่อนไขของ pipeline** — Quality Gate (`new_coverage ≥ 60%`) นับ
-   เฉพาะ**โค้ดใหม่**ในแต่ละ PR (ตาม `sonar.newCode` ของ SonarQube) เท่านั้น
+2. **นี่ไม่ใช่เงื่อนไขของ pipeline** — Quality Gate ไม่มีขั้นต่ำของ coverage
+   (`new_coverage` ≥ 0%) และนับเฉพาะ**โค้ดใหม่**ในแต่ละ PR (ตาม `sonar.newCode` ของ SonarQube) เท่านั้น
    ไม่นับ coverage สะสมของทั้งโปรเจค ต่อให้ทำขั้นนี้เสร็จครบ 100% ของโค้ดเดิม
-   ก็ไม่ได้แปลว่า Quality Gate จะผ่านง่ายขึ้นสำหรับ PR ถัดไป — ประโยชน์ของขั้น
+   ก็ไม่ได้ทำให้ Quality Gate ผ่านง่ายขึ้นสำหรับ PR ถัดไป — ประโยชน์ของขั้น
    นี้คือกัน regression ตอน refactor โค้ดเดิม ไม่ใช่ทางลัดผ่าน gate

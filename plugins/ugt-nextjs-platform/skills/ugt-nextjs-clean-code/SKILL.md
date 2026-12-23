@@ -7,8 +7,8 @@ description: >
   enforces (S77xx/S65xx/S6xxx), `Readonly<>` props, the duplication strategy
   (refactor vs `sonar.cpd.exclusions`), and correct NOSONAR / `sonar.issue.ignore`
   placement. Load this BEFORE writing or editing any component, server action,
-  validation schema, table, or hook — the gate blocks on `new_violations = 0`, so
-  a single stray `parseInt` fails the build for the whole team.
+  validation schema, table, or hook — the prod gate allows
+  10 new issues for the whole New Code period, shared by the team and by CVEs.
   Use it explicitly too when someone says "sonar ไม่ผ่าน", "แก้ violation",
   "Quality Gate แดง", "Quality Gate แดงทั้งที่ไม่ได้แก้โค้ด", "โค้ดซ้ำเยอะ", or asks how
   to suppress a finding correctly.
@@ -27,16 +27,16 @@ before-you-write checklist, not an after-the-fact repair manual.
 The gate measures **new code only** (added/changed in this branch), per the org
 standard:
 
-| Condition | Threshold | What trips it |
-| --- | --- | --- |
-| `new_violations` | **= 0** | one small code smell blocks — there is no quota |
-| `new_duplicated_lines_density` | **≤ 3%** | copy-paste — **NOSONAR does not work here** |
-| `new_coverage` | **≥ 60%** | new code without tests |
-| `new_security_hotspots_reviewed` | **= 100%** | hotspots not yet reviewed in the SonarQube UI |
+| Condition | prod (`UGT way`) | dev (`UGT develop way`) | What trips it |
+| --- | --- | --- | --- |
+| `new_violations` | **≤ 10** | ≤ 50 | the 11th issue in the New Code period — everyone's, imported CVEs included |
+| `new_duplicated_lines_density` | **≤ 5%** | ≤ 100% | copy-paste — **NOSONAR does not work here** |
+| `new_coverage` | ≥ 0% | ≥ 0% | nothing — coverage is shown but never blocks |
+| `new_security_hotspots_reviewed` | **= 100%** | = 100% | hotspots not yet reviewed in the SonarQube UI |
 
 Two of these must be thought about **while writing**, not while fixing:
-`new_violations = 0` leaves no room for error, and duplication has no suppress
-shortcut — design it out from the start.
+the issue budget is shared and a green dev build does not prove prod will pass,
+and duplication has no suppress shortcut — design it out from the start.
 
 ## 1. Modern-JS idioms SonarQube enforces
 
@@ -235,5 +235,5 @@ node <skill-dir>/scripts/verify.mjs
 - [ ] No duplicate imports from one module · no deprecated Zod APIs
 - [ ] No copy-pasted block ≥ ~10 lines — refactored, or in `sonar.cpd.exclusions` with a reason
 - [ ] Every NOSONAR on the **same line** as its issue · systematic FPs via `multicriteria`
-- [ ] Tests cover the new code (the gate needs `new_coverage` ≥ 60% on new code)
+- [ ] Tests cover the new code (the gate has no coverage minimum, so nothing will remind you)
 - [ ] `npx tsc --noEmit` + `npm run lint` clean

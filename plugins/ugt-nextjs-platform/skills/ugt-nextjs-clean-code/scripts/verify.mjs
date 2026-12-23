@@ -208,6 +208,6 @@ if (files.length === 0) {
 console.log(
   `\n${failed} problem group(s)\n` +
     'Not machine-checkable here: duplication >= 10 lines (let the real scanner say) · cognitive complexity <= 15 ·\n' +
-    'coverage of new code >= 60% · every suppression carries a rationale comment\n'
+    'tests for the new code (the gate has no coverage minimum) · every suppression carries a rationale comment\n'
 );
 process.exit(failed > 0 ? 1 : 0);
