@@ -3,7 +3,7 @@
 ## 4.112.4 (2026-12-23)
 
 - **ย่อ description ของ `database-setup`, `design-setup`, `cicd-setup` ให้ไม่เกิน 1,024 ตัวอักษร** (คำ trigger อยู่ครบ) — เหตุผลใน ugt-core CHANGELOG
-- `design-setup`: เลิกอ้าง `run_in_background: false` (Claude Code รุ่นใหม่ไม่มีตัวเลือกนี้) → ให้รอรายงานของ sub-agent ก่อนปิดงาน
+- `design-setup`: เลิกอ้าง `run_in_background: false` (มีเฉพาะบาง session ของ Claude Code) → ให้รอรายงานของ sub-agent ก่อนปิดงาน
 - `assets/state/model-mode.md`: แถว Fix a bug ใช้เกณฑ์ opus เดียวกับแถว Write code
 
 ## 4.112.3 (2026-12-23)
