@@ -1,5 +1,11 @@
 # Changelog — ugt-core
 
+## 2.29.6 (2026-12-23)
+
+- **`ugt-provision`: แก้ผล review ของ #176** (webhook SonarQube → Jenkins)
+  - ต้นแบบไม่มี webhook และผู้ใช้สร้างเองแล้ว → ผ่าน (เดิมขึ้น `!` ค้างตลอด)
+  - token ไม่มีสิทธิ์ดู webhook ระดับ server → ทำต่อรายโปรเจค (เดิมหยุดทั้งขั้น) · `provision.env.example` บอกสิทธิ์ที่ต้องมีเพิ่ม
+
 ## 2.29.5 (2026-12-23)
 
 - **`ugt-provision` สร้าง webhook SonarQube → Jenkins ให้แล้ว** ทั้ง project prod และ dev โดยคัดลอกจากโปรเจคต้นแบบ (`--like`) — เดิมบอกว่าเป็นของที่ตั้งครั้งเดียวต่อ server ซึ่งไม่ตรงกับ server จริงที่ตั้งแยกรายโปรเจค · ไม่มี webhook = Quality Gate ค้างจน timeout เมื่อ scan เสร็จช้ากว่า stage

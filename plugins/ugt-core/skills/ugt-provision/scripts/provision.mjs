@@ -372,12 +372,14 @@ async function main() {
       }
       // ไม่มี webhook → waitForQualityGate ค้างจน timeout เมื่อ scan เสร็จช้ากว่า stage · URL เอาจากต้นแบบ เพราะ SonarQube เรียก Jenkins ด้วย address ภายใน
       const hooksOf = async (params, allow) => ((await (await sonar('api/webhooks/list', params, 'GET', allow)).json()).webhooks ?? []).filter((h) => h.url.endsWith('/sonarqube-webhook/'));
-      if ((await hooksOf({})).length) return ok('webhook → Jenkins ตั้งไว้ระดับ server แล้ว');
+      // 403 = token ไม่มีสิทธิ์ดูระดับ server หรือของต้นแบบ → ทำต่อรายโปรเจค
+      if ((await hooksOf({}, [403])).length) return ok('webhook → Jenkins ตั้งไว้ระดับ server แล้ว');
       for (const [i, a] of apps.entries()) {
         const twin = [o.like, `${o.like}-dev`][i];
-        const [hook] = await hooksOf({ project: twin });
-        if (!hook) block(`${twin} ไม่มี webhook → Jenkins ให้คัดลอก — สร้างเองที่ ${a.app} → Project Settings → Webhooks`);
-        else if ((await hooksOf({ project: a.app }, [404])).some((h) => h.url === hook.url)) ok(`webhook ${a.app} → Jenkins มีแล้ว`);
+        const [hook] = await hooksOf({ project: twin }, [403]);
+        const own = await hooksOf({ project: a.app }, [404]);
+        if (hook ? own.some((h) => h.url === hook.url) : own.length) ok(`webhook ${a.app} → Jenkins มีแล้ว`);
+        else if (!hook) block(`${twin} ไม่มี webhook → Jenkins ให้คัดลอก (หรือ token ไม่มีสิทธิ์ Administer) — สร้างเองที่ ${a.app} → Project Settings → Webhooks`);
         else if (hook.hasSecret) block(`webhook ของ ${twin} มี secret ซึ่งอ่านกลับมาไม่ได้ — สร้างเองที่ ${a.app} → Project Settings → Webhooks`);
         else await change(`สร้าง webhook ${a.app} → ${hook.url}`, () => sonar('api/webhooks/create', { project: a.app, name: hook.name, url: hook.url }, 'POST'));
       }
