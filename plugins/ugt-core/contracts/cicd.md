@@ -146,5 +146,5 @@ contract and uses the compose service by hand.
 ## Server names (must match exactly)
 
 SonarQube server entry `SonarQube` · webhook pair GitHub→Jenkins
-(`/github-webhook/`: json, push only, SSL verification off) and SonarQube→Jenkins (`/sonarqube-webhook/`) ·
+(`/github-webhook/`: json, push only, SSL verification off) and SonarQube→Jenkins (`/sonarqube-webhook/`, one per SonarQube project, prod and dev) ·
 Lightweight checkout disabled on pipeline jobs.
