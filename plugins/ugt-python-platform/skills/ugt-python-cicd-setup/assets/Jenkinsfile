@@ -201,7 +201,7 @@ pipeline {
         stage('Quality Gate') {
             steps {
                 // Waits for SonarQube webhook callback; requires webhook configured
-                // in SonarQube → Administration → Webhooks → <jenkins-url>/sonarqube-webhook/
+                // on each SonarQube project → Project Settings → Webhooks → <jenkins-url>/sonarqube-webhook/
                 timeout(time: 10, unit: 'MINUTES') {
                     waitForQualityGate abortPipeline: true
                 }

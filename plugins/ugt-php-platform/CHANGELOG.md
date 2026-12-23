@@ -1,5 +1,9 @@
 # Changelog — ugt-php-platform
 
+## 0.8.16 (2026-12-23)
+
+- cicd-setup: admin-handoff และ comment ใน Jenkinsfile บอกให้ตั้ง webhook SonarQube → Jenkins ที่**แต่ละ project** (prod และ dev) ไม่ใช่ครั้งเดียวต่อ server · `/ugt-provision` (core 2.29.5) สร้างให้
+
 ## 0.8.15 (2026-12-23)
 
 - **cicd-setup: แก้เกณฑ์ Quality Gate** ให้ตรงกับ SonarQube จริง: prod (`UGT way`) issue ≤ 10 · ซ้ำ ≤ 5% · dev (`UGT develop way`) ≤ 50 · ≤ 100% · coverage ไม่มีขั้นต่ำ · hotspot 100% (มติผู้ดูแล 2026-12-23 เดิมเขียน 0 / 3% / 60%)

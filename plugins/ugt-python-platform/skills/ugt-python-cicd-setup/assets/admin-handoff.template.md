@@ -27,7 +27,7 @@ RENDER RULES (delete this comment block in the rendered file):
 | 7 | Admin | Server prod (Docker host) | ตั้ง cron รัน job | [G](#g-server--cron) <!-- [CRON] --> |
 | 8 | ทุกคน | — | ส่งค่ากลับทีมพัฒนา | [ส่งกลับ](#ส่งกลับ) |
 
-> **ทำเร็ว:** ตาราง C–F ให้ `/ugt-provision` ทำแทนได้ (script สร้างให้ทีละขั้น มี dry run) · ทำมือเสมอ: database (A), backup (B), nginx, webhook ของ SonarQube (ครั้งเดียวต่อ server)
+> **ทำเร็ว:** ตาราง C–F ให้ `/ugt-provision` ทำแทนได้ (script สร้างให้ทีละขั้น มี dry run) · ทำมือเสมอ: database (A), backup (B), nginx
 
 ---
 
@@ -107,7 +107,7 @@ RENDER RULES (delete this comment block in the rendered file):
 | Administration → Projects → Create | Project key / Display name | `__PROJECT_NAME__` / __PROJECT_DISPLAY_NAME__ |
 | 〃 | Project key / Display name | `__PROJECT_NAME__-dev` / __PROJECT_DISPLAY_NAME__ (Dev) |
 | Project Settings → Quality Gate | Gate | prod = `UGT way` · dev = `UGT develop way` (คนละตัว) |
-| Administration → Configuration → Webhooks → Create | URL | `__JENKINS_URL__/sonarqube-webhook/` (ไม่ตั้ง = pipeline ค้างตลอด) |
+| Project Settings → Webhooks → Create (ทั้ง 2 project) | URL | เหมือนโปรเจคที่ใช้งานอยู่ ลงท้าย `/jenkins/sonarqube-webhook/` (ไม่ตั้ง = Quality Gate ค้างได้) |
 
 <!-- [CRON] -->
 ### G. Server — Cron

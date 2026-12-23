@@ -48,10 +48,12 @@ build aborts, no exceptions.
 
 ## D. Webhook → Jenkins (required — without it waitForQualityGate hangs)
 
-Administration → Webhooks → Create:
+Per project — on **both** `<project>` and `<project>-dev`: Project Settings →
+Webhooks → Create (`/ugt-provision` does it). The org server has no global webhook;
+a small scan can still pass without one because it finishes before the stage asks.
 
 - Name: `Jenkins`
-- URL: `<jenkins-url>/sonarqube-webhook/`
+- URL: `<jenkins-url>/sonarqube-webhook/` — copy the exact address from a running project
 
 ## E. Suppression strategy — 3 layers, pick correctly
 

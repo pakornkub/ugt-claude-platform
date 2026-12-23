@@ -92,7 +92,8 @@ test('portOpen แยกมีแอป / ว่าง', async () => {
 });
 
 // ---------- รันทั้งสคริปต์กับ Keycloak/Jenkins จำลอง ----------
-async function run({ prod, dev, local, args = [], credentialExists = false, oldClient = false, jobs = {} }) {
+const HOOK = { name: 'jenkins', url: 'http://ci:8080/jenkins/sonarqube-webhook/', hasSecret: false };
+async function run({ prod, dev, local, args = [], credentialExists = false, oldClient = false, jobs = {}, hooks = { ref: [HOOK], 'ref-dev': [HOOK] } }) {
   const posts = [];
   const bodies = [];
   const server = createServer((req, res) => {
@@ -106,6 +107,7 @@ async function run({ prod, dev, local, args = [], credentialExists = false, oldC
     if (req.url.includes('/openid-connect/auth')) return send(400, 'Client not found');
     if (req.url.includes('/clients-registrations/')) return send(201, '{"secret":"new-secret"}');
     if (req.url.includes('get_by_project')) return send(200, JSON.stringify({ qualityGate: { name: req.url.endsWith('-dev') ? 'dev gate' : 'prod gate' } }));
+    if (req.url.includes('webhooks/list')) return send(200, JSON.stringify({ webhooks: hooks[new URL(req.url, 'http://x').searchParams.get('project') ?? ''] ?? [] }));
     const j = req.method === 'GET' && jobs[req.url.match(/\/job\/([^/]+)\//)?.[1]];
     if (j) return send(200, req.url.includes('config.xml') ? `github.com/o/new<name>*/${j.branch}</name><disabled>${Boolean(j.disabled)}</disabled>` : JSON.stringify({ lastBuild: j.built ? { number: 1 } : null }));
     if (req.url.includes('/credential/')) return send(credentialExists ? 200 : 404, '{}');
@@ -185,6 +187,21 @@ test('Quality Gate ของ prod กับ dev ตามต้นแบบค�
   const r = await run({ ...good, args: ['--only', 'sonarqube', '--apply'] });
   assert.equal(r.code, 0, r.out);
   assert.deepEqual(r.bodies.filter((b) => b.includes('gateName')), ['projectKey=new&gateName=prod gate', 'projectKey=new-dev&gateName=dev gate']);
+});
+
+test('webhook SonarQube → Jenkins: คัดลอกจากต้นแบบทั้ง prod และ dev', async () => {
+  const made = (r) => r.bodies.filter((b) => b.includes('sonarqube-webhook'));
+  const args = ['--only', 'sonarqube', '--apply'];
+  const twins = { ref: [HOOK], 'ref-dev': [HOOK] };
+  assert.deepEqual(made(await run({ ...good, args })), [`project=new&name=jenkins&url=${HOOK.url}`, `project=new-dev&name=jenkins&url=${HOOK.url}`]);
+  assert.deepEqual(made(await run({ ...good, args: ['--only', 'sonarqube'] })), []); // dry run
+  assert.deepEqual(made(await run({ ...good, args, hooks: { ...twins, new: [HOOK], 'new-dev': [HOOK] } })), []); // มีแล้ว
+  assert.deepEqual(made(await run({ ...good, args, hooks: { '': [HOOK] } })), []); // ระดับ server
+  for (const hooks of [{}, { ref: [{ ...HOOK, hasSecret: true }], 'ref-dev': [{ ...HOOK, hasSecret: true }] }]) {
+    const r = await run({ ...good, args, hooks });
+    assert.equal(r.code, 1);
+    assert.deepEqual(made(r), []);
+  }
 });
 
 test('client เดิมที่ขาด localhost / post logout → ต้องเตือน', async () => {

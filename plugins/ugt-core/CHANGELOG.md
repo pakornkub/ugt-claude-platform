@@ -1,5 +1,10 @@
 # Changelog — ugt-core
 
+## 2.29.5 (2026-12-23)
+
+- **`ugt-provision` สร้าง webhook SonarQube → Jenkins ให้แล้ว** ทั้ง project prod และ dev โดยคัดลอกจากโปรเจคต้นแบบ (`--like`) — เดิมบอกว่าเป็นของที่ตั้งครั้งเดียวต่อ server ซึ่งไม่ตรงกับ server จริงที่ตั้งแยกรายโปรเจค · ไม่มี webhook = Quality Gate ค้างจน timeout เมื่อ scan เสร็จช้ากว่า stage
+- โปรเจคที่ provision ไปแล้ว: รันซ้ำด้วย `--only sonarqube`
+
 ## 2.29.4 (2026-12-23)
 
 - **contracts/cicd.md: แก้เกณฑ์ Quality Gate** ให้ตรงกับ SonarQube จริง: prod (`UGT way`) issue ≤ 10 · ซ้ำ ≤ 5% · dev (`UGT develop way`) ≤ 50 · ≤ 100% · coverage ไม่มีขั้นต่ำ · hotspot 100% (มติผู้ดูแล 2026-12-23 เดิมเขียน 0 / 3% / 60%)

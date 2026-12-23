@@ -26,12 +26,12 @@ default, safe to rerun, never prints a secret, never changes what already exists
 | Keycloak client prod + dev, secret written to `.env` / `.env.dev` | G |
 | `.env.local`: `DATABASE_URL` (only if unfilled) + `KEYCLOAK_CLIENT_SECRET` from `.env.dev` | — |
 | Jenkins credentials `env-<project>` (`.env`) and `env-<project>-dev` (`.env.dev`) | C |
-| SonarQube projects, each on the gate its `--like` twin uses (prod `UGT way`, dev `UGT develop way`) | F |
+| SonarQube projects, each on the gate its `--like` twin uses (prod `UGT way`, dev `UGT develop way`) + a webhook → Jenkins on each, copied from the twin (skipped when the server has a global one) | F |
 | Jenkins jobs prod `*/main` + dev `*/develop` | D |
 | GitHub webhook: json, push only, SSL verification off | E |
 
 **By hand, always:** SQL (A) · backup (B) · pasting nginx · `sentry-dsn-*` · the
-first-time server appendix, incl. the one global SonarQube → Jenkins webhook.
+first-time server appendix.
 
 ## Rules
 

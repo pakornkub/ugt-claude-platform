@@ -36,7 +36,7 @@ RENDER RULES (delete this comment block in the rendered file):
 | 8 | Admin | Nginx | สร้าง reverse proxy ของโปรเจค | [H](#h-nginx--reverse-proxy) <!-- [BASEPATH] or [UPLOAD] or [CRON] --> |
 | 9 | ทุกคน | — | ส่งค่ากลับทีมพัฒนา | [ส่งกลับ](#ส่งกลับ) |
 
-> **ทำเร็ว:** ตาราง C–H ให้ `/ugt-provision` ทำแทนได้ (script สร้างให้ทีละขั้น มี dry run) · ทำมือเสมอ: SQL (A), backup (B), วาง block ใน nginx, `sentry-dsn-*`, webhook ของ SonarQube (ครั้งเดียวต่อ server)
+> **ทำเร็ว:** ตาราง C–H ให้ `/ugt-provision` ทำแทนได้ (script สร้างให้ทีละขั้น มี dry run) · ทำมือเสมอ: SQL (A), backup (B), วาง block ใน nginx, `sentry-dsn-*`
 
 > job ตั้งเวลา (__JOB_LIST__) รันใน container `__PROJECT_NAME__-cron` ซึ่ง deploy มาพร้อมแอป — **ไม่ต้องตั้ง cron บน server** <!-- [CRON] -->
 
@@ -134,7 +134,7 @@ RENDER RULES (delete this comment block in the rendered file):
 | Administration → Projects → Create | Project key / Display name | `__PROJECT_NAME__` / __PROJECT_DISPLAY_NAME__ |
 | 〃 | Project key / Display name | `__PROJECT_NAME__-dev` / __PROJECT_DISPLAY_NAME__ (Dev) |
 | Project Settings → Quality Gate | Gate | prod = `UGT way` · dev = `UGT develop way` (คนละตัว) |
-| Administration → Configuration → Webhooks → Create | URL | `__JENKINS_URL__/sonarqube-webhook/` (ไม่ตั้ง = pipeline ค้างตลอด) |
+| Project Settings → Webhooks → Create (ทั้ง 2 project) | URL | เหมือนโปรเจคที่ใช้งานอยู่ ลงท้าย `/jenkins/sonarqube-webhook/` (ไม่ตั้ง = Quality Gate ค้างได้) |
 
 <!-- [SSO] -->
 ### G. Keycloak — Client (SSO)
