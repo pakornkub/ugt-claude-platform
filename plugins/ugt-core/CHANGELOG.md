@@ -1,6 +1,6 @@
 # Changelog — ugt-core
 
-## Unreleased
+## 2.28.1 (2026-12-23)
 
 - **contracts/auth: OIDC client เป็น 1 ตัวต่อโปรเจคต่อ environment** (prod และ `-dev`) ให้ตรงกับ auth-setup และแบบฟอร์ม admin · โปรเจคที่ตั้งไว้แล้วไม่ต้องแก้
 
