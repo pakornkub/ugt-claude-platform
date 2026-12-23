@@ -320,8 +320,8 @@
       <thead><tr><th>#</th><th>หัวข้อ</th><th>คุณต้องทำอะไรกับมัน</th></tr></thead>
       <tbody>
         <tr><td>1</td><td>ไฟล์ที่เพิ่ม/แก้ (แยกตาม module)</td><td>ไล่ดู diff ก่อน commit</td></tr>
-        <tr><td>2</td><td>env vars ที่ต้องเติมค่าจริง</td><td>เติมใน <code>.env.local</code> เมื่อได้ค่าจาก admin</td></tr>
-        <tr><td>3</td><td>ส่งต่อ admin (<code>docs/admin-handoff.md</code>)</td><td>ส่ง<b>ไฟล์</b>นี้ให้ทีม admin/DevOps</td></tr>
+        <tr><td>2</td><td>env vars ที่ต้องเติมค่าจริง</td><td>เติมใน <code>.env</code> และ <code>.env.dev</code></td></tr>
+        <tr><td>3</td><td>ตั้งค่า server (<code>docs/admin-handoff.md</code>)</td><td>มีสิทธิ์บน server → <a href="reference.html#skill-ugt-provision"><code>/ugt-provision</code></a> · ไม่มี → ส่ง<b>ไฟล์</b>นี้ให้ทีม admin/DevOps</td></tr>
         <tr><td>4</td><td>ผู้ดูแลคนแรก</td><td>ให้คนที่ควรเป็น admin login คนแรก</td></tr>
         <tr><td>5</td><td>ยังไม่ได้รัน</td><td>รันคำสั่งที่ Claude รันเองไม่ได้</td></tr>
         <tr><td>6</td><td>ทดสอบระบบ (คำถามท้ายสุด)</td><td>เลือก "ทดสอบใน container ตอนนี้" (ต้องมี Docker) หรือ "ยังไม่ทดสอบ — รอ admin"</td></tr>
@@ -335,14 +335,16 @@
         <p>เช่น บรรทัด <code>npm i …</code>, <code>npx shadcn@latest add …</code>, <code>prisma migrate</code> / <code>generate</code>, <code>npx husky init</code> ถ้า session รันเองไม่ได้</p>
       </li>
       <li>
-        <h3>ส่ง <code>docs/admin-handoff.md</code> ให้ admin</h3>
+        <h3>ตั้งค่า server — <code>/ugt-provision</code></h3>
+        <p><a href="reference.html#skill-ugt-provision"><code>/ugt-provision</code></a> พาทำทีละขั้น: SQL → <code>.env</code> → dry run → <code>--apply</code> → nginx → build dev script สร้าง Keycloak client, Jenkins credential + job, SonarQube project และ webhook ให้ คุณเป็นคนรันทุกคำสั่ง</p>
+        <p><b>ไม่มีสิทธิ์บน server:</b> ส่ง <code>docs/admin-handoff.md</code> ให้ admin แทน</p>
         <p>ถ้าโปรเจคมีฐานข้อมูล ส่ง <code>docs/admin-db-setup*.sql</code> ไปคู่กันด้วย</p>
         <p>ในไฟล์มีขั้นตอนรวมและตารางแยกระบบ: SQL Server (login ของเจ้าของโปรเจคตัวเดียว ใช้ทั้ง prod/dev), folder บน server, Jenkins (2 job แบบ Pipeline), GitHub webhook, SonarQube, Keycloak, reverse proxy (เขียนเป็นคำ ไม่แนบ config) — มีเฉพาะที่โปรเจคใช้ · งานตั้งเวลาไม่ต้องให้ admin ตั้ง (service <code>cron</code> deploy ไปกับแอป)</p>
         <p>ท้ายไฟล์มีตาราง "ส่งกลับ" ให้ admin กรอก รหัสผ่านและ secret ให้ส่งทางช่องทางปลอดภัย ไม่กรอกในไฟล์</p>
       </li>
       <li>
         <h3>เติมค่า env</h3>
-        <p>ได้ค่ากลับจาก admin แล้ว เติมลง <code>.env.local</code> ตามรายการในหัวข้อที่ 2</p>
+        <p>เติมค่าที่ได้จาก admin ลง <code>.env</code> และ <code>.env.dev</code> ตามรายการในหัวข้อที่ 2 — ใช้ <code>/ugt-provision</code> กรอกแค่ <code>DATABASE_URL</code> ที่เหลือรวมถึง <code>.env.local</code> script เติมให้</p>
       </li>
       <li>
         <h3>ผู้ดูแลคนแรก</h3>
@@ -352,7 +354,7 @@
       <li>
         <h3>ทดสอบทั้งระบบ — <code>/ugt-nextjs-system-test</code></h3>
         <p>full-setup ปิดงานด้วยคำถามเดียว: <b>ทดสอบใน container ตอนนี้</b> (ต้องมี Docker — ได้ SQL Server, Keycloak realm ทดสอบ, Mailpit และแอปจาก <code>Dockerfile</code> ของโปรเจค) หรือ <b>รอ admin</b> (เขียนบรรทัดไว้ใน <code>handoff.md</code>)</p>
-        <p>admin ส่งค่ากลับและ <code>develop</code> deploy แล้ว → พิมพ์ "admin ทำเสร็จแล้ว" หรือ <code>/ugt-nextjs-system-test</code> → ทดสอบกับ dev จริง (คุณ login SSO เอง) ตาม checklist เดียว แล้วรายงาน PASS / FAIL / BLOCKED ก่อนแก้ทุกครั้ง</p>
+        <p>ตั้งค่า server เสร็จและ <code>develop</code> deploy แล้ว → พิมพ์ "admin ทำเสร็จแล้ว" หรือ <code>/ugt-nextjs-system-test</code> → ทดสอบกับ dev จริง (คุณ login SSO เอง) ตาม checklist เดียว แล้วรายงาน PASS / FAIL / BLOCKED ก่อนแก้ทุกครั้ง</p>
       </li>
       <li>
         <h3>bundle mattpocock เท่านั้น</h3>
@@ -570,6 +572,7 @@
         <tr><td>ก่อนบอกว่าเสร็จ</td><td><a href="reference.html#skill-ugt-done"><code>/ugt-done</code></a></td><td>ตรวจ 8 ข้อจากหลักฐานจริง</td></tr>
         <tr><td>หลายงานขนานกัน</td><td><a href="reference.html#skill-ugt-coordinator"><code>/ugt-coordinator</code></a></td><td>คุมหลาย session ผ่าน Tester ก่อน merge</td></tr>
         <tr><td>แจ้งฝั่งธุรกิจ</td><td><a href="reference.html#skill-ugt-business-comms"><code>/ugt-business-comms</code></a></td><td>เอกสารถามกติกา + ประกาศ release</td></tr>
+        <tr><td>ตั้งค่า server ให้โปรเจคใหม่</td><td><a href="reference.html#skill-ugt-provision"><code>/ugt-provision</code></a></td><td>Jenkins · SonarQube · Keycloak · webhook ด้วย script</td></tr>
         <tr><td>มีคนใหม่เข้าทีม</td><td><a href="reference.html#skill-ugt-onboard"><code>/ugt-onboard</code></a></td><td>สร้าง ONBOARDING.md จากของจริงในโปรเจค</td></tr>
       </tbody>
     </table></div>
@@ -870,7 +873,7 @@
   </main>
 </div>
 
-<footer class="site-foot"><div class="wrap"><span>UGT Claude Platform · IT Application</span><span>อัปเดตตาม ugt-nextjs-platform v4.111.4</span></div></footer>
+<footer class="site-foot"><div class="wrap"><span>UGT Claude Platform · IT Application</span><span>อัปเดตตาม ugt-nextjs-platform v4.112.0</span></div></footer>
 
 <script>
   // highlight the TOC entry of the chapter in view

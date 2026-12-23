@@ -34,6 +34,7 @@ description: >
 | Client-side env vars empty in the browser | `NEXT_PUBLIC_*` must be build args, not runtime env | `references/docker-deploy.md` |
 | DB password visible in the Deploy console (`+ DB_URL=sqlserver://…;password=…`) | migrate step expanded the URL under `sh -x`; `withCredentials` masks the file path only | `assets/Jenkinsfile` Deploy `[DB]` block · `references/docker-deploy.md` |
 | `npm ci` fails with `ERESOLVE` in Install or the Docker deps stage | `.npmrc` (`legacy-peer-deps=true`, auth-setup §5.1) missing from the repo or not copied by the Dockerfile | `assets/Dockerfile` deps stage · auth-setup §5.1 |
+| OWASP UNSTABLE (yellow) — HIGH in `deepmerge-ts`, `effect`, `mysql2`: brought in by the Prisma 7.9.1 CLI; projects set up before plugin 4.107.0 lack the overrides, and kit-sync does not touch `package.json` | `npm pkg set "overrides.deepmerge-ts=^8.0.0" "overrides.effect=^3.22.1" "overrides.mysql2=^3.24.7"` → `npm install` → `npm audit` = 0. Never suppress these: fixed releases exist | `references/sonarqube-setup.md` §F |
 | OWASP Dependency Check stays UNSTABLE (yellow) on every build — HIGH `braces@3.0.3` (`GHSA-vfj7-8cjw-p6xm`) via `eslint-config-next`, moderate `sprintf-js@1.1.3` (`GHSA-hp3w-g68c-fv3c`) via `@prisma/adapter-mssql` → tedious; `npm audit fix` offers a downgrade of `eslint-config-next` to 14.x | no fixed release of either package exists; both were reviewed (CI-lint-only / literal format strings) — do **not** take the audit downgrade (cannot run Next 16); suppress pinned to exact version + advisory after `npm ls braces sprintf-js` confirms the same path | `references/sonarqube-setup.md` §E "OWASP: two reviewed findings" |
 | Two quick pushes → two builds of the same job run at once; the second `prisma migrate deploy` / `docker compose up` collides with the first still deploying (flaky Deploy, container recreated mid-health-poll) | `options {}` had no `disableConcurrentBuilds()` — Jenkins runs same-job builds in parallel by default | `assets/Jenkinsfile` `options {}` · `references/docker-deploy.md` §C |
 | Deploy fails `The container name "/<app>" is already in use` — often a build that ran in the `<job>@2` workspace | `docker compose up` without `-p`: the project name follows the workspace folder, so another workspace (or a moved/recreated job) is a different project that cannot replace the running container | `assets/Jenkinsfile` Deploy `compose -p` · `references/jenkins-project-setup.md` (one-time `docker rm -f`) |
@@ -237,7 +238,7 @@ Names derived automatically from `__PROJECT_NAME__`: dev image/container =
 | `__REQUESTER__` | ชื่อ/อีเมลผู้ขอ (คนที่ admin ติดต่อกลับ) |
 | `__REPO_URL__` | URL ของ git repo |
 | `__JENKINS_URL__` | URL เต็มของ Jenkins รวม path ไม่มี `/` ท้าย — ค่าองค์กร: host เดียวกับแอป/Keycloak + `/jenkins` · ไม่รู้ host → ถาม ห้ามเหลือ `<…>` ในไฟล์ |
-| `__DB_NAME_PROD__` / `__DB_NAME_DEV__` | ชื่อ database — จากคำตอบ database-setup; ไม่รู้ → เสนอ `<ชื่อระบบ>` / `<ชื่อระบบ>_DEV` จากชื่อโปรเจค (`ugt-rd-laboratory` → `UGT_RdLaboratory` / `UGT_RdLaboratory_DEV`) (ไม่มี shadow database — login ได้ `dbcreator` บน dev แทน) |
+| `__DB_NAME_PROD__` / `__DB_NAME_DEV__` | ชื่อ database — จากคำตอบ database-setup; ต้องเป็น `<GROUP>_<ชื่อระบบ>` / `…_DEV` เสมอ ห้ามใช้ slug; ไม่รู้หรือได้ slug มา → เสนอจากชื่อโปรเจค (`ugt-rd-laboratory` → `UGT_RdLaboratory` / `UGT_RdLaboratory_DEV`) (ไม่มี shadow database — login ได้ `dbcreator` บน dev แทน) |
 | `__DB_ROLES__` | Q4c — `` `db_owner` `` (default) หรือ `` `db_datareader` · `db_datawriter` · `db_ddladmin` · `GRANT EXECUTE` `` |
 | `__COMPAT_LEVEL__` | Q4d — `150` (SQL Server 2019, default) · `160` (2022) — also in the SQL template |
 | `__LOGIN_NAME_HINT__` | Q4a — รู้ชื่อ → `` กรอกไว้แล้ว: `<ชื่อ>` ``; ไม่รู้ → `ตามมาตรฐานชื่อ login ขององค์กร` |
@@ -386,8 +387,8 @@ not a style nit.
   "ส่งกลับ" table — never add prose sections or explanations; the why lives
   in the references. This is the **standard handoff file** the user forwards
   to the admin/DevOps team. Tell the user explicitly: "ส่งไฟล์
-  `docs/admin-handoff.md` ให้ทีม admin ได้เลย แล้วรอค่าตอบกลับมาใส่
-  `.env.local`". A value nobody could give (`__JENKINS_URL__`, `__REPO_URL__`): keep the `__…__` so
+  `docs/admin-handoff.md` ให้ทีม admin ได้เลย แล้วใส่ค่าที่ได้กลับใน `.env` กับ `.env.dev`
+  — มีสิทธิ์ตั้งเองให้พิมพ์ `/ugt-provision`". A value nobody could give (`__JENKINS_URL__`, `__REPO_URL__`): keep the `__…__` so
   verify catches it, list it, say the file is **not** ready to send — never swap in a description.
   A chat summary is fine too, but the file is the deliverable — admins never copy names out of a
   chat log. (Raw per-system detail: `references/external-config-handoff.md` + the two setup references.)
@@ -460,7 +461,7 @@ in and handed over covers this list by exact project name; the items:**
 - [ ] Global env vars: `NOTIFY_EMAIL`, `SMTP_FROM`
 - [ ] Both webhooks: GitHub → Jenkins (`/github-webhook/`) and
       SonarQube → Jenkins (`/sonarqube-webhook/`)
-- [ ] SonarQube prod+dev projects created + the §2.3 Quality Gate assigned to both
+- [ ] SonarQube prod+dev projects created + the gate assigned (prod `UGT way` · dev `UGT develop way`)
 - [ ] Two Pipeline jobs (`<project>` on `*/main`, `<project>-dev` on `*/develop`) — not Multibranch · Lightweight checkout disabled in both
 
 **Live run:**

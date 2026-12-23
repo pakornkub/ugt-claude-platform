@@ -66,6 +66,7 @@ GitHub repo → Settings → Webhooks → Add webhook:
 | --- | --- |
 | Payload URL | `<jenkins-url>/github-webhook/` |
 | Content type | `application/json` |
+| SSL verification | **Disable** |
 | Events | Just the push event |
 
 `<jenkins-url>` = the address Jenkins opens at in a browser, path included — org: `https://<org-host>/jenkins`.

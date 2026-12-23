@@ -18,6 +18,9 @@
 - Redirect URIs registered exactly, including any basePath; logout uses
   **backchannel logout** (server-side POST with the refresh token) — the
   browser is never redirected through Keycloak
+- Both clients (prod and `-dev`) also register `http://localhost:3000`, the
+  app's `/login` as post-logout URI, explicit web origins and Front channel
+  logout On — one shape for every client on the realm
 
 ## Session policy
 

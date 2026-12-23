@@ -1,5 +1,12 @@
 # Changelog — ugt-core
 
+## 2.29.0 (2026-12-23)
+
+- **`ugt-provision` ใหม่: ตั้งค่า server ด้วย script แทนการทำมือตาม admin-handoff** — Keycloak client, Jenkins credential + job, SonarQube project, webhook, port และ `.env.local` · dry run ก่อนเสมอ ผู้ใช้รันเอง · script บอก `ขั้นต่อไป` ทุกครั้ง · build dev ก่อน prod · ไม่ยอมอัปโหลด `.env` ที่ใช้ login `sa` (ยกเว้นรายโปรเจคด้วย `--allow-sa`) · หา port ว่างจาก Docker host เอง ไม่ต้องมี `nginx.conf` · สร้างไฟล์ `nginx-<project>.conf` พร้อมวาง (ย้ายมาจาก `scripts/provision/`)
+- `ugt-provision` ขั้น 1 เช็ค `npm audit` ก่อน build แรก — HIGH ตัวเดียวทำให้ OWASP เหลือง
+- `ugt-help`: เพิ่มขั้นตั้งค่า server (ลำดับเป็น 9 ขั้น)
+- contracts: ชื่อ database `<GROUP>_<ชื่อระบบ>` / `_DEV` · Quality Gate แยก prod = `UGT way` / dev = `UGT develop way` · GitHub webhook ปิด SSL verification · รูปแบบ Keycloak client
+
 ## 2.28.1 (2026-12-23)
 
 - **contracts/auth: OIDC client เป็น 1 ตัวต่อโปรเจคต่อ environment** (prod และ `-dev`) ให้ตรงกับ auth-setup และแบบฟอร์ม admin · โปรเจคที่ตั้งไว้แล้วไม่ต้องแก้

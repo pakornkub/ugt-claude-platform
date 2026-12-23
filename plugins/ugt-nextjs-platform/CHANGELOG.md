@@ -1,5 +1,13 @@
 # Changelog — ugt-nextjs-platform
 
+## 4.112.0 (2026-12-23)
+
+- **admin-handoff ตรงกับที่องค์กรใช้จริง** — Quality Gate แยก prod = `UGT way` / dev = `UGT develop way` · GitHub webhook ปิด SSL verification · Keycloak ครบทุกช่อง (Root/Home/Admin URL, post logout, web origins, Front channel logout) และ localhost ทั้ง prod และ dev · build dev ก่อน prod
+- **ชื่อ database ไม่ใช้ slug อีก** — `ugt-wisdom-hub` → `UGT_WisdomHub` / `UGT_WisdomHub_DEV` เสนอตั้งแต่ database-setup
+- `admin-db-setup.sql`: ปฏิเสธ `sa` ก่อนสร้างอะไร (เดิมสร้าง database แล้วค่อยล้ม)
+- **OWASP เหลืองเพราะ `deepmerge-ts` / `effect` / `mysql2` (มากับ Prisma CLI)** — โปรเจคที่ติดตั้งก่อนมี `overrides` ไม่ได้รับ fix เพราะ kit-sync ไม่แตะ `package.json` → เพิ่มอาการ + คำสั่งแก้ใน cicd-setup · `mysql2` ขั้นต่ำเป็น `^3.24.7`
+- full-setup ปิดงานด้วยการชี้ไป `/ugt-provision` · ค่าที่ admin ส่งกลับใส่ใน `.env` / `.env.dev`
+
 ## 4.111.4 (2026-12-23)
 
 - **cicd-setup: ค่าที่ยังไม่รู้ใน admin-handoff ไม่ถูกเดาหรือกลบอีก** (review + eval ของ #168) — เลิกใส่ตัวอย่าง `https://<host>/jenkins` ใน SKILL เพราะอาจถูก copy ไปทั้ง `<…>` โดย verify จับไม่ได้ · ไม่มีใครตอบ `__JENKINS_URL__` / `__REPO_URL__` → คง `__…__` ไว้ แจ้งผู้ใช้ และไม่บอกว่าไฟล์ส่งได้

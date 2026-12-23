@@ -66,6 +66,7 @@ commands (`/grill-with-docs`, `/to-spec`, `/to-tickets`, `/implement`,
 | `handoff.md` has an unfinished item under "In progress" | continue that item — quote it |
 | Next.js: the user or `handoff.md` says the admin work is done, and the `/ugt-nextjs-system-test` line is still under Next | `/ugt-nextjs-system-test` in live mode |
 | Next.js, `ugt:start` block present, and either no `[remote` in `.git/config` or (mattpocock) no `docs/agents/issue-tracker.md` | no remote → push to GitHub · mattpocock, no issue tracker yet → then `/setup-matt-pocock-skills` (once per project) |
+| `docs/admin-handoff.md` exists, the project is on GitHub, and the user asks how to deploy or set up the server (or `handoff.md` has provisioning in progress) | `/ugt-provision` when they hold the server rights — no rights → send `docs/admin-handoff.md` to the admin |
 | Brief exists, board has unbuilt features | build one feature per session (the `/ugt-nextjs-system-test` line still under Next → name it as the second step, live mode once the admin team has replied) — superpowers: "สร้าง feature X ตาม docs/requirements-brief/NN.md" · mattpocock: `/grill-with-docs` → `/to-spec` → `/to-tickets` → `/implement` |
 | Next.js: the system-test line is still under Next | `/ugt-nextjs-system-test` — live mode once the admin team has replied, container mode any time Docker is installed |
 | Setup done, no `ONBOARDING.md` | `/ugt-onboard` — the page a new teammate starts from |
@@ -153,7 +154,8 @@ mockups) → ➖ not done, can be skipped. §2 picked
 | 5. push ขึ้น GitHub | then `/setup-matt-pocock-skills`, once per project | push only |
 | 6. ทีละ feature, session ใหม่ทุก feature | `/grill-with-docs` → `/to-spec` → `/to-tickets` → `/implement` | "สร้าง feature X ตาม docs/requirements-brief/NN.md" |
 | 7. จบงานแต่ละรอบ | `/ugt-handoff` | same |
-| 8. admin ส่งค่ากลับแล้ว, ก่อนขึ้นใช้งานจริง: ทดสอบทั้งระบบ | `/ugt-nextjs-system-test` | same |
+| 8. ตั้งค่า server แล้ว build dev (Jenkins · SonarQube · Keycloak · webhook) | `/ugt-provision` | same |
+| 9. ทดสอบทั้งระบบบน dev ก่อน build prod | `/ugt-nextjs-system-test` | same |
 
 Why the order is this one — for answering questions, not for copying out:
 
@@ -163,6 +165,8 @@ Why the order is this one — for answering questions, not for copying out:
 - A mockup is a static file, never a page under `app/`: full-setup reads real
   screens as an existing app and by default keeps their look, not the org design.
   Colours and fonts come from `docs/DESIGN.md` later.
+- Step 8 can run any time after step 5; a tester needs it before step 9. No server
+  rights → `docs/admin-handoff.md` goes to the admin instead.
 - `/init` is not a step: full-setup writes `CLAUDE.md`.
 - A fresh session at steps 4 and 6 builds from the committed files, not from
   the conversation that produced them.
@@ -192,6 +196,8 @@ when the user says so.
 - `/ugt-handoff` — end of every work chunk ("จบงานแล้ว", "บันทึกไว้"). Skipping
   it means the next session starts blind.
 - `/ugt-nextjs-kit-sync` — after every `/plugin update`.
+- `/ugt-provision` — after setup wrote `docs/admin-handoff.md`: the server side with a
+  script, step by step; the user runs each command.
 - `/ugt-nextjs-system-test` — after the admin team finishes `docs/admin-handoff.md` (the full system test is required before go-live).
 - `/ugt-model-mode` — change the model preset (default `auto`).
 - `/ugt-contribute` — when a fixed gotcha is true for every project.

@@ -23,13 +23,13 @@ Keycloak (SSO) · Jenkins + SonarQube + Docker — Python / PHP รองรั�
 | --- | --- | --- |
 | `ugt-nextjs-standard-superpowers` | 3.0.0 | **แนะนำ (pipeline auto)** — ติดตัวเดียวได้ครบทุกอย่างข้างล่าง พร้อม `superpowers` (กระบวนการพัฒนา: คิดก่อน → วางแผน → เขียนเทสต์ก่อน → review, ทำเองอัตโนมัติ), `frontend-design`, `skill-creator` |
 | `ugt-nextjs-standard-mattpocock` | 1.0.0 | **ทางเลือก (pipeline manual, token น้อยกว่า)** — ตัวเดียวกันแต่สลับ `superpowers` เป็น `mattpocock-skills` (`/grill-with-docs → /to-spec → /to-tickets → /implement → /code-review` เรียกเองทีละคำสั่ง — ดูวิธีใช้ด้านล่าง) |
-| `ugt-nextjs-platform` | 4.111.4 | ตัวช่วย 12 เรื่องของงาน Next.js (ตารางถัดไป) |
-| `ugt-python-platform` | 0.10.10 — ยังไม่ผ่าน pilot (ยังไม่ tag) | Deploy Python (FastAPI/Flask/Django/batch) ขึ้น Jenkins+SonarQube+Docker ตามมาตรฐานองค์กร — เฉพาะ delivery pipeline เท่านั้น ยังไม่มี database/auth |
-| `ugt-php-platform` | 0.8.12 — pilot ที่สอง (ugt-bd-forecast) deploy ผ่านแล้ว 2026-09-03 **แต่ยังไม่ tag** | Deploy PHP (Laravel/CodeIgniter/legacy/WordPress) ขึ้น Jenkins+SonarQube+Docker ตามมาตรฐานองค์กร — เฉพาะ delivery pipeline เท่านั้น ยังไม่มี database/auth |
+| `ugt-nextjs-platform` | 4.112.0 | ตัวช่วย 12 เรื่องของงาน Next.js (ตารางถัดไป) |
+| `ugt-python-platform` | 0.10.11 — ยังไม่ผ่าน pilot (ยังไม่ tag) | Deploy Python (FastAPI/Flask/Django/batch) ขึ้น Jenkins+SonarQube+Docker ตามมาตรฐานองค์กร — เฉพาะ delivery pipeline เท่านั้น ยังไม่มี database/auth |
+| `ugt-php-platform` | 0.8.13 — pilot ที่สอง (ugt-bd-forecast) deploy ผ่านแล้ว 2026-09-03 **แต่ยังไม่ tag** | Deploy PHP (Laravel/CodeIgniter/legacy/WordPress) ขึ้น Jenkins+SonarQube+Docker ตามมาตรฐานองค์กร — เฉพาะ delivery pipeline เท่านั้น ยังไม่มี database/auth |
 | `ugt-devops-mcp` | 0.1.6 — ยังไม่ผ่าน pilot (ยังไม่ tag) | **ไม่บังคับ ใช้ได้ทุก stack** — ให้ Claude อ่าน Jenkins (สถานะ build, stage ที่พัง, console log) และ SonarQube (issue, Quality Gate) ได้เอง · อ่านอย่างเดียว · ถาม URL + token ตอนเปิดใช้ (วิธีติดตั้งด้านล่าง) |
 | `ugt-gemini-media` | 0.1.0 — ยังไม่ผ่าน pilot (ยังไม่ tag) | **ไม่บังคับ ใช้ได้ทุก stack** — ให้ Claude สร้างเสียงพูด (`.wav` ไทย/อังกฤษ) และสร้าง/แต่งรูปด้วย Gemini · ถาม Gemini API key ส่วนตัวตอนเปิดใช้ (วิธีติดตั้งด้านล่าง) |
 | `ugt-behavior-pakorn` | 0.1.2 | **ไม่บังคับ ใช้ได้ทุก stack** — สไตล์การทำงานของ pakorn (ตอบสั้น · ทางเลือก ก/ข · dry run ก่อนแก้ข้อมูลจริง · `/pakorn-mock-first`) · แม่แบบของ `ugt-behavior-<ชื่อ>` → [README](plugins/ugt-behavior-pakorn/README.md) |
-| `ugt-core` | 2.28.1 | มาตรฐานกลางขององค์กร (ฐานข้อมูล, ระบบส่งงาน, ตัวตน, **ดีไซน์**) + ระบบความจำของทีม — มาเองไม่ต้องติดตั้ง |
+| `ugt-core` | 2.29.0 | มาตรฐานกลางขององค์กร (ฐานข้อมูล, ระบบส่งงาน, ตัวตน, **ดีไซน์**) + ระบบความจำของทีม — มาเองไม่ต้องติดตั้ง |
 
 **เลือก bundle ไหน?** ไม่แน่ใจ → ใช้ `-superpowers` (ระบบทำงานเองอัตโนมัติ
 ทั้งหมด) · อยากคุมทุกขั้นตอนเองและประหยัด token กว่า → ใช้ `-mattpocock`
@@ -64,6 +64,7 @@ context ใหม่ที่อ่านโปรเจคซ้ำ) ส่ว�
 | `ugt-nextjs-kit-sync` | เช็คว่าไฟล์ kit (ชุดไฟล์สำเร็จรูปที่ plugin copy เข้าโปรเจค — component, ตัวช่วย, proxy) ตกรุ่นจาก plugin ไหม แล้วเสนอทีละไฟล์ว่าจะทับของเดิม (ถ้าโปรเจคไม่เคยแก้) หรือรวมของสองฝั่ง (ถ้าโปรเจคแก้เอง) | หลัง `/plugin update` ทุกครั้ง |
 | `ugt-nextjs-clean-code` | เขียนโค้ดให้ผ่านเกณฑ์คุณภาพตั้งแต่ครั้งแรก | **ทำงานเองเมื่อแตะไฟล์โค้ด** |
 | `ugt-nextjs-pitfalls` | กับดักที่เคยพังจริงบน production (วันที่เลื่อน, cache, 404) | **ทำงานเองเมื่อแตะไฟล์ที่เสี่ยง** |
+| `ugt-provision` | ตั้งค่า Jenkins, SonarQube, Keycloak, webhook และ port ด้วย script ตามลำดับ SQL → `.env` → dry run → `--apply` → nginx → build dev → prod — คุณเป็นคนรันทุกคำสั่ง | "ตั้งค่า server" / หลัง full-setup จบ |
 | `ugt-help` | ดูว่าโปรเจคถึงไหนแล้ว บอกขั้นถัดไป 1–2 ข้อ + ตัวไหนทำงานเอง ตัวไหนต้องสั่ง (อ่านอย่างเดียว ไม่แก้ไฟล์) | ลง plugin แล้วไม่รู้จะเริ่มตรงไหน — `/ugt-help` |
 | `ugt-handoff` | ปิดงานหนึ่งรอบ: จดว่าค้างตรงไหน + อัปเดตความรู้ของโปรเจคให้ตรงปัจจุบัน | จบงานทุกครั้ง |
 | `ugt-done` | ตรวจงานที่แก้เสร็จกับ Definition of Done แล้วเติมบล็อกปิดงาน 8 บรรทัดจากหลักฐานจริง (เทส · หน้าจอ · Sonar · branch/PR/merge · handoff · แจ้งฝั่งธุรกิจ · เก็บกวาด) — รายงานอย่างเดียว | ก่อนบอกว่าเสร็จ — `/ugt-done` · hook Stop เตือนเองถ้าแก้ไฟล์แล้วไม่มีบล็อก |
@@ -194,7 +195,7 @@ Claude จะ**ตรวจของเดิมก่อนเสมอ** (ม�
 ทีละ module ค่อยแบ่งเป็นช่วง ๆ คั่นด้วย `/ugt-handoff`) → ไล่ติดตั้งตามลำดับ
 **Database → Quality → Design → Auth → [Mail] → [Upload] → CI** → รันสคริปต์ตรวจจนเขียวทุกตัว →
 ได้ **ไฟล์ `docs/admin-handoff.md`** — เอกสารภาษาไทยขั้นตอนชัดเจนพร้อมชื่อที่ต้องตั้งเป๊ะ ๆ
-ส่งต่อทีม admin/DevOps ได้ทันที (มีช่องให้ admin กรอกค่าตอบกลับด้วย) + checklist ทดสอบ
+มีสิทธิ์บน server → `/ugt-provision` ตั้งค่าให้ด้วย script · ไม่มี → ส่งต่อทีม admin/DevOps (มีช่องให้กรอกค่าตอบกลับ) + checklist ทดสอบ
 
 ### 2. โปรเจคใหม่ มีแต่โฟลเดอร์ requirement (หรือยังไม่มีอะไรเลย)
 
@@ -229,7 +230,8 @@ bundle mattpocock:
    ให้เคาะหนึ่งครั้ง: feature ละ session ใหม่ · งานอิสระหลายตัวแยกทำขนานได้ ·
    งานที่แชร์ schema ทำเรียงลำดับ)
 4. จบวัน: `/ugt-handoff` แล้ว commit — พรุ่งนี้ (หรือเพื่อน) เปิดมาอ่านต่อได้ทันที
-5. admin ส่งค่ากลับแล้ว ก่อนขึ้นใช้งานจริง: `/ugt-nextjs-system-test` ทดสอบทั้งระบบ
+5. ตั้งค่า server: `/ugt-provision` (หรือส่ง `docs/admin-handoff.md` ให้ admin) → build dev
+6. ก่อน build prod: `/ugt-nextjs-system-test` ทดสอบทั้งระบบ
 
 ### 3. อยากจัดดีไซน์อย่างเดียว
 

@@ -46,6 +46,8 @@ Jenkins: prod and dev are always **two separate Pipeline jobs** on the same
 | `new_coverage` | ≥ 60% |
 | `new_security_hotspots_reviewed` | = 100% |
 
+Server gate names: prod project → `UGT way` · `-dev` project → `UGT develop way`.
+
 Dependency scan: **fail** at CRITICAL ≥ 1 · **unstable** at HIGH ≥ 1,
 suppression-aware; every suppression carries a written rationale and is added
 only after a real finding was reviewed.
@@ -142,5 +144,5 @@ contract and uses the compose service by hand.
 ## Server names (must match exactly)
 
 SonarQube server entry `SonarQube` · webhook pair GitHub→Jenkins
-(`/github-webhook/`) and SonarQube→Jenkins (`/sonarqube-webhook/`) ·
+(`/github-webhook/`: json, push only, SSL verification off) and SonarQube→Jenkins (`/sonarqube-webhook/`) ·
 Lightweight checkout disabled on pipeline jobs.

@@ -44,6 +44,7 @@ GO
 
 :setvar LoginName "__LOGIN_NAME__"
 :setvar LoginPassword "CHANGE_ME"
+-- LoginName = login ของเจ้าของโปรเจค ห้ามใช้ sa
 -- รหัสผ่านห้ามมีเครื่องหมาย ' (single quote)
 :on error exit
 GO
@@ -53,6 +54,13 @@ GO
 IF LEFT(N'$(LoginName)', 2) = N'$' + N'(' OR N'$(LoginName)' IN (N'', N'CHANGE_ME') OR N'$(LoginPassword)' IN (N'', N'CHANGE_ME')
 BEGIN
     RAISERROR(N'หยุด: เปิด Query → SQLCMD Mode และกรอก :setvar LoginName / LoginPassword ก่อนรัน — ยังไม่มีอะไรถูกสร้าง', 16, 1);
+    SET NOEXEC ON;
+END
+GO
+
+IF LOWER(N'$(LoginName)') = N'sa'
+BEGIN
+    RAISERROR(N'หยุด: LoginName ห้ามเป็น sa — ใช้ login ของเจ้าของโปรเจค — ยังไม่มีอะไรถูกสร้าง', 16, 1);
     SET NOEXEC ON;
 END
 GO

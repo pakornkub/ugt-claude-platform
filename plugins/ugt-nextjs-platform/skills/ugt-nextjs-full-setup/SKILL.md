@@ -414,8 +414,8 @@ How:
    `assets/admin-handoff.template.md` — overview table + one table per system
    (DB, server folders, Jenkins, GitHub, SonarQube, Keycloak, reverse proxy) + one "ส่งกลับ" table); confirm
    it exists, has no `__...__` left (with [DB]: so does `docs/admin-db-setup*.sql`, password `CHANGE_ME`),
-   and tell the user to forward that file (+ the SQL script) to the admin/DevOps team and wait for the returned values to fill
-   `.env.local`. **A `Jenkinsfile` the project wrote itself counts as CI installed**: the file is still required, values from that Jenkinsfile (`references/project-layout.md` §4). No `Jenkinsfile` at all → render that same cicd-setup template to the same file with only these tables, their
+   and tell the user: has server rights → `/ugt-provision` (script, step by step); otherwise forward that file (+ the SQL script) to the admin team; returned values go in
+   `.env` + `.env.dev`. **A `Jenkinsfile` the project wrote itself counts as CI installed**: the file is still required, values from that Jenkinsfile (`references/project-layout.md` §4). No `Jenkinsfile` at all → render that same cicd-setup template to the same file with only these tables, their
    overview and "ส่งกลับ" rows: Database whose database or login is still to be created → A, + `docs/admin-db-setup*.sql` from
    cicd-setup's `assets/admin-db-setup.template.sql` (its RENDER RULES; never hand-written) · SSO → G. Neither → no file, and delete `handoff.md`'s "Request from admins" line. A file that is already there is never overwritten → cicd-setup §4.6 "already exists".
 3. **Testing the running system is `ugt-nextjs-system-test`'s job, and it
@@ -439,7 +439,7 @@ How:
    finish-guide doc (e.g. because nothing could be run here). "See docs/…" alone does
    not satisfy this — the user reads the message. The closing message always has these
    sections, in this order (drop only one whose module was not installed):
-   1. ไฟล์ที่เพิ่ม/แก้ (by module) · 2. env vars ที่ต้องเติมค่าจริง · 3. ส่งต่อ admin
+   1. ไฟล์ที่เพิ่ม/แก้ (by module) · 2. env vars ที่ต้องเติมค่าจริง · 3. ตั้งค่า server — `/ugt-provision` หรือส่ง admin
    (`docs/admin-handoff.md`) · 4. ผู้ดูแลคนแรก — `/admin/setup` sentence (Auth) ·
    5. ยังไม่ได้รัน — every command this session could not run, as commands for
    the user (No shell: §3 — incl. the packages added to `package.json` by hand
