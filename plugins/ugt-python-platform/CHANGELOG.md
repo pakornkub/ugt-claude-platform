@@ -1,5 +1,9 @@
 # Changelog — ugt-python-platform
 
+## 0.10.10 (2026-12-23)
+
+- **cicd-setup: ค่าที่ยังไม่รู้ใน admin-handoff ไม่ถูกเดาหรือกลบอีก** (review + eval ของ #168) — เลิกใส่ตัวอย่าง `https://<host>/jenkins` ใน SKILL เพราะอาจถูก copy ไปทั้ง `<…>` โดย verify จับไม่ได้ · ไม่มีใครตอบ `__JENKINS_URL__` / `__REPO_URL__` → คง `__…__` ไว้ แจ้งผู้ใช้ และไม่บอกว่าไฟล์ส่งได้
+
 ## 0.10.9 (2026-12-23)
 
 - **cicd-setup: URL webhook ใน admin-handoff ถูกต้องแล้ว** — เดิม `http://<host>:8080/github-webhook/` และ `/sonarqube-webhook/` ขาด path `/jenkins` → placeholder `__JENKINS_HOST__` เปลี่ยนเป็น `__JENKINS_URL__` (ค่าองค์กร `https://<host องค์กร>/jenkins`) ใน template, SKILL, comment ใน Jenkinsfile · โปรเจคที่ส่ง handoff ไปแล้วและ webhook ทำงานอยู่ ไม่ต้องแก้

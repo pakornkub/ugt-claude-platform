@@ -24,9 +24,10 @@ export function setEnv(text, key, value) {
   return re.test(text) ? text.replace(re, () => line) : `${text}${text && !text.endsWith('\n') ? '\n' : ''}${line}\n`;
 }
 
-// ชื่อตัวแปรที่ยังเป็น placeholder (คืนแค่ชื่อ ไม่คืนค่า)
+// ชื่อตัวแปรที่ยังเป็น placeholder หรือค่าจำเป็นที่ยังว่าง (คืนแค่ชื่อ ไม่คืนค่า)
+const EMPTY_REQUIRED = /^\s*(DATABASE_URL|APP_PORT|BETTER_AUTH_SECRET|KEYCLOAK_CLIENT_ID|KEYCLOAK_CLIENT_SECRET)=\s*(""|'')?\s*$/;
 export const unfilled = (text) =>
-  activeLines(text).filter((l) => /CHANGE_ME|__[A-Z][A-Z_]*__/.test(l)).map((l) => l.slice(0, l.indexOf('=')).trim());
+  activeLines(text).filter((l) => /CHANGE_ME|__[A-Z][A-Z_]*__/.test(l) || EMPTY_REQUIRED.test(l)).map((l) => l.slice(0, l.indexOf('=')).trim());
 
 export function jobXml(source, { repo, branch }) {
   let out = source.replace(/<actions>[\s\S]*?<\/actions>/, '<actions/>').replace(/<authToken>[\s\S]*?<\/authToken>/, '');
@@ -83,6 +84,7 @@ async function main() {
   const only = o.only?.split(',') ?? STEPS;
   const bad = only.filter((s) => !STEPS.includes(s));
   if (bad.length) throw new Error(`--only ไม่รู้จัก: ${bad} (มี ${STEPS})`);
+  if (o.build && o.only) throw new Error('--build ใช้คู่กับ --only ไม่ได้ — ต้องตรวจครบทุกขั้นก่อนสั่ง build');
   const slug = o.project;
   const name = o.name ?? slug;
   const repo = (o.repo ?? execFileSync('git', ['-C', o.dir, 'remote', 'get-url', 'origin'], { encoding: 'utf8' })).trim();
@@ -124,25 +126,24 @@ async function main() {
   };
   const JENKINS = ['JENKINS_URL', 'JENKINS_USER', 'JENKINS_TOKEN'];
   const created = new Set(); // client ที่ (จะ) สร้างรอบนี้ → secret จะถูกเติมให้
-  const badPort = new Set(); // ห้ามอัปโหลด .env ที่ port ยังไม่ตรง
+  const portPlan = () => nginxPlan(readFileSync(o['nginx-conf'], 'utf8'), { slug, like: o.like });
 
   const steps = {
     nginx() {
       if (!o['nginx-conf']) return ok('ข้าม — ไม่ได้ใส่ --nginx-conf');
-      const plan = nginxPlan(readFileSync(o['nginx-conf'], 'utf8'), { slug, like: o.like });
+      const plan = portPlan();
       for (const [i, p] of plan.entries()) {
         ok(`${p.app} → port ${p.port}${p.exists ? ' (มี location แล้ว)' : ' (ว่าง)'}`);
         const text = read(apps[i]);
-        if (text !== undefined && getEnv(text, 'APP_PORT') !== String(p.port)) {
-          badPort.add(p.app);
-          block(`${apps[i].file}: APP_PORT ต้องเป็น ${p.port}`);
-        }
+        if (text !== undefined && getEnv(text, 'APP_PORT') !== String(p.port)) block(`${apps[i].file}: APP_PORT ต้องเป็น ${p.port}`);
       }
       const blocks = plan.filter((p) => !p.exists).map((p) => p.block);
       if (blocks.length) console.log(`\n     วางใน server { } ของ nginx.conf แล้ว nginx -t ก่อน reload (script นี้ไม่แก้ nginx ให้):\n\n${blocks.join('\n\n')}\n`);
     },
 
     async keycloak() {
+      const envs = apps.map(read).filter((t) => t !== undefined);
+      if (envs.length && envs.every((t) => getEnv(t, 'KEYCLOAK_CLIENT_ID') === undefined)) return ok('ข้าม — โปรเจคไม่ได้ใช้ Keycloak (ไม่มี KEYCLOAK_CLIENT_ID ใน .env)');
       if (!need('KEYCLOAK_ISSUER', 'APP_ORIGIN')) return;
       const issuer = env('KEYCLOAK_ISSUER');
       const callback = (origin, app) => `${origin.replace(/\/$/, '')}/${app}/api/auth/callback/keycloak`;
@@ -186,12 +187,18 @@ async function main() {
       if (!need(...JENKINS)) return;
       const store = 'credentials/store/system/domain/_';
       const [prod, dev] = apps.map(read);
-      for (const a of apps) {
+      for (const [i, a] of apps.entries()) {
         const id = `env-${a.app}`;
-        if ((await jenkins(`${store}/credential/${id}/api/json`, {}, [404])).ok) { ok(`credential ${id} มีแล้ว (ไม่ได้เทียบเนื้อไฟล์)`); continue; }
+        if ((await jenkins(`${store}/credential/${id}/api/json`, {}, [404])).ok) {
+          if (created.has(a.app)) block(`credential ${id} เป็นไฟล์เก่า แต่ KEYCLOAK_CLIENT_SECRET เปลี่ยนรอบนี้ — อัปโหลด ${a.file} ทับเองใน Jenkins`);
+          else ok(`credential ${id} มีแล้ว (ไม่ได้เทียบเนื้อไฟล์)`);
+          continue;
+        }
         const text = read(a);
         if (text === undefined) { block(`ไม่พบ ${a.file}`); continue; }
-        if (badPort.has(a.app)) { block(`ยังไม่อัปโหลด ${id} — แก้ APP_PORT ก่อน`); continue; }
+        if (!o['nginx-conf']) { block(`ยังไม่อัปโหลด ${id} — ใส่ --nginx-conf เพื่อเช็ค APP_PORT ก่อน`); continue; }
+        const { port } = portPlan()[i];
+        if (getEnv(text, 'APP_PORT') !== String(port)) { block(`ยังไม่อัปโหลด ${id} — APP_PORT ต้องเป็น ${port}`); continue; }
         const missing = unfilled(text).filter((k) => !(created.has(a.app) && !o.apply && k.startsWith('KEYCLOAK_CLIENT_')));
         if (missing.length) { block(`${a.file} ยังกรอกไม่ครบ: ${missing.join(', ')}`); continue; }
         const db = getEnv(text, 'DATABASE_URL');

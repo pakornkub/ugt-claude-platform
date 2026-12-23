@@ -27,6 +27,8 @@
 5. เติม `--apply` เพื่อสร้างจริง แล้วรัน dry run ซ้ำ ต้องเหลือ 0 รายการ
 6. วาง nginx เสร็จแล้วค่อยเติม `--apply --build` — build แรกของ job prod คือ **deploy ขึ้น prod จริง**
 
+ขั้น credentials ต้องมี `--nginx-conf` เสมอ เพราะเช็ค `APP_PORT` ก่อนอัปโหลด · `--build` ใช้คู่กับ `--only` ไม่ได้ · โปรเจคที่ไม่มี `KEYCLOAK_CLIENT_ID` ใน `.env` จะข้ามขั้น keycloak
+
 ตัวเลือก: `--only keycloak,jobs` (มี nginx, keycloak, credentials, sonarqube, jobs, github) · `--repo <url>` เมื่อ `origin` ไม่ใช่ repo ที่จะ deploy
 
 ข้อจำกัด: credential ที่มีแล้วไม่ถูกอัปเดตตาม `.env` ใหม่ · port ว่างดูจาก nginx.conf เท่านั้น · รองรับ job ที่อยู่ root ของ Jenkins
