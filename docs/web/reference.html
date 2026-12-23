@@ -1856,7 +1856,7 @@ npx prisma migrate dev --name add-attachments &amp;&amp; npx prisma generate</pr
     <li><code>docs/admin-handoff.md</code> ไม่มี <code>__*__</code> · ทุก bind ใต้ <code>/home/docker02/appdata</code> มี <code>mkdir -p</code> · มี <code>.dockerignore</code> · <code>owasp-suppressions.xml</code> เป็น XML ที่อ่านได้</li>
   </ul>
   <p>ฝั่ง server (admin ยืนยัน): ชื่อ tool และ credential ครบ · global env <code>NOTIFY_EMAIL</code>, <code>SMTP_FROM</code> · webhook ทั้งสอง (GitHub → <code>/github-webhook/</code>, SonarQube → <code>/sonarqube-webhook/</code>) · โปรเจค SonarQube prod + dev พร้อม gate · Jenkins 2 job แบบ Pipeline (<code>&lt;project&gt;</code> = <code>*/main</code>, <code>&lt;project&gt;-dev</code> = <code>*/develop</code> — ไม่ใช้ Multibranch) ปิด Lightweight checkout ทั้งคู่</p>
-  <p>รันจริง: push <code>develop</code> → เขียวครบ 10 stage · container <code>healthy</code> ภายใน 4 นาที · อีเมลผลถึง <code>NOTIFY_EMAIL</code> · ลองใส่ violation แล้ว pipeline ต้องหยุดที่ Quality Gate</p>
+  <p>รันจริง: push <code>develop</code> → เขียวครบ 10 stage · container <code>healthy</code> ภายใน 4 นาที · อีเมลผลถึง <code>NOTIFY_EMAIL</code> · ลองปล่อย security hotspot ใหม่ 1 จุดโดยไม่ review แล้ว pipeline ต้องหยุดที่ Quality Gate</p>
 </section>
 
 <!-- ===== ref-part-b: clean-code · pitfalls · kit-sync · core skills · python/php · bundles · contracts ===== -->
@@ -3256,7 +3256,7 @@ Cleanup: n/a (still open)</pre>
       <li><code>verify.mjs</code> ไม่มี fail · ไม่มี <code>__*__</code> ค้างในไฟล์โปรเจคและ <code>docs/admin-handoff.md</code></li>
       <li>toolchain ผ่านในเครื่อง และได้ <code>coverage.xml</code> + <code>test-results/junit.xml</code></li>
       <li>ยิง <code>/api/health</code> จริง: ไม่ต้อง login · 200 healthy / 503 degraded · ไม่มี version/commit</li>
-      <li>admin ยืนยันฝั่ง server ครบ · push <code>develop</code> เขียวครบ 10 stage · ใส่ violation 1 จุดแล้ว pipeline abort ที่ Quality Gate</li>
+      <li>admin ยืนยันฝั่ง server ครบ · push <code>develop</code> เขียวครบ 10 stage · ปล่อย security hotspot ใหม่ 1 จุดโดยไม่ review แล้ว pipeline abort ที่ Quality Gate</li>
     </ul>
   </div>
 </section>
@@ -3358,7 +3358,7 @@ vendor/bin/phpunit</pre>
       <li>toolchain ผ่านในเครื่อง และได้ <code>clover.xml</code> + <code>test-results/junit.xml</code></li>
       <li>ยิง <code>/api/health</code> จริงตาม docroot ของ shape</li>
       <li>WordPress: บอกผู้ใช้แล้วว่าโค้ดใน <code>wp-content</code> ขึ้น container ทางไหน · deploy ซ้ำแล้วไฟล์ที่อัปโหลดยังอยู่</li>
-      <li>admin ยืนยันฝั่ง server · push <code>develop</code> เขียวครบ 10 stage · violation 1 จุดแล้ว abort ที่ Quality Gate</li>
+      <li>admin ยืนยันฝั่ง server · push <code>develop</code> เขียวครบ 10 stage · ปล่อย security hotspot ใหม่ 1 จุดโดยไม่ review แล้ว abort ที่ Quality Gate</li>
     </ul>
   </div>
 </section>
