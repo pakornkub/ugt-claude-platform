@@ -1,6 +1,6 @@
 # Changelog — ugt-nextjs-platform
 
-## Unreleased
+## 4.111.1 (2026-12-23)
 
 - **auth-setup: ข้อทดสอบ rate limit 5 ครั้ง/นาที ให้ยิง endpoint ตรง** — ฟอร์ม login ใช้ `auth.api` ซึ่งไม่ผ่านกฎนี้ (ฟอร์มจำกัด 10 ครั้ง/15 นาที มีข้อทดสอบอยู่แล้ว)
 - **system-test: checklist อัปโหลดเลิกคาดว่า `.html`/`.svg`/`.exe` ถูกปฏิเสธ** — upload-setup รับทุกชนิด ให้ตรวจว่าดาวน์โหลดเป็นไฟล์แนบแทน
