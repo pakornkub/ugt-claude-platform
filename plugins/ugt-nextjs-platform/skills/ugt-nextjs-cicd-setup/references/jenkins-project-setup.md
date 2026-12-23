@@ -40,8 +40,9 @@ never Multibranch.**
 
 - One webhook (§B3) serves both jobs: each polls its own branch and builds only
   when that branch changed
-- **Build Now once per new job** — the GitHub hook trigger only fires for a job
-  that has run at least once (polling needs the SCM from a first build)
+- **Keep the prod job disabled until dev is tested** — a push to any branch wakes
+  both jobs, and one that never built has no baseline, so it builds at once: the
+  first push to `develop` then deploys production too
 - **Moving an existing Multibranch project**: its containers belong to another
   compose project (the old workspace dir), so the first deploy from the new job
   fails with "container name already in use" → `docker rm -f __PROJECT_NAME__
@@ -66,6 +67,7 @@ GitHub repo → Settings → Webhooks → Add webhook:
 | --- | --- |
 | Payload URL | `<jenkins-url>/github-webhook/` |
 | Content type | `application/json` |
+| SSL verification | **Disable** |
 | Events | Just the push event |
 
 `<jenkins-url>` = the address Jenkins opens at in a browser, path included — org: `https://<org-host>/jenkins`.

@@ -15,8 +15,13 @@ separate redirect URIs, separate audit trail).
 | Standard flow (Authorization Code) | **On** |
 | Direct access grants / implicit flow / service accounts | Off (not used) |
 | PKCE (Proof Key for Code Exchange) | **S256** — set *Advanced → Proof Key for Code Exchange Code Challenge Method* to `S256`; the Better Auth config uses `pkce: true` |
+| Root / Home / Admin URL | the app URL incl. basePath |
 | Valid redirect URIs | see below |
-| Web origins | the app origin(s), e.g. `https://__APP_HOST__` (or `+` to mirror redirect URIs) |
+| Valid post logout redirect URIs | `<app URL>/login` + `http://localhost:3000/<basePath>/login` |
+| Web origins | `https://__APP_HOST__` + `http://localhost:3000` |
+| Front channel logout | **On**, session required **On** |
+
+`/ugt-provision` creates both clients with exactly these values.
 
 ## Redirect URI pattern
 
@@ -37,6 +42,7 @@ Register per client, e.g. (`ugtweb.ube.co.th`, project `expense-portal`):
 
 ```
 client expense-portal       https://ugtweb.ube.co.th/expense-portal/api/auth/callback/keycloak
+                            http://localhost:3000/expense-portal/api/auth/callback/keycloak
 client expense-portal-dev   https://ugtweb.ube.co.th/expense-portal-dev/api/auth/callback/keycloak
                             http://localhost:3000/expense-portal-dev/api/auth/callback/keycloak
 ```
@@ -59,12 +65,13 @@ from the well-known document, not from memory.
 
 ## Logout
 
-No extra client configuration is needed for the org's logout pattern: the app
+The app does not depend on the client's logout fields (they are filled so every
+client has the same shape): it
 performs a **backchannel logout POST** to
 `{KEYCLOAK_ISSUER}/protocol/openid-connect/logout` with
 `client_id + client_secret + refresh_token` (see `ssoLogoutAction` in
 `assets/lib/actions/auth.ts`). The browser is never redirected through
-Keycloak, so *Valid post logout redirect URIs* can stay empty.
+Keycloak.
 
 > **Note (2026-08-25): this is Keycloak's legacy logout format, kept on
 > purpose.** Keycloak's own docs describe the `POST … /logout` with
@@ -74,8 +81,7 @@ Keycloak, so *Valid post logout redirect URIs* can stay empty.
 > `ssoLogoutAction` does — **do not redesign the flow as part of an install**.
 > For a future migration, better-auth ≥1.7 exposes `endSessionEndpoint` (and
 > `disableProviderLogout` to turn its own call off) on the provider config, so
-> the switch is a config change plus registering *Valid post logout redirect
-> URIs* in the client — one coordinated change across all projects, not a
+> the switch is a config change — one coordinated change across all projects, not a
 > per-project decision.
 
 ## TLS gotcha (internal CA)

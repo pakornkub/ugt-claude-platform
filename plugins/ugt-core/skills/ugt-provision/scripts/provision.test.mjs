@@ -1,0 +1,243 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { createServer as tcpServer } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { busyPorts, getEnv, jobXml, nginxPlan, portOpen, setEnv, unfilled, usesSa } from './provision.mjs';
+
+test('setEnv แทนเฉพาะบรรทัดของตัวเอง คง CRLF และไม่ตีความ $', () => {
+  assert.equal(setEnv('A=1\r\nB=2\r\n', 'A', "x$&$'"), "A=x$&$'\r\nB=2\r\n");
+  assert.equal(setEnv('A=1', 'B', '2'), 'A=1\nB=2\n');
+  assert.equal(getEnv('XA=9\nA="q"\n', 'A'), 'q');
+});
+
+test('unfilled คืนชื่อที่ยังไม่กรอก ไม่นับ comment', () => {
+  assert.deepEqual(unfilled('DATABASE_URL=\nKEYCLOAK_CLIENT_SECRET=""\r\nOPTIONAL=\nAPP_PORT=3062\n'), ['DATABASE_URL', 'KEYCLOAK_CLIENT_SECRET']);
+  assert.deepEqual(unfilled('# X=CHANGE_ME\nA=ok\nB=CHANGE_ME_32\nC=https://__HOST__/x\n'), ['B', 'C']);
+});
+
+const job = (light = 'false') => `<flow-definition><actions><url>x</url></actions><scm><url>https://github.com/o/old.git</url><credentialsId>cred</credentialsId>
+<hudson.plugins.git.BranchSpec>
+<name>*/main</name>
+</hudson.plugins.git.BranchSpec></scm><lightweight>${light}</lightweight><disabled>false</disabled></flow-definition>`;
+test('jobXml เปลี่ยน repo/branch คง credentialsId', () => {
+  const out = jobXml(job(), { repo: 'https://github.com/o/new.git', branch: 'develop' });
+  assert.match(out, /<actions\/>/);
+  assert.match(out, /new\.git/);
+  assert.match(out, /\*\/develop/);
+  assert.match(out, /<credentialsId>cred</);
+  assert.match(out, /<disabled>false</);
+  assert.match(jobXml(job(), { repo: 'r', branch: 'main', disabled: true }), /<disabled>true</);
+  assert.doesNotMatch(out, /old\.git|\*\/main/);
+  assert.throws(() => jobXml(job('true'), { repo: 'r', branch: 'b' }), /Lightweight/);
+});
+
+const conf = `upstream u { server 10.0.0.1:3009 max_fails=3; }
+        location /ref {
+            # proxy_pass http://10.0.0.1:3999/ref;
+            proxy_pass http://10.0.0.1:3014/ref;
+        }
+        location /ref-dev { proxy_pass http://10.0.0.1:3061/ref-dev; }
+        location /has { proxy_pass http://10.0.0.1:3020/has; }`;
+test('nginxPlan หา port ว่าง ไม่นับ comment และใช้ port เดิมถ้ามี location', () => {
+  const [prod, dev] = nginxPlan(conf, { slug: 'new', like: 'ref' });
+  assert.deepEqual([prod.port, dev.port], [3062, 3063]);
+  assert.match(dev.block, /location \/new-dev \{\s+proxy_pass http:\/\/10\.0\.0\.1:3063\/new-dev;/);
+  assert.deepEqual(nginxPlan(conf, { slug: 'has', like: 'ref' })[0], { app: 'has', port: 3020, exists: true });
+  const own = (a, b) => nginxPlan(conf, { slug: 'new', like: 'ref', own: [a, b] }).map((p) => p.port);
+  assert.deepEqual(own(3070, 3071), [3070, 3071]); // เลือกไว้แล้วและว่าง → คงเดิม
+  assert.deepEqual(own(3000, 3001), [3062, 3063]); // ค่าเริ่มต้นของ template
+  assert.deepEqual(own(3014, 3015), [3062, 3063]); // ชนแอปอื่น
+  assert.deepEqual(own(3070, 3070), [3062, 3063]);
+});
+
+test('nginxPlan ไม่มี nginx.conf → block มาตรฐาน + port จากการสแกน', () => {
+  const [prod, dev] = nginxPlan(undefined, { slug: 'new', like: 'ref', own: [3000, 3001], host: '10.0.0.1', busy: [3014, 3061] });
+  assert.deepEqual([prod.port, dev.port], [3062, 3063]);
+  assert.match(dev.block, /location \/new-dev \{\s+proxy_pass http:\/\/10\.0\.0\.1:3063\/new-dev;[\s\S]*Connection "";[\s\S]*new-dev\/api\/cron\/ \{ return 404/);
+});
+
+test('busyPorts หยุดที่ช่วงว่างแรก เช็ค port ใน .env ที่อยู่นอกช่วงด้วย', async () => {
+  const seen = [];
+  const open = (...on) => async (p) => { seen.push(p); return on.includes(p); };
+  assert.deepEqual(await busyPorts(open(3014, 3061, 3500), [3500, 3501]), [3014, 3061, 3500]);
+  assert.equal(seen.length, 152); // 3000-3149 + 2
+  await assert.rejects(busyPorts(open()), /DOCKER_HOST_IP/);
+});
+
+test('portOpen แยกมีแอป / ว่าง', async () => {
+  const s = tcpServer();
+  await new Promise((r) => s.listen(0, '127.0.0.1', r));
+  const { port } = s.address();
+  assert.equal(await portOpen('127.0.0.1')(port), true);
+  await new Promise((r) => s.close(r));
+  assert.equal(await portOpen('127.0.0.1')(port), false);
+});
+
+// ---------- รันทั้งสคริปต์กับ Keycloak/Jenkins จำลอง ----------
+async function run({ prod, dev, local, args = [], credentialExists = false, oldClient = false }) {
+  const posts = [];
+  const bodies = [];
+  const server = createServer((req, res) => {
+    if (req.method === 'POST') { let b = ''; req.on('data', (d) => { b += d; }); req.on('end', () => bodies.push(decodeURIComponent(b.replaceAll('+', ' ')))); posts.push(req.url); }
+    const send = (code, body = '') => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(body); };
+    if (oldClient && req.url.includes('/openid-connect/')) {
+      if (req.url.includes('/logout') || req.url.includes('localhost')) return send(400, 'Invalid redirect uri');
+      res.writeHead(302, { Location: '/cb?error=code_challenge_method' });
+      return res.end();
+    }
+    if (req.url.includes('/openid-connect/auth')) return send(400, 'Client not found');
+    if (req.url.includes('/clients-registrations/')) return send(201, '{"secret":"new-secret"}');
+    if (req.url.includes('get_by_project')) return send(200, JSON.stringify({ qualityGate: { name: req.url.endsWith('-dev') ? 'dev gate' : 'prod gate' } }));
+    if (req.url.includes('/credential/')) return send(credentialExists ? 200 : 404, '{}');
+    return send(req.method === 'POST' ? 200 : 404, '{}');
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const dir = mkdtempSync(join(tmpdir(), 'provision-'));
+  writeFileSync(join(dir, '.env'), prod);
+  writeFileSync(join(dir, '.env.dev'), dev);
+  if (local) writeFileSync(join(dir, '.env.local'), local);
+  writeFileSync(join(dir, 'nginx.conf'), conf);
+  try {
+    const child = spawn(process.execPath, [fileURLToPath(new URL('./provision.mjs', import.meta.url)),
+      '--project', 'new', '--like', 'ref', '--dir', dir, '--repo', 'https://github.com/o/new.git', ...args.map((a) => a.replace('NGINX', join(dir, 'nginx.conf')))],
+    { env: { ...process.env, DOCKER_HOST_IP: '', JENKINS_URL: `${base}/jenkins/`, JENKINS_USER: 'u', JENKINS_TOKEN: 't', KEYCLOAK_ISSUER: `${base}/realms/r`, KEYCLOAK_INITIAL_TOKEN: 'i', SONARQUBE_URL: base, SONARQUBE_TOKEN: 's', APP_ORIGIN: 'https://x.test' } });
+    let out = '';
+    child.stdout.on('data', (d) => { out += d; });
+    child.stderr.on('data', (d) => { out += d; });
+    const code = await new Promise((r) => child.on('close', r));
+    return { code, out, posts, bodies, prodAfter: readFileSync(join(dir, '.env'), 'utf8'), blocks: existsSync(join(dir, 'nginx-new.conf')) ? readFileSync(join(dir, 'nginx-new.conf'), 'utf8') : undefined, localAfter: local && readFileSync(join(dir, '.env.local'), 'utf8') };
+  } finally {
+    server.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+const envFile = (db, port, extra = 'KEYCLOAK_CLIENT_ID=x\nKEYCLOAK_CLIENT_SECRET=CHANGE_ME\n') => `DATABASE_URL=${db}\nAPP_PORT=${port}\n${extra}`;
+const good = { prod: envFile('p', 3062), dev: envFile('d', 3063) };
+
+test('ครบทุกอย่าง → สร้าง client แล้วอัปโหลด โดยไม่พิมพ์ secret', async () => {
+  const r = await run({ ...good, args: ['--only', 'keycloak,credentials', '--nginx-conf', 'NGINX', '--apply'] });
+  assert.equal(r.code, 0, r.out);
+  assert.equal(r.posts.filter((u) => u.endsWith('/createCredentials')).length, 2);
+  assert.match(r.prodAfter, /KEYCLOAK_CLIENT_SECRET=new-secret/);
+  assert.deepEqual(r.bodies.flatMap((b) => b.match(/<id>.*<\/fileName>/) ?? []), ['<id>env-new</id><fileName>.env</fileName>', '<id>env-new-dev</id><fileName>.env.dev</fileName>']);
+  assert.doesNotMatch(r.out, /new-secret/);
+  const [prod, dev] = r.bodies.filter((b) => b.startsWith('{"clientId"')).map((b) => JSON.parse(b));
+  assert.deepEqual([prod.rootUrl, prod.baseUrl, prod.adminUrl], Array(3).fill('https://x.test/new'));
+  assert.deepEqual([prod.frontchannelLogout, prod.attributes['frontchannel.logout.session.required']], [true, 'true']);
+  assert.deepEqual(prod.webOrigins, ['https://x.test', 'http://localhost:3000']);
+  assert.deepEqual(prod.redirectUris, ['https://x.test/new/api/auth/callback/keycloak', 'http://localhost:3000/new/api/auth/callback/keycloak']);
+  assert.equal(prod.attributes['post.logout.redirect.uris'], 'https://x.test/new/login##http://localhost:3000/new/login');
+  assert.deepEqual(dev.redirectUris, ['https://x.test/new-dev/api/auth/callback/keycloak', 'http://localhost:3000/new-dev/api/auth/callback/keycloak']);
+  assert.equal(dev.attributes['post.logout.redirect.uris'], 'https://x.test/new-dev/login##http://localhost:3000/new-dev/login');
+});
+
+test('credential เก่า + secret ใหม่ → ต้องเตือน ไม่ใช่ผ่าน', async () => {
+  const r = await run({ ...good, credentialExists: true, args: ['--only', 'keycloak,credentials', '--nginx-conf', 'NGINX', '--apply'] });
+  assert.equal(r.code, 1);
+  assert.match(r.out, /เป็นไฟล์เก่า/);
+});
+
+test('--only credentials ไม่ข้ามการเช็ค port', async () => {
+  const filled = 'KEYCLOAK_CLIENT_ID=x\nKEYCLOAK_CLIENT_SECRET=s\n';
+  const files = { prod: envFile('p', 3000, filled), dev: envFile('d', 3001, filled) };
+  for (const extra of [[], ['--nginx-conf', 'NGINX']]) {
+    const r = await run({ ...files, args: ['--only', 'credentials', '--apply', ...extra] });
+    assert.equal(r.code, 1);
+    assert.deepEqual(r.posts, []);
+  }
+});
+
+test('โปรเจคที่ไม่ใช้ Keycloak → ไม่สร้าง client', async () => {
+  const r = await run({ prod: envFile('p', 3062, ''), dev: envFile('d', 3063, ''), args: ['--only', 'keycloak', '--apply'] });
+  assert.equal(r.code, 0, r.out);
+  assert.deepEqual(r.posts, []);
+  assert.doesNotMatch(r.prodAfter, /KEYCLOAK/);
+});
+
+test('--build คู่กับ --only ถูกปฏิเสธก่อนทำอะไร', async () => {
+  const r = await run({ ...good, args: ['--only', 'jobs', '--apply', '--build'] });
+  assert.equal(r.code, 1);
+  assert.deepEqual(r.posts, []);
+});
+
+test('Quality Gate ของ prod กับ dev ตามต้นแบบคนละตัว', async () => {
+  const r = await run({ ...good, args: ['--only', 'sonarqube', '--apply'] });
+  assert.equal(r.code, 0, r.out);
+  assert.deepEqual(r.bodies.filter((b) => b.includes('gateName')), ['projectKey=new&gateName=prod gate', 'projectKey=new-dev&gateName=dev gate']);
+});
+
+test('client เดิมที่ขาด localhost / post logout → ต้องเตือน', async () => {
+  const r = await run({ ...good, oldClient: true, args: ['--only', 'keycloak'] });
+  assert.equal(r.code, 1);
+  assert.match(r.out, /Valid redirect URIs: http:\/\/localhost:3000\/new\/api/);
+  assert.match(r.out, /Post logout: https:\/\/x\.test\/new\/login/);
+});
+
+test('เขียน APP_PORT ลง .env ให้เองก่อนอัปโหลด · dry run ไม่แตะไฟล์', async () => {
+  const filled = 'KEYCLOAK_CLIENT_ID=x\nKEYCLOAK_CLIENT_SECRET=s\n';
+  const files = { prod: envFile('p', 3000, filled), dev: envFile('d', 3001, filled) };
+  const args = ['--only', 'nginx,credentials', '--nginx-conf', 'NGINX'];
+  const dry = await run({ ...files, args });
+  assert.equal(dry.code, 0, dry.out);
+  assert.match(dry.out, /APP_PORT 3000 → 3062/);
+  assert.match(dry.out, /จะทำ 5 รายการ/);
+  assert.equal(dry.blocks, undefined);
+  assert.equal(dry.prodAfter, files.prod);
+  const r = await run({ ...files, args: [...args, '--apply'] });
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.prodAfter, /^APP_PORT=3062$/m);
+  assert.match(r.blocks, /location \/new \{[\s\S]*:3062\/new;[\s\S]*location \/new-dev \{[\s\S]*:3063\/new-dev;/);
+  const uploaded = r.bodies.flatMap((b) => b.match(/<secretBytes>(.*)<\/secretBytes>/)?.[1] ?? []).map((b) => Buffer.from(b.replaceAll(' ', '+'), 'base64').toString());
+  assert.deepEqual(uploaded.map((t) => getEnv(t, 'APP_PORT')), ['3062', '3063']);
+});
+
+test('.env.local: เติมจาก .env.dev แต่ไม่ทับ DATABASE_URL ที่กรอกไว้', async () => {
+  const keys = 'KEYCLOAK_CLIENT_ID=new-dev\nKEYCLOAK_CLIENT_SECRET=';
+  const dev = envFile('"db;password=p=1$&"', 3063, keys + 's3cret\n');
+  const args = ['--only', 'local', '--apply'];
+  const a = await run({ prod: good.prod, dev, local: envFile('"db;password=__DB_PASSWORD__"', 3000, keys + 'CHANGE_ME\n'), args });
+  assert.equal(a.code, 0, a.out);
+  assert.equal(a.localAfter, envFile('"db;password=p=1$&"', 3000, keys + 's3cret\n'));
+  assert.doesNotMatch(a.out, /s3cret|password/);
+  const b = await run({ prod: good.prod, dev, local: envFile('mine', 3000, keys + 'old\n'), args });
+  assert.equal(getEnv(b.localAfter, 'DATABASE_URL'), 'mine');
+  assert.equal(getEnv(b.localAfter, 'KEYCLOAK_CLIENT_SECRET'), 's3cret');
+});
+
+test('login sa ถูกจับทุกรูปแบบ และไม่ถูกอัปโหลดหรือ copy', async () => {
+  for (const u of ['"sqlserver://h:1433;database=d;user=sa;password=p"', 'sqlserver://h;password=p;user=SA', 'mssql+pyodbc://sa:p@h/d']) assert.ok(usesSa(`DATABASE_URL=${u}`), u);
+  assert.ok(usesSa('DB_USERNAME=sa'));
+  for (const u of ['sqlserver://h;user=sasa;password=p', 'sqlserver://h;user=owner;password=sa']) assert.ok(!usesSa(`DATABASE_URL=${u}`), u);
+  const filled = 'KEYCLOAK_CLIENT_ID=x\nKEYCLOAK_CLIENT_SECRET=s\n';
+  const r = await run({ prod: envFile('p;user=sa', 3062, filled), dev: envFile('d;user=sa', 3063, filled), local: envFile('CHANGE_ME', 3000, filled), args: ['--only', 'nginx,local,credentials', '--nginx-conf', 'NGINX', '--apply'] });
+  assert.equal(r.code, 1);
+  assert.deepEqual(r.posts, []);
+  assert.match(r.localAfter, /CHANGE_ME/);
+  assert.match(r.out, /ขั้นต่อไป: แก้รายการ !/);
+  const files = { prod: envFile('p;user=sa', 3062, filled), dev: envFile('d;user=sa', 3063, filled), local: envFile('CHANGE_ME', 3000, filled) };
+  const allowed = await run({ ...files, args: ['--only', 'nginx,local,credentials', '--nginx-conf', 'NGINX', '--apply', '--allow-sa'] });
+  assert.equal(allowed.code, 0, allowed.out);
+  assert.equal(allowed.posts.length, 2);
+  assert.match(allowed.out, /--allow-sa/);
+});
+
+test('credential มีแล้วแต่ APP_PORT เพิ่งเปลี่ยน → ต้องเตือน', async () => {
+  const filled = 'KEYCLOAK_CLIENT_ID=x\nKEYCLOAK_CLIENT_SECRET=s\n';
+  const r = await run({ prod: envFile('p', 3000, filled), dev: envFile('d', 3001, filled), credentialExists: true, args: ['--only', 'nginx,credentials', '--nginx-conf', 'NGINX'] });
+  assert.equal(r.code, 1);
+  assert.match(r.out, /เป็นไฟล์เก่า แต่ APP_PORT เปลี่ยนรอบนี้/);
+});
+
+test('ขั้นต่อไป: dry run ที่มีรายการ → --apply → รันซ้ำ', async () => {
+  const files = { prod: envFile('p', 3000, ''), dev: envFile('d', 3001, '') };
+  const args = ['--only', 'nginx', '--nginx-conf', 'NGINX'];
+  assert.match((await run({ ...files, args })).out, /ขั้นต่อไป: ตรวจรายการ \+ .*--apply/);
+  assert.match((await run({ ...files, args: [...args, '--apply'] })).out, /ขั้นต่อไป: รันคำสั่งเดิมโดยไม่ใส่ --apply/);
+  assert.match((await run({ ...files, args: ['--only', 'local'] })).out, /ขั้นต่อไป: รันให้ครบทุกขั้น/);
+});

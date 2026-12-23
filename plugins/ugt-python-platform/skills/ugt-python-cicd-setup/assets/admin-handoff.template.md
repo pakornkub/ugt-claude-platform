@@ -27,6 +27,8 @@ RENDER RULES (delete this comment block in the rendered file):
 | 7 | Admin | Server prod (Docker host) | ตั้ง cron รัน job | [G](#g-server--cron) <!-- [CRON] --> |
 | 8 | ทุกคน | — | ส่งค่ากลับทีมพัฒนา | [ส่งกลับ](#ส่งกลับ) |
 
+> **ทำเร็ว:** ตาราง C–F ให้ `/ugt-provision` ทำแทนได้ (script สร้างให้ทีละขั้น มี dry run) · ทำมือเสมอ: database (A), backup (B), nginx, webhook ของ SonarQube (ครั้งเดียวต่อ server)
+
 ---
 
 <!-- [DB] -->
@@ -81,7 +83,7 @@ RENDER RULES (delete this comment block in the rendered file):
 | Script Path | `Jenkinsfile` | `Jenkinsfile` |
 | Lightweight checkout | **ปิด** (เปิดไว้ stage แรกพัง) | **ปิด** |
 
-> สร้างเสร็จกด **Build Now** ให้แต่ละ job 1 ครั้ง — GitHub hook trigger เริ่มทำงานหลัง job รันครั้งแรกเท่านั้น
+> ทำตาราง C เสร็จแล้วค่อยกด **Build Now** ที่ job **dev ก่อน** ทดสอบผ่านแล้วค่อยกด prod (= deploy ขึ้น prod จริง) — GitHub hook trigger เริ่มทำงานหลัง job รันครั้งแรกเท่านั้น
 >
 > ย้ายจาก Multibranch job เดิม: ลบ container เดิมก่อน build ครั้งแรก `docker rm -f __PROJECT_NAME__ __PROJECT_NAME__-dev` (ไม่งั้นได้ "container name already in use") แล้วลบ Multibranch job · ข้อมูลใน `/home/docker02/appdata` ไม่หาย
 
@@ -93,6 +95,7 @@ RENDER RULES (delete this comment block in the rendered file):
 | --- | --- |
 | Payload URL | `__JENKINS_URL__/github-webhook/` |
 | Content type | `application/json` |
+| SSL verification | **Disable** |
 | Events | Just the push event |
 
 ### F. SonarQube
@@ -101,7 +104,7 @@ RENDER RULES (delete this comment block in the rendered file):
 | --- | --- | --- |
 | Administration → Projects → Create | Project key / Display name | `__PROJECT_NAME__` / __PROJECT_DISPLAY_NAME__ |
 | 〃 | Project key / Display name | `__PROJECT_NAME__-dev` / __PROJECT_DISPLAY_NAME__ (Dev) |
-| Project Settings → Quality Gate | Gate | มาตรฐานองค์กร — ผูก**ทั้ง 2 project** |
+| Project Settings → Quality Gate | Gate | prod = `UGT way` · dev = `UGT develop way` (คนละตัว) |
 | Administration → Configuration → Webhooks → Create | URL | `__JENKINS_URL__/sonarqube-webhook/` (ไม่ตั้ง = pipeline ค้างตลอด) |
 
 <!-- [CRON] -->
@@ -125,8 +128,8 @@ RENDER RULES (delete this comment block in the rendered file):
 | DB prod — host:port <!-- [DB] --> | ตาราง A — ใช้ **FQDN หรือ IP** (container resolve ชื่อสั้นอย่าง `SQLSRV01` ไม่ได้) | |
 | DB dev — host:port <!-- [DB] --> | ตาราง A — FQDN หรือ IP | |
 | รหัสผ่าน `__DB_LOGIN_PROD__` / `__DB_LOGIN_DEV__` <!-- [DB] --> | ตาราง A | ⚠️ **ส่งช่องทางปลอดภัย ห้ามกรอกที่นี่** |
-| `APP_PORT` prod | port ที่จัดสรรบน server prod (ทีมพัฒนาใช้ `8000` ไว้ก่อน) | |
-| `APP_PORT` dev | port ที่จัดสรรบน server dev (ทีมพัฒนาใช้ `8001` ไว้ก่อน) | |
+| `APP_PORT` prod | port ที่จัดสรรบน server prod (ทีมพัฒนาใช้ `__PORT_PROD__` ไว้ก่อน) | |
+| `APP_PORT` dev | port ที่จัดสรรบน server dev (ทีมพัฒนาใช้ `__PORT_DEV__` ไว้ก่อน) | |
 | ลิงก์ Jenkins job | หน้า job `__PROJECT_NAME__` และ `__PROJECT_NAME__-dev` | |
 
 <!-- [FIRST] -->

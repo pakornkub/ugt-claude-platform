@@ -1,0 +1,437 @@
+#!/usr/bin/env node
+// ตั้งค่า Jenkins / SonarQube / Keycloak / GitHub ให้โปรเจคใหม่ แทนการทำมือตาม docs/admin-handoff.md
+// ค่าเริ่มต้นเป็น dry run · รันซ้ำได้ (ของที่มีแล้วไม่แตะ) · ไม่พิมพ์ token/secret ออกจอ · วิธีใช้: ../SKILL.md
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { connect } from 'node:net';
+import { basename, dirname, join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { parseArgs } from 'node:util';
+
+const STEPS = ['nginx', 'keycloak', 'local', 'credentials', 'sonarqube', 'jobs', 'github'];
+
+// ---------- pure helpers (provision.test.mjs) ----------
+const env = (name) => process.env[name]?.trim() || undefined;
+// relative join: new URL('/api/x', base) ทิ้ง path อย่าง /jenkins/ ของ reverse proxy
+const apiUrl = (base, path) => new URL(path.replace(/^\/+/, ''), base.endsWith('/') ? base : `${base}/`);
+const basicAuth = (user, pass) => `Basic ${Buffer.from(`${user}:${pass}`).toString('base64')}`;
+// fetch บอกแค่ "fetch failed" — เหตุจริง (TLS, DNS) อยู่ใน cause
+const fetchError = (err, url) => {
+  const why = err.cause?.code ?? err.cause?.message ?? '';
+  const tls = /CERT|SIGNATURE/.test(why) ? ' — เครื่องนี้ไม่เชื่อ certificate ของ server ลองตั้ง NODE_USE_SYSTEM_CA=1' : '';
+  return new Error(`${err.message} (${why}) — ${url.origin}${tls}`);
+};
+const xml = (s) => s.replace(/[<>&'"]/g, (c) => `&#${c.charCodeAt(0)};`);
+const activeLines = (text) => text.split(/\r?\n/).filter((l) => /^\s*[A-Za-z_]\w*=/.test(l));
+
+export function getEnv(text, key) {
+  return text.match(new RegExp(`^${key}=(.*)$`, 'm'))?.[1].trim().replace(/^(["'])(.*)\1$/, '$2');
+}
+
+export function setEnv(text, key, value) {
+  const line = `${key}=${value}`;
+  const re = new RegExp(`^${key}=.*$`, 'm');
+  return re.test(text) ? text.replace(re, () => line) : `${text}${text && !text.endsWith('\n') ? '\n' : ''}${line}\n`;
+}
+
+// ชื่อตัวแปรที่ยังเป็น placeholder หรือค่าจำเป็นที่ยังว่าง (คืนแค่ชื่อ ไม่คืนค่า)
+const EMPTY_REQUIRED = /^\s*(DATABASE_URL|APP_PORT|BETTER_AUTH_SECRET|KEYCLOAK_CLIENT_ID|KEYCLOAK_CLIENT_SECRET)=\s*(""|'')?\s*$/;
+export const unfilled = (text) =>
+  activeLines(text).filter((l) => /CHANGE_ME|__[A-Z][A-Z_]*__/.test(l) || EMPTY_REQUIRED.test(l)).map((l) => l.slice(0, l.indexOf('=')).trim());
+
+export function jobXml(source, { repo, branch, disabled = false }) {
+  let out = source.replace(/<actions>[\s\S]*?<\/actions>/, '<actions/>').replace(/<authToken>[\s\S]*?<\/authToken>/, '');
+  const swap = (re, to, what) => {
+    if ((out.match(new RegExp(re, 'g')) ?? []).length !== 1) throw new Error(`job ต้นแบบต้องมี ${what} 1 ค่าพอดี`);
+    out = out.replace(re, () => to);
+  };
+  swap(/<url>[^<]*<\/url>/, `<url>${xml(repo)}</url>`, 'repo URL');
+  swap(/(?<=<hudson\.plugins\.git\.BranchSpec>\s*)<name>[^<]*<\/name>/, `<name>*/${xml(branch)}</name>`, 'branch');
+  if (!/<lightweight>false<\/lightweight>/.test(out)) throw new Error('job ต้นแบบเปิด Lightweight checkout อยู่');
+  swap(/<disabled>[^<]*<\/disabled>/, `<disabled>${disabled}</disabled>`, 'disabled');
+  return out;
+}
+
+// sa เข้าได้ทุก database บน server — ห้ามเป็น login ของแอป (sqlserver://…;user=sa · mssql://sa:… · Laravel DB_USERNAME)
+export const usesSa = (text) =>
+  /[;?]\s*(?:user(?: id)?|uid)=sa\s*(?:[;&]|$)|:\/\/sa[:@]/i.test(getEnv(text, 'DATABASE_URL') ?? '') || /^sa$/i.test(getEnv(text, 'DB_USERNAME') ?? '');
+
+function locationBlock(conf, path) {
+  const start = conf.search(new RegExp(`^[ \\t]*location ${path} \\{`, 'm'));
+  if (start < 0) return undefined;
+  let depth = 0;
+  for (let i = conf.indexOf('{', start); i < conf.length; i++) {
+    if (conf[i] === '{') depth++;
+    else if (conf[i] === '}' && --depth === 0) return conf.slice(start, i + 1);
+  }
+}
+const blockPort = (block) => Number(block?.match(/proxy_pass http:\/\/[^:/;]+:(\d+)/)?.[1]) || undefined;
+
+const standardBlock = (host, app) => `        location /${app} {
+            proxy_pass http://${host}:3000/${app};
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header Upgrade $http_upgrade;
+            proxy_set_header Connection "";
+            proxy_buffer_size 128k;
+            proxy_buffers 4 256k;
+            proxy_busy_buffers_size 256k;
+        }`;
+
+const WINDOW = 50;
+// เช็คทีละ 50 port จาก 3000 หยุดเมื่อเจอช่วงที่ว่างทั้งช่วง · extra = port ใน .env ที่อาจอยู่นอกช่วง
+// shortcut: container ที่ปิดอยู่ดูเหมือนว่าง, ใส่ --nginx-conf เพื่อเช็คซ้ำเมื่อต้องการความแน่นอน
+export async function busyPorts(isOpen, extra = []) {
+  const busy = [];
+  const check = async (ports) => {
+    const open = await Promise.all(ports.map(isOpen));
+    const hit = ports.filter((_, i) => open[i]);
+    busy.push(...hit);
+    return hit.length;
+  };
+  let from = 3000;
+  while (from < 4000 && await check(Array.from({ length: WINDOW }, (_, i) => from + i))) from += WINDOW;
+  if (from === 3000) throw new Error('ไม่เจอแอปที่ port 3000-3049 เลย — DOCKER_HOST_IP น่าจะผิดเครื่อง');
+  if (from >= 4000) throw new Error('ไม่มีช่วง port ว่างใน 3000-3999');
+  await check(extra.filter((p) => p >= from + WINDOW && p < 4000));
+  return busy;
+}
+
+// ต่อติด = มีแอปรับอยู่ · ถูกปฏิเสธ = ว่าง · อย่างอื่น (timeout, firewall) = ไม่รู้ → หยุด ห้ามนับว่าว่าง
+export const portOpen = (host) => (port) => new Promise((resolve, reject) => {
+  const fail = (why) => reject(new Error(`เช็ค port ${port} บน Docker host ไม่ได้ (${why}) — ต้องอยู่ในเครือข่ายบริษัทหรือต่อ VPN`));
+  const socket = connect({ host, port });
+  socket.setTimeout(8000, () => { socket.destroy(); fail('timeout'); });
+  socket.on('connect', () => { socket.destroy(); resolve(true); });
+  socket.on('error', (e) => { if (e.code === 'ECONNREFUSED') resolve(false); else fail(e.code); });
+});
+
+// port เดิมถ้ามี location แล้ว ไม่งั้นคู่ที่อยู่ใน .env (own) ถ้ายังว่าง ไม่งั้นคู่ถัดไปที่ว่าง
+// 3000/3001 = ค่าเริ่มต้นของ template ไม่นับว่าเลือกแล้ว
+// raw (nginx.conf) ไม่บังคับ — ไม่ใส่ก็ใช้ block มาตรฐาน + port ที่สแกนได้ (busy)
+export function nginxPlan(raw = '', { slug, like, own = [], host, busy = [] }) {
+  const conf = raw.replace(/#.*$/gm, '');
+  const used = [...busy, ...[...conf.matchAll(/(?:proxy_pass http:\/\/|server )[\d.]+:(3\d{3})\b/g)].map((m) => Number(m[1]))];
+  const next = Math.max(3001, ...used) + 1;
+  const keep = own.length === 2 && own[0] !== own[1] && own.every((p) => p > 3001 && p < 4000 && !used.includes(p));
+  const free = keep ? own : [next, next + 1];
+  const model = raw ? locationBlock(conf, `/${like}`) : standardBlock(host, like);
+  if (!blockPort(model)) throw new Error(`ไม่พบ location /${like} ที่ชี้ไป host:port ใน nginx.conf`);
+  return [slug, `${slug}-dev`].map((app, i) => {
+    const port = blockPort(locationBlock(conf, `/${app}`));
+    if (port) return { app, port, exists: true };
+    const block = model.replaceAll(like, app).replace(`:${blockPort(model)}`, `:${free[i]}`).replace(/^\s*\n/gm, '');
+    return { app, port: free[i], exists: false, block: `${block}\n        location /${app}/api/cron/ { return 404; }` };
+  });
+}
+
+// ---------- main ----------
+async function main() {
+  const { values: o } = parseArgs({
+    options: {
+      project: { type: 'string' }, dir: { type: 'string' }, name: { type: 'string' }, like: { type: 'string' },
+      repo: { type: 'string' }, 'nginx-conf': { type: 'string' }, only: { type: 'string' },
+      apply: { type: 'boolean', default: false }, build: { type: 'boolean', default: false },
+      'allow-sa': { type: 'boolean', default: false }, // ข้อยกเว้นรายโปรเจค ผู้ใช้ต้องสั่งเอง
+    },
+  });
+  const slugOk = (s) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(s ?? '') && !s.endsWith('-dev');
+  if (!slugOk(o.project) || !slugOk(o.like) || !o.dir) {
+    throw new Error('ต้องมี --project <slug> --like <โปรเจคต้นแบบ> --dir <โฟลเดอร์โปรเจค> (slug ไม่ต้องใส่ -dev)');
+  }
+  const only = o.only?.split(',') ?? STEPS;
+  const bad = only.filter((s) => !STEPS.includes(s));
+  if (bad.length) throw new Error(`--only ไม่รู้จัก: ${bad} (มี ${STEPS})`);
+  if (o.build && o.only) throw new Error('--build ใช้คู่กับ --only ไม่ได้ — ต้องตรวจครบทุกขั้นก่อนสั่ง build');
+  const slug = o.project;
+  const name = o.name ?? slug;
+  const repo = (o.repo ?? execFileSync('git', ['-C', o.dir, 'remote', 'get-url', 'origin'], { encoding: 'utf8' })).trim();
+  const ghRepo = repo.match(/^https:\/\/github\.com\/([\w.-]+\/[\w.-]+?)(?:\.git)?$/)?.[1];
+  if (!ghRepo) throw new Error('repo ต้องเป็น https://github.com/<owner>/<name>.git (ใส่ --repo ถ้า remote เป็นแบบอื่น)');
+  const apps = [
+    { app: slug, branch: 'main', label: name, file: join(o.dir, '.env') },
+    { app: `${slug}-dev`, branch: 'develop', label: `${name} (Dev)`, file: join(o.dir, '.env.dev') },
+  ];
+  const read = (a) => (existsSync(a.file) ? readFileSync(a.file, 'utf8') : undefined);
+
+  let changes = 0;
+  let blocked = 0;
+  const ok = (msg) => console.log(`  =  ${msg}`);
+  const block = (msg) => { blocked++; console.log(`  !  ${msg}`); };
+  const change = async (msg, run) => {
+    if (o.apply) await run();
+    changes++; // หลัง run — รายการที่ล้มเหลวไม่นับว่าทำแล้ว
+    console.log(`  ${o.apply ? '✓ ' : '+ '} ${msg}`);
+  };
+  const need = (...names) => {
+    const missing = names.filter((n) => !env(n));
+    if (missing.length) block(`ข้าม — ไม่มี ${missing.join(', ')}`);
+    return !missing.length;
+  };
+  // allow: status ที่ผู้เรียกจัดการเอง · ข้อความ error ไม่ใส่ body เพราะอาจสะท้อน secret กลับมา
+  const http = async (url, init = {}, allow = []) => {
+    const res = await fetch(url, { signal: AbortSignal.timeout(30_000), ...init }).catch((e) => { throw fetchError(e, url); });
+    if (!res.ok && !allow.includes(res.status)) throw new Error(`${res.status} ${res.statusText} — ${init.method ?? 'GET'} ${url.pathname}`);
+    return res;
+  };
+  const jenkins = (path, init = {}, allow) =>
+    http(apiUrl(env('JENKINS_URL'), path), { ...init, headers: { ...init.headers, Authorization: basicAuth(env('JENKINS_USER'), env('JENKINS_TOKEN')) } }, allow);
+  const sonar = (path, params, method = 'GET', allow) => {
+    const url = apiUrl(env('SONARQUBE_URL'), path);
+    const body = new URLSearchParams(params);
+    if (method === 'GET') url.search = body;
+    return http(url, { method, body: method === 'POST' ? body : undefined, headers: { Authorization: basicAuth(env('SONARQUBE_TOKEN'), '') } }, allow);
+  };
+  const JENKINS = ['JENKINS_URL', 'JENKINS_USER', 'JENKINS_TOKEN'];
+  const created = new Set(); // client ที่ (จะ) สร้างรอบนี้ → secret จะถูกเติมให้
+  // ยังไม่มี location → nginx ตอบ 404 · มีแล้วแต่ container ยังไม่ขึ้น → 502
+  const routed = async (app) => (await http(apiUrl(env('APP_ORIGIN'), `${app}/api/health`), {}, [404, 502, 503, 504])).status !== 404;
+  const planPorts = async () => {
+    const raw = o['nginx-conf'] && readFileSync(o['nginx-conf'], 'utf8');
+    const own = apps.map((a) => Number(getEnv(read(a) ?? '', 'APP_PORT')));
+    const host = env('DOCKER_HOST_IP');
+    if (!host) {
+      if (!raw) throw new Error('หา port ไม่ได้ — ใส่ DOCKER_HOST_IP ใน provision.env (หรือ --nginx-conf)');
+      return nginxPlan(raw, { slug, like: o.like, own });
+    }
+    let busy = await busyPorts(portOpen(host), own);
+    // port ของเราเองที่ deploy แล้วไม่นับว่าชน
+    const mine = await Promise.all(apps.map((a, i) => busy.includes(own[i])
+      && fetch(`http://${host}:${own[i]}/${a.app}/api/health`, { signal: AbortSignal.timeout(10_000) }).then((r) => r.ok && /json/.test(r.headers.get('content-type')), () => false)));
+    busy = busy.filter((p) => !own.some((q, i) => q === p && mine[i]));
+    const plan = nginxPlan(raw, { slug, like: o.like, own, host, busy });
+    for (const [i, p] of plan.entries()) {
+      if (!raw && p.port !== own[i] && await routed(p.app)) throw new Error(`nginx มี /${p.app} อยู่แล้ว แต่ APP_PORT ใน ${apps[i].file} ใช้ต่อไม่ได้ — ใส่ port จริงใน .env หรือใส่ --nginx-conf`);
+    }
+    return plan;
+  };
+  let planned;
+  const portPlan = () => (planned ??= planPorts()); // สแกนครั้งเดียวต่อรอบ
+  // นอก repo เสมอ: ข้าง nginx.conf หรือข้าง provision.env
+  const envFlag = process.execArgv.find((a) => a.startsWith('--env-file='))?.slice('--env-file='.length);
+  const blockFile = join(dirname(o['nginx-conf'] ?? envFlag ?? join(o.dir, 'x')), `nginx-${slug}.conf`);
+  const portSet = new Set(); // แอปที่ (จะ) เขียน APP_PORT รอบนี้
+
+  const steps = {
+    async nginx() {
+      const plan = await portPlan();
+      for (const [i, p] of plan.entries()) {
+        ok(`${p.app} → port ${p.port}${p.exists ? ' (มี location แล้ว)' : ' (ว่าง)'}`);
+        const text = read(apps[i]);
+        if (text === undefined || getEnv(text, 'APP_PORT') === String(p.port)) continue;
+        portSet.add(p.app);
+        await change(`เขียน APP_PORT ${getEnv(text, 'APP_PORT') || '(ว่าง)'} → ${p.port} ลง ${apps[i].file}`, () => writeFileSync(apps[i].file, setEnv(text, 'APP_PORT', String(p.port))));
+      }
+      const blocks = plan.filter((p) => !p.exists).map((p) => p.block);
+      if (!blocks.length) return;
+      const body = `${blocks.join('\n\n')}\n`;
+      if (existsSync(blockFile) && readFileSync(blockFile, 'utf8') === body) ok(`ไฟล์ ${blockFile} มีแล้ว`);
+      else await change(`สร้างไฟล์ ${blockFile} ไว้วางใน server { } ของ nginx`, () => writeFileSync(blockFile, body));
+      console.log(`\n${body}`);
+    },
+
+    async keycloak() {
+      const envs = apps.map(read).filter((t) => t !== undefined);
+      if (envs.length && envs.every((t) => getEnv(t, 'KEYCLOAK_CLIENT_ID') === undefined)) return ok('ข้าม — โปรเจคไม่ได้ใช้ Keycloak (ไม่มี KEYCLOAK_CLIENT_ID ใน .env)');
+      if (!need('KEYCLOAK_ISSUER', 'APP_ORIGIN')) return;
+      const issuer = env('KEYCLOAK_ISSUER');
+      for (const a of apps) {
+        // มติผู้ใช้ 2026-12-23: มี localhost ทั้ง prod และ dev เหมือน ugt-hrms
+        const origins = [new URL(env('APP_ORIGIN')).origin, 'http://localhost:3000'];
+        const appUrl = `${origins[0]}/${a.app}`;
+        const redirectUris = origins.map((x) => `${x}/${a.app}/api/auth/callback/keycloak`);
+        // หน้า login สาธารณะบอกได้ว่า client / redirect URI / PKCE ถูกไหม โดยไม่ต้องมีสิทธิ์อ่าน client
+        const probe = (path, params) => {
+          const url = apiUrl(issuer, `protocol/openid-connect/${path}`);
+          url.search = new URLSearchParams({ client_id: a.app, ...params });
+          return http(url, { redirect: 'manual', headers: { 'Accept-Language': 'en' } }, [302, 303, 400]);
+        };
+        const login = (uri) => probe('auth', { redirect_uri: uri, response_type: 'code', scope: 'openid' });
+        const res = await login(redirectUris[0]);
+        const page = await res.text();
+        if (res.status < 400) {
+          if ((res.headers.get('location') ?? '').includes('code_challenge_method')) ok(`client ${a.app} มีแล้ว · redirect URI และ PKCE ถูก`);
+          else block(`client ${a.app} มีแล้ว แต่ไม่ได้บังคับ PKCE S256`);
+          const missing = [];
+          if ((await login(redirectUris[1])).status === 400) missing.push(`Valid redirect URIs: ${redirectUris[1]}`);
+          for (const x of origins) {
+            const uri = `${x}/${a.app}/login`;
+            if ((await probe('logout', { post_logout_redirect_uri: uri })).status === 400) missing.push(`Post logout: ${uri}`);
+          }
+          if (missing.length) block(`client ${a.app} ขาดค่า — เพิ่มเองใน Keycloak หรือลบแล้วรันใหม่:\n       ${missing.join('\n       ')}`);
+          const text = read(a);
+          if (text && unfilled(text).includes('KEYCLOAK_CLIENT_SECRET')) block(`${a.file}: copy secret จาก Keycloak → Clients → ${a.app} → Credentials`);
+          continue;
+        }
+        if (!/client not found/i.test(page)) { block(`client ${a.app} มีแล้ว แต่ redirect URI ไม่ตรงกับ ${redirectUris[0]}`); continue; }
+        if (read(a) === undefined) { block(`ไม่พบ ${a.file} — ต้องมีก่อน จะได้มีที่เก็บ secret`); continue; }
+        if (o.apply && !need('KEYCLOAK_INITIAL_TOKEN')) return;
+        created.add(a.app);
+        await change(`สร้าง client ${a.app} แล้วเขียน secret ลง ${a.file}`, async () => {
+          const r = await http(apiUrl(issuer, 'clients-registrations/default'), {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${env('KEYCLOAK_INITIAL_TOKEN')}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              clientId: a.app, name: a.label, protocol: 'openid-connect', publicClient: false,
+              standardFlowEnabled: true, implicitFlowEnabled: false, directAccessGrantsEnabled: false, serviceAccountsEnabled: false,
+              rootUrl: appUrl, baseUrl: appUrl, adminUrl: appUrl, frontchannelLogout: true, redirectUris, webOrigins: origins,
+              attributes: {
+                'pkce.code.challenge.method': 'S256',
+                'frontchannel.logout.session.required': 'true',
+                'post.logout.redirect.uris': origins.map((x) => `${x}/${a.app}/login`).join('##'),
+              },
+            }),
+          });
+          const { secret } = await r.json();
+          if (!secret) throw new Error(`Keycloak ไม่คืน secret ของ ${a.app} — copy จากหน้า Credentials เอง`);
+          writeFileSync(a.file, setEnv(setEnv(read(a), 'KEYCLOAK_CLIENT_ID', a.app), 'KEYCLOAK_CLIENT_SECRET', secret));
+        });
+      }
+    },
+
+    // .env.local ใช้ database + client ตัวเดียวกับ dev · DATABASE_URL ที่กรอกไว้แล้วไม่ทับ (อาจใช้ DB ในเครื่อง)
+    async local() {
+      const file = join(o.dir, '.env.local');
+      const dev = read(apps[1]);
+      if (!existsSync(file) || dev === undefined) return ok('ข้าม — ไม่มี .env.local หรือ .env.dev');
+      const local = () => readFileSync(file, 'utf8');
+      for (const key of ['DATABASE_URL', 'KEYCLOAK_CLIENT_SECRET']) {
+        const [from, to] = [getEnv(dev, key), getEnv(local(), key)];
+        if (from === undefined || to === undefined) continue;
+        const pending = !o.apply && key === 'KEYCLOAK_CLIENT_SECRET' && created.has(apps[1].app);
+        const sameClient = getEnv(dev, 'KEYCLOAK_CLIENT_ID') === getEnv(local(), 'KEYCLOAK_CLIENT_ID');
+        if (key === 'KEYCLOAK_CLIENT_SECRET' && !sameClient) { ok(`${key}: ข้าม — .env.local ใช้ client คนละตัวกับ dev`); continue; }
+        const stale = unfilled(local()).includes(key) || (key === 'KEYCLOAK_CLIENT_SECRET' && to !== from);
+        if (!stale && !pending) { ok(`${key} ใน .env.local มีแล้ว`); continue; }
+        if (key === 'DATABASE_URL' && usesSa(dev) && !o['allow-sa']) { block('.env.local: ยังไม่ copy DATABASE_URL — .env.dev ใช้ login sa'); continue; }
+        if (unfilled(dev).includes(key) && !pending) { block(`.env.local: ${key} — กรอกใน .env.dev ก่อน`); continue; }
+        await change(`copy ${key} จาก .env.dev ลง .env.local`, () => writeFileSync(file, setEnv(local(), key, dev.match(new RegExp(`^${key}=(.*?)\\r?$`, 'm'))[1]))); // ค่าดิบ คงเครื่องหมายคำพูด
+      }
+    },
+
+    async credentials() {
+      if (!need(...JENKINS)) return;
+      const store = 'credentials/store/system/domain/_';
+      const [prod, dev] = apps.map(read);
+      for (const [i, a] of apps.entries()) {
+        const id = `env-${a.app}`;
+        if ((await jenkins(`${store}/credential/${id}/api/json`, {}, [404])).ok) {
+          const changed = [created.has(a.app) && 'KEYCLOAK_CLIENT_SECRET', portSet.has(a.app) && 'APP_PORT'].filter(Boolean).join(' และ ');
+          if (changed) block(`credential ${id} เป็นไฟล์เก่า แต่ ${changed} เปลี่ยนรอบนี้ — อัปโหลด ${a.file} ทับเองใน Jenkins`);
+          else ok(`credential ${id} มีแล้ว (ไม่ได้เทียบเนื้อไฟล์)`);
+          continue;
+        }
+        const text = read(a);
+        if (text === undefined) { block(`ไม่พบ ${a.file}`); continue; }
+        const { port } = (await portPlan())[i];
+        if (getEnv(text, 'APP_PORT') !== String(port) && !(portSet.has(a.app) && !o.apply)) { block(`ยังไม่อัปโหลด ${id} — APP_PORT ต้องเป็น ${port}`); continue; }
+        const missing = unfilled(text).filter((k) => o.apply || !((created.has(a.app) && k.startsWith('KEYCLOAK_CLIENT_')) || (portSet.has(a.app) && k === 'APP_PORT')));
+        if (missing.length) { block(`${a.file} ยังกรอกไม่ครบ: ${missing.join(', ')}`); continue; }
+        if (usesSa(text) && o['allow-sa']) ok(`${a.file} ใช้ login sa — ยกเว้นตามที่สั่ง (--allow-sa)`);
+        else if (usesSa(text)) { block(`${a.file} ใช้ login sa — เปลี่ยนเป็น login ของเจ้าของโปรเจค (ตัวที่สร้างจาก admin-db-setup.sql)`); continue; }
+        const db = getEnv(text, 'DATABASE_URL');
+        if (db && prod && dev && getEnv(prod, 'DATABASE_URL') === getEnv(dev, 'DATABASE_URL')) { block('.env กับ .env.dev ใช้ DATABASE_URL เดียวกัน'); continue; }
+        await change(`อัปโหลด ${a.file} เป็น credential ${id}`, () => {
+          const cls = 'org.jenkinsci.plugins.plaincredentials.impl.FileCredentialsImpl';
+          return jenkins(`${store}/createCredentials`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/xml' },
+            body: `<${cls}><scope>GLOBAL</scope><id>${id}</id><fileName>${basename(a.file)}</fileName><description></description><secretBytes>${Buffer.from(text).toString('base64')}</secretBytes></${cls}>`,
+          });
+        });
+      }
+    },
+
+    async sonarqube() {
+      if (!need('SONARQUBE_URL', 'SONARQUBE_TOKEN')) return;
+      const gateOf = async (project) => (await (await sonar('api/qualitygates/get_by_project', { project })).json()).qualityGate.name;
+      for (const [i, a] of apps.entries()) {
+        const gateName = await gateOf([o.like, `${o.like}-dev`][i]); // prod กับ dev ใช้คนละ gate
+        const exists = (await sonar('api/components/show', { component: a.app }, 'GET', [404])).ok;
+        if (exists) ok(`project ${a.app} มีแล้ว`);
+        else await change(`สร้าง project ${a.app}`, () => sonar('api/projects/create', { project: a.app, name: a.label }, 'POST'));
+        if (exists && (await gateOf(a.app)) === gateName) ok(`${a.app} ใช้ Quality Gate "${gateName}" แล้ว`);
+        else await change(`ผูก Quality Gate "${gateName}" กับ ${a.app}`, () => sonar('api/qualitygates/select', { projectKey: a.app, gateName }, 'POST'));
+      }
+    },
+
+    async jobs() {
+      if (!need(...JENKINS)) return;
+      let model;
+      for (const a of apps) {
+        const res = await jenkins(`job/${a.app}/config.xml`, {}, [404]);
+        if (res.ok) {
+          const cur = await res.text();
+          const right = cur.includes(`<name>*/${a.branch}</name>`) && cur.includes(`github.com/${ghRepo}`);
+          if (right) ok(`job ${a.app} มีแล้ว`);
+          else block(`job ${a.app} มีแล้ว แต่ repo หรือ branch ไม่ใช่ ${ghRepo} */${a.branch}`);
+          continue;
+        }
+        model ??= await (await jenkins(`job/${o.like}/config.xml`)).text();
+        // push branch ไหนก็ปลุกทุก job ของ repo และ job ที่ไม่เคย build จะ build ทันที → prod ต้องปิดไว้จนทดสอบ dev ผ่าน
+        const disabled = a.branch === 'main';
+        const body = jobXml(model, { repo, branch: a.branch, disabled });
+        await change(`สร้าง job ${a.app} (${ghRepo} */${a.branch}) ตามแบบ ${o.like}${disabled ? ' — ปิดไว้ก่อน เปิดเองตอนจะขึ้น prod' : ''}`, () =>
+          jenkins(`createItem?name=${a.app}`, { method: 'POST', headers: { 'Content-Type': 'application/xml' }, body }));
+      }
+    },
+
+    async github() {
+      if (!need('JENKINS_URL')) return;
+      const url = apiUrl(env('JENKINS_URL'), 'github-webhook/').href;
+      const gh = (args, input, id = '') => execFileSync('gh', ['api', `repos/${ghRepo}/hooks${id}`, ...args], { input, encoding: 'utf8', stdio: ['pipe', 'pipe', 'inherit'] });
+      // มติผู้ใช้ 2026-12-23: ปิด SSL verification ให้เหมือนโปรเจคที่ใช้อยู่
+      const config = { url, content_type: 'json', insecure_ssl: '1' };
+      const hook = JSON.parse(gh([])).find((h) => h.active && h.config.url === url);
+      if (hook && Object.keys(config).every((k) => hook.config[k] === config[k])) return ok(`webhook ของ ${ghRepo} มีแล้ว`);
+      if (hook) return change(`แก้ webhook ${ghRepo} เป็น json + ปิด SSL verification`, () => gh(['-X', 'PATCH', '--input', '-'], JSON.stringify({ config }), `/${hook.id}`));
+      await change(`สร้าง webhook ${ghRepo} → ${url} (json, push, ปิด SSL verification)`, () =>
+        gh(['--input', '-'], JSON.stringify({ name: 'web', active: true, events: ['push'], config })));
+    },
+  };
+
+  console.log(`${o.apply ? 'APPLY' : 'DRY RUN — ยังไม่สร้างอะไร'} · ${slug} + ${slug}-dev · ต้นแบบ ${o.like}`);
+  for (const step of STEPS.filter((s) => only.includes(s))) {
+    console.log(`\n[${step}]`);
+    // ระบบหนึ่งล่มไม่ควรซ่อนผลของระบบอื่น
+    try { await steps[step](); } catch (err) { block(err.message); }
+  }
+
+  const builds = async (app, which) => {
+    const res = await jenkins(`job/${app}/api/json?tree=${which}[number]`, {}, [404]);
+    return res.ok && Boolean((await res.json())[which]);
+  };
+  if (o.build) {
+    console.log('\n[build]');
+    if (blocked) block('ยังไม่สั่ง build เพราะมีรายการ ! ค้างอยู่');
+    else if (need(...JENKINS)) {
+      // dev เท่านั้น — prod ให้คนกดเองหลัง login และทดสอบ dev ผ่าน
+      const { app } = apps[1];
+      if (await builds(app, 'lastBuild')) ok(`job ${app} เคย build แล้ว`);
+      else await change(`สั่ง build แรกของ ${app}`, () => jenkins(`job/${app}/build`, { method: 'POST' }));
+    }
+  }
+  console.log(`\n${o.apply ? 'ทำแล้ว' : 'จะทำ'} ${changes} รายการ · ต้องแก้เอง ${blocked} รายการ`);
+
+  const next = async () => {
+    if (blocked) return 'แก้รายการ ! ข้างบน แล้วรันคำสั่งเดิมซ้ำ' + (changes && !o.apply ? ' (รายการ + ของขั้นอื่นสร้างก่อนได้ ด้วย --only <ขั้น> --apply)' : '');
+    if (changes && !o.apply) return 'ตรวจรายการ + ข้างบน ถ้าถูกแล้วรันคำสั่งเดิมโดยเติม --apply';
+    if (changes && o.build) return `ดูผล build ของ ${slug}-dev ใน Jenkins ผ่านแล้วลอง login ที่ dev`;
+    if (changes) return 'รันคำสั่งเดิมโดยไม่ใส่ --apply อีกครั้ง ต้องเหลือ 0 รายการ';
+    if (o.only) return 'รันให้ครบทุกขั้น: ไม่ใส่ --only';
+    if (!(await Promise.all((await portPlan()).map((p) => p.exists || routed(p.app)))).every(Boolean)) return `วางเนื้อหาของ ${blockFile} ใน server { } ของ nginx → nginx -t → reload แล้วรันคำสั่งเดิมซ้ำ`;
+    // lastSuccessfulBuild นับ UNSTABLE (เหลือง) ด้วย — ต้องเขียวก่อนไป prod
+    if (!(await builds(`${slug}-dev`, 'lastStableBuild'))) return `Jenkins → ${slug}-dev → Build Now (ตัว dev ก่อน) เหลืองหรือแดงให้แก้จนเขียว`;
+    if (!(await builds(slug, 'lastSuccessfulBuild'))) return `login และทดสอบที่ dev ให้ผ่าน (Next.js: /ugt-nextjs-system-test) แล้ว merge develop เข้า main → Jenkins → ${slug} → Enable → Build Now — คือ deploy ขึ้น prod จริง`;
+    return 'ตั้งค่าครบแล้ว — เหลือตั้ง backup ของ database และ folder ไฟล์แนบ ก่อนเปิดใช้งานจริง';
+  };
+  console.log(`\nขั้นต่อไป: ${await next()}`);
+  if (blocked) process.exitCode = 1;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((err) => { console.error(`หยุด: ${err.message}`); process.exitCode = 1; });
+}

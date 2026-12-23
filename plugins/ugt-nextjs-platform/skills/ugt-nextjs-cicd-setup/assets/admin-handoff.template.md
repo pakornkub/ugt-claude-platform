@@ -36,6 +36,8 @@ RENDER RULES (delete this comment block in the rendered file):
 | 8 | Admin | Nginx | สร้าง reverse proxy ของโปรเจค | [H](#h-nginx--reverse-proxy) <!-- [BASEPATH] or [UPLOAD] or [CRON] --> |
 | 9 | ทุกคน | — | ส่งค่ากลับทีมพัฒนา | [ส่งกลับ](#ส่งกลับ) |
 
+> **ทำเร็ว:** ตาราง C–H ให้ `/ugt-provision` ทำแทนได้ (script สร้างให้ทีละขั้น มี dry run) · ทำมือเสมอ: SQL (A), backup (B), วาง block ใน nginx, `sentry-dsn-*`, webhook ของ SonarQube (ครั้งเดียวต่อ server)
+
 > job ตั้งเวลา (__JOB_LIST__) รันใน container `__PROJECT_NAME__-cron` ซึ่ง deploy มาพร้อมแอป — **ไม่ต้องตั้ง cron บน server** <!-- [CRON] -->
 
 ---
@@ -52,7 +54,7 @@ RENDER RULES (delete this comment block in the rendered file):
 | dev <!-- [SPLIT] --> | [`admin-db-setup-dev.sql`](admin-db-setup-dev.sql) |
 
 1. SSMS → เปิด script → เมนู **Query → SQLCMD Mode** (ต้องเปิด ไม่งั้น `:setvar` error)
-2. แทน `CHANGE_ME` ใน 2 บรรทัดบนสุด: `LoginName` (__LOGIN_NAME_HINT__) · `LoginPassword` (ห้ามมี `'`) — กรอกตอนรันเท่านั้น ปิดไฟล์โดยไม่ save
+2. แทน `CHANGE_ME` ใน 2 บรรทัดบนสุด: `LoginName` (__LOGIN_NAME_HINT__ — **ห้ามใช้ `sa`**) · `LoginPassword` (ห้ามมี `'`) — กรอกตอนรันเท่านั้น ปิดไฟล์โดยไม่ save
 3. F5 → ผลตรวจท้าย script ต้องเป็น `1` ทุกคอลัมน์ → แจ้งชื่อ login ในตารางส่งกลับ (รหัสส่งช่องทางปลอดภัย)
 
 | script สร้าง | ชื่อ | สิทธิ์ |
@@ -108,7 +110,7 @@ RENDER RULES (delete this comment block in the rendered file):
 | Script Path | `Jenkinsfile` | `Jenkinsfile` |
 | Lightweight checkout | **ปิด** (เปิดไว้ stage แรกพัง) | **ปิด** |
 
-> สร้างเสร็จกด **Build Now** ให้แต่ละ job 1 ครั้ง — GitHub hook trigger เริ่มทำงานหลัง job รันครั้งแรกเท่านั้น
+> ทำตาราง C และ H เสร็จแล้วค่อยกด **Build Now** ที่ job **dev ก่อน** ทดสอบผ่านแล้วค่อยกด prod (= deploy ขึ้น prod จริง) — GitHub hook trigger เริ่มทำงานหลัง job รันครั้งแรกเท่านั้น
 >
 > ย้ายจาก Multibranch job เดิม: ลบ container เดิมก่อน build ครั้งแรก `docker rm -f __PROJECT_NAME__ __PROJECT_NAME__-dev` (ไม่งั้นได้ "container name already in use") แล้วลบ Multibranch job · ข้อมูลใน `/home/docker02/appdata` ไม่หาย
 
@@ -120,6 +122,7 @@ RENDER RULES (delete this comment block in the rendered file):
 | --- | --- |
 | Payload URL | `__JENKINS_URL__/github-webhook/` |
 | Content type | `application/json` |
+| SSL verification | **Disable** |
 | Events | Just the push event |
 
 ### F. SonarQube
@@ -128,7 +131,7 @@ RENDER RULES (delete this comment block in the rendered file):
 | --- | --- | --- |
 | Administration → Projects → Create | Project key / Display name | `__PROJECT_NAME__` / __PROJECT_DISPLAY_NAME__ |
 | 〃 | Project key / Display name | `__PROJECT_NAME__-dev` / __PROJECT_DISPLAY_NAME__ (Dev) |
-| Project Settings → Quality Gate | Gate | มาตรฐานองค์กร — ผูก**ทั้ง 2 project** |
+| Project Settings → Quality Gate | Gate | prod = `UGT way` · dev = `UGT develop way` (คนละตัว) |
 | Administration → Configuration → Webhooks → Create | URL | `__JENKINS_URL__/sonarqube-webhook/` (ไม่ตั้ง = pipeline ค้างตลอด) |
 
 <!-- [SSO] -->
@@ -142,9 +145,12 @@ RENDER RULES (delete this comment block in the rendered file):
 | Client ID | `__PROJECT_NAME__` | `__PROJECT_NAME__-dev` |
 | Client authentication | On | 〃 |
 | Standard flow | On · ช่องอื่น (Direct access / Implicit / Service accounts) **Off** | 〃 |
+| Root URL · Home URL · Admin URL | `__APP_URL_PROD__` | `__APP_URL_DEV__` |
 | Valid redirect URIs | `__APP_URL_PROD__/api/auth/callback/keycloak` | `__APP_URL_DEV__/api/auth/callback/keycloak` |
-| 〃 (บรรทัดที่ 2) | — | `http://localhost:3000__BASE_PATH_DEV__/api/auth/callback/keycloak` (เครื่องนักพัฒนา) |
-| Web origins | `+` | `+` |
+| 〃 (บรรทัดที่ 2) | `http://localhost:3000__BASE_PATH_PROD__/api/auth/callback/keycloak` | `http://localhost:3000__BASE_PATH_DEV__/api/auth/callback/keycloak` (เครื่องนักพัฒนา) |
+| Valid post logout redirect URIs | `__APP_URL_PROD__/login` · `http://localhost:3000__BASE_PATH_PROD__/login` | `__APP_URL_DEV__/login` · `http://localhost:3000__BASE_PATH_DEV__/login` |
+| Web origins | host ของ `__APP_URL_PROD__` (ไม่มี path) · `http://localhost:3000` | 〃 |
+| Front channel logout | On · Front channel logout session required **On** | 〃 |
 | Advanced → PKCE Method | S256 | S256 |
 
 <!-- [BASEPATH] or [UPLOAD] or [CRON] -->

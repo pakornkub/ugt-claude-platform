@@ -1,5 +1,10 @@
 # Changelog — ugt-php-platform
 
+## 0.8.13 (2026-12-23)
+
+- **cicd-setup: admin-handoff ใช้ port จริงของโปรเจค** — เดิมตาราง "ส่งกลับ" เขียน port ตายตัว · ไม่ให้รอ `APP_PORT` เมื่อผู้ใช้ให้มาแล้ว
+- Quality Gate แยก prod = `UGT way` / dev = `UGT develop way` · GitHub webhook ปิด SSL verification · ชื่อ database ห้ามใช้ slug · ชี้ไป `/ugt-provision`
+
 ## 0.8.12 (2026-12-23)
 
 - **cicd-setup: ค่าที่ยังไม่รู้ใน admin-handoff ไม่ถูกเดาหรือกลบอีก** (review + eval ของ #168) — เลิกใส่ตัวอย่าง `https://<host>/jenkins` ใน SKILL เพราะอาจถูก copy ไปทั้ง `<…>` โดย verify จับไม่ได้ · ไม่มีใครตอบ `__JENKINS_URL__` / `__REPO_URL__` → คง `__…__` ไว้ แจ้งผู้ใช้ และไม่บอกว่าไฟล์ส่งได้

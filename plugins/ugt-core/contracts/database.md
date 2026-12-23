@@ -15,6 +15,7 @@ file is what a PR changes first when the standard itself changes.
 
 | Object | Convention | Example |
 | --- | --- | --- |
+| Database | `<GROUP>_<PascalCase name>`, dev adds `_DEV` — never the project slug | `ugt-rd-laboratory` → `UGT_RdLaboratory` · `UGT_RdLaboratory_DEV` |
 | Table (app-owned) | **PascalCase plural**, no prefix | `Items`, `LeaveRequests`, `AppSettings` |
 | Read-only table (external system populates) | group prefix `<EXT>_` | `<EXT>_WeeklySummary` |
 | Column | **PascalCase** | `Id`, `CreatedAt`, `EmpCode` |

@@ -41,7 +41,7 @@ Quality Gates → Create (or use the org's central gate) → Conditions **on New
 | `new_duplicated_lines_density` | ≤ 3% | duplication in new code |
 | `new_security_hotspots_reviewed` | = 100% | every hotspot must be reviewed |
 
-Assign the gate to **both** the prod and dev projects.
+Assign per project: prod → `UGT way` · dev → `UGT develop way`.
 
 The pipeline blocks at `waitForQualityGate abortPipeline: true` — gate fails =
 build aborts, no exceptions.

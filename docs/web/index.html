@@ -174,7 +174,7 @@
   <h2 class="h-ico"><span class="ico-chip"><svg class="ico" aria-hidden="true"><use href="#i-signpost"/></svg></span>ใช้งาน 3 แบบ</h2>
   <p class="sub">พิมพ์เป็นภาษาคนได้เลย ตัวช่วยที่ตรงกับงานจะเริ่มทำงานเอง</p>
   <div class="grid g3">
-    <div class="card"><div class="num">1</div><h3>มีโปรเจคอยู่แล้ว</h3><p>ตรวจของเดิมก่อน ถามคำถามชุดเดียว แล้วติดตั้งครบตามลำดับ ท้ายงานได้เอกสารส่งทีม admin</p><div class="say">ทำให้โปรเจคนี้ deploy ได้ตามมาตรฐานบริษัทหน่อย</div></div>
+    <div class="card"><div class="num">1</div><h3>มีโปรเจคอยู่แล้ว</h3><p>ตรวจของเดิมก่อน ถามคำถามชุดเดียว แล้วติดตั้งครบตามลำดับ ท้ายงานตั้งค่า server ต่อด้วย /ugt-provision หรือส่งเอกสารให้ admin</p><div class="say">ทำให้โปรเจคนี้ deploy ได้ตามมาตรฐานบริษัทหน่อย</div></div>
     <div class="card"><div class="num">2</div><h3>มีแต่โฟลเดอร์ requirement</h3><p>อ่านเอกสารแล้วสรุปเป็น brief ภาษาไทยแยกตาม feature พร้อมคำถามที่ต้องถาม stakeholder</p><div class="say">อ่าน requirement แล้วทำ brief แยกเป็น feature</div></div>
     <div class="card"><div class="num">3</div><h3>ทำ feature ทุกวัน</h3><p>กฎมาตรฐานโค้ดและกับดัก production โหลดเองเมื่อแตะไฟล์ จบงานด้วย <code>/ugt-handoff</code></p><div class="say">สร้างหน้ารายการคำขอลาพร้อมตัวกรอง</div></div>
   </div>
@@ -244,6 +244,7 @@
     <a class="card skill" href="reference.html#skill-ugt-nextjs-mail-setup"><code>ugt-nextjs-mail-setup</code><p>ส่งเมลผ่าน relay + template แก้ได้ + โหมดทดสอบ</p><div class="when">เลือกได้ตอนติดตั้ง</div></a>
     <a class="card skill" href="reference.html#skill-ugt-nextjs-upload-setup"><code>ugt-nextjs-upload-setup</code><p>แนบไฟล์ + สแกนไวรัส + ตรวจสิทธิ์ตอนดาวน์โหลด</p><div class="when">เลือกได้ตอนติดตั้ง</div></a>
     <a class="card skill" href="reference.html#skill-ugt-nextjs-cicd-setup"><code>ugt-nextjs-cicd-setup</code><p>Jenkins 10 stage · SonarQube · Docker</p><div class="when">งาน CI/CD + pipeline แดง</div></a>
+    <a class="card skill" href="reference.html#skill-ugt-provision"><code>ugt-provision</code><p>ตั้งค่า Jenkins · SonarQube · Keycloak ด้วย script</p><div class="when">"ตั้งค่า server"</div></a>
   </div>
   <div class="grid g4" data-panel="daily" hidden>
     <a class="card skill" href="reference.html#skill-ugt-nextjs-clean-code"><code>ugt-nextjs-clean-code</code><p>เขียนโค้ดให้ผ่าน SonarQube ตั้งแต่ครั้งแรก</p><div class="when">ทำงานเองเมื่อแตะไฟล์โค้ด</div></a>
@@ -335,13 +336,13 @@
       <h3>ugt-nextjs-standard-superpowers</h3><p>bundle แนะนำ: ทุกอย่าง + superpowers</p></div>
     <div class="card ver-card"><span class="ver">v1.0.0</span>
       <h3>ugt-nextjs-standard-mattpocock</h3><p>bundle ทางเลือก: ทุกอย่าง + mattpocock-skills</p></div>
-    <div class="card ver-card"><span class="ver">v4.111.4</span>
+    <div class="card ver-card"><span class="ver">v4.112.0</span>
       <h3>ugt-nextjs-platform</h3><p>ตัวช่วยของงาน Next.js 11 ตัว</p></div>
-    <div class="card ver-card"><span class="ver">v2.28.1</span>
+    <div class="card ver-card"><span class="ver">v2.29.0</span>
       <h3>ugt-core</h3><p>มาตรฐานกลาง + ความจำทีม มากับ bundle เอง</p></div>
-    <div class="card ver-card"><span class="ver">v0.10.10 · รอ pilot</span>
+    <div class="card ver-card"><span class="ver">v0.10.11 · รอ pilot</span>
       <h3>ugt-python-platform</h3><p>เฉพาะส่วน deploy</p></div>
-    <div class="card ver-card"><span class="ver">v0.8.12 · pilot แล้วบางแบบ</span>
+    <div class="card ver-card"><span class="ver">v0.8.13 · pilot แล้วบางแบบ</span>
       <h3>ugt-php-platform</h3><p>เฉพาะส่วน deploy · PHP legacy ผ่าน pilot แล้ว ยังไม่ tag</p></div>
     <div class="card ver-card"><span class="ver">v0.1.6 · รอ pilot</span>
       <h3>ugt-devops-mcp</h3><p>ไม่บังคับ · ให้ Claude อ่าน Jenkins/SonarQube เอง</p></div>
@@ -361,7 +362,7 @@
   </div>
 </div></section>
 
-<footer class="site-foot"><div class="wrap"><span>UGT Claude Platform · IT Application</span><span>อัปเดตตาม ugt-nextjs-platform v4.111.4 · README.md คือต้นฉบับ</span></div></footer>
+<footer class="site-foot"><div class="wrap"><span>UGT Claude Platform · IT Application</span><span>อัปเดตตาม ugt-nextjs-platform v4.112.0 · README.md คือต้นฉบับ</span></div></footer>
 <script>
 document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => {
   document.querySelectorAll('.tabs button').forEach((x) => x.setAttribute('aria-selected', x === b));

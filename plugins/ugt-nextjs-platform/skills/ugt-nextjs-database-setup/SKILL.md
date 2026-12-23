@@ -57,7 +57,9 @@ Full detail (reserved-word table, rationale per rule) → `references/naming-con
 
 ## Interview — ask the user before starting (one batch)
 
-1. **Database name**, and does it already exist? (existing → introspect /
+1. **Database name** — propose `<GROUP>_<PascalCase>` from the project name
+   (`ugt-wisdom-hub` → `UGT_WisdomHub`, dev `UGT_WisdomHub_DEV`), never the slug; given a
+   slug → show the standard name and ask once. Does it already exist? (existing → keep its name, → introspect /
    `migrate resolve`; new → `migrate dev` from the start)
 2. **Server/instance + port** — this skill wires ONE `DATABASE_URL`
    (`.env.local` = the dev/local DB); the dev/prod split arrives later with
@@ -102,7 +104,7 @@ three on the same version. `--save-exact` does the pinning (without it npm
 writes `^7.9.1`) and applies to its whole line, so the rest install apart:
 
 ```bash
-npm pkg set "overrides.deepmerge-ts=^8.0.0" "overrides.effect=^3.22.1" "overrides.mysql2=^3.24.4"
+npm pkg set "overrides.deepmerge-ts=^8.0.0" "overrides.effect=^3.22.1" "overrides.mysql2=^3.24.7"
 npm install --save-exact @prisma/client@7.9.1 @prisma/adapter-mssql@7.9.1
 npm install --save-dev --save-exact prisma@7.9.1
 npm install @t3-oss/env-nextjs zod@^4
@@ -148,7 +150,7 @@ closing summary must list them under "env vars needing real values".
 | --- | --- |
 | `__DB_HOST__` | SQL Server hostname/IP |
 | `__DB_PORT__` | port (usually `1433`) |
-| `__DB_NAME__` | database name |
+| `__DB_NAME__` | the dev database, `<GROUP>_<PascalCase>_DEV` (`UGT_WisdomHub_DEV`) |
 | `__DB_USER__` | SQL login — the **project owner's own SQL login**: one name on both the prod and dev servers, created by the admin team (cicd admin-handoff table A) |
 | `__DB_PASSWORD__` | password (`.env.local` only — never committed) |
 | `__PROJECT_NAME__` | project name (used in comments/app name) |

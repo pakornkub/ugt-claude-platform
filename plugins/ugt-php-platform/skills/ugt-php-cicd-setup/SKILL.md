@@ -223,7 +223,7 @@ render เอกสารส่ง admin (§5.7):
 | `__REQUESTER__` | ชื่อผู้ขอ (ทีมพัฒนา) |
 | `__REPO_URL__` | URL ของ git repo |
 | `__JENKINS_URL__` | URL เต็มของ Jenkins รวม path ไม่มี `/` ท้าย (ใช้ตั้ง webhook) — ค่าองค์กร: host เดียวกับแอป + `/jenkins` · ห้ามเหลือ `<…>` ในไฟล์ |
-| `__DB_NAME_PROD__` / `__DB_NAME_DEV__` | ชื่อ database prod/dev — จากคำตอบ interview; ไม่รู้ → เสนอ `<ชื่อระบบ>` / `<ชื่อระบบ>_DEV` |
+| `__DB_NAME_PROD__` / `__DB_NAME_DEV__` | ชื่อ database prod/dev — จากคำตอบ interview; ห้ามใช้ slug; ไม่รู้ → เสนอแบบ `UGT_StockSync` / `UGT_StockSync_DEV` |
 | `__DB_LOGIN_PROD__` / `__DB_LOGIN_DEV__` | login ของ DB — ไม่รู้ → เสนอ `<project>_app` / `<project>_dev` |
 | `__VOLUME__` | ชื่อ volume ใน compose — หนึ่งคู่แถว prod/dev ต่อ volume |
 | `__JOB_NAME__` / `__JOB_WHEN__` / `__CRON_SCHEDULE__` / `__JOB_CMD__` | ต่อ job หนึ่งแถวในตาราง cron: ชื่อ job · รอบเวลาภาษาคน ("ทุกวัน 02:00") · cron 5 ช่อง (`0 2 * * *`) · คำสั่ง — `docker exec -u www-data <project> php artisan <command>` · legacy `docker exec -u www-data <project> php jobs/<name>.php` · WordPress `docker exec -u www-data <project> php /var/www/html/wp-cron.php` (ทุก 10 นาที) (`references/docker-deploy.md`) |
@@ -435,8 +435,8 @@ comment กติกาและ comment ป้ายออก · **รูปแ
 
 ค่าที่ยังไม่มีใครตอบ (`__JENKINS_URL__`, `__REPO_URL__`): คง `__…__` ไว้ให้ verify จับได้
 แจ้งรายชื่อ และบอกว่าไฟล์ **ยังส่งไม่ได้** — ห้ามเขียนคำอธิบายแทนค่า
-ครบแล้วบอกผู้ใช้ให้ชัด: "ส่งไฟล์ `docs/admin-handoff.md` ให้ทีม admin ได้เลย
-แล้วรอตาราง "ส่งกลับ" (DB host + รหัสผ่าน, `APP_PORT` prod/dev, ลิงก์ job)" — ไฟล์คือของที่ส่งจริง
+ครบแล้วบอกผู้ใช้ให้ชัด: "ส่งไฟล์ `docs/admin-handoff.md` ให้ทีม admin (มีสิทธิ์ตั้งเอง → `/ugt-provision`)
+แล้วรอตาราง "ส่งกลับ" (DB host + รหัสผ่าน, ลิงก์ job, `APP_PORT` ถ้าผู้ใช้ยังไม่ให้มา)" — ไฟล์คือของที่ส่งจริง
 
 ### 5.8 ทดสอบ
 
