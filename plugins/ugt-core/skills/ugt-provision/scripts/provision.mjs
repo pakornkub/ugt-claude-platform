@@ -53,9 +53,11 @@ export function jobXml(source, { repo, branch, disabled = false }) {
 }
 
 // sa เข้าได้ทุก database บน server — ห้ามเป็น login ของแอป (sqlserver://…;user=sa · mssql://sa:… · Laravel DB_URL / DB_USERNAME)
-// driver ตัดช่องว่างและ { } ออกเอง → user = sa และ user={sa} คือ sa
+// driver ตัดช่องว่างและ { } ออกเอง → user = sa และ user={sa} คือ sa · Python: odbc_connect=…UID%3Dsa… ต้องถอด %XX ก่อน
+// ไม่ใช้ decodeURIComponent: รหัสผ่านที่มี % ดิบทำให้ throw
+const decoded = (value = '') => value.replace(/%([0-9a-f]{2})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
 export const usesSa = (text) =>
-  ['DATABASE_URL', 'DB_URL'].some((key) => /[;?&]\s*(?:user(?:name| ?id)?|uid)\s*=\s*\{?\s*sa\s*\}?\s*(?:[;&]|$)|:\/\/sa[:@]/i.test(getEnv(text, key) ?? '')) || /^sa$/i.test(getEnv(text, 'DB_USERNAME') ?? '');
+  ['DATABASE_URL', 'DB_URL'].some((key) => /[;?&=]\s*(?:user(?:name| ?id)?|uid)\s*=\s*\{?\s*sa\s*\}?\s*(?:[;&]|$)|:\/\/sa[:@]/i.test(decoded(getEnv(text, key)))) || /^sa$/i.test(getEnv(text, 'DB_USERNAME') ?? '');
 
 // Laravel ไม่ใช้ DATABASE_URL — อ่าน DB_URL หรือ DB_HOST + DB_DATABASE
 export const sameDb = (a, b) => {
