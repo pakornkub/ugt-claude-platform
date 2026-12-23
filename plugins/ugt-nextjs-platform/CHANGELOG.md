@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## 4.111.3 (2026-12-23)
+
+- **cicd-setup: URL webhook ใน admin-handoff ถูกต้องแล้ว** — เดิม `http://<host>:8080/github-webhook/` และ `/sonarqube-webhook/` ขาด path `/jenkins` → placeholder `__JENKINS_HOST__` เปลี่ยนเป็น `__JENKINS_URL__` (ค่าองค์กร `https://<host องค์กร>/jenkins`) ใน template, SKILL, comment ใน Jenkinsfile + reference 4 ไฟล์ · โปรเจคที่ส่ง handoff ไปแล้วและ webhook ทำงานอยู่ ไม่ต้องแก้
+
 ## 4.111.2 (2026-12-23)
 
 - **verify ของ database / auth / mail / upload หาแอปในโฟลเดอร์ย่อยได้** (เหมือน test-lint / design / cicd) — รันจาก root ของ repo ได้ ไฟล์ที่อยู่ root เช่น compose ยังอ่านเจอ

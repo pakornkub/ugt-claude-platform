@@ -64,9 +64,12 @@ GitHub repo → Settings → Webhooks → Add webhook:
 
 | Field | Value |
 | --- | --- |
-| Payload URL | `http://<jenkins-host>:8080/github-webhook/` |
+| Payload URL | `<jenkins-url>/github-webhook/` |
 | Content type | `application/json` |
 | Events | Just the push event |
+
+`<jenkins-url>` = the address Jenkins opens at in a browser, path included — org: `https://<org-host>/jenkins`.
+Dropping the `/jenkins` path makes every delivery fail with a 404.
 
 If Jenkins sits on an internal network GitHub can't reach → use
 `pollSCM('H/5 * * * *')` in `triggers {}` instead.

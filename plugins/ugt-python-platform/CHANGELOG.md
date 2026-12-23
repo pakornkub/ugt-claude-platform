@@ -1,5 +1,9 @@
 # Changelog — ugt-python-platform
 
+## 0.10.9 (2026-12-23)
+
+- **cicd-setup: URL webhook ใน admin-handoff ถูกต้องแล้ว** — เดิม `http://<host>:8080/github-webhook/` และ `/sonarqube-webhook/` ขาด path `/jenkins` → placeholder `__JENKINS_HOST__` เปลี่ยนเป็น `__JENKINS_URL__` (ค่าองค์กร `https://<host องค์กร>/jenkins`) ใน template, SKILL, comment ใน Jenkinsfile · โปรเจคที่ส่ง handoff ไปแล้วและ webhook ทำงานอยู่ ไม่ต้องแก้
+
 ## 0.10.8 (2026-12-17)
 
 - **เกต pin codename รัดกุมขึ้น** (review ของ #135) — เช็ก Jenkinsfile ทั้งไฟล์ว่าไม่เหลือ `docker.image('python:X-slim')` เปล่าแม้แต่จุดเดียว (เดิมผ่านถ้า pin แค่ 1 ใน 5 จุด) และคอมเมนต์เหนือ `FROM` ใน `Dockerfile.web`/`.batch` บอกว่ามีเกตบังคับ — เทมเพลตไม่เปลี่ยนพฤติกรรม

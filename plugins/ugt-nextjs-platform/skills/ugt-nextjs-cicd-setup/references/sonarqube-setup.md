@@ -51,7 +51,7 @@ build aborts, no exceptions.
 Administration → Webhooks → Create:
 
 - Name: `Jenkins`
-- URL: `http://<jenkins-host>:8080/sonarqube-webhook/`
+- URL: `<jenkins-url>/sonarqube-webhook/`
 
 ## E. Suppression strategy — 3 layers, pick correctly
 

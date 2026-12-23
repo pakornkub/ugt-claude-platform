@@ -91,7 +91,7 @@ RENDER RULES (delete this comment block in the rendered file):
 
 | ช่อง | ใส่ค่า |
 | --- | --- |
-| Payload URL | `http://__JENKINS_HOST__:8080/github-webhook/` |
+| Payload URL | `__JENKINS_URL__/github-webhook/` |
 | Content type | `application/json` |
 | Events | Just the push event |
 
@@ -102,7 +102,7 @@ RENDER RULES (delete this comment block in the rendered file):
 | Administration → Projects → Create | Project key / Display name | `__PROJECT_NAME__` / __PROJECT_DISPLAY_NAME__ |
 | 〃 | Project key / Display name | `__PROJECT_NAME__-dev` / __PROJECT_DISPLAY_NAME__ (Dev) |
 | Project Settings → Quality Gate | Gate | มาตรฐานองค์กร — ผูก**ทั้ง 2 project** |
-| Administration → Configuration → Webhooks → Create | URL | `http://__JENKINS_HOST__:8080/sonarqube-webhook/` (ไม่ตั้ง = pipeline ค้างตลอด) |
+| Administration → Configuration → Webhooks → Create | URL | `__JENKINS_URL__/sonarqube-webhook/` (ไม่ตั้ง = pipeline ค้างตลอด) |
 
 <!-- [CRON] -->
 ### G. Server — Cron
