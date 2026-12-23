@@ -1,6 +1,6 @@
 # Changelog — ugt-core
 
-## Unreleased
+## 2.29.7 (2026-12-23)
 
 - **ย่อ description ของ `ugt-handoff` และ `ugt-contribute` ให้ไม่เกิน 1,024 ตัวอักษร** (คำ trigger อยู่ครบ) — รายชื่อ skill มีงบจำกัด เมื่อล้น Claude Code จะตัดคำอธิบายของ skill ที่ใช้น้อยทิ้งทั้งก้อน · `check-skill-size` ตรวจความยาวนี้แล้ว
 - **`ugt-model-mode` (auto): แก้บั๊กที่รู้สาเหตุแล้วใช้ opus เมื่อเป็นงานเสี่ยง (auth/เงิน/concurrency) หรือเกิน 5 ไฟล์** — เดิม sonnet เสมอ · โปรเจคเดิม: รัน `/ugt-model-mode auto`
