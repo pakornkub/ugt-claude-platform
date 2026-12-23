@@ -226,11 +226,11 @@ test('.env.local: เติมจาก .env.dev แต่ไม่ทับ DAT
 });
 
 test('login sa ถูกจับทุกรูปแบบ และไม่ถูกอัปโหลดหรือ copy', async () => {
-  for (const u of ['"sqlserver://h:1433;database=d;user=sa;password=p"', 'sqlserver://h;password=p;user=SA', 'sqlserver://h;username=sa;password=p', 'sqlserver://h;userid=sa', 'sqlserver://h;user={sa};password={p;w}', 'sqlserver://h;user = sa ;password=p', 'mssql+pyodbc://sa:p@h/d']) assert.ok(usesSa(`DATABASE_URL=${u}`), u);
+  for (const u of ['"sqlserver://h:1433;database=d;user=sa;password=p"', 'sqlserver://h;password=p;user=SA', 'sqlserver://h;username=sa;password=p', 'sqlserver://h;userid=sa', 'sqlserver://h;user={sa};password={p;w}', 'sqlserver://h;user = sa ;password=p', 'mssql+pyodbc://sa:p@h/d', 'mssql+pyodbc:///?odbc_connect=DRIVER%3D%7Bx%7D%3BUID%3Dsa%3BPWD%3Dp', 'mssql+pyodbc:///?odbc_connect=UID%3dsa%3bPWD%3dp', 'sqlserver://h;user=sa;password=100%']) assert.ok(usesSa(`DATABASE_URL=${u}`), u);
   assert.ok(usesSa('DB_USERNAME=sa'));
   assert.ok(usesSa('DB_URL=sqlsrv://sa:p@h/d'));
   assert.ok(!usesSa('DB_URL=sqlsrv://owner:sa@h/d'));
-  for (const u of ['sqlserver://h;user=sasa;password=p', 'sqlserver://h;user=owner;password=sa', 'sqlserver://h;username=sasa', 'sqlserver://h;user={sasa}']) assert.ok(!usesSa(`DATABASE_URL=${u}`), u);
+  for (const u of ['sqlserver://h;user=sasa;password=p', 'sqlserver://h;user=owner;password=sa', 'sqlserver://h;username=sasa', 'sqlserver://h;user={sasa}', 'mssql+pyodbc:///?odbc_connect=UID%3Downer%3BPWD%3Dsa', 'sqlserver://h;user=owner;password=100%']) assert.ok(!usesSa(`DATABASE_URL=${u}`), u);
   const filled = 'KEYCLOAK_CLIENT_ID=x\nKEYCLOAK_CLIENT_SECRET=s\n';
   const r = await run({ prod: envFile('p;user=sa', 3062, filled), dev: envFile('d;user=sa', 3063, filled), local: envFile('CHANGE_ME', 3000, filled), args: ['--only', 'nginx,local,credentials', '--nginx-conf', 'NGINX', '--apply'] });
   assert.equal(r.code, 1);

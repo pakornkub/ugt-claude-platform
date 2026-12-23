@@ -1,5 +1,9 @@
 # Changelog — ugt-core
 
+## 2.29.3 (2026-12-23)
+
+- `ugt-provision`: จับ login `sa` ใน connection string แบบเข้ารหัสของ Python ด้วย (`odbc_connect=…UID%3Dsa…`) (review ของ #172)
+
 ## 2.29.2 (2026-12-23)
 
 - `ugt-provision`: จับ login `sa` ใน `DB_URL` (Laravel) และที่เขียนเป็น `user={sa}` / `user = sa` ด้วย (review ของ #171)
