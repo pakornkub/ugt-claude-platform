@@ -52,9 +52,10 @@ export function jobXml(source, { repo, branch, disabled = false }) {
   return out;
 }
 
-// sa เข้าได้ทุก database บน server — ห้ามเป็น login ของแอป (sqlserver://…;user=sa · mssql://sa:… · Laravel DB_USERNAME)
+// sa เข้าได้ทุก database บน server — ห้ามเป็น login ของแอป (sqlserver://…;user=sa · mssql://sa:… · Laravel DB_URL / DB_USERNAME)
+// driver ตัดช่องว่างและ { } ออกเอง → user = sa และ user={sa} คือ sa
 export const usesSa = (text) =>
-  /[;?]\s*(?:user(?:name| ?id)?|uid)=sa\s*(?:[;&]|$)|:\/\/sa[:@]/i.test(getEnv(text, 'DATABASE_URL') ?? '') || /^sa$/i.test(getEnv(text, 'DB_USERNAME') ?? '');
+  ['DATABASE_URL', 'DB_URL'].some((key) => /[;?&]\s*(?:user(?:name| ?id)?|uid)\s*=\s*\{?\s*sa\s*\}?\s*(?:[;&]|$)|:\/\/sa[:@]/i.test(getEnv(text, key) ?? '')) || /^sa$/i.test(getEnv(text, 'DB_USERNAME') ?? '');
 
 // Laravel ไม่ใช้ DATABASE_URL — อ่าน DB_URL หรือ DB_HOST + DB_DATABASE
 export const sameDb = (a, b) => {
