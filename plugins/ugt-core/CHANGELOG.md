@@ -1,5 +1,9 @@
 # Changelog — ugt-core
 
+## 2.29.2 (2026-12-23)
+
+- `ugt-provision`: จับ login `sa` ใน `DB_URL` (Laravel) และที่เขียนเป็น `user={sa}` / `user = sa` ด้วย (review ของ #171)
+
 ## 2.29.1 (2026-12-23)
 
 - **`ugt-provision`: แก้ผล review ของ #170**
