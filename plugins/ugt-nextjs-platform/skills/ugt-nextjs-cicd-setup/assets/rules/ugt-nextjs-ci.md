@@ -25,12 +25,12 @@ post: emailext (success/unstable/failure/aborted) + cleanWs
 
 ## Quality Gate (measured on new code)
 
-| Condition | Threshold |
-| --- | --- |
-| `new_violations` | = 0 |
-| `new_duplicated_lines_density` | ≤ 3% |
-| `new_coverage` | ≥ 60% |
-| `new_security_hotspots_reviewed` | = 100% |
+| Condition | prod (`UGT way`) | dev (`UGT develop way`) |
+| --- | --- | --- |
+| `new_violations` | ≤ 10 | ≤ 50 |
+| `new_duplicated_lines_density` | ≤ 5% | ≤ 100% |
+| `new_coverage` | ≥ 0% (no minimum) | ≥ 0% |
+| `new_security_hotspots_reviewed` | = 100% | = 100% |
 
 Always `waitForQualityGate abortPipeline: true` + a timeout — without
 `abortPipeline` the gate goes red while the pipeline stays green, which is
@@ -96,7 +96,7 @@ global `environment {}` block (global = one value for every branch).
 - Every path in `sonar.sources` / `sonar.tests` **must exist** — a missing path
   fails sonar-scanner instantly
 - `sonar.javascript.lcov.reportPaths=coverage/lcov.info` — without that file
-  `new_coverage` reads 0% and the gate blocks with no error pointing at the cause
+  `new_coverage` reads 0% and nothing warns (the gate has no coverage minimum)
 - Every entry in `sonar.cpd.exclusions` / `sonar.issue.ignore.multicriteria`
   and every `<suppress>` in `owasp-suppressions.xml` needs a **comment/`<notes>`
   explaining why**, and may only be added after reviewing a real finding —

@@ -25,34 +25,34 @@ const PHP = 'plugins/ugt-php-platform/skills';
 // Keys are repo-relative paths; values are the patterns that pin the value.
 const CHECKS = [
   {
-    name: 'Quality Gate: new_coverage >= 60%',
+    name: 'Quality Gate: new_coverage >= 0%',
     files: {
-      [`${CORE}/contracts/cicd.md`]: [/new_coverage/, /≥\s*60%/],
-      [`${NEXT}/ugt-nextjs-cicd-setup/SKILL.md`]: [/new_coverage/, /≥\s*60%/],
-      [`${NEXT}/ugt-nextjs-clean-code/SKILL.md`]: [/new_coverage/, /≥\s*60%/],
-      [`${NEXT}/ugt-nextjs-test-lint-setup/SKILL.md`]: [/new_coverage/, /≥\s*60%/],
-      [`${PY}/ugt-python-cicd-setup/SKILL.md`]: [/new_coverage/, /≥\s*60%/],
-      [`${PHP}/ugt-php-cicd-setup/SKILL.md`]: [/new_coverage/, /≥\s*60%/],
+      [`${CORE}/contracts/cicd.md`]: [/new_coverage/, /≥\s*0%/],
+      [`${NEXT}/ugt-nextjs-cicd-setup/SKILL.md`]: [/new_coverage/, /≥\s*0%/],
+      [`${NEXT}/ugt-nextjs-clean-code/SKILL.md`]: [/new_coverage/, /≥\s*0%/],
+      [`${NEXT}/ugt-nextjs-test-lint-setup/SKILL.md`]: [/new_coverage/, /≥\s*0%/],
+      [`${PY}/ugt-python-cicd-setup/SKILL.md`]: [/new_coverage/, /≥\s*0%/],
+      [`${PHP}/ugt-php-cicd-setup/SKILL.md`]: [/new_coverage/, /≥\s*0%/],
     },
   },
   {
-    name: 'Quality Gate: new_violations = 0',
+    name: 'Quality Gate: new_violations <= 10 (prod) / 50 (dev)',
     files: {
-      [`${CORE}/contracts/cicd.md`]: [/new_violations/, /=\s*0/],
-      [`${NEXT}/ugt-nextjs-cicd-setup/SKILL.md`]: [/new_violations/, /=\s*0/],
-      [`${NEXT}/ugt-nextjs-clean-code/SKILL.md`]: [/new_violations/, /=\s*0/],
-      [`${PY}/ugt-python-cicd-setup/SKILL.md`]: [/new_violations/, /=\s*0/],
-      [`${PHP}/ugt-php-cicd-setup/SKILL.md`]: [/new_violations/, /=\s*0/],
+      [`${CORE}/contracts/cicd.md`]: [/new_violations/, /≤\s*10\b/, /≤\s*50\b/],
+      [`${NEXT}/ugt-nextjs-cicd-setup/SKILL.md`]: [/new_violations/, /≤\s*10\b/, /≤\s*50\b/],
+      [`${NEXT}/ugt-nextjs-clean-code/SKILL.md`]: [/new_violations/, /≤\s*10\b/, /≤\s*50\b/],
+      [`${PY}/ugt-python-cicd-setup/SKILL.md`]: [/new_violations/, /≤\s*10\b/, /≤\s*50\b/],
+      [`${PHP}/ugt-php-cicd-setup/SKILL.md`]: [/new_violations/, /≤\s*10\b/, /≤\s*50\b/],
     },
   },
   {
-    name: 'Quality Gate: new_duplicated_lines_density <= 3%',
+    name: 'Quality Gate: new_duplicated_lines_density <= 5% (prod)',
     files: {
-      [`${CORE}/contracts/cicd.md`]: [/new_duplicated_lines_density/, /≤\s*3%/],
-      [`${NEXT}/ugt-nextjs-cicd-setup/SKILL.md`]: [/new_duplicated_lines_density/, /≤\s*3%/],
-      [`${NEXT}/ugt-nextjs-clean-code/SKILL.md`]: [/new_duplicated_lines_density/, /≤\s*3%/],
-      [`${PY}/ugt-python-cicd-setup/SKILL.md`]: [/new_duplicated_lines_density/, /≤\s*3%/],
-      [`${PHP}/ugt-php-cicd-setup/SKILL.md`]: [/new_duplicated_lines_density/, /≤\s*3%/],
+      [`${CORE}/contracts/cicd.md`]: [/new_duplicated_lines_density/, /≤\s*5%/],
+      [`${NEXT}/ugt-nextjs-cicd-setup/SKILL.md`]: [/new_duplicated_lines_density/, /≤\s*5%/],
+      [`${NEXT}/ugt-nextjs-clean-code/SKILL.md`]: [/new_duplicated_lines_density/, /≤\s*5%/],
+      [`${PY}/ugt-python-cicd-setup/SKILL.md`]: [/new_duplicated_lines_density/, /≤\s*5%/],
+      [`${PHP}/ugt-php-cicd-setup/SKILL.md`]: [/new_duplicated_lines_density/, /≤\s*5%/],
     },
   },
   {

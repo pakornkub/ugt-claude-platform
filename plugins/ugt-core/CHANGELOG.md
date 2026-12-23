@@ -1,5 +1,9 @@
 # Changelog — ugt-core
 
+## 2.29.4 (2026-12-23)
+
+- **contracts/cicd.md: แก้เกณฑ์ Quality Gate** ให้ตรงกับ SonarQube จริง: prod (`UGT way`) issue ≤ 10 · ซ้ำ ≤ 5% · dev (`UGT develop way`) ≤ 50 · ≤ 100% · coverage ไม่มีขั้นต่ำ · hotspot 100% (มติผู้ดูแล 2026-12-23 เดิมเขียน 0 / 3% / 60%)
+
 ## 2.29.3 (2026-12-23)
 
 - `ugt-provision`: จับ login `sa` ใน connection string แบบเข้ารหัสของ Python ด้วย (`odbc_connect=…UID%3Dsa…`) (review ของ #172)

@@ -30,8 +30,8 @@ code lives in `assets/`.
 | --- | --- |
 | npm scripts must be named **`lint`, `format:check`, `test:coverage`, `build`** | The Jenkinsfile calls them literally (Code Quality runs `lint` + `format:check` in parallel — its third branch is `npx tsc --noEmit`, not an npm script; then Unit Tests runs `test:coverage` and Build runs `build`) — wrong name = instant red stage |
 | The test runner must emit **`test-results/junit.xml` when `CI=true`** | The Unit Tests stage's `junit` publisher reads this file; no file = no test results on the build page |
-| Coverage must emit **lcov** | SonarQube reads it via `sonar.javascript.lcov.reportPaths` — without lcov, `new_coverage` reads 0% and the gate (≥ 60%) blocks every build |
-| `coverage.include` must cover **all real source** | Including only dirs that already have tests inflates coverage — the gate passes while the code is untested |
+| Coverage must emit **lcov** | SonarQube reads it via `sonar.javascript.lcov.reportPaths` — without lcov, `new_coverage` reads 0% and nothing warns (the gate is ≥ 0%) |
+| `coverage.include` must cover **all real source** | Including only dirs that already have tests inflates coverage — the number looks fine while the code is untested |
 | Tests must run with **no real env** (`SKIP_ENV_VALIDATION=1`) | No secrets needed on CI just to run unit tests |
 | Pre-commit runs **prettier + eslint --fix** via lint-staged | Kills the "pushed, pipeline red over formatting" loop — the most common early-project build breaker |
 | Tests are written **with** the feature | The gate measures **new code** — new code without tests fails the whole PR even when overall project coverage is high |

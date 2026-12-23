@@ -144,7 +144,7 @@ RENDER RULES (delete this comment block in the rendered file):
 | Manage Jenkins → System → SonarQube servers | เพิ่ม server | Name `SonarQube` + token |
 | Manage Jenkins → System → Global properties | env var | `NOTIFY_EMAIL` · `SMTP_FROM` |
 | Jenkins → New Item (Pipeline, cron `H 2 * * *`) | job อัปเดตข้อมูล NVD | `dependency-check --updateonly --nvdApiKey <nvd>` (pipeline หลักรัน `--noupdate` — ไม่มีข้อมูล NVD = สแกนผ่านแบบหลอก) |
-| SonarQube → Quality Gates → Create | เงื่อนไข (On New Code) | `new_violations` = 0 · `new_duplicated_lines_density` ≤ 3% · `new_coverage` ≥ 60% · `new_security_hotspots_reviewed` = 100% |
+| SonarQube → Quality Gates → Create | เงื่อนไข (On New Code) | `UGT way` (prod): `new_violations` ≤ 10 · `new_duplicated_lines_density` ≤ 5% · `new_coverage` ≥ 0% · `new_security_hotspots_reviewed` = 100% — `UGT develop way` (dev): ≤ 50 · ≤ 100% · ≥ 0% · = 100% |
 | Docker host | ให้ Jenkins สั่ง docker ได้ | `sudo usermod -aG docker jenkins` แล้ว restart Jenkins |
 | Docker host | สร้าง network | `docker network create proxy-network` |
 | Docker host | เช็ค compose v2 | `docker compose version` ต้องได้ — มีแต่ `docker-compose` (v1) ให้แจ้งทีมพัฒนา |

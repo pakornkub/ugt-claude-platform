@@ -329,7 +329,7 @@ check('Every path in sonar.sources / sonar.tests exists', () => {
 check('sonar points at the lcov file', () => {
   if (!sonar) return { ok: false, msg: 'No sonar-project.properties' };
   const val = sonarProp('sonar.javascript.lcov.reportPaths');
-  if (!val) return { ok: false, msg: 'No sonar.javascript.lcov.reportPaths → new_coverage = 0% → gate blocks' };
+  if (!val) return { ok: false, msg: 'No sonar.javascript.lcov.reportPaths → new_coverage = 0% and nothing warns' };
   return val.includes('lcov.info')
     ? { ok: true }
     : { ok: 'warn', msg: `Configured value is "${val}" — normally coverage/lcov.info` };

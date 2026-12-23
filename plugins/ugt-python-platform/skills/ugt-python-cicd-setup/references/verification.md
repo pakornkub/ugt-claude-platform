@@ -117,5 +117,6 @@ Jenkinsfile / compose, `CMD` เป็น JSON array, `mkdir -p` ↔ bind, path 
 - [ ] shape batch: สเตจ Deploy import โมดูลหลักจาก image จริงผ่าน · host cron
       รันมือ 1 รอบได้ผลตามคาด
 - [ ] อีเมลผลลัพธ์ถึง `NOTIFY_EMAIL`
-- [ ] พิสูจน์ว่า gate บล็อกจริง: ใส่ violation เข้าไป 1 จุด → pipeline ต้อง abort
+- [ ] พิสูจน์ว่า gate บล็อกจริง: ปล่อย security hotspot ใหม่ 1 จุดโดยไม่ review
+      (violation จุดเดียวยังอยู่ในโควตา) → pipeline ต้อง abort
       ที่สเตจ Quality Gate

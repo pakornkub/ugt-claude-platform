@@ -113,7 +113,7 @@ check('Coverage reporter includes lcov', () => {
   if (!vitest) return { ok: false, msg: 'No vitest.config.ts' };
   return /reporter\s*:\s*\[[^\]]*['"]lcov['"]/.test(vitest)
     ? { ok: true }
-    : { ok: false, msg: 'No lcov — SonarQube cannot read coverage → new_coverage = 0% → gate blocks' };
+    : { ok: false, msg: 'No lcov — SonarQube cannot read coverage → new_coverage = 0% and nothing warns' };
 });
 
 check('coverage.include covers the real source', () => {

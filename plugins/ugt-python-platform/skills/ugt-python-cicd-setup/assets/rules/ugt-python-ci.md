@@ -26,12 +26,12 @@ post: emailext (success/unstable/failure/aborted) + cleanWs
 
 ## Quality Gate (วัดที่ new code)
 
-| เงื่อนไข | ค่า |
-| --- | --- |
-| `new_violations` | = 0 |
-| `new_duplicated_lines_density` | ≤ 3% |
-| `new_coverage` | ≥ 60% |
-| `new_security_hotspots_reviewed` | = 100% |
+| เงื่อนไข | prod (`UGT way`) | dev (`UGT develop way`) |
+| --- | --- | --- |
+| `new_violations` | ≤ 10 | ≤ 50 |
+| `new_duplicated_lines_density` | ≤ 5% | ≤ 100% |
+| `new_coverage` | ≥ 0% (ไม่มีขั้นต่ำ) | ≥ 0% |
+| `new_security_hotspots_reviewed` | = 100% | = 100% |
 
 แก้ pipeline แล้วค่า Quality Gate ต้องตรง contract นี้เสมอ — ห้ามลดค่าใน
 SonarQube gate เพื่อให้ pipeline ผ่านง่ายขึ้น ใช้ `waitForQualityGate
@@ -106,7 +106,7 @@ abortPipeline: true` คู่กับ timeout เสมอ — ถ้าไม
 - ทุก path ใน `sonar.sources` / `sonar.tests` **ต้องมีอยู่จริง** — path หายจะทำให้
   sonar-scanner fail ทันที
 - `sonar.python.coverage.reportPaths=coverage.xml` — ถ้าไฟล์นี้ไม่ถูกสร้าง
-  `new_coverage` จะอ่านได้ 0% แล้ว gate บล็อกโดยไม่มี error ชี้สาเหตุ
+  `new_coverage` จะอ่านได้ 0% โดยไม่มีอะไรเตือน (gate ไม่มีขั้นต่ำ)
 - ทุกรายการใน `sonar.cpd.exclusions` / `sonar.issue.ignore.multicriteria` และ
   ทุก `<suppress>` ใน `owasp-suppressions.xml` ต้องมี **comment/`<notes>`
   อธิบายเหตุผล** และเพิ่มได้ก็ต่อเมื่อรีวิว finding จริงแล้วเท่านั้น — ห้าม

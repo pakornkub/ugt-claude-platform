@@ -104,12 +104,12 @@ never put branch-specific values in the global `environment {}`.
 
 ### 2.3 Quality Gate thresholds (org standard — on New Code)
 
-| Condition | Threshold |
-| --- | --- |
-| `new_coverage` | ≥ 60% |
-| `new_violations` | = 0 |
-| `new_duplicated_lines_density` | ≤ 3% |
-| `new_security_hotspots_reviewed` | = 100% |
+| Condition | prod (`UGT way`) | dev (`UGT develop way`) |
+| --- | --- | --- |
+| `new_violations` | ≤ 10 | ≤ 50 |
+| `new_duplicated_lines_density` | ≤ 5% | ≤ 100% |
+| `new_coverage` | ≥ 0% (no minimum) | ≥ 0% |
+| `new_security_hotspots_reviewed` | = 100% | = 100% |
 
 OWASP publisher: **fail** at CRITICAL ≥ 1 · **unstable** at HIGH ≥ 1
 (suppression-aware — counts only unsuppressed CVEs)
@@ -470,5 +470,5 @@ in and handed over covers this list by exact project name; the items:**
       DC report appear on the build page
 - [ ] Container `healthy` within 4 minutes · app reachable through the reverse proxy
 - [ ] Result email arrives at `NOTIFY_EMAIL`
-- [ ] Prove the gate actually blocks: introduce a violation → pipeline aborts at
-      the Quality Gate stage
+- [ ] Prove the gate actually blocks: leave one new security hotspot unreviewed (one
+      violation is inside the allowance) → pipeline aborts at the Quality Gate stage

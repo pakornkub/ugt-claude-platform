@@ -78,8 +78,8 @@ contract ร่วมที่ **ทุกโปรเจคทำเหมื�
   pcov + composer — **ห้ามเอาไป deploy**) · server ต้องมีปลั๊กอิน `docker-workflow` +
   Jenkins user อยู่ใน `docker` group — org-standards §2
 - **Branch** — `main` = prod · `develop` = dev (ต่อท้าย `-dev` + คนละไฟล์ compose) — org-standards §3
-- **Quality Gate (New Code)** — `new_violations` = 0 · `new_duplicated_lines_density` ≤ 3% ·
-  `new_coverage` ≥ 60% · `new_security_hotspots_reviewed` = 100% · OWASP **fail** at
+- **Quality Gate (New Code)** — prod: `new_violations` ≤ 10 · `new_duplicated_lines_density` ≤ 5% ·
+  `new_coverage` ≥ 0% · `new_security_hotspots_reviewed` = 100% (dev: ≤ 50 · ≤ 100%) · OWASP **fail** at
   CRITICAL ≥ 1 · **unstable** at HIGH ≥ 1 · ห้ามลดค่า gate — org-standards §4
 - **Credentials** — `nvd` · `env-<project>` (prod `.env`) · `env-<project>-dev` — org-standards §5
 - **Secrets** — ใน `sh` ขยายค่าด้วย shell (`"$VAR"`) ห้าม Groovy interpolation (`"${VAR}"`) — org-standards §6
@@ -417,8 +417,8 @@ vendor/bin/phpunit
   เหตุผล ไม่ใช่ปล่อยให้ไปแดงบน Jenkins
 - ยืนยันว่า `clover.xml` + `test-results/junit.xml` ถูกสร้างจริงหลัง
   `vendor/bin/phpunit --coverage-clover clover.xml` (ไม่มี 2 ไฟล์นี้ = สเตจ
-  Unit Tests publish ไม่ได้ และ `new_coverage` อ่านเป็น 0% แล้ว gate บล็อกโดย
-  ไม่มี error ชี้สาเหตุ). เครื่อง dev ที่ยังไม่มี **pcov หรือ xdebug** จะได้
+  Unit Tests publish ไม่ได้ และ `new_coverage` อ่านเป็น 0% โดยไม่มีอะไร
+  เตือน เพราะ gate ไม่มีขั้นต่ำ). เครื่อง dev ที่ยังไม่มี **pcov หรือ xdebug** จะได้
   คำเตือน "No code coverage driver available" แล้ว `clover.xml` ไม่เกิด —
   ติดตั้ง pcov ในเครื่อง หรืออย่างน้อยรู้ตัวว่าข้อนี้ต้องไปพิสูจน์ที่ build แรก
   บน Jenkins (CI image มี pcov ให้แล้ว)

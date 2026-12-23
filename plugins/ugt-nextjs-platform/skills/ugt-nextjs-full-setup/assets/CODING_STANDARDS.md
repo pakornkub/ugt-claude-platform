@@ -10,7 +10,7 @@ standards" means all of these:
 
 | Standard | Where |
 | --- | --- |
-| SonarQube clean-code rules (Quality Gate blocks on `new_violations = 0`) | skill `ugt-nextjs-clean-code` (auto-loads on `.ts`/`.tsx`) |
+| SonarQube clean-code rules (prod Quality Gate: `new_violations` ≤ 10) | skill `ugt-nextjs-clean-code` (auto-loads on `.ts`/`.tsx`) |
 | Stack pitfalls that break the build | skill `ugt-nextjs-pitfalls` |
 | Per-module rules — database, auth, design, CI, mail, upload | `.claude/rules/ugt-nextjs-*.md` (each declares the paths it governs) |
 | Rules that break the build every time | `CLAUDE.md` § "Rules that break the build every time" |
