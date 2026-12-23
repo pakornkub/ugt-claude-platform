@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { busyPorts, getEnv, jobXml, nginxPlan, portOpen, setEnv, unfilled, usesSa } from './provision.mjs';
+import { busyPorts, getEnv, jobXml, nginxPlan, portOpen, sameDb, setEnv, unfilled, usesSa } from './provision.mjs';
 
 test('setEnv แทนเฉพาะบรรทัดของตัวเอง คง CRLF และไม่ตีความ $', () => {
   assert.equal(setEnv('A=1\r\nB=2\r\n', 'A', "x$&$'"), "A=x$&$'\r\nB=2\r\n");
@@ -55,6 +55,19 @@ test('nginxPlan หา port ว่าง ไม่นับ comment และใ
   assert.deepEqual(own(3070, 3070), [3062, 3063]);
 });
 
+test('nginxPlan หยุดเมื่อ location เดิมชี้ไป upstream', () => {
+  assert.throws(() => nginxPlan(`${conf}\nlocation /up {\n proxy_pass http://u/up;\n}`, { slug: 'up', like: 'ref' }), /อ่าน port ไม่ได้/);
+});
+
+test('sameDb เห็นทั้ง DATABASE_URL และแบบ Laravel', () => {
+  const laravel = (db) => `DB_HOST=h\nDB_DATABASE=${db}\n`;
+  assert.ok(sameDb('DATABASE_URL=x', 'DATABASE_URL=x'));
+  assert.ok(sameDb(laravel('A'), laravel('A')));
+  assert.ok(!sameDb(laravel('A'), laravel('A_DEV')));
+  assert.ok(!sameDb('DATABASE_URL=\nDB_URL=', 'DATABASE_URL=\nDB_URL='));
+  assert.deepEqual(unfilled('DB_PASSWORD=\nDB_HOST=h'), ['DB_PASSWORD']);
+});
+
 test('nginxPlan ไม่มี nginx.conf → block มาตรฐาน + port จากการสแกน', () => {
   const [prod, dev] = nginxPlan(undefined, { slug: 'new', like: 'ref', own: [3000, 3001], host: '10.0.0.1', busy: [3014, 3061] });
   assert.deepEqual([prod.port, dev.port], [3062, 3063]);
@@ -79,7 +92,7 @@ test('portOpen แยกมีแอป / ว่าง', async () => {
 });
 
 // ---------- รันทั้งสคริปต์กับ Keycloak/Jenkins จำลอง ----------
-async function run({ prod, dev, local, args = [], credentialExists = false, oldClient = false }) {
+async function run({ prod, dev, local, args = [], credentialExists = false, oldClient = false, jobs = {} }) {
   const posts = [];
   const bodies = [];
   const server = createServer((req, res) => {
@@ -93,6 +106,8 @@ async function run({ prod, dev, local, args = [], credentialExists = false, oldC
     if (req.url.includes('/openid-connect/auth')) return send(400, 'Client not found');
     if (req.url.includes('/clients-registrations/')) return send(201, '{"secret":"new-secret"}');
     if (req.url.includes('get_by_project')) return send(200, JSON.stringify({ qualityGate: { name: req.url.endsWith('-dev') ? 'dev gate' : 'prod gate' } }));
+    const j = req.method === 'GET' && jobs[req.url.match(/\/job\/([^/]+)\//)?.[1]];
+    if (j) return send(200, req.url.includes('config.xml') ? `github.com/o/new<name>*/${j.branch}</name><disabled>${Boolean(j.disabled)}</disabled>` : JSON.stringify({ lastBuild: j.built ? { number: 1 } : null }));
     if (req.url.includes('/credential/')) return send(credentialExists ? 200 : 404, '{}');
     return send(req.method === 'POST' ? 200 : 404, '{}');
   });
@@ -211,9 +226,9 @@ test('.env.local: เติมจาก .env.dev แต่ไม่ทับ DAT
 });
 
 test('login sa ถูกจับทุกรูปแบบ และไม่ถูกอัปโหลดหรือ copy', async () => {
-  for (const u of ['"sqlserver://h:1433;database=d;user=sa;password=p"', 'sqlserver://h;password=p;user=SA', 'mssql+pyodbc://sa:p@h/d']) assert.ok(usesSa(`DATABASE_URL=${u}`), u);
+  for (const u of ['"sqlserver://h:1433;database=d;user=sa;password=p"', 'sqlserver://h;password=p;user=SA', 'sqlserver://h;username=sa;password=p', 'sqlserver://h;userid=sa', 'mssql+pyodbc://sa:p@h/d']) assert.ok(usesSa(`DATABASE_URL=${u}`), u);
   assert.ok(usesSa('DB_USERNAME=sa'));
-  for (const u of ['sqlserver://h;user=sasa;password=p', 'sqlserver://h;user=owner;password=sa']) assert.ok(!usesSa(`DATABASE_URL=${u}`), u);
+  for (const u of ['sqlserver://h;user=sasa;password=p', 'sqlserver://h;user=owner;password=sa', 'sqlserver://h;username=sasa']) assert.ok(!usesSa(`DATABASE_URL=${u}`), u);
   const filled = 'KEYCLOAK_CLIENT_ID=x\nKEYCLOAK_CLIENT_SECRET=s\n';
   const r = await run({ prod: envFile('p;user=sa', 3062, filled), dev: envFile('d;user=sa', 3063, filled), local: envFile('CHANGE_ME', 3000, filled), args: ['--only', 'nginx,local,credentials', '--nginx-conf', 'NGINX', '--apply'] });
   assert.equal(r.code, 1);
@@ -240,4 +255,13 @@ test('ขั้นต่อไป: dry run ที่มีรายการ →
   assert.match((await run({ ...files, args })).out, /ขั้นต่อไป: ตรวจรายการ \+ .*--apply/);
   assert.match((await run({ ...files, args: [...args, '--apply'] })).out, /ขั้นต่อไป: รันคำสั่งเดิมโดยไม่ใส่ --apply/);
   assert.match((await run({ ...files, args: ['--only', 'local'] })).out, /ขั้นต่อไป: รันให้ครบทุกขั้น/);
+});
+
+test('job prod ที่เปิดอยู่และยังไม่เคย build → ต้องเตือน', async () => {
+  const dev = { branch: 'develop' };
+  const go = (prod) => run({ ...good, jobs: { new: { branch: 'main', ...prod }, 'new-dev': dev }, args: ['--only', 'jobs'] });
+  const bad = await go({});
+  assert.equal(bad.code, 1);
+  assert.match(bad.out, /กด Disable/);
+  for (const prod of [{ disabled: true }, { built: true }]) assert.equal((await go(prod)).code, 0);
 });

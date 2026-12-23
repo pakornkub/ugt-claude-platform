@@ -1,5 +1,9 @@
 # Changelog — ugt-php-platform
 
+## 0.8.14 (2026-12-23)
+
+- **cicd-setup: admin-handoff บอกให้ Disable job prod ไว้จนทดสอบ dev ผ่าน** (review ของ #170) — push เข้า branch ไหนก็ปลุก job ที่ยังไม่เคย build ทำให้ขึ้น prod เอง
+
 ## 0.8.13 (2026-12-23)
 
 - **cicd-setup: admin-handoff ใช้ port จริงของโปรเจค** — เดิมตาราง "ส่งกลับ" เขียน port ตายตัว · ไม่ให้รอ `APP_PORT` เมื่อผู้ใช้ให้มาแล้ว

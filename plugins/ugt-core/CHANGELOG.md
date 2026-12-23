@@ -1,5 +1,15 @@
 # Changelog — ugt-core
 
+## 2.29.1 (2026-12-23)
+
+- **`ugt-provision`: แก้ผล review ของ #170**
+  - จับ login `sa` ที่เขียนเป็น `username=sa` / `userid=sa` ด้วย
+  - job prod ที่เปิดอยู่และยังไม่เคย build → เตือนให้ Disable (เดิมบอกว่าปกติ)
+  - จับ prod/dev ใช้ database เดียวกันแบบ Laravel (`DB_URL`, `DB_HOST` + `DB_DATABASE`) และค่า `DB_*` ที่ยังว่าง
+  - build prod ที่เหลืองไม่นับว่าเสร็จ
+  - แอปของโปรเจคเองที่ตอบ 503 ไม่ทำให้ย้าย port
+  - `--nginx-conf`: location เดิมที่ชี้ไป upstream → หยุด ไม่สร้างซ้ำ
+
 ## 2.29.0 (2026-12-23)
 
 - **`ugt-provision` ใหม่: ตั้งค่า server ด้วย script แทนการทำมือตาม admin-handoff** — Keycloak client, Jenkins credential + job, SonarQube project, webhook, port และ `.env.local` · dry run ก่อนเสมอ ผู้ใช้รันเอง · script บอก `ขั้นต่อไป` ทุกครั้ง · build dev ก่อน prod · ไม่ยอมอัปโหลด `.env` ที่ใช้ login `sa` (ยกเว้นรายโปรเจคด้วย `--allow-sa`) · หา port ว่างจาก Docker host เอง ไม่ต้องมี `nginx.conf` · สร้างไฟล์ `nginx-<project>.conf` พร้อมวาง (ย้ายมาจาก `scripts/provision/`)

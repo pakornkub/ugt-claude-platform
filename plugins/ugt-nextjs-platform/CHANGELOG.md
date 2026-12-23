@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## 4.112.1 (2026-12-23)
+
+- **cicd-setup: admin-handoff บอกให้ Disable job prod ไว้จนทดสอบ dev ผ่าน** (review ของ #170) — push เข้า branch ไหนก็ปลุก job ที่ยังไม่เคย build ทำให้ขึ้น prod เอง
+
 ## 4.112.0 (2026-12-23)
 
 - **admin-handoff ตรงกับที่องค์กรใช้จริง** — Quality Gate แยก prod = `UGT way` / dev = `UGT develop way` · GitHub webhook ปิด SSL verification · Keycloak ครบทุกช่อง (Root/Home/Admin URL, post logout, web origins, Front channel logout) และ localhost ทั้ง prod และ dev · build dev ก่อน prod
