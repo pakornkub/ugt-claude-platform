@@ -15,7 +15,7 @@ Agent tool, or Agent Teams), judge each task on ambiguity, blast radius
 | Write code (feature work) | sonnet; opus if risk domain or >5 files |
 | Review code | never weaker than the model that wrote it; fable if risk domain or cross-module |
 | Diagnose a bug (root cause unknown) | fable |
-| Fix a bug (root cause known) | sonnet |
+| Fix a bug (root cause known) | sonnet; opus if risk domain or >5 files |
 | Run tests / verify scripts (mechanical) | haiku |
 | Docs / light edits | haiku; sonnet if the text states business rules (user manual, business notice, spec, requirement brief) |
 

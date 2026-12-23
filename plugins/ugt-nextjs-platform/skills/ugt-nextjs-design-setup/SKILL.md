@@ -3,20 +3,15 @@ name: ugt-nextjs-design-setup
 description: >
   Use when a project needs its design agreement — "ทำข้อตกลง design", "ตั้ง
   design system", "กำหนดธีม", "ทำ DESIGN.md", "จัด layout ให้เป็นมาตรฐาน",
-  "สีกับฟ้อนต์ยังมั่วอยู่", "UI แต่ละหน้าไม่เหมือนกัน" — covering the interview
-  → generated `docs/DESIGN.md` (the design source of truth), shadcn/ui tokens in
-  globals.css (org indigo + 7-tone status set + categorical palette), Inter + Noto Sans Thai
-  fonts, the app shell (sidebar/topbar via shadcn blocks), the org UI kit
-  (DataTable, FormDialog, StatusBadge, IconAction, date pickers, formatter lib),
-  and the harness rule that makes every later session read the agreement before
-  touching UI. Works on a fresh project (full interview) or an existing one
-  (scan → draft agreement → recorded deviations). Also handles "sync ข้อตกลง
-  design" after a plugin update and "ปรับให้ตรง org" on a preserve-mode
-  project (re-align to the org standard). Also the home of the DEV environment
-  bar + `[DEV] ` tab title ("แยกไม่ออกว่าอยู่ dev หรือ prod", "เผลอทดสอบบน
-  prod", "คนกรอกข้อมูลจริงลง dev"). Run BEFORE ugt-nextjs-auth-setup —
-  auth generates themed pages that must inherit these tokens. Not for feature
-  UIs or Jenkins/DB/auth setup.
+  "สีกับฟ้อนต์ยังมั่วอยู่", "UI แต่ละหน้าไม่เหมือนกัน" — an interview (or a scan of
+  an existing app) that produces `docs/DESIGN.md`, the design source of truth,
+  plus shadcn/ui tokens, fonts, the app shell (sidebar/topbar), the org UI kit
+  (DataTable, FormDialog, StatusBadge, date pickers) and formatters. Also handles
+  "บันทึกมติ design", "sync ข้อตกลง design" after a plugin update, "ปรับให้ตรง
+  org" on a preserve-mode project, and the DEV environment bar + `[DEV] ` tab title
+  ("แยกไม่ออกว่าอยู่ dev หรือ prod", "เผลอทดสอบบน prod", "คนกรอกข้อมูลจริงลง dev").
+  Run BEFORE ugt-nextjs-auth-setup — its pages inherit these tokens. Not for
+  feature UIs or Jenkins/DB/auth setup.
 ---
 
 # UGT Design Setup — design agreement + tokens + org UI kit
@@ -233,8 +228,8 @@ different size — is the field bug this step exists to prevent.
    `<LanguageSwitcher />` (th+en) + `<ThemeToggle />` (dark = มี) in its
    `actions` slot. A shell whose top bar is just the trigger is the field
    bug this step closes.
-6. (Copying is long — a sub-agent may do it, **foreground only**: a background copy still running
-   when you close out leaves the project half-installed and the summary false.)
+6. (Copying is long — a sub-agent may do it, but wait for its report before Step 7 and before you
+   close out: a copy still running leaves the project half-installed and the summary false.)
    Copy the org UI kit from `assets/ui/` into `components/ui/` and
    `assets/lib/` into `lib/` (`actions-locale.ts` → `lib/actions/locale.ts`,
    th+en only; **`app-sidebar` + `site-header` + `site-header.test.ts` + `lib/nav.ts` +
@@ -389,7 +384,7 @@ go indigo, legacy pages stay hardcoded — two templates in one app).
 | shadcn block for the shell | Hand-compose a sidebar/topbar |
 | Diff-and-ask on existing `components/ui/` files | Overwrite the project's components silently |
 | Run check-contrast + verify before closing | Close with a failing script "to fix later" |
-| Delegated install steps run in the foreground (`run_in_background: false`) — close out on their reports | End the turn "waiting on the sub-agent" — the close-out must describe finished work |
+| Close out only after every delegated install step has reported back | Write the close-out while a sub-agent is still working — it must describe finished work |
 | Sync mode diffs and records มติ | Regenerate DESIGN.md over project decisions |
 | Dev deploy: root layout mounts `<DevEnvironmentBar />` + title `[DEV] ` from `isDevEnvironment()` | Rely on the site-header `DEV` badge alone (login page has none) or leave dev and prod looking identical |
 | Re-align: list files tokens won't move, append `ยึด org (re-align)` | Flip tokens only and leave hardcoded legacy pages as a second template |
