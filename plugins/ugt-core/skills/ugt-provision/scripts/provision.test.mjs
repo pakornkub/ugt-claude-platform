@@ -23,13 +23,15 @@ test('unfilled คืนชื่อที่ยังไม่กรอก ไ�
 const job = (light = 'false') => `<flow-definition><actions><url>x</url></actions><scm><url>https://github.com/o/old.git</url><credentialsId>cred</credentialsId>
 <hudson.plugins.git.BranchSpec>
 <name>*/main</name>
-</hudson.plugins.git.BranchSpec></scm><lightweight>${light}</lightweight></flow-definition>`;
+</hudson.plugins.git.BranchSpec></scm><lightweight>${light}</lightweight><disabled>false</disabled></flow-definition>`;
 test('jobXml เปลี่ยน repo/branch คง credentialsId', () => {
   const out = jobXml(job(), { repo: 'https://github.com/o/new.git', branch: 'develop' });
   assert.match(out, /<actions\/>/);
   assert.match(out, /new\.git/);
   assert.match(out, /\*\/develop/);
   assert.match(out, /<credentialsId>cred</);
+  assert.match(out, /<disabled>false</);
+  assert.match(jobXml(job(), { repo: 'r', branch: 'main', disabled: true }), /<disabled>true</);
   assert.doesNotMatch(out, /old\.git|\*\/main/);
   assert.throws(() => jobXml(job('true'), { repo: 'r', branch: 'b' }), /Lightweight/);
 });

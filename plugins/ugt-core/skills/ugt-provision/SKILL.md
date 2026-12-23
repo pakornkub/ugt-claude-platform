@@ -57,9 +57,9 @@ first-time server appendix, incl. the one global SonarQube → Jenkins webhook.
 | 5 | `DOCKER_HOST_IP` in `provision.env` (once per machine) · on the company network or VPN. No `nginx.conf` needed; `--nginx-conf <file>` is an optional second check that also sees stopped apps | dry run prints a port pair |
 | 6 | **Dry run**, then `--apply`, then dry run again | `!` 0, then 0 items |
 | 7 | **nginx**: paste `nginx-<project>.conf` into `server { }`, `nginx -t`, reload | rerun moves on to the build step |
-| 8 | **Build dev** — Jenkins → `<project>-dev` → Build Now (or `--apply --build`, dev only). The GitHub hook starts working after a job's first build | dev build green |
+| 8 | **Build dev** — Jenkins → `<project>-dev` → Build Now (or `--apply --build`, dev only). **A push to any branch wakes every job of the repo, and a job that never built builds at once** — so the script creates the prod job disabled; a prod job made by hand must be disabled too | dev build green |
 | 9 | **Test on dev**: log in; Next.js → `/ugt-nextjs-system-test` live mode | user says it passes |
-| 10 | **Build prod** — Build Now on `<project>`. This deploys to production: ask first | `/api/health` 200 |
+| 10 | **Build prod** — merge `develop` into `main`, then Enable + Build Now on `<project>`. This deploys to production: ask first. Next.js: log in right away and claim `/admin/setup`, open to the first login | `/api/health` 200 |
 | 11 | **Backup**: both databases incl. transaction log + the upload folder in table B | user confirms |
 
 No push to `main` / `develop` between 6 and 7: a push there is a build once a job has run.

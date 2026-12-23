@@ -39,7 +39,7 @@ const EMPTY_REQUIRED = /^\s*(DATABASE_URL|APP_PORT|BETTER_AUTH_SECRET|KEYCLOAK_C
 export const unfilled = (text) =>
   activeLines(text).filter((l) => /CHANGE_ME|__[A-Z][A-Z_]*__/.test(l) || EMPTY_REQUIRED.test(l)).map((l) => l.slice(0, l.indexOf('=')).trim());
 
-export function jobXml(source, { repo, branch }) {
+export function jobXml(source, { repo, branch, disabled = false }) {
   let out = source.replace(/<actions>[\s\S]*?<\/actions>/, '<actions/>').replace(/<authToken>[\s\S]*?<\/authToken>/, '');
   const swap = (re, to, what) => {
     if ((out.match(new RegExp(re, 'g')) ?? []).length !== 1) throw new Error(`job ต้นแบบต้องมี ${what} 1 ค่าพอดี`);
@@ -48,6 +48,7 @@ export function jobXml(source, { repo, branch }) {
   swap(/<url>[^<]*<\/url>/, `<url>${xml(repo)}</url>`, 'repo URL');
   swap(/(?<=<hudson\.plugins\.git\.BranchSpec>\s*)<name>[^<]*<\/name>/, `<name>*/${xml(branch)}</name>`, 'branch');
   if (!/<lightweight>false<\/lightweight>/.test(out)) throw new Error('job ต้นแบบเปิด Lightweight checkout อยู่');
+  swap(/<disabled>[^<]*<\/disabled>/, `<disabled>${disabled}</disabled>`, 'disabled');
   return out;
 }
 
@@ -370,8 +371,10 @@ async function main() {
           continue;
         }
         model ??= await (await jenkins(`job/${o.like}/config.xml`)).text();
-        const body = jobXml(model, { repo, branch: a.branch });
-        await change(`สร้าง job ${a.app} (${ghRepo} */${a.branch}) ตามแบบ ${o.like}`, () =>
+        // push branch ไหนก็ปลุกทุก job ของ repo และ job ที่ไม่เคย build จะ build ทันที → prod ต้องปิดไว้จนทดสอบ dev ผ่าน
+        const disabled = a.branch === 'main';
+        const body = jobXml(model, { repo, branch: a.branch, disabled });
+        await change(`สร้าง job ${a.app} (${ghRepo} */${a.branch}) ตามแบบ ${o.like}${disabled ? ' — ปิดไว้ก่อน เปิดเองตอนจะขึ้น prod' : ''}`, () =>
           jenkins(`createItem?name=${a.app}`, { method: 'POST', headers: { 'Content-Type': 'application/xml' }, body }));
       }
     },
@@ -422,7 +425,7 @@ async function main() {
     if (!(await Promise.all((await portPlan()).map((p) => p.exists || routed(p.app)))).every(Boolean)) return `วางเนื้อหาของ ${blockFile} ใน server { } ของ nginx → nginx -t → reload แล้วรันคำสั่งเดิมซ้ำ`;
     // lastSuccessfulBuild นับ UNSTABLE (เหลือง) ด้วย — ต้องเขียวก่อนไป prod
     if (!(await builds(`${slug}-dev`, 'lastStableBuild'))) return `Jenkins → ${slug}-dev → Build Now (ตัว dev ก่อน) เหลืองหรือแดงให้แก้จนเขียว`;
-    if (!(await builds(slug, 'lastSuccessfulBuild'))) return `login และทดสอบที่ dev ให้ผ่าน (Next.js: /ugt-nextjs-system-test) แล้ว Jenkins → ${slug} → Build Now — คือ deploy ขึ้น prod จริง`;
+    if (!(await builds(slug, 'lastSuccessfulBuild'))) return `login และทดสอบที่ dev ให้ผ่าน (Next.js: /ugt-nextjs-system-test) แล้ว merge develop เข้า main → Jenkins → ${slug} → Enable → Build Now — คือ deploy ขึ้น prod จริง`;
     return 'ตั้งค่าครบแล้ว — เหลือตั้ง backup ของ database และ folder ไฟล์แนบ ก่อนเปิดใช้งานจริง';
   };
   console.log(`\nขั้นต่อไป: ${await next()}`);

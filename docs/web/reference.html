@@ -3116,7 +3116,7 @@ Cleanup: n/a (still open)</pre>
         <tr><td>7</td><td>วางเนื้อหาไฟล์ <code>nginx-&lt;project&gt;.conf</code> ที่ script สร้างให้ → <code>nginx -t</code> → reload</td><td>คุณ</td></tr>
         <tr><td>8</td><td>build <b>dev</b> ก่อน</td><td>คุณ หรือ <code>--build</code></td></tr>
         <tr><td>9</td><td>ทดสอบบน dev — Next.js ใช้ <a href="#skill-ugt-nextjs-system-test">system-test</a></td><td>คุณ + Claude</td></tr>
-        <tr><td>10</td><td>build prod (ขึ้น production จริง)</td><td>คุณ</td></tr>
+        <tr><td>10</td><td>merge <code>develop</code> เข้า <code>main</code> → Enable job prod → Build Now (ขึ้น production จริง) · job prod ถูกสร้างแบบปิดไว้ เพราะ push branch ไหนก็ปลุก job ที่ยังไม่เคย build</td><td>คุณ</td></tr>
         <tr><td>11</td><td>ตั้ง backup ของ database และโฟลเดอร์ไฟล์แนบ</td><td>คุณ</td></tr>
       </tbody>
     </table></div>
