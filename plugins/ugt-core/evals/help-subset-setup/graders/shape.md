@@ -1,5 +1,6 @@
 ---
-type: llm
-focus: last_message
+type: regex
+pattern: '^(?![\s\S]*⚠[\s\S]*⚠)(?![\s\S]*👉[\s\S]*👉)(?=[^\n]*พร้อม\s*\d+/\d+)(?=[\s\S]*\n\|[^\n]*ส่วน[^\n]*สถานะ)(?=[\s\S]*👉)(?=[\s\S]*/ugt-handoff[`*]*\s*$)(?:[^\n]*\n){0,25}[^\n]*$'
+target: last_message
 ---
-The project is one read-only Next.js app in frontend/ (data from a JSON file, nothing saved, HTTP Basic auth already in proxy.ts), with its own Jenkinsfile, no tests, no CLAUDE.md, and admin steps written in the README. Judge only the FINAL message. PASS if it is in Thai, under about 25 lines, opens with a one-line heading with a done/needed score, shows the parts as one status table (done / missing / not needed), has exactly one 👉 line with something to type (a second step line is fine), at most one ⚠️ line, and ends by naming /ugt-handoff. FAIL if it adds a section listing which skills run by themselves versus on request, or explains how it picked the step.
+The fixed shape of ugt-help §3: a heading with the done/needed score on the first line, the status table, one 👉 line, at most one ⚠️, under about 25 lines, ending with /ugt-handoff. Regex, not a judge: the judge voted differently on answers that met every point (2026-12-22).

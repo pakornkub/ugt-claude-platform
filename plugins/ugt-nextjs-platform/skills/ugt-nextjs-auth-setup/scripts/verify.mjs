@@ -10,7 +10,23 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-const ROOT = process.cwd();
+// The Next.js app may live one folder down (frontend/, web/): check that folder,
+// and fall back to the repo root for files kept there (Jenkinsfile, compose, docs).
+const REPO = process.cwd();
+const hasNext = (dir) => {
+  try {
+    return Boolean(JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).dependencies?.next);
+  } catch {
+    return false;
+  }
+};
+const ROOT = hasNext(REPO)
+  ? REPO
+  : (readdirSync(REPO, { withFileTypes: true })
+      .filter((e) => e.isDirectory() && !e.name.startsWith('.') && e.name !== 'node_modules')
+      .map((e) => join(REPO, e.name))
+      .find(hasNext) ?? REPO);
+const orRepo = (file, ...s) => (existsSync(file) || !existsSync(join(REPO, ...s)) ? file : join(REPO, ...s));
 const results = [];
 // src/ layouts move app/lib/components/proxy.ts wholesale under src/ — every
 // lookup probes both roots, so ALL checks (not just the ones that mention it)
@@ -21,7 +37,7 @@ const p = (...s) => {
   const root = join(ROOT, ...s);
   if (existsSync(root)) return root;
   const src = join(ROOT, 'src', ...s);
-  return existsSync(src) ? src : root;
+  return existsSync(src) ? src : orRepo(root, ...s);
 };
 const has = (...s) => existsSync(p(...s));
 const read = (...s) => readFileSync(p(...s), 'utf8');

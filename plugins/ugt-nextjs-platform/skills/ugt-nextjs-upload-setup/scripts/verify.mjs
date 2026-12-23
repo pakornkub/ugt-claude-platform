@@ -8,14 +8,30 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-const ROOT = process.cwd();
+// The Next.js app may live one folder down (frontend/, web/): check that folder,
+// and fall back to the repo root for files kept there (Jenkinsfile, compose, docs).
+const REPO = process.cwd();
+const hasNext = (dir) => {
+  try {
+    return Boolean(JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).dependencies?.next);
+  } catch {
+    return false;
+  }
+};
+const ROOT = hasNext(REPO)
+  ? REPO
+  : (readdirSync(REPO, { withFileTypes: true })
+      .filter((e) => e.isDirectory() && !e.name.startsWith('.') && e.name !== 'node_modules')
+      .map((e) => join(REPO, e.name))
+      .find(hasNext) ?? REPO);
+const orRepo = (file, ...s) => (existsSync(file) || !existsSync(join(REPO, ...s)) ? file : join(REPO, ...s));
 const results = [];
 // A src/ layout (src/app, src/lib, …) is legal Next.js — resolve every relative
 // path at the root first, then under src/, so a project that keeps its code in
 // src/ is checked instead of reported as "missing".
 const p = (...s) => {
   const flat = join(ROOT, ...s);
-  return existsSync(flat) ? flat : existsSync(join(ROOT, 'src', ...s)) ? join(ROOT, 'src', ...s) : flat;
+  return existsSync(flat) ? flat : existsSync(join(ROOT, 'src', ...s)) ? join(ROOT, 'src', ...s) : orRepo(flat, ...s);
 };
 const has = (...s) => existsSync(p(...s));
 const read = (...s) => readFileSync(p(...s), 'utf8');
@@ -228,9 +244,9 @@ check('Upload is a Route Handler, not a Server Action', () => {
 // UPLOAD_MAX_BYTES reach the route truncated and fail
 check('next.config raises the proxy body limit to the upload cap', () => {
   if (!has('proxy.ts') && !has('middleware.ts')) return { ok: true, msg: 'no proxy.ts — nothing buffers the body' };
-  const cfg = ['next.config.ts', 'next.config.mjs', 'next.config.js'].find((f) => existsSync(join(ROOT, f)));
+  const cfg = ['next.config.ts', 'next.config.mjs', 'next.config.js'].find((f) => has(f));
   if (!cfg) return { ok: false, msg: 'no next.config.* at the project root' };
-  const pkg = existsSync(join(ROOT, 'package.json')) ? JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) : {};
+  const pkg = has('package.json') ? JSON.parse(read('package.json')) : {};
   const nextMajor = Number(String(pkg.dependencies?.next ?? '').match(/\d+/)?.[0] ?? 16);
   const key = nextMajor < 16 ? 'middlewareClientMaxBodySize' : 'proxyClientMaxBodySize';
   const m = code(cfg).match(/(proxy|middleware)ClientMaxBodySize\s*:\s*(?:['"`](\d+(?:\.\d+)?)\s*(kb|mb|gb)['"`]|(\d[\d_]*))/i);
@@ -240,8 +256,8 @@ check('next.config raises the proxy body limit to the upload cap', () => {
   const limit = m[4] ? Number(m[4].replace(/_/g, '')) : Number(m[2]) * unit[m[3].toLowerCase()];
   // the cap as configured: env files and the compose default (${UPLOAD_MAX_BYTES:-N})
   const caps = ['.env.example', '.env', 'docker-compose.yml', 'docker-compose.dev.yml']
-    .filter((f) => existsSync(join(ROOT, f)))
-    .flatMap((f) => [...readFileSync(join(ROOT, f), 'utf8').matchAll(/UPLOAD_MAX_BYTES(?:\s*[=:]\s*['"]?|:-)(\d+)/g)].map((x) => Number(x[1])));
+    .filter((f) => has(f))
+    .flatMap((f) => [...read(f).matchAll(/UPLOAD_MAX_BYTES(?:\s*[=:]\s*['"]?|:-)(\d+)/g)].map((x) => Number(x[1])));
   const cap = Math.max(0, ...caps);
   return cap > limit
     ? { ok: false, msg: `${cfg} ${m[1]}ClientMaxBodySize is ${limit} bytes but UPLOAD_MAX_BYTES is ${cap} — uploads between the two fail` }

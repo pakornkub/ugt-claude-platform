@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## Unreleased
+
+- **verify ของ database / auth / mail / upload หาแอปในโฟลเดอร์ย่อยได้** (เหมือน test-lint / design / cicd) — รันจาก root ของ repo ได้ ไฟล์ที่อยู่ root เช่น compose ยังอ่านเจอ
+
 ## 4.111.1 (2026-12-23)
 
 - **auth-setup: ข้อทดสอบ rate limit 5 ครั้ง/นาที ให้ยิง endpoint ตรง** — ฟอร์ม login ใช้ `auth.api` ซึ่งไม่ผ่านกฎนี้ (ฟอร์มจำกัด 10 ครั้ง/15 นาที มีข้อทดสอบอยู่แล้ว)
