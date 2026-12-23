@@ -35,7 +35,7 @@ export function setEnv(text, key, value) {
 }
 
 // ชื่อตัวแปรที่ยังเป็น placeholder หรือค่าจำเป็นที่ยังว่าง (คืนแค่ชื่อ ไม่คืนค่า)
-const EMPTY_REQUIRED = /^\s*(DATABASE_URL|APP_PORT|BETTER_AUTH_SECRET|KEYCLOAK_CLIENT_ID|KEYCLOAK_CLIENT_SECRET)=\s*(""|'')?\s*$/;
+const EMPTY_REQUIRED = /^\s*(DATABASE_URL|DB_HOST|DB_DATABASE|DB_USERNAME|DB_PASSWORD|APP_PORT|BETTER_AUTH_SECRET|KEYCLOAK_CLIENT_ID|KEYCLOAK_CLIENT_SECRET)=\s*(""|'')?\s*$/;
 export const unfilled = (text) =>
   activeLines(text).filter((l) => /CHANGE_ME|__[A-Z][A-Z_]*__/.test(l) || EMPTY_REQUIRED.test(l)).map((l) => l.slice(0, l.indexOf('=')).trim());
 
@@ -54,7 +54,13 @@ export function jobXml(source, { repo, branch, disabled = false }) {
 
 // sa เข้าได้ทุก database บน server — ห้ามเป็น login ของแอป (sqlserver://…;user=sa · mssql://sa:… · Laravel DB_USERNAME)
 export const usesSa = (text) =>
-  /[;?]\s*(?:user(?: id)?|uid)=sa\s*(?:[;&]|$)|:\/\/sa[:@]/i.test(getEnv(text, 'DATABASE_URL') ?? '') || /^sa$/i.test(getEnv(text, 'DB_USERNAME') ?? '');
+  /[;?]\s*(?:user(?:name| ?id)?|uid)=sa\s*(?:[;&]|$)|:\/\/sa[:@]/i.test(getEnv(text, 'DATABASE_URL') ?? '') || /^sa$/i.test(getEnv(text, 'DB_USERNAME') ?? '');
+
+// Laravel ไม่ใช้ DATABASE_URL — อ่าน DB_URL หรือ DB_HOST + DB_DATABASE
+export const sameDb = (a, b) => {
+  const same = (key) => Boolean(getEnv(a, key)) && getEnv(a, key) === getEnv(b, key);
+  return same('DATABASE_URL') || same('DB_URL') || (same('DB_HOST') && same('DB_DATABASE'));
+};
 
 function locationBlock(conf, path) {
   const start = conf.search(new RegExp(`^[ \\t]*location ${path} \\{`, 'm'));
@@ -121,8 +127,10 @@ export function nginxPlan(raw = '', { slug, like, own = [], host, busy = [] }) {
   const model = raw ? locationBlock(conf, `/${like}`) : standardBlock(host, like);
   if (!blockPort(model)) throw new Error(`ไม่พบ location /${like} ที่ชี้ไป host:port ใน nginx.conf`);
   return [slug, `${slug}-dev`].map((app, i) => {
-    const port = blockPort(locationBlock(conf, `/${app}`));
+    const current = locationBlock(conf, `/${app}`);
+    const port = blockPort(current);
     if (port) return { app, port, exists: true };
+    if (current) throw new Error(`location /${app} มีแล้วแต่อ่าน port ไม่ได้ (ชี้ไป upstream?) — ใส่ port จริงใน .env แล้วรันโดยไม่ใส่ --nginx-conf`);
     const block = model.replaceAll(like, app).replace(`:${blockPort(model)}`, `:${free[i]}`).replace(/^\s*\n/gm, '');
     return { app, port: free[i], exists: false, block: `${block}\n        location /${app}/api/cron/ { return 404; }` };
   });
@@ -185,6 +193,10 @@ async function main() {
     if (method === 'GET') url.search = body;
     return http(url, { method, body: method === 'POST' ? body : undefined, headers: { Authorization: basicAuth(env('SONARQUBE_TOKEN'), '') } }, allow);
   };
+  const builds = async (app, which) => {
+    const res = await jenkins(`job/${app}/api/json?tree=${which}[number]`, {}, [404]);
+    return res.ok && Boolean((await res.json())[which]);
+  };
   const JENKINS = ['JENKINS_URL', 'JENKINS_USER', 'JENKINS_TOKEN'];
   const created = new Set(); // client ที่ (จะ) สร้างรอบนี้ → secret จะถูกเติมให้
   // ยังไม่มี location → nginx ตอบ 404 · มีแล้วแต่ container ยังไม่ขึ้น → 502
@@ -198,9 +210,9 @@ async function main() {
       return nginxPlan(raw, { slug, like: o.like, own });
     }
     let busy = await busyPorts(portOpen(host), own);
-    // port ของเราเองที่ deploy แล้วไม่นับว่าชน
+    // port ของเราเองที่ deploy แล้วไม่นับว่าชน (503 = แอปเราที่ database ล่ม)
     const mine = await Promise.all(apps.map((a, i) => busy.includes(own[i])
-      && fetch(`http://${host}:${own[i]}/${a.app}/api/health`, { signal: AbortSignal.timeout(10_000) }).then((r) => r.ok && /json/.test(r.headers.get('content-type')), () => false)));
+      && fetch(`http://${host}:${own[i]}/${a.app}/api/health`, { signal: AbortSignal.timeout(10_000) }).then((r) => (r.ok || r.status === 503) && /json/.test(r.headers.get('content-type')), () => false)));
     busy = busy.filter((p) => !own.some((q, i) => q === p && mine[i]));
     const plan = nginxPlan(raw, { slug, like: o.like, own, host, busy });
     for (const [i, p] of plan.entries()) {
@@ -332,8 +344,7 @@ async function main() {
         if (missing.length) { block(`${a.file} ยังกรอกไม่ครบ: ${missing.join(', ')}`); continue; }
         if (usesSa(text) && o['allow-sa']) ok(`${a.file} ใช้ login sa — ยกเว้นตามที่สั่ง (--allow-sa)`);
         else if (usesSa(text)) { block(`${a.file} ใช้ login sa — เปลี่ยนเป็น login ของเจ้าของโปรเจค (ตัวที่สร้างจาก admin-db-setup.sql)`); continue; }
-        const db = getEnv(text, 'DATABASE_URL');
-        if (db && prod && dev && getEnv(prod, 'DATABASE_URL') === getEnv(dev, 'DATABASE_URL')) { block('.env กับ .env.dev ใช้ DATABASE_URL เดียวกัน'); continue; }
+        if (prod && dev && sameDb(prod, dev)) { block('.env กับ .env.dev ใช้ database เดียวกัน'); continue; }
         await change(`อัปโหลด ${a.file} เป็น credential ${id}`, () => {
           const cls = 'org.jenkinsci.plugins.plaincredentials.impl.FileCredentialsImpl';
           return jenkins(`${store}/createCredentials`, {
@@ -366,7 +377,8 @@ async function main() {
         if (res.ok) {
           const cur = await res.text();
           const right = cur.includes(`<name>*/${a.branch}</name>`) && cur.includes(`github.com/${ghRepo}`);
-          if (right) ok(`job ${a.app} มีแล้ว`);
+          if (right && a.branch === 'main' && !cur.includes('<disabled>true</disabled>') && !(await builds(a.app, 'lastBuild'))) block(`job ${a.app} เปิดอยู่และยังไม่เคย build — push ครั้งถัดไปจะขึ้น prod ทันที กด Disable ไว้จนทดสอบ dev ผ่าน (ผ่านแล้ว → กด Build Now)`);
+          else if (right) ok(`job ${a.app} มีแล้ว`);
           else block(`job ${a.app} มีแล้ว แต่ repo หรือ branch ไม่ใช่ ${ghRepo} */${a.branch}`);
           continue;
         }
@@ -400,10 +412,6 @@ async function main() {
     try { await steps[step](); } catch (err) { block(err.message); }
   }
 
-  const builds = async (app, which) => {
-    const res = await jenkins(`job/${app}/api/json?tree=${which}[number]`, {}, [404]);
-    return res.ok && Boolean((await res.json())[which]);
-  };
   if (o.build) {
     console.log('\n[build]');
     if (blocked) block('ยังไม่สั่ง build เพราะมีรายการ ! ค้างอยู่');
@@ -425,7 +433,7 @@ async function main() {
     if (!(await Promise.all((await portPlan()).map((p) => p.exists || routed(p.app)))).every(Boolean)) return `วางเนื้อหาของ ${blockFile} ใน server { } ของ nginx → nginx -t → reload แล้วรันคำสั่งเดิมซ้ำ`;
     // lastSuccessfulBuild นับ UNSTABLE (เหลือง) ด้วย — ต้องเขียวก่อนไป prod
     if (!(await builds(`${slug}-dev`, 'lastStableBuild'))) return `Jenkins → ${slug}-dev → Build Now (ตัว dev ก่อน) เหลืองหรือแดงให้แก้จนเขียว`;
-    if (!(await builds(slug, 'lastSuccessfulBuild'))) return `login และทดสอบที่ dev ให้ผ่าน (Next.js: /ugt-nextjs-system-test) แล้ว merge develop เข้า main → Jenkins → ${slug} → Enable → Build Now — คือ deploy ขึ้น prod จริง`;
+    if (!(await builds(slug, 'lastStableBuild'))) return `login และทดสอบที่ dev ให้ผ่าน (Next.js: /ugt-nextjs-system-test) แล้ว merge develop เข้า main → Jenkins → ${slug} → Enable → Build Now — คือ deploy ขึ้น prod จริง`;
     return 'ตั้งค่าครบแล้ว — เหลือตั้ง backup ของ database และ folder ไฟล์แนบ ก่อนเปิดใช้งานจริง';
   };
   console.log(`\nขั้นต่อไป: ${await next()}`);
