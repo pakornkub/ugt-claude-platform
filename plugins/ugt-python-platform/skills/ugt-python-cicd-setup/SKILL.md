@@ -130,7 +130,7 @@ contract ร่วมที่ **ทุกโปรเจคทำเหมื�
    daemon หรือ mount socket, `docker compose` (v2, ไม่มีขีด) หรือ
    `docker-compose` (v1, มีขีด) — **Jenkinsfile ที่ให้มาใช้ v2** ซึ่งเป็น
    ค่ามาตรฐาน ต้องแก้กลับเฉพาะ host เก่าที่มีแต่ v1 (v1 EOL ตั้งแต่กลางปี 2023)
-   **Jenkins URL** (`__JENKINS_URL__` — ค่าองค์กร `https://<host องค์กร>/jenkins`) · repo URL = `git remote get-url origin` (`__REPO_URL__` — ถามเฉพาะเมื่อไม่มี remote)
+   **Jenkins URL** (`__JENKINS_URL__` — ค่าองค์กร: host เดียวกับแอป + `/jenkins` · ไม่รู้ host → ถาม ห้ามเหลือ `<…>` ในไฟล์) · repo URL = `git remote get-url origin` (`__REPO_URL__` — ถามเฉพาะเมื่อไม่มี remote)
 8. **(optional) สร้าง test ครอบคลุมโค้ดเดิมไหม** — **default: ไม่**
    (สร้างแค่ `tests/test_smoke.py` พอให้สเตจ Unit Tests รันผ่านจริงโดยไม่แตะ
    โค้ดเดิม) ถ้าตอบใช่ → **ทำใน session แยกหลัง pipeline เขียวแล้ว** ตาม
@@ -215,7 +215,7 @@ render เอกสารส่ง admin (§5.7):
 | `__DATE__` | วันที่ที่ render เอกสาร |
 | `__REQUESTER__` | ชื่อผู้ขอ (ทีมพัฒนา) |
 | `__REPO_URL__` | URL ของ git repo |
-| `__JENKINS_URL__` | URL เต็มของ Jenkins รวม path ไม่มี `/` ท้าย (ใช้ตั้ง webhook) — ค่าองค์กร `https://<host องค์กร>/jenkins` |
+| `__JENKINS_URL__` | URL เต็มของ Jenkins รวม path ไม่มี `/` ท้าย (ใช้ตั้ง webhook) — ค่าองค์กร: host เดียวกับแอป + `/jenkins` · ห้ามเหลือ `<…>` ในไฟล์ |
 | `__DB_NAME_PROD__` / `__DB_NAME_DEV__` | ชื่อ database prod/dev — จากคำตอบ interview; ไม่รู้ → เสนอ `<ชื่อระบบ>` / `<ชื่อระบบ>_DEV` |
 | `__DB_LOGIN_PROD__` / `__DB_LOGIN_DEV__` | login ของ DB — ไม่รู้ → เสนอ `<project>_app` / `<project>_dev` |
 | `__VOLUME__` | ชื่อ volume ใน compose — หนึ่งคู่แถว prod/dev ต่อ volume |
@@ -398,7 +398,10 @@ server → ไม่มีภาคผนวก) · เรียงเลข # �
 comment กติกาและ comment ป้ายออก · **รูปแบบตายตัว**: ตารางขั้นตอนรวม → ตารางแยก
 ต่อระบบ → ตาราง "ส่งกลับ" ห้ามเพิ่มย่อหน้าอธิบาย
 
-บอกผู้ใช้ให้ชัด: "ส่งไฟล์ `docs/admin-handoff.md` ให้ทีม admin ได้เลย
+ค่าที่ยังไม่มีใครตอบ (`__JENKINS_URL__`, `__REPO_URL__`): คง `__…__` ไว้ให้ verify จับได้
+แจ้งรายชื่อ และบอกว่าไฟล์ **ยังส่งไม่ได้** — ห้ามเขียนคำอธิบายแทนค่า
+
+ครบแล้วบอกผู้ใช้ให้ชัด: "ส่งไฟล์ `docs/admin-handoff.md` ให้ทีม admin ได้เลย
 แล้วรอตาราง "ส่งกลับ" (DB host + รหัสผ่าน, `APP_PORT` prod/dev, ลิงก์ job)" —
 สรุปในแชทเพิ่มได้ แต่ไฟล์คือของที่ส่งจริง อย่าให้ admin ไปไล่ก๊อบชื่อจาก
 บทสนทนา
