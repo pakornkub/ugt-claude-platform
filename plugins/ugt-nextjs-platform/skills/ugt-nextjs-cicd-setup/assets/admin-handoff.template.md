@@ -110,6 +110,8 @@ RENDER RULES (delete this comment block in the rendered file):
 | Script Path | `Jenkinsfile` | `Jenkinsfile` |
 | Lightweight checkout | **ปิด** (เปิดไว้ stage แรกพัง) | **ปิด** |
 
+> **เช็คทุกโปรเจค ก่อน Build Now:** Manage Jenkins → System → Global properties ต้องมี `NOTIFY_FROM` และมีค่า (อีเมลผู้ส่งแจ้งผล build) ไม่มี = เมลมาจาก `Jenkins CI <null>` · server ที่ตั้งไว้ก่อนอาจมีแค่ชื่อเดิม `SMTP_FROM` ให้เพิ่ม `NOTIFY_FROM` ด้วยค่าเดียวกัน
+>
 > ทำตาราง C และ H เสร็จแล้วค่อยกด **Build Now** ที่ job **dev ก่อน** ทดสอบผ่านแล้วค่อย Enable + Build Now ที่ prod (= deploy ขึ้น prod จริง) — GitHub hook trigger เริ่มทำงานหลัง job รันครั้งแรกเท่านั้น
 >
 > **สร้าง job prod แล้วกด Disable ไว้จนทดสอบ dev ผ่าน** — push เข้า branch ไหนก็ปลุกทุก job และ job ที่ยังไม่เคย build จะ build ทันที = ขึ้น prod เอง

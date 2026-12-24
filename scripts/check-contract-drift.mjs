@@ -25,6 +25,14 @@ const PHP = 'plugins/ugt-php-platform/skills';
 // Keys are repo-relative paths; values are the patterns that pin the value.
 const CHECKS = [
   {
+    // in section D, not the appendix: the appendix is dropped on a server that already has a project
+    name: 'admin-handoff: NOTIFY_FROM checked on every project',
+    files: Object.fromEntries([[NEXT, 'nextjs'], [PY, 'python'], [PHP, 'php']].map(([dir, s]) => [
+      `${dir}/ugt-${s}-cicd-setup/assets/admin-handoff.template.md`,
+      [/^### D\. (?:(?!^### )[\s\S])*NOTIFY_FROM/m],
+    ])),
+  },
+  {
     name: 'Quality Gate: new_coverage >= 0%',
     files: {
       [`${CORE}/contracts/cicd.md`]: [/new_coverage/, /≥\s*0%/],

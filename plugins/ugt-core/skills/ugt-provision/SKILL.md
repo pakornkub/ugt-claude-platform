@@ -31,7 +31,8 @@ default, safe to rerun, never prints a secret, never changes what already exists
 | GitHub webhook: json, push only, SSL verification off | E |
 
 **By hand, always:** SQL (A) · backup (B) · pasting nginx · `sentry-dsn-*` · the
-first-time server appendix.
+first-time server appendix · checking that Jenkins has the global `NOTIFY_FROM` (note under
+table D), before step 8 on every project.
 
 ## Rules
 
