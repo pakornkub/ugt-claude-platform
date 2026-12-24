@@ -72,7 +72,10 @@ Full detail (reserved-word table, rationale per rule) → `references/naming-con
    read** (`<server>.<db>.<schema>.<view>`, e.g. `HRLINK.HRDB.dbo.vwEmployee`)
    and its columns — `raw-sql-and-sp.md` §Linked server needs them verbatim;
    an installer left to guess invents a DB/view name that fails at runtime.
-   SP = yes → the SP's parameter list, for the same reason.
+   SP = yes → the SP's parameter list, for the same reason. **"ไม่แน่ใจ" or a two/three-part
+   name is not an answer**: a view on another server fails only once dev runs. Ask who
+   owns the view, and until the server is known keep it as an open question in `handoff.md`.
+   **Existing app** → grep the code for view names first and ask with that list.
 4. **[Existing project] มี data layer เดิมไหม — และย้ายตอนนี้ไหม?** Under
    full-setup, §1 there already inventoried it (SQLite / mock modules / JSON
    fixtures / localStorage) and §2 Q0b holds the answer — don't re-ask.
@@ -81,6 +84,10 @@ Full detail (reserved-word table, rationale per rule) → `references/naming-con
    after §4. **ทีหลัง** → say plainly that the app still runs on the old
    store — installing Prisma beside it connects nothing the user can see —
    and record it in `docs/project-context/decisions.md` (or `docs/adr/` when the project keeps ADRs) + a board.md row.
+5. **ข้อมูลแต่ละอย่างเป็นของใคร?** One line per entity: ของแต่ละคน (เห็นเฉพาะเจ้าของ) /
+   ของทีม (ทุกคนเห็นและแก้ร่วมกัน) / ทุกคนเห็น เจ้าของแก้. No default — it decides
+   the owner column and every `where`, so it is asked before the schema. Data that lived in one
+   person's browser becomes shared the day it moves. auth-setup Q6 (scope) reuses this answer.
 
 ## Setup Steps
 
@@ -231,7 +238,8 @@ closing summary must list them under "env vars needing real values".
 
 Advanced migration work (data-preserving column renames via `sp_rename`,
 filtered unique indexes Prisma can't express, deploy flow) →
-`references/migrations.md`
+`references/migrations.md` · a migration that parses but fails at deploy (102, 3723, shifted
+view columns), and trying it on a throwaway database first → `references/migration-failures.md`
 
 ### 4b. Migrate an existing prototype data layer (preserve mode)
 
@@ -247,7 +255,8 @@ procedure and traps → `references/prototype-migration.md`; the shape:
    check) — one model per entity, never a generic JSON-blob table.
 3. **Rewrite data access behind the SAME function/action signatures the
    screens already call.** Workflow logic and pages do not change (preserve
-   mode); only the bodies now go through `@/lib/prisma`.
+   mode); only the bodies now go through `@/lib/prisma`. **Each entity gets a
+   round-trip test** (prototype-migration.md §3b) — run it once Quality has installed Vitest.
 4. **Seed data is a decision**: import the prototype's sample rows with a
    one-off `scripts/seed-from-prototype.ts` (`createdBy: 'prototype-import'`
    — `CreatedBy` stays NOT NULL; never loosen the column because auth is not
@@ -255,8 +264,9 @@ procedure and traps → `references/prototype-migration.md`; the shape:
 5. **Delete the old store** — deps (`better-sqlite3`, `sqlite3`, `sql.js`,
    `@libsql/client`, `lowdb`, `drizzle-orm`), `provider = "sqlite"`, `*.db`
    files, JSON fixtures, the localStorage keys — and their imports.
-   `scripts/verify.mjs` fails while any of them remain (warns if
-   `decisions.md` records a deferral).
+   `scripts/verify.mjs` fails while the deps, the provider or a `*.db` file remain
+   (warns if `decisions.md` records a deferral); fixtures are yours to check, and
+   full-setup's `verify.mjs` lists what still writes to `localStorage`.
 6. Record the migration (entities, dropped fields, seed decision) in
    `docs/project-context/decisions.md` (or `docs/adr/` when the project keeps ADRs).
 
@@ -277,8 +287,8 @@ Mandatory pattern: **sanitize before parameterize, always**; call SPs with
 | Data fix on prod → a script the owner runs: dry run → apply in a transaction → check, expected counts, re-runnable (`references/data-fix-scripts.md`) | Run an UPDATE on prod yourself, or hand over SQL with no expected count |
 | GROUP BY a computed fragment → compute it once in a derived table, group by its column name (raw-sql §7) | Interpolate the same `Prisma.sql` fragment in SELECT and GROUP BY — fresh parameters each time → error 8120 |
 | existing store found → migrate (§4b) or say plainly the app still runs on it | install Prisma beside SQLite/mock data and report "ต่อ database แล้ว" |
-| Filtered index `WHERE [Status] <> 'REJECTED' AND [Status] <> 'CANCELLED'` (simple comparisons joined by AND) → migrations §6 | `NOT IN` / `OR` / `LIKE` / functions in a filtered index predicate — error 102 fails the whole migration batch (`Incorrect syntax near 'NOT'`) |
-| Migration adds a column to a table read by a `SELECT *` view → `EXEC sp_refreshview` for that view in the same migration (migrations §7) | ADD COLUMN and assume the view follows — it keeps its old column list, so new values shift under old trailing names with no SQL error (page shows numbers, then crashes) |
+| Filtered index `WHERE [Status] <> 'REJECTED' AND [Status] <> 'CANCELLED'` (simple comparisons joined by AND) → migration-failures §1 | `NOT IN` / `OR` / `LIKE` / functions in a filtered index predicate — error 102 fails the whole migration batch (`Incorrect syntax near 'NOT'`) |
+| Migration adds a column to a table read by a `SELECT *` view → `EXEC sp_refreshview` for that view in the same migration (migration-failures §2) | ADD COLUMN and assume the view follows — it keeps its old column list, so new values shift under old trailing names with no SQL error (page shows numbers, then crashes) |
 
 ## Verification Checklist
 

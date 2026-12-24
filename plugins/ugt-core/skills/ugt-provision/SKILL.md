@@ -50,10 +50,10 @@ first-time server appendix.
 
 | # | Step | Done when |
 | --- | --- | --- |
-| 1 | **Files ready**: `docs/admin-handoff.md`, `.env`, `.env.dev`, `origin` on GitHub with `main` + `develop`. Node project → `npm audit --audit-level=high` too: one HIGH turns the first build yellow; fix it with an upgrade or `overrides` (cicd-setup has the known ones) and push before step 8 | they exist · audit exits 0 |
+| 1 | **Files ready**: `docs/admin-handoff.md`, `.env`, `.env.dev`, `origin` on GitHub with `main` + `develop`, and the setup merged into `develop` (`git fetch origin`, then `git show origin/develop:Jenkinsfile` prints it, and it picks env file, compose file and port by branch). Not yet → commit → review → PR into `develop` first; no `develop` → create it from `main`. An older Jenkins job already deploys this repo → ask which branch it builds before any push. Node project → `npm audit --audit-level=high` too: one HIGH turns the first build yellow; fix it with an upgrade or `overrides` (cicd-setup has the known ones) and push before step 8 | they exist · audit exits 0 |
 | 2 | **Tokens** (once per person, Keycloak's once per project): copy `<skill-dir>/scripts/provision.env.example` to e.g. `C:\secure\provision.env`, fill it in | file exists |
 | 3 | **SQL**: check the names first — database `UGT_WisdomHub` / `UGT_WisdomHub_DEV`, never the slug `ugt-wisdom-hub`. Copy `docs/admin-db-setup.sql` outside the repo, fill `LoginName` (the project owner's login, **never `sa`**) + `LoginPassword`, SSMS → SQLCMD Mode → F5, delete the copy | `dbcreator` and `db_owner` = 1 |
-| 4 | **`DATABASE_URL`** in `.env` and `.env.dev`: that login, prod / dev database. Leave `APP_PORT`, `KEYCLOAK_CLIENT_SECRET` and `.env.local` — the script fills them | no `CHANGE_ME` but the Keycloak secret |
+| 4 | **`DATABASE_URL`** in `.env` and `.env.dev`: that login, prod / dev database. Leave `APP_PORT`, `KEYCLOAK_CLIENT_SECRET` and `.env.local` — the script fills them. **The app reads a view of another database** → the user opens SSMS **as that login** on the dev server and runs `SELECT TOP 1 * FROM <server>.<db>.<schema>.<view>` for each one the code names | no `CHANGE_ME` but the Keycloak secret · every view returns a row (an error here = wrong server name or missing right: fix it now, the app would only show "no data") |
 | 5 | `DOCKER_HOST_IP` in `provision.env` (once per machine) · on the company network or VPN. No `nginx.conf` needed; `--nginx-conf <file>` is an optional second check that also sees stopped apps | dry run prints a port pair |
 | 6 | **Dry run**, then `--apply`, then dry run again | `!` 0, then 0 items |
 | 7 | **nginx**: paste `nginx-<project>.conf` into `server { }`, `nginx -t`, reload | rerun moves on to the build step |
@@ -90,4 +90,4 @@ Limits: a stopped container's port looks free (the pair is taken above the highe
 the Keycloak step skips itself; the redirect path and `.env.local` step are Next.js-only;
 not yet tried on a real Python / PHP project — check the printed nginx block by hand.
 
-Finished → `/ugt-handoff`.
+Finished → `/ugt-handoff` (step 1 done → the "Ship the setup" line leaves `handoff.md` Next).

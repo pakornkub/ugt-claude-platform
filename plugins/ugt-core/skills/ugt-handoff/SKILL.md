@@ -59,6 +59,8 @@ Then keep it inside its budget — **≤ 8 KB, Done ≤ 10** (ugt-core's
 size budget). Every session reads the whole file, so each extra KB is paid
 on every task, and nothing else ever shrinks it:
 
+0. **"Ship the setup" under Next** → delete it once the setup is merged and the server side is finished, or there is no
+   `Jenkinsfile`. `docs/admin-handoff.md` went to the admin team → write "ส่ง admin แล้ว <date>" on that line instead.
 1. **Done over 10** → delete the oldest entries. git history and `board.md`
    already hold them; nothing is lost.
 2. **Next / In progress entries that are finished, or dated 14+ days ago with

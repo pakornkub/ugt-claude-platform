@@ -321,10 +321,10 @@
       <tbody>
         <tr><td>1</td><td>ไฟล์ที่เพิ่ม/แก้ (แยกตาม module)</td><td>ไล่ดู diff ก่อน commit</td></tr>
         <tr><td>2</td><td>env vars ที่ต้องเติมค่าจริง</td><td>เติมใน <code>.env</code> และ <code>.env.dev</code></td></tr>
-        <tr><td>3</td><td>ตั้งค่า server (<code>docs/admin-handoff.md</code>)</td><td>มีสิทธิ์บน server → <a href="reference.html#skill-ugt-provision"><code>/ugt-provision</code></a> · ไม่มี → ส่ง<b>ไฟล์</b>นี้ให้ทีม admin/DevOps</td></tr>
+        <tr><td>3</td><td>ทางไปถึง deploy (<code>docs/admin-handoff.md</code>)</td><td>commit → ทดสอบใน container → review → PR เข้า <code>develop</code> ก่อน · จากนั้น มีสิทธิ์บน server → <a href="reference.html#skill-ugt-provision"><code>/ugt-provision</code></a> · ไม่มี → ส่ง<b>ไฟล์</b>นี้ให้ทีม admin/DevOps</td></tr>
         <tr><td>4</td><td>ผู้ดูแลคนแรก</td><td>ให้คนที่ควรเป็น admin login คนแรก</td></tr>
         <tr><td>5</td><td>ยังไม่ได้รัน</td><td>รันคำสั่งที่ Claude รันเองไม่ได้</td></tr>
-        <tr><td>6</td><td>ทดสอบระบบ (คำถามท้ายสุด)</td><td>เลือก "ทดสอบใน container ตอนนี้" (ต้องมี Docker) หรือ "ยังไม่ทดสอบ — รอ admin"</td></tr>
+        <tr><td>6</td><td>ทดสอบระบบ (คำถามท้ายสุด)</td><td>เลือก "ทดสอบใน container ตอนนี้" (แนะนำ · ต้องมี Docker) หรือ "ยังไม่ทดสอบ — รอ admin" (migration จะยังไม่เคยรันจริงจนกว่าจะ build dev)</td></tr>
       </tbody>
     </table></div>
 
@@ -907,7 +907,7 @@
   </main>
 </div>
 
-<footer class="site-foot"><div class="wrap"><span>UGT Claude Platform · IT Application</span><span>อัปเดตตาม ugt-nextjs-platform v4.112.4</span></div></footer>
+<footer class="site-foot"><div class="wrap"><span>UGT Claude Platform · IT Application</span><span>อัปเดตตาม ugt-nextjs-platform v4.113.0</span></div></footer>
 
 <script>
   // highlight the TOC entry of the chapter in view

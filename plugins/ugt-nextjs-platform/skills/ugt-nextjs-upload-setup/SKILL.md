@@ -76,7 +76,8 @@ as a starting point that the first real project will sharpen.
 
 ## 3. Interview
 
-1. **Max file size** (default 25 MB) — and does a reverse proxy sit in front?
+1. **Max file size** (default: the limit the existing code already enforces — grep
+   `MAX_`, `size >`, `bodySizeLimit`; none → 25 MB, never below what users can send today) — and does a reverse proxy sit in front?
    Its body limit must be raised to match, or large uploads die before the app
    sees them.
 2. **Which records get attachments**, and **how the attachment links to them** —

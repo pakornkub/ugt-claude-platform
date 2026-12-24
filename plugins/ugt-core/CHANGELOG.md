@@ -1,5 +1,13 @@
 # Changelog — ugt-core
 
+## 2.29.8 (2026-12-24)
+
+- **`ugt-help`: งานที่ผู้ใช้บันทึกไว้ในเบราว์เซอร์นับว่ายังขาด Database กับ Login** แม้ `architecture.md` จะจดว่า "⚠ deviation: ไม่มี database" (เคส ugt-wits: ตอบ "พร้อม 5/5" ทั้งที่โน้ตอยู่ใน `localStorage`) · เหตุผลในตารางบอกไฟล์ที่เจอ
+- **`ugt-help`: ติดตั้งเสร็จแต่ยังไม่ merge** → บอกลำดับ commit → ทดสอบ → review → PR เข้า `develop` → `/ugt-provision` และบอกว่าไม่ต้อง full setup ซ้ำ
+- **`ugt-provision`:** ขั้น 1 เช็คว่างานติดตั้งอยู่บน `develop` แล้ว และ Jenkinsfile แยก dev/prod · ขั้น 4 ลองอ่าน view ของ database อื่นด้วย login ของแอปก่อน build
+- eval ใหม่ `help-browser-saved-work`, `help-ship-the-setup`, `help-setup-already-merged`, `help-container-test-skipped`, `help-server-side-with-admin`
+- **`ugt-help` ไม่ค้างที่ `/ugt-provision`**: ส่งงานให้ admin แล้ว หรือโปรเจคไม่มี `Jenkinsfile` → ไปขั้นถัดไป (`ugt-handoff` จดหรือลบบรรทัด "Ship the setup") · ผล container test ที่ยังมี FAIL ไม่นับว่าผ่าน
+
 ## 2.29.7 (2026-12-23)
 
 - **ย่อ description ของ `ugt-handoff` และ `ugt-contribute` ให้ไม่เกิน 1,024 ตัวอักษร** (คำ trigger อยู่ครบ) — รายชื่อ skill มีงบจำกัด เมื่อล้น Claude Code จะตัดคำอธิบายของ skill ที่ใช้น้อยทิ้งทั้งก้อน · `check-skill-size` ตรวจความยาวนี้แล้ว

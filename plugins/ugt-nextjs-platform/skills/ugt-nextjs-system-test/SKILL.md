@@ -44,8 +44,8 @@ otherwise say so and stop — never claim a UI line you could not see.
    answer to its one question is the go-ahead. Called directly, ask one
    question unless the user's words already pick the mode ("admin เสร็จแล้ว" =
    live): `ทดสอบใน container ตอนนี้ (ต้องมี Docker)` / `ทดสอบกับระบบจริงบน dev`.
-2. **Don't survey the machine.** Container mode checks exactly one thing:
-   `docker info`. Not available → say "ต้องติดตั้ง Docker Desktop (หรือ Rancher
+2. **Don't survey the machine.** Container mode checks `docker info`, then free
+   space on the system drive (§3.0) — nothing else. Docker not available → say "ต้องติดตั้ง Docker Desktop (หรือ Rancher
    Desktop / Podman) ก่อน แล้วเรียก `/ugt-nextjs-system-test` อีกครั้ง" and stop.
    No LocalDB, no local SQL Server, no TCP proxy, no in-memory stand-in.
 3. **DEV only.** Live mode refuses a prod basePath and a local/stand-in DB
@@ -73,6 +73,9 @@ otherwise say so and stop — never claim a UI line you could not see.
 
 Run `docker info`. It fails or `docker` is not found → gate 2: give the
 install line and stop. Nothing below runs, nothing is copied into the project.
+It works → look at the free space of the drive Docker stores its data on. Under
+about 10 GB → say how much is left and ask before building: SQL Server, Keycloak and the app
+image fill it, and a full disk takes Docker Desktop down (seen with 2.1 GB free).
 
 ### 3.1 Install the smoke assets (once per project)
 
@@ -201,7 +204,8 @@ report again.
 ## 7. Close
 
 - `.claude/state/handoff.md`: the result line under Done (date · mode ·
-  PASS/FAIL/BLOCKED counts); every open FAIL/BLOCKED under Next — or tell the
+  PASS/FAIL/BLOCKED counts; container mode: also at the end of the "Ship the setup"
+  line under Next, when there is one); every open FAIL/BLOCKED under Next — or tell the
   user to run `/ugt-handoff`, which writes the same homes. A live run that
   walked the whole checklist also removes the full-setup line
   "… → `/ugt-nextjs-system-test` (live)" from Next — that step is done
@@ -226,7 +230,7 @@ report again.
 ## Verification Checklist
 
 - [ ] The mode was chosen by the user (or by full-setup's one question)
-- [ ] Container: `docker info` was the only machine check; no stand-in DB
+- [ ] Container: `docker info` + free disk were the only machine checks; no stand-in DB
 - [ ] Live: `env-ready.mjs` exited 0 before the first page was opened
 - [ ] `.env.local` was never written (no Edit/Write/shell redirect on it)
 - [ ] Every checklist line has PASS / FAIL / BLOCKED with evidence

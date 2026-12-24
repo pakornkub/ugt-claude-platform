@@ -64,8 +64,10 @@ commands (`/grill-with-docs`, `/to-spec`, `/to-tickets`, `/implement`,
 | Python / PHP, no `Jenkinsfile` | `/ugt-python-cicd-setup` · `/ugt-php-cicd-setup` |
 | Setup done (`ugt:start` block or `Jenkinsfile`), no `docs/project-context/00-index.md` (a lone `board.md` from `/ugt-requirements` does not count) | `/ugt-context` |
 | `handoff.md` has an unfinished item under "In progress" | continue that item — quote it |
+| Next.js, `ugt:start` block present, and users save work with no Database (§3 "what the pages save") | `/ugt-nextjs-full-setup เพิ่ม Database กับ Login` — unless `decisions.md` / `docs/adr/` holds a dated decision by the user to leave it |
 | Next.js: the user or `handoff.md` says the admin work is done, and the `/ugt-nextjs-system-test` line is still under Next | `/ugt-nextjs-system-test` in live mode |
 | Next.js, `ugt:start` block present, and either no `[remote` in `.git/config` or (mattpocock) no `docs/agents/issue-tracker.md` | no remote → push to GitHub · mattpocock, no issue tracker yet → then `/setup-matt-pocock-skills` (once per project) |
+| "Ship the setup" is still under Next in `handoff.md` | the first part not done yet, by evidence — **commit**: no commits, or setup files still untracked · **container test**: neither that line nor Done holds a result or "container test: ข้าม" (skipped = done: do not propose it again; a result with a FAIL = not done: fix it and test again) · **review + PR into `develop`**: `develop` does not hold the setup yet (no `Jenkinsfile` → the branch the team works on, no `develop` needed) · all three done → `/ugt-provision`, or send `docs/admin-handoff.md` to the admin when they hold no server rights. **Row finished, go on to the next row**: all three done and there is no `Jenkinsfile`, or `handoff.md` says the file went to the admin. Cannot see git state → say so and ask "commit และ merge แล้วหรือยัง", never tell them to commit again. Full setup is not run again |
 | `docs/admin-handoff.md` exists, the project is on GitHub, and the user asks how to deploy or set up the server (or `handoff.md` has provisioning in progress) | `/ugt-provision` when they hold the server rights — no rights → send `docs/admin-handoff.md` to the admin |
 | Brief exists, board has unbuilt features | build one feature per session (the `/ugt-nextjs-system-test` line still under Next → name it as the second step, live mode once the admin team has replied) — superpowers: "สร้าง feature X ตาม docs/requirements-brief/NN.md" · mattpocock: `/grill-with-docs` → `/to-spec` → `/to-tickets` → `/implement` |
 | Next.js: the system-test line is still under Next | `/ugt-nextjs-system-test` — live mode once the admin team has replied, container mode any time Docker is installed |
@@ -123,9 +125,13 @@ step — a missing database, an existing `Jenkinsfile` or a finished UI changes
 A lone app in `frontend/` or admin steps kept in the README are also part of what
 full-setup puts right — another reason to run it, never a reason not to.
 
-➖ needs evidence from a file: the app only reads (a data file, another system's
-API) → Database, Login, Mail, Upload are ➖. A form that saves, an ORM, SQLite /
-`localStorage` data or a mock login → they are ⬜. Unsure → ⬜, and full-setup asks.
+**What the pages save** — search the app folder (`frontend/src` included) for
+`localStorage.setItem`, `persist(` / `persist<`, `indexedDB`, `writeFile`, `'use server'` and `POST` handlers before
+the Database row. Work found there (not theme or column order) or an ORM, SQLite, a mock login →
+Database and Login are ⬜, with the file as the reason: `โน้ตอยู่ใน localStorage (lib/notes.ts)`.
+A `⚠ deviation: ไม่มี database` line does not turn it into ➖: a session wrote it. The 👉 line then
+names Database and Login too. Nothing found → Database, Login, Mail, Upload are ➖, and the reason
+says where you looked. Unsure → ⬜, and full-setup asks.
 An app that has its own gate (Basic auth, SSO proxy) → say so in the ➖ row; no
 gate on company data → that is the ⚠️ line.
 
@@ -209,6 +215,7 @@ when the user says so.
 | Don't | Instead |
 |---|---|
 | List every skill | Name the 1–2 that apply now |
+| ➖ Database while a page writes `localStorage` | ⬜ with the file name (§3) |
 | "ไม่แนะนำ full-setup เพราะไม่มี database" | Recommend it with the parts that fit (§3) |
 | Start the setup because it is "obviously next" | Say the command; wait for "ทำเลย" |
 | Recommend a skill not listed in this session (§1 has the mattpocock exception) | Tell them which plugin to install first |

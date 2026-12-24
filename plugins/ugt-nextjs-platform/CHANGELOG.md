@@ -1,5 +1,20 @@
 # Changelog — ugt-nextjs-platform
 
+## 4.113.0 (2026-12-24)
+
+จากการประเมิน full setup กับโปรเจคเดิม 3 ตัว (ugt-zstock-management, ugt-return-tank, ugt-wits-lead-finder)
+
+- **full-setup: กัน Database/Login หลุด** — แสดงตาราง "ผู้ใช้บันทึกอะไร เก็บที่ไหน" ก่อนเลือกโมดูล · มีข้อมูลอยู่ใน `localStorage` → ต้องถามเรื่อง Database เสมอ แม้คำสั่งที่พิมพ์มาจะไม่มี Database (`module-fit.md` §What users save) · `verify.mjs` เตือนไฟล์ที่ยังเก็บงานไว้ในเบราว์เซอร์ (`verify.test.mjs`)
+- **full-setup: ทางจากติดตั้งเสร็จไปถึง deploy** — ไฟล์ใหม่ `references/after-setup.md`: commit → ทดสอบใน container → review → PR เข้า `develop` → `/ugt-provision` · รายการที่ต้องเติมเมื่อมี Jenkinsfile เดิมที่ไม่แยก dev/prod · `handoff.md` มีบรรทัด "Ship the setup" · asset: `state/handoff.md` (เฉพาะโปรเจคใหม่)
+- **full-setup: คำถาม** — "คงของเดิม" แยกเป็น (ก) ตำแหน่ง/สี/ฟอนต์ (ข) ปุ่ม/ช่องกรอก/ตาราง · "ใช้ default ทั้งหมด" ไม่ครอบข้อที่ไม่มี default → ถามซ้ำรวมกันครั้งเดียว · แนะนำให้ทดสอบใน container และบอกราคาของการรอ admin · เลือกข้าม → จดท้ายบรรทัด "Ship the setup" ใน `handoff.md` แล้วไม่ถูกเสนอซ้ำ · ผู้ใช้ตอบว่าไม่ย้ายข้อมูลลง Database → จดเป็นมติ ไม่ถามซ้ำ
+- **database-setup:** ถามเจ้าของข้อมูลต่อ entity ก่อนออกแบบ schema · server ของ view ที่ตอบไม่ครบถือว่ายังไม่ตอบ · ทดสอบบันทึกแล้วอ่านกลับ (`prototype-migration.md` §3b) · ค้น store เดิมจากโฟลเดอร์ของแอป ไม่ใช่ root ของ repo
+- **database-setup: `migration-failures.md`** แยกจาก `migrations.md` §6–7 + เรื่องใหม่ error 3723 (`DROP INDEX` กับ UNIQUE constraint) + วิธีรัน migration บน SQL Server ชั่วคราวก่อน merge
+- **database-setup: `raw-sql-and-sp.md`** อ่านข้อมูลที่ใช้คิดสถานะหรือจำนวนไม่ได้ → ต้องแจ้งว่าอ่านไม่ได้ ห้ามคืน `[]` (เดิมอนุญาต ทำให้หน้าจอขึ้น "Safe" ทั้งที่ไม่มีข้อมูล)
+- database / mail `verify.mjs` รองรับแอปที่เก็บโค้ดใน `src/` (เดิมแจ้งว่าไม่มีไฟล์)
+- design-setup: preserve mode ค่าเริ่มต้นของ dark mode เป็น "ตามที่แอปมีอยู่" · mail-setup: ต้องรู้ว่าส่งเมลเมื่อไรก่อนลง · upload-setup: ขนาดไฟล์เริ่มจากค่าที่โค้ดเดิมใช้ · system-test: ดูพื้นที่ดิสก์ก่อน build image
+- test-lint-setup: Prettier ไม่แตะ `docs/` ที่ root · asset: `.prettierignore`
+- eval ใหม่ `browser-saved-work-asks-database`
+
 ## 4.112.4 (2026-12-23)
 
 - **ย่อ description ของ `database-setup`, `design-setup`, `cicd-setup` ให้ไม่เกิน 1,024 ตัวอักษร** (คำ trigger อยู่ครบ) — เหตุผลใน ugt-core CHANGELOG

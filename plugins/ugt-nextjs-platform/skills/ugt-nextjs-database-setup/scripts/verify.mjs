@@ -29,7 +29,12 @@ const ROOT = hasNext(REPO)
       .find(hasNext) ?? REPO);
 const orRepo = (file, ...s) => (existsSync(file) || !existsSync(join(REPO, ...s)) ? file : join(REPO, ...s));
 const results = [];
-const p = (...s) => orRepo(join(ROOT, ...s), ...s);
+// A src/ layout keeps lib/, app/, components/ under src/ — the root wins, then src/, then the repo root.
+const p = (...s) => {
+  const flat = join(ROOT, ...s);
+  const inSrc = join(ROOT, 'src', ...s);
+  return !existsSync(flat) && existsSync(inSrc) ? inSrc : orRepo(flat, ...s);
+};
 const has = (...s) => existsSync(p(...s));
 const read = (...s) => readFileSync(p(...s), 'utf8');
 
@@ -116,7 +121,7 @@ check('No process.env outside the allowlist', () => {
   const offenders = [];
   for (const file of sourceFiles()) {
     const rel = relative(ROOT, file).split('\\').join('/');
-    if ([...ENV_ALLOWED, ...ENV_ALLOWED_DIRS].some((re) => re.test(rel))) continue;
+    if ([...ENV_ALLOWED, ...ENV_ALLOWED_DIRS].some((re) => re.test(rel.replace(/^src\//, '')))) continue;
     const body = readFileSync(file, 'utf8');
     // NEXT_PUBLIC_* may be read directly per the ugt-nextjs-auth-setup exception (client bundle)
     const bad = [...body.matchAll(/process\.env\.(\w+)/g)]
