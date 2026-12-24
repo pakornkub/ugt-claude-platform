@@ -173,7 +173,7 @@ Every answer is now on file, so nothing below re-asks the user anything — and 
 **reopens** them either: no "ถ้าไม่โอเคบอกได้" about an answered item, no "I'll let you choose X
 later" halfway through the install. An item the user left open — "ใช้ default ทั้งหมด" included — gets the documented default; state it once, in the
 close-out. **No documented default = still open**: whose data each record is, the server and name of
-an external view, which events send mail, how files attach to records, the SQL owner. Ask only
+an external view, which events send mail, how files attach to records (SQL login unknown → `CHANGE_ME`, cicd Q4a). Ask only
 those once more, together, before §3. A value the user gave (a database name off the convention
 included) is used as given: note the difference in one line, propose no other. If the
 plan lists defaults under a "tell me if not" line, that list holds **only** items the user
