@@ -16,6 +16,7 @@ Last updated: <YYYY-MM-DD>
 ## Next
 
 - Fill in real values in `.env.local`
+- Ship the setup: commit → test in container → review → PR into `develop` → `/ugt-provision`
 - Request from admins: <SQL database + login / Keycloak client / Jenkins credentials / SonarQube project — per docs/admin-handoff.md, or run /ugt-provision>
 - After the admin work: `/ugt-nextjs-system-test` (live mode) — full system test on the real dev DB + Keycloak + SMTP
 

@@ -83,8 +83,9 @@ assembled in code at send time; only the inner prose is stored and editable.
 4. **Header colour** — hex for the email header/CTA (email clients cannot read
    CSS variables, so it is a literal). Default: the project's primary from
    `docs/DESIGN.md` converted to hex.
-5. Which workflows send mail? (drives the template keys; the shipped three are
-   a request/approve/reject example to rename)
+5. Which workflows send mail, and to whom? (drives the template keys; the shipped three are
+   a request/approve/reject example to rename). **No default** — "ใช้ default ทั้งหมด" does
+   not answer it. The user cannot name one event yet → do not install mail now.
 
 ## 4. Setup steps
 

@@ -174,7 +174,7 @@ message, or back-to-back AskUserQuestion calls (≤4 per call):
    every `[DIRECTORY]` part (no pre-assigned roles — `org-identity.md` §6); say
    that out loud so it is a decision, not an omission.
    Two follow-ups, both defaulting to yes for org apps:
-   - **"เห็นเฉพาะของตัวเองกับทีม" หรือทุกคนเห็นหมด?** → installs `lib/scope.ts`
+   - **"เห็นเฉพาะของตัวเองกับทีม" หรือทุกคนเห็นหมด?** (database Q5 answered → use it) → installs `lib/scope.ts`
      and adds a `<resource>:read-all` key per scoped resource
    - **มี workflow อนุมัติไหม?** → installs `lib/approval-chain.ts` and needs the
      **approval-chain view**, which is a different object from the employee one

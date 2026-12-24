@@ -30,9 +30,13 @@ export async function getRecordByCode(code: string): Promise<Row | null> {
 ```
 
 - **Never** `$queryRawUnsafe` / `$executeRawUnsafe` with user-supplied values
-- Lookups that may fail non-critically → return `null`/`[]` in `catch`
-  (a downed linked server must not block the main flow) — functions that must
-  fail loud → throw
+- A failed read is not an empty read. **Display-only** (a name next to a code)
+  → log, return `null` in `catch`: a downed linked server must not block the main
+  flow. **Anything a status, a count or a decision is computed from → throw**
+  (or return `{ ok: false }`) and the screen says "ดึงข้อมูลไม่ได้". Field case: a
+  failed view read came back as `[]` and the page showed "Safe 138 Lot" with
+  no customer data to compare
+- The view answered but has no row to compare with → "ไม่มีข้อมูล", never the good status
 
 ## 2. Linked-server read-only view pattern
 

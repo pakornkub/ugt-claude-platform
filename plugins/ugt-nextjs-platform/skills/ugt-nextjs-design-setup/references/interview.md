@@ -28,7 +28,7 @@ a project's Sarabun with Inter + Noto Sans Thai right after the user said
 | --- | --- | --- | --- |
 | 1 | มี prototype / ระบบเดิม / brand ที่ต้อง match ไหม? | ไม่มี / มี (ระบุ path หรือ URL) | **ไม่มี** — ใช้ค่ากลางองค์กร · **preserve mode (full-setup Q0 = คงของเดิม): pre-filled "มี — โปรเจคนี้เอง"** ไม่ถามซ้ำ |
 | 2 | สี primary? | ค่ากลางองค์กร (indigo) / พิมพ์ค่า brand | **indigo กลาง** `oklch(0.488 0.243 264.4)` |
-| 3 | Dark mode? | มี + toggle / ไม่มี (token เตรียมไว้) | **มี + toggle** |
+| 3 | Dark mode? | มี + toggle / ไม่มี (token เตรียมไว้) | **มี + toggle** · preserve mode: **ตามที่แอปมีอยู่** (มีแล้ว → คงไว้ · ไม่มี → ไม่มี) · ถ้าเพิ่มใหม่ บอกในคำถามว่าหน้าเดิมที่เขียนสีตายตัว (`bg-white`, `#fff`) จะยังขาวอยู่จนกว่าจะแก้ทีละหน้า · เลือก "มี" → การแก้หน้าเหล่านั้นอยู่ในงานรอบนี้ |
 | 4 | ภาษา UI? | ไทยล้วน / ไทย+อังกฤษ (i18n เต็ม th/en) | **ไทยล้วน** (i18n เต็มแพงกว่า — เลือกเมื่อมี requirement จริง) |
 
 ข้อ 1 ตอบ "มี" → the reference **overrides the org palette**: extract tokens
@@ -59,7 +59,7 @@ failing pair, never silently darken the dark primary below the light one.
 
 | # | คำถาม | ตัวเลือก | Default |
 | --- | --- | --- | --- |
-| 8 | จุดที่ขัดข้อตกลง (แสดงรายการจาก scan) จะทำอย่างไร? | grandfather ไว้ก่อน + บันทึก / migrate ทันที / เลือกรายจุด | **grandfather + บันทึก** ลง Deviations |
+| 8 | จุดที่ขัดข้อตกลง (แสดงรายการจาก scan) จะทำอย่างไร? | grandfather ไว้ก่อน + บันทึก / migrate ทันที / เลือกรายจุด | **grandfather + บันทึก** ลง Deviations · component ในหน้าเดิม: ใช้คำตอบ full-setup Q0 (ข) ไม่ถามซ้ำ · เปลี่ยนเป็นชุดกลาง → ลองเลือกค่า/ล้างค่า/บันทึกในทุก select และ dialog ที่สลับ |
 | 9 | [เฉพาะเมื่อ §Scale scan พบสเกลต่างจาก kit] ฟอร์มเดิม (control **`<ค่าที่วัดได้>`**) กับ component ใหม่จาก shadcn (control 28px `h-7`) จะอยู่ปนกันในแอปเดียว — ยึดสเกลไหน? | ยึดของเดิม — rebase kit ให้เท่า / ยึด kit — migrate ของเดิมลงมา / แยกโซน ห้ามปนใน 1 หน้า | **ยึดของเดิม + rebase kit** |
 | 10 | [เฉพาะ preserve mode และ scan พบฟ้อนต์เดิมที่ไม่ใช่ Inter + Noto Sans Thai] ฟ้อนต์เดิม **`<ฟ้อนต์ที่พบ>`** กับมาตรฐานองค์กร Inter + Noto Sans Thai — ใช้ตัวไหน? | คงฟ้อนต์เดิม / เปลี่ยนเป็น Inter + Noto Sans Thai | **คงฟ้อนต์เดิม** (preserve mode: ฟ้อนต์ก็เป็น token ตัวหนึ่ง) |
 

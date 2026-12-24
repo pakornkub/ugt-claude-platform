@@ -6,7 +6,7 @@
 // Anchors at process.cwd() as the project root — a file that should exist but
 // can't be found is a FAIL, never a pass.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 
 const ROOT = process.cwd();
 const results = [];
@@ -265,6 +265,39 @@ check('A repo that deploys has docs/admin-handoff.md', () => {
   return has('docs/admin-handoff.md')
     ? { ok: true }
     : { ok: false, msg: 'Jenkinsfile but no docs/admin-handoff.md — the admin steps live in a README or nowhere; render it from the cicd-setup template (references/project-layout.md §4)' };
+});
+
+// ── work saved in the browser (references/module-fit.md §What users save) ──
+// A warning, not a failure: preferences belong in localStorage, and only a person can
+// tell the two apart. A recorded deviation does not silence it — ugt-wits carried
+// "⚠ deviation: no database" that a session, not the user, had decided (2026-12-22).
+check('No user data saved only in the browser', () => {
+  // matched at the start of a word: "reviews" is data, "view-mode" is a preference
+  const PREFS = /(^|[^a-z])(theme|sidebar|collaps|column|table-?prefs|density|locale|lang|sort|filter|view|tab|page-?size|dismiss|seen|tour|expand)/i;
+  const SKIP = new Set(['node_modules', '.next', '.git', 'coverage', 'test-results', 'generated', '.claude', 'public']);
+  const hits = [];
+  const walk = (dir) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, e.name);
+      if (e.isDirectory()) {
+        if (!SKIP.has(e.name)) walk(full);
+      } else if (/\.[jt]sx?$/.test(e.name) && !/\.(test|spec)\./.test(e.name) && e.name !== 'table-prefs.ts') {
+        const body = readFileSync(full, 'utf8');
+        const keys = [...body.matchAll(/localStorage\.setItem\(\s*([^,]+),/g)].map(([, arg]) => {
+          const name = arg.trim();
+          return body.match(new RegExp(`const ${name.replace(/\W/g, '\\$&')}\\b[^=\\n]*=\\s*(['"\`][^'"\`]+)`))?.[1].slice(1) ?? name.replace(/['"`]/g, '');
+        });
+        if (/\bfrom ['"]zustand\/middleware['"]/.test(body) && /\bpersist\(/.test(body)) keys.push('zustand persist');
+        if (/\bindexedDB\.open\(/.test(body)) keys.push('indexedDB');
+        const data = [...new Set(keys)].filter((k) => !PREFS.test(k));
+        if (data.length) hits.push(`${relative(ROOT, full).split('\\').join('/')} (${data.join(', ')})`);
+      }
+    }
+  };
+  walk(APP);
+  return hits.length
+    ? { ok: 'warn', msg: `${hits.slice(0, 5).join(' · ')}${hits.length > 5 ? ` …and ${hits.length - 5} more` : ''} — users' work lives in one browser: nobody else sees it and clearing the browser deletes it. Ask the user about Database (references/module-fit.md §What users save), unless these are only preferences` }
+    : { ok: true };
 });
 
 // ── settings / gitignore ───────────────────────────────────────────────────

@@ -9,7 +9,9 @@ screens, routes and workflow logic stay — only what they read from changes.
 
 ## 1. Inventory — find the store and every path into it
 
-Run from the project root; keep the output, it becomes the table in step 2.
+Run from the **app folder** (the one whose `package.json` has `next` — `frontend/` in a
+split repo; from the repo root these find nothing and hide the error). Keep the
+output, it becomes the table in step 2.
 
 ```bash
 # the store itself
@@ -19,7 +21,9 @@ find . -maxdepth 3 \( -name "*.db" -o -name "*.sqlite" -o -name "*.sqlite3" \) -
 grep -rln "export const .*: .*\[\] *= *\[\|\.json'" app components lib services src 2>/dev/null | head -50
 ls data/ mocks/ fixtures/ services/ 2>/dev/null
 # domain state in the browser
-grep -rn "localStorage\.\(get\|set\)Item" app components lib src 2>/dev/null
+grep -rnE "localStorage\.(get|set)Item|indexedDB|persist\(" app components hooks lib services src 2>/dev/null
+# files the server writes
+grep -rn "writeFile" app lib services src 2>/dev/null
 # AI-studio / v0 shape: services/*.ts with hard-coded arrays + setTimeout "latency"
 grep -rln "setTimeout(.*resolve" services lib src 2>/dev/null
 ```
@@ -76,6 +80,27 @@ The rule that makes this "preserve mode" rather than a rewrite:
   new row has never been edited.)
 
 Do the entities one at a time, run the screen after each, then move on.
+
+### 3b. Round-trip test — one per entity
+
+A mapper that loses a value passes build, lint and `verify.mjs`. Field case: a price
+cleared on screen came back as 0. So keep the two directions as plain functions
+(`toRow` for the write, `fromRow` for the read) and test them as a pair, next to the file:
+
+```ts
+it.each([
+  ['full', full],
+  ['optional fields empty', { ...full, price: null, note: '' }],
+  ['zero is not empty', { ...full, price: 0 }],
+])('%s survives save + read', (_name, item) => {
+  expect(fromRow(toRow(item))).toEqual(item);
+});
+```
+
+Use the entity's real fields: every optional one empty, every number 0, every date,
+every status. Then the store itself (`route.ts`, action): save → clear a field → save again
+→ the field is empty. No Vitest yet (Quality runs after Database) → write the
+test now, run it when Quality closes, and fix what it finds before Design.
 
 ## 4. Seed data — a decision, recorded
 

@@ -1,9 +1,10 @@
 # Handoff
 
-Last updated: 2026-12-23
+Last updated: 2026-12-24
 
 ## In progress
-- ไม่มีงานกลางทาง — รุ่นล่าสุด core 2.29.7 + nextjs 4.112.4 + behavior-pakorn 0.1.3 (PR #178 · ไม่มีไฟล์ kit เปลี่ยน ไม่ต้อง kit-sync) · รุ่นก่อน `ugt-core--v2.28.0` + `ugt-nextjs-platform--v4.111.0` (ออกแล้ว · ร่างประกาศ `.scratch/announcement-4.111.0.md`), ไม่มี PR/branch/worktree ค้างที่ platform และ ugt-wisdom-hub · **ค้างอย่างเดียว: ส่งประกาศให้ทีมอื่นอัปเดต** (ผู้ใช้ส่งเอง; ร่างอยู่ในบทสนทนา ไม่ได้เก็บเป็นไฟล์) — ข้อความคือ update plugin 2 ตัว → เปิด session ใหม่ → `/ugt-nextjs-kit-sync` ดู diff ทีละไฟล์ → โปรเจคที่ commit `.claude/logs` ต้อง `git rm -r --cached .claude/logs` เอง · ควรบอกว่า permission sync ผ่านแค่บน container ยังไม่เคยรันบน SQL Server จริง
+- **branch `fix/existing-app-setup-flow`** (core 2.29.8 + nextjs 4.113.0): ปรับ flow ของ full-setup กับโปรเจคเดิม จากการประเมิน zstock / return-tank / wits · เปิด PR แล้ว รอ merge
+- รุ่นล่าสุดบน main: core 2.29.7 + nextjs 4.112.4 + behavior-pakorn 0.1.3 (PR #178 · ไม่มีไฟล์ kit เปลี่ยน ไม่ต้อง kit-sync) · รุ่นก่อน `ugt-core--v2.28.0` + `ugt-nextjs-platform--v4.111.0` (ออกแล้ว · ร่างประกาศ `.scratch/announcement-4.111.0.md`), ไม่มี PR/branch/worktree ค้างที่ platform และ ugt-wisdom-hub · **ค้างอย่างเดียว: ส่งประกาศให้ทีมอื่นอัปเดต** (ผู้ใช้ส่งเอง; ร่างอยู่ในบทสนทนา ไม่ได้เก็บเป็นไฟล์) — ข้อความคือ update plugin 2 ตัว → เปิด session ใหม่ → `/ugt-nextjs-kit-sync` ดู diff ทีละไฟล์ → โปรเจคที่ commit `.claude/logs` ต้อง `git rm -r --cached .claude/logs` เอง · ควรบอกว่า permission sync ผ่านแค่บน container ยังไม่เคยรันบน SQL Server จริง
 - **pilot kit-sync ที่ `ugt-wisdom-hub`**: [PR #1](https://github.com/pakornkub/ugt-wisdom-hub/pull/1) merge เข้า `develop` แล้ว (`2f73f70`) · worktree/branch ของ pilot ลบแล้ว · ตรวจบน container จำลอง (SQL Server 2022 + Keycloak, `docker-compose.smoke.yml` ของโปรเจค) ผ่านทั้ง 2 ข้อ **ตามรายงานของ session โปรเจค** (platform ยืนยันเองได้แค่ว่า Docker ไม่เหลือของชุดทดสอบ): (1) หน้าจอ — sidebar ครบ 4 เมนู, avatar วงกลม, เมนู profile, หน้าบัญชีผู้ใช้ ไม่มี error (2) permission sync — Administrator ได้ 11/11 key, ลบ key แล้ว restart กลับมาครบ, system role `Auditor` ที่เพิ่มเองยังเป็น 0 สิทธิ์ · **ยังไม่ได้ตรวจ**: บน DB/Keycloak จริงของ dev (รอ admin ส่งค่า — `DATABASE_URL` ยังเป็น `CHANGE_ME`), Mailpit, บัญชี Local · พบ `[directory] lookup failed … thrygsd002` ตอน login (view พนักงานผ่าน linked server ที่ DB จำลองไม่มี — ไม่เกี่ยวกับ PR #1, login ผ่าน)
 
 ## Next
