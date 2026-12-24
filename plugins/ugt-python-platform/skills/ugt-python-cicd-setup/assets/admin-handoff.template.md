@@ -27,7 +27,7 @@ RENDER RULES (delete this comment block in the rendered file):
 | 7 | Admin | Server prod (Docker host) | ตั้ง cron รัน job | [G](#g-server--cron) <!-- [CRON] --> |
 | 8 | ทุกคน | — | ส่งค่ากลับทีมพัฒนา | [ส่งกลับ](#ส่งกลับ) |
 
-> **ทำเร็ว:** ตาราง C–F ให้ `/ugt-provision` ทำแทนได้ (script สร้างให้ทีละขั้น มี dry run) · ทำมือเสมอ: database (A), backup (B), nginx
+> **ทำเร็ว:** ตาราง C–F ให้ `/ugt-provision` ทำแทนได้ (script สร้างให้ทีละขั้น มี dry run) · ทำมือเสมอ: database (A), backup (B), nginx, เช็ค `NOTIFY_FROM` ใน Jenkins (หมายเหตุใต้ตาราง D)
 
 ---
 

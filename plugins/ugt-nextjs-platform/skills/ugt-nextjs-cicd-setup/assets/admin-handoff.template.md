@@ -36,7 +36,7 @@ RENDER RULES (delete this comment block in the rendered file):
 | 8 | Admin | Nginx | สร้าง reverse proxy ของโปรเจค | [H](#h-nginx--reverse-proxy) <!-- [BASEPATH] or [UPLOAD] or [CRON] --> |
 | 9 | ทุกคน | — | ส่งค่ากลับทีมพัฒนา | [ส่งกลับ](#ส่งกลับ) |
 
-> **ทำเร็ว:** ตาราง C–H ให้ `/ugt-provision` ทำแทนได้ (script สร้างให้ทีละขั้น มี dry run) · ทำมือเสมอ: SQL (A), backup (B), วาง block ใน nginx, `sentry-dsn-*`
+> **ทำเร็ว:** ตาราง C–H ให้ `/ugt-provision` ทำแทนได้ (script สร้างให้ทีละขั้น มี dry run) · ทำมือเสมอ: SQL (A), backup (B), วาง block ใน nginx, `sentry-dsn-*`, เช็ค `NOTIFY_FROM` ใน Jenkins (หมายเหตุใต้ตาราง D)
 
 > job ตั้งเวลา (__JOB_LIST__) รันใน container `__PROJECT_NAME__-cron` ซึ่ง deploy มาพร้อมแอป — **ไม่ต้องตั้ง cron บน server** <!-- [CRON] -->
 
