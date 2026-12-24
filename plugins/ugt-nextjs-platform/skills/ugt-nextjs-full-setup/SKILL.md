@@ -427,7 +427,7 @@ How:
    (AskUserQuestion when available), nothing started before the answer:
    - **ทดสอบใน container ตอนนี้ (แนะนำ · ต้องมี Docker)** → invoke
      `ugt-nextjs-system-test` in `container` mode (its gates take over).
-   - **ยังไม่ทดสอบ — รอ admin** → nothing more here. Say the price in the option: migration
+   - **ยังไม่ทดสอบ — รอ admin** → add `- <date> container test: ข้าม — ผู้ใช้เลือก (<เหตุผล>)` under Done in `handoff.md`, nothing more here. Say the price in the option: migration
      กับหน้าจอจะยังไม่เคยรันกับ SQL Server จริงจนกว่าจะ build dev.
 
    Either answer, `.claude/state/handoff.md` `## Next` must hold exactly one

@@ -9,7 +9,7 @@ line until step 6.
 | --- | --- | --- |
 | 1 | **Commit** on a branch of its own (`chore/org-setup`), one commit per module where it is easy. Commit only on the user's yes | `git status` is clean |
 | 2 | **Known failures out first**: `npm audit --audit-level=high`, `npm run lint`, `npm run test:coverage`, `npm run build` | all four exit 0 |
-| 3 | **Test in container** (`/ugt-nextjs-system-test`) — the first time the migrations meet a real SQL Server and the screens meet real data | report has no FAIL left |
+| 3 | **Test in container** (`/ugt-nextjs-system-test`) — the first time the migrations meet a real SQL Server and the screens meet real data | report has no FAIL left, or the user skipped it |
 | 4 | **Review** the branch with the installed pipeline's review (`REVIEW.md` is the policy). On an existing app point it at what setup rewrote: the mapping between screen and table, saving and clearing a field, every component that was swapped | findings fixed, and the fixes tested on screen too |
 | 5 | **Push + PR into `develop`** | merged |
 | 6 | **`/ugt-provision`** — server side, dev build, test on dev, then `develop` → `main` = prod. No server rights → `docs/admin-handoff.md` to the admin | the script says nothing is left |
@@ -18,8 +18,10 @@ line until step 6.
   (`git switch -c develop main`, push) before the PR.
 - **Something already deploys this repo** (an older Jenkins job, a script) → ask which
   branch it builds from before the first push: a merge there is a deploy.
-- Step 3 skipped ("รอ admin") → say what that costs: the first run of the migrations is
-  then the dev build on Jenkins. It does not block steps 4–6.
+- Step 3 skipped ("รอ admin", "ข้าม container test") → the user's call, at any time. Say once what
+  it costs: the first run of the migrations is then the dev build on Jenkins. Write
+  `- <date> container test: ข้าม — ผู้ใช้เลือก (<เหตุผล>)` under Done in `handoff.md` and go on to step 4:
+  nothing proposes it again. The live test on dev stays.
 - **No `Jenkinsfile`** (CI not installed) → the road ends at step 5, with a PR into the branch the
   team works on: no `develop` needed, no `/ugt-provision`. CI later → `/ugt-nextjs-cicd-setup`.
 - **Full setup is not run again** after this. Later: one more module → that module's own
