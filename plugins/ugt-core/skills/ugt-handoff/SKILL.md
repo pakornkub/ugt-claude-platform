@@ -1,20 +1,17 @@
 ---
 name: ugt-handoff
 description: >
-  Close out a work chunk by writing every result into its correct home: work
-  state → `.claude/state/handoff.md`, feature status →
-  `docs/project-context/board.md`, changed knowledge → the affected
-  `docs/project-context/` files, decisions → `decisions.md` (append-only). Use
-  at the END of any work chunk before the session ends — even when the same
-  person continues tomorrow — when the user says "บันทึกไว้", "จบงานแล้ว", "save
-  state", "handoff", "checkpoint", when a feature just finished, when a bug was
-  just diagnosed and the fix is worth recording, or when starting work and the
-  handoff file looks stale or contradicts the code. These files are committed:
-  the TEAM's memory, separate from Claude's local auto memory. Don't use for
-  DESIGN decisions ("บันทึกมติ design" → docs/DESIGN.md §10 via the stack's
-  design skill), to install anything (→ ugt-<stack>-full-setup), to bootstrap
-  docs/project-context/ the first time (→ ugt-context), or for a stack-wide
-  gotcha (→ /ugt-contribute opens the PR to the platform repo). Formerly ugt-checkpoint.
+  Close out a work chunk by writing each result to its home: work state →
+  `.claude/state/handoff.md`, feature status and changed knowledge →
+  `docs/project-context/`, decisions → the project's decision log. Use at the END
+  of any work chunk, even when the same person continues tomorrow — "บันทึกไว้",
+  "บันทึกมติ", "จบงานแล้ว", "save state", "handoff", "checkpoint" — when a feature
+  just finished, when a bug was just diagnosed and the fix is worth recording, or
+  when the handoff file looks stale or contradicts the code. These files are the
+  TEAM's committed memory, separate from Claude's auto memory. Not for DESIGN
+  decisions ("บันทึกมติ design" → the stack's design skill), installing (→
+  ugt-<stack>-full-setup), the first docs/project-context/ (→ ugt-context), or a
+  stack-wide gotcha (→ /ugt-contribute). Formerly ugt-checkpoint.
 ---
 
 # UGT Handoff — close the chunk, file every result where it belongs

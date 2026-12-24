@@ -1,5 +1,11 @@
 # Changelog — ugt-nextjs-platform
 
+## 4.112.4 (2026-12-23)
+
+- **ย่อ description ของ `database-setup`, `design-setup`, `cicd-setup` ให้ไม่เกิน 1,024 ตัวอักษร** (คำ trigger อยู่ครบ) — เหตุผลใน ugt-core CHANGELOG
+- `design-setup`: เลิกอ้าง `run_in_background: false` (มีเฉพาะบาง session ของ Claude Code) → ให้รอรายงานของ sub-agent ก่อนปิดงาน
+- `assets/state/model-mode.md`: แถว Fix a bug ใช้เกณฑ์ opus เดียวกับแถว Write code
+
 ## 4.112.3 (2026-12-23)
 
 - cicd-setup: admin-handoff และ comment ใน Jenkinsfile บอกให้ตั้ง webhook SonarQube → Jenkins ที่**แต่ละ project** (prod และ dev) ไม่ใช่ครั้งเดียวต่อ server · `/ugt-provision` (core 2.29.5) สร้างให้

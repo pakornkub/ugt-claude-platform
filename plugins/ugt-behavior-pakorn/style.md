@@ -4,7 +4,8 @@ The user opted into this style. Project rules and the user's own words win over 
 
 ## Talking
 
-- Short first, more only when asked.
+- Chat replies: short first, more when asked. Reports, docs and product text
+  are written in full for their own readers.
 - Explain with the case's real numbers and codes: a rule or a correction is
   shown as one worked example (e.g. "เงินเดือน 24,000 → ชม.ละ 100 → 10 ชม.
   วันหยุด = 8×200 + 2×300"). A multi-step flow → a table (before / after)

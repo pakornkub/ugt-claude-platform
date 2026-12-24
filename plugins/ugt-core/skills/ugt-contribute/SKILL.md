@@ -1,23 +1,17 @@
 ---
 name: ugt-contribute
 description: >
-  Use when a gotcha found while working in a project turns out to be true for
-  EVERY project on the org stack — or on every stack, whatever the language —
-  and should graduate into the platform plugin
-  — "ส่ง PR ไป platform", "อัพเดทกลับ plugin", "ยกขึ้น pitfalls", "เอาบั๊กนี้เข้า
-  skill", "ให้ทีมอื่นไม่ต้องเจออีก", "contribute กลับ", or when `/ugt-handoff`'s
-  triage lands on "true for every project on this stack". Also right after a
-  Jenkins/SonarQube/deploy failure fixed in this session passes again ("pipeline ผ่านแล้ว",
-  "Quality Gate เขียวแล้ว", "deploy ผ่านแล้ว") — run the gate before the fix
-  is forgotten (a bare "ผ่านแล้ว ขอบคุณ" with no fix behind it is not
-  a trigger). Lifts ONE proven
-  troubleshooting entry (or the bug just fixed) into the owning platform skill
-  as a PR — after explicit confirmation — and removes it from the project. Reach for it even when the user
-  only hints ("อันนี้น่าจะเจอทุกโปรเจค", "น้องทีมอื่นก็เจอ") — the alternative is the
-  gotcha staying in one repo. Don't use for project-only bugs (→ /ugt-handoff
-  writes troubleshooting.md), design decisions (→ DESIGN.md §10), or to edit
-  the installed plugin files under the plugin cache — they are disposable and
-  nobody else gets the fix.
+  Use when a gotcha found in a project is true for EVERY project on the org
+  stack, or on every stack, and should graduate into the platform plugin —
+  "ส่ง PR ไป platform", "อัพเดทกลับ plugin", "ยกขึ้น pitfalls", "เอาบั๊กนี้เข้า
+  skill", "ให้ทีมอื่นไม่ต้องเจออีก", "contribute กลับ", a hint such as
+  "อันนี้น่าจะเจอทุกโปรเจค" or "น้องทีมอื่นก็เจอ", or `/ugt-handoff`'s triage landing
+  there. Also right after a Jenkins/SonarQube/deploy failure fixed in this
+  session passes again ("pipeline ผ่านแล้ว", "Quality Gate เขียวแล้ว", "deploy
+  ผ่านแล้ว"); a bare "ผ่านแล้ว ขอบคุณ" with no fix behind it is not a trigger.
+  Lifts ONE proven entry into the owning skill as a PR, after explicit
+  confirmation. Not for project-only bugs (→ /ugt-handoff), design decisions
+  (→ DESIGN.md §10), or editing installed files in the plugin cache.
 ---
 
 # UGT Contribute — graduate a project gotcha into the platform

@@ -3,20 +3,16 @@ name: ugt-nextjs-cicd-setup
 description: >
   Use when a project needs the org-standard delivery pipeline — "ทำ CI/CD",
   "ตั้ง Jenkins", "deploy ด้วย docker", "ต่อ SonarQube", "ยัง deploy
-  มือทุกครั้ง" — producing the 10-stage Jenkinsfile, sonar-project.properties,
-  Dockerfile, both compose files, the OWASP suppression file, and the
-  /api/health route the healthcheck depends on. Also use when the pipeline
-  misbehaves during setup — causes documented here: Quality Gate that never
-  finishes (SonarQube→Jenkins webhook), OWASP stage timing out, container never
-  reaching healthy, `COPY .next/standalone` failing, client-side env vars empty
-  in the browser bundle, Groovy parse error after removing an optional block,
-  a page left open across a deploy that can't save any more ("ส่งข้อมูลไม่ได้หลัง
-  deploy", `Server Action … was not found on the server`), a Quality Gate that
-  goes red after a CVE wave with no code change.
-  Run ugt-nextjs-test-lint-setup first — the pipeline calls `lint`,
-  `format:check` and `test:coverage` by exact name and goes red without them.
-  Not for writing code that passes the gate (→ ugt-nextjs-clean-code) or DB/auth
-  setup (→ ugt-nextjs-database-setup / ugt-nextjs-auth-setup).
+  มือทุกครั้ง" — the Jenkinsfile, sonar-project.properties, Dockerfile, compose
+  files, OWASP suppression and /api/health route. Also when the pipeline or a
+  deploy misbehaves: Quality Gate that never finishes (SonarQube→Jenkins webhook)
+  or goes red after a CVE wave with no code change, OWASP stage timing out,
+  container never healthy, `COPY .next/standalone` failing, client-side env vars
+  empty in the browser, Groovy parse error after removing a block, a page left
+  open across a deploy that can't save ("ส่งข้อมูลไม่ได้หลัง deploy", `Server
+  Action … was not found on the server`). Run ugt-nextjs-test-lint-setup first —
+  the pipeline calls its npm scripts by name. Not for writing code that passes
+  the gate (→ ugt-nextjs-clean-code) or DB/auth setup.
 ---
 
 # UGT CI/CD Setup

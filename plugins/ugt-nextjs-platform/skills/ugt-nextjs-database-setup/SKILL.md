@@ -3,22 +3,17 @@ name: ugt-nextjs-database-setup
 description: >
   Use when a project needs SQL Server through Prisma — "ต่อ database", "ใช้ SQL
   Server", "ตั้ง prisma", "ยังไม่มี DB เลย" — or when designing any new table,
-  column, stored procedure, view, or migration in an org project, because the
-  naming convention and audit columns here are mandatory and expensive to change
-  after data exists. Also use when writing raw SQL / `EXEC usp_*` calls, reading
-  across a linked server, writing a one-off script that fixes data on prod
-  ("แก้ข้อมูลใน prod", "สคริปต์ให้ DBA รัน"), a stored-procedure call that times out (mssql
-  15-second default), a raw GROUP BY failing with error 8120, setting up type-safe env validation, or debugging MSSQL
-  migration problems (column renames that would drop data, filtered unique
-  indexes Prisma can't express, `Incorrect syntax near 'NOT'` in a filtered index, a page showing numbers in name columns
-  after a migration added columns, `url` in the wrong place breaking generate),
-  or `next build` panicking on Windows over `powershell-utils` (Turbopack
-  bundling the mssql driver).
-  Load it before touching `prisma/schema.prisma` even for a one-field change —
-  a column that collides with a T-SQL reserved word or misses an audit column
-  costs a data migration later.
-  Don't use for the auth/RBAC tables themselves (→ ugt-nextjs-auth-setup) or CI
-  (→ ugt-nextjs-cicd-setup).
+  column, stored procedure, view or migration, because the org naming convention
+  and audit columns are mandatory and expensive to change later. Load it before
+  touching `prisma/schema.prisma`, even for a one-field change. Also for raw SQL
+  / `EXEC usp_*` calls, reading across a linked server, a one-off script that
+  fixes prod data ("แก้ข้อมูลใน prod", "สคริปต์ให้ DBA รัน"), type-safe env
+  validation, and MSSQL/Prisma errors: a stored procedure that times out, GROUP BY
+  error 8120, a column rename that would drop data, filtered indexes
+  (`Incorrect syntax near 'NOT'`), numbers in name columns after a migration,
+  `url` in the wrong place breaking generate, `next build` panicking over
+  `powershell-utils`. Not for the auth/RBAC tables (→ ugt-nextjs-auth-setup) or
+  CI (→ ugt-nextjs-cicd-setup).
 ---
 
 # UGT Database Setup — SQL Server via Prisma

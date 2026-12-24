@@ -60,7 +60,7 @@ checkout on host resolution is the network, not the code.
 ## Report
 
 A table — task | status (one line) | next step — then only the decisions the
-user must make, each with options and your recommendation. No narration.
+user must make, each with options and your recommendation.
 
 ## Permissions
 
