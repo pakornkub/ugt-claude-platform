@@ -1,5 +1,9 @@
 # Changelog — ugt-core
 
+## 2.29.10 (2026-12-24)
+
+- provision: ให้เช็คว่า Jenkins มีตัวแปรกลาง `NOTIFY_FROM` ก่อน build dev ทุกโปรเจค
+
 ## 2.29.9 (2026-12-24)
 
 - contract `cicd.md`: ผู้ส่งเมลแจ้งผล build ใช้ตัวแปรกลาง `NOTIFY_FROM` ห้ามใช้ชื่อ `SMTP_FROM`

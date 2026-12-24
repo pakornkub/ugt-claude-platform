@@ -1,5 +1,9 @@
 # Changelog — ugt-python-platform
 
+## 0.10.16 (2026-12-24)
+
+- cicd-setup: `docs/admin-handoff.md` ให้ admin เช็คตัวแปรกลาง `NOTIFY_FROM` ใน Jenkins **ทุกโปรเจค** (หัวข้อ D) เดิมอยู่แค่ในภาคผนวก "ครั้งแรกของ server" ซึ่งถูกตัดออกเมื่อ server มีโปรเจคอื่นแล้ว
+
 ## 0.10.15 (2026-12-24)
 
 - **cicd-setup: เมลแจ้งผล build มาจาก `Jenkins CI <null>`** — ตัวแปรกลางใน Jenkins ชื่อ `NOTIFY_FROM` แล้ว (ชื่อเดิม `SMTP_FROM` ไปทับค่าของแอปตอน deploy) แต่ template ยังอ่านชื่อเดิม · `verify.mjs` เตือนโปรเจคที่ยังใช้ชื่อเดิม
