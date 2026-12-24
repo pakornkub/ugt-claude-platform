@@ -204,7 +204,8 @@ report again.
 ## 7. Close
 
 - `.claude/state/handoff.md`: the result line under Done (date · mode ·
-  PASS/FAIL/BLOCKED counts); every open FAIL/BLOCKED under Next — or tell the
+  PASS/FAIL/BLOCKED counts; container mode: also at the end of the "Ship the setup"
+  line under Next, when there is one); every open FAIL/BLOCKED under Next — or tell the
   user to run `/ugt-handoff`, which writes the same homes. A live run that
   walked the whole checklist also removes the full-setup line
   "… → `/ugt-nextjs-system-test` (live)" from Next — that step is done

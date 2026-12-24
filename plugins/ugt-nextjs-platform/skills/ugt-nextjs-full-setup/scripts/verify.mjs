@@ -272,8 +272,10 @@ check('A repo that deploys has docs/admin-handoff.md', () => {
 // tell the two apart. A recorded deviation does not silence it — ugt-wits carried
 // "⚠ deviation: no database" that a session, not the user, had decided (2026-12-22).
 check('No user data saved only in the browser', () => {
-  // matched at the start of a word: "reviews" is data, "view-mode" is a preference
-  const PREFS = /(^|[^a-z])(theme|sidebar|collaps|column|table-?prefs|density|locale|lang|sort|filter|view|tab|page-?size|dismiss|seen|tour|expand)/i;
+  // The key must END in a preference word: "view-mode" is one, "customer-views" and "lead-filter-notes" are data.
+  const PREFS = /(^|-)(theme|dark|sidebar|collapsed?|columns?|prefs|preferences|density|locale|lang|language|sort|sorting|filters?|view|tabs?|page-size|dismissed|seen|tour|expanded)(-(mode|state|order|by|width|open|key|v?\d+))*$/;
+  const isPref = (key) =>
+    PREFS.test(key.replace(/\$\{[^}]*\}?/g, '').replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, ''));
   const SKIP = new Set(['node_modules', '.next', '.git', 'coverage', 'test-results', 'generated', '.claude', 'public']);
   const hits = [];
   const walk = (dir) => {
@@ -287,9 +289,9 @@ check('No user data saved only in the browser', () => {
           const name = arg.trim();
           return body.match(new RegExp(`const ${name.replace(/\W/g, '\\$&')}\\b[^=\\n]*=\\s*(['"\`][^'"\`]+)`))?.[1].slice(1) ?? name.replace(/['"`]/g, '');
         });
-        if (/\bfrom ['"]zustand\/middleware['"]/.test(body) && /\bpersist\(/.test(body)) keys.push('zustand persist');
+        if (/\bfrom ['"]zustand\/middleware['"]/.test(body) && /\bpersist\s*[<(]/.test(body)) keys.push('zustand persist');
         if (/\bindexedDB\.open\(/.test(body)) keys.push('indexedDB');
-        const data = [...new Set(keys)].filter((k) => !PREFS.test(k));
+        const data = [...new Set(keys)].filter((k) => !isPref(k));
         if (data.length) hits.push(`${relative(ROOT, full).split('\\').join('/')} (${data.join(', ')})`);
       }
     }

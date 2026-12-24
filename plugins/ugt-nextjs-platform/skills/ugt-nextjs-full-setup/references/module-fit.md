@@ -14,7 +14,7 @@ Show it above the module table, one row per thing a user can change:
 
 Search the **app folder** (`frontend/`, `src/` included): a search of the wrong
 folder finds nothing and looks like "read-only". Patterns: `localStorage.setItem`,
-`indexedDB`, `persist(` (zustand), `writeFile`, `'use server'`, `POST` handlers, plus
+`indexedDB`, `persist(` / `persist<` (zustand), `writeFile`, `'use server'`, `POST` handlers, plus
 the store list in database-setup `references/prototype-migration.md` §1.
 
 - Theme, column order, a collapsed menu = preferences, not a row.
@@ -24,6 +24,9 @@ the store list in database-setup `references/prototype-migration.md` §1.
   Yes turns Auth on too, unless they say otherwise. Until they answer, the row in the
   module table is ❔, never ➖. A `⚠ deviation` line, `architecture.md` or a summary an
   earlier session wrote is not their answer. A dated decision by the user is: quote it.
+- **They say no → record it**, or every later run asks again: once §4 step 5 has made the decision
+  home (`decisions.md`, or an ADR in `docs/adr/`), add `<date> — ผู้ใช้เลือกไม่ย้าย <ของ> ลง SQL Server
+  เก็บใน <ที่เก็บ> ต่อ: <เหตุผล>`.
 
 ## The set
 

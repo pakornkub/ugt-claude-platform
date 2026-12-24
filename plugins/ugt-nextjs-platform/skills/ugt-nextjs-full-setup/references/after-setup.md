@@ -3,7 +3,8 @@
 Full setup ends with files in a working tree. This is the road from there, in
 order. It goes into the closing message (section 3) as a numbered list with this
 project's names filled in, and stays in `handoff.md` Next as the "Ship the setup"
-line until step 6.
+line until the setup is merged and step 6 is finished or handed to the admin
+(then the line says "ส่ง admin แล้ว <date>", and feature work can start).
 
 | # | Step | Done when |
 | --- | --- | --- |
@@ -20,10 +21,10 @@ line until step 6.
   branch it builds from before the first push: a merge there is a deploy.
 - Step 3 skipped ("รอ admin", "ข้าม container test") → the user's call, at any time. Say once what
   it costs: the first run of the migrations is then the dev build on Jenkins. Write
-  `- <date> container test: ข้าม — ผู้ใช้เลือก (<เหตุผล>)` under Done in `handoff.md` and go on to step 4:
-  nothing proposes it again. The live test on dev stays.
+  `· container test: ข้าม <date> — ผู้ใช้เลือก (<เหตุผล>)` at the end of the "Ship the setup" line in `handoff.md`
+  (Done is trimmed to 10 entries) and go on to step 4: nothing proposes it again. The live test on dev stays.
 - **No `Jenkinsfile`** (CI not installed) → the road ends at step 5, with a PR into the branch the
-  team works on: no `develop` needed, no `/ugt-provision`. CI later → `/ugt-nextjs-cicd-setup`.
+  team works on: no `develop` needed, no `/ugt-provision`; delete the "Ship the setup" line once it is merged. CI later → `/ugt-nextjs-cicd-setup`.
 - **Full setup is not run again** after this. Later: one more module → that module's own
   skill, or `/ugt-nextjs-full-setup เพิ่ม <ส่วน>` for several · plugin updated →
   `/ugt-nextjs-kit-sync`.

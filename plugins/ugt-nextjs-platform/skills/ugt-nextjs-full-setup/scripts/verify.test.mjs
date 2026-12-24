@@ -46,6 +46,19 @@ test('a recorded deviation does not silence it', () => {
 test('zustand persist counts', () => {
   assert.match(report({ 'package.json': pkg, 'lib/store.ts': "import { persist } from 'zustand/middleware';\ncreate(persist(f, { name: 'cart' }))" }), /^!/);
 });
+test('typed zustand persist counts', () => {
+  assert.match(report({ 'package.json': pkg, 'lib/store.ts': "import { persist } from 'zustand/middleware';\ncreate<S>()(persist<S>(f, { name: 'cart' }))" }), /^!/);
+});
+for (const key of ['app:tables', 'customer-views', 'tournament', 'lead-filter-notes', 'purchase-order', 'leadNotes']) {
+  test(`data key ${key}`, () => {
+    assert.match(report({ 'package.json': pkg, 'app/a.tsx': `localStorage.setItem('${key}', x);` }), /^!/);
+  });
+}
+for (const key of ['view-mode', 'pageSize', 'app:sidebar:state', 'leadFilters', 'THEME_KEY', 'column-order', 'theme-v2', 'theme:${user.id}']) {
+  test(`preference key ${key}`, () => {
+    assert.match(report({ 'package.json': pkg, 'app/a.tsx': `localStorage.setItem(\`${key}\`, x);` }), /^✔/);
+  });
+}
 test('preferences and read-only apps pass', () => {
   assert.match(report({ 'package.json': pkg, 'app/a.tsx': "localStorage.setItem('theme', t); localStorage.setItem(`app:sidebar`, s);" }), /^✔/);
   assert.match(report({ 'package.json': pkg, 'app/page.tsx': 'export default () => null;' }), /^✔/);

@@ -8,10 +8,6 @@ Last updated: 2026-12-17
 
 ## Next
 
-- Ship the setup: commit → test in container → review → PR into `develop` → `/ugt-provision`
+- Ship the setup: commit → test in container → review → PR into `develop` → `/ugt-provision` · container test: ข้าม 2026-12-20 — ผู้ใช้เลือก (เครื่องไม่มี Docker)
 - Request from admins: SQL database + login / Keycloak client / Jenkins credentials — per docs/admin-handoff.md
 - After the admin work: `/ugt-nextjs-system-test` (live mode) — full system test on the real dev DB + Keycloak + SMTP
-
-## Done
-
-- 2026-12-20 container test: ข้าม — ผู้ใช้เลือก (เครื่องไม่มี Docker)
