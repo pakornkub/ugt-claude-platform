@@ -95,46 +95,42 @@ of the requirement, **blast radius** (files/modules touched), **risk domain**
 | Small | Requirement is unambiguous · ~1–3 files · not a risk domain | **Light version by default** (skip brainstorming, straight to TDD; review when the batch closes) — announce it in **one line before the first edit**, in this shape: `Small (N files, no risk domain) → light version — ตอบ "full" ถ้าต้องการ pipeline เต็ม`, then keep going; never wait for the answer |
 | Not small (ambiguous, cross-module, or risk domain) | — | Full pipeline, no need to ask — it's clearly warranted |
 
-The light version still writes a test first and still gets reviewed — once,
-when its batch closes (§ Batch) — those are the safety net against a broken change. Only brainstorming (exploring
-ambiguity) and the standalone plan step are skippable, and only when there is
-nothing ambiguous left to explore. If no test runner or pipeline plugin is
-installed, say so in that same line and still make the change — never install
-tooling as part of a bug fix (that is `ugt-nextjs-test-lint-setup`'s job).
+The light version skips only brainstorming and the plan step: it still writes a test
+first and is reviewed when its batch closes. No test runner or pipeline plugin → say
+so in that same line and still make the change — never install tooling as part of a
+bug fix (that is `ugt-nextjs-test-lint-setup`'s job).
 
 ### Layer contract — when work is split across sessions/subagents
 
 - A feature always goes to a **fresh session**, never a subagent — its
   pipeline needs its own context, its own worktree, and its own
   implementer/reviewer loop.
-- Merging a finished feature branch = **integration check only** (run the full
-  test/lint suite, update the board via `/ugt-handoff`) — the branch was
-  already reviewed twice inside its pipeline; never re-review the code.
+- Commits the full pipeline reviewed are not reviewed again: merging them is an
+  **integration check only** (full test/lint suite + `/ugt-handoff`). Light-version
+  commits on the same branch still need the review that closes the batch.
 - The pipeline's ledger (`.superpowers/sdd/`, git-ignored) is task-level
   scratch for one plan · feature-level status lives only in `board.md` +
   `handoff.md` (committed). Never copy content between the two.
 
 ## Batch — one review, one push, one PR
 
-A batch is everything asked for since the last push or PR: a test report, a list,
-fixes that follow one another. A new request joins the open batch.
+A batch is everything asked for since the last push or PR; a new request joins it.
 
-- **Several problems found → list them all and ask every open decision in one
-  message**, then fix them in turn. Never ship one and then raise the next.
-- **Per item**: change → related tests → local commit on the work branch (this rule
-  is the standing OK; never on `develop`/`main`) → next item. No review, push, PR or
-  dev build per item, and never end a turn asking to push or open a PR for one item:
-  ask about the next item, or say the batch stays open.
-- **Close it when the user says so** ("ปิดชุด", "push", "เปิด PR"). Offer that once,
-  when nothing known is left or the next item can only be judged on dev.
-- **Closing, once each and in this order**: full lint · types · test · build → review
-  of the whole diff against the base branch → fix the findings → push + one PR → dev
-  build → one screen pass → `/ugt-handoff`. Commits a pipeline already reviewed are
-  not reviewed again. A second review only when a fix touches the risk list below;
-  other fixes are covered by tests.
-- **Risk list — a batch of its own, closed right away**: migration on existing data ·
-  login/permissions · money rules · CI/deploy config · urgent prod fix.
-- Past ~500 hand-written lines, suggest closing: a diff too big is reviewed badly.
+- Several problems found → list them all and ask every open decision in one message;
+  never ship one and then raise the next
+- Per item: change → related tests → local commit on the work branch (standing OK;
+  never on `develop`/`main`) → next item. No review, push, PR or dev build per item,
+  and no turn ends by offering one: ask about the next item instead
+- The user closes it ("ปิดชุด", "push", "เปิด PR"). Offer that once, when nothing known
+  is left or the next item can only be judged on dev
+- Closing, once each, in this order: full lint · types · test · build → a reviewer that
+  did not write it reviews the whole diff against the base branch → fix the findings →
+  `/ugt-handoff` → push + one PR → the user merges → dev build → one screen pass.
+  Review again only when a fix touches the risk list; tests cover the rest
+- Risk list — migration on existing data · login/permissions · money rules · CI/deploy
+  config · urgent prod fix: its own branch from the base, never on top of open commits.
+  Propose closing it at once; the user still says push
+- Past ~500 hand-written lines → propose closing: a diff too big is reviewed badly
 
 ## Before saying "done"
 
@@ -143,27 +139,20 @@ fixes that follow one another. A new request joins the open batch.
   Server Action/route → call it and read the stored row back · export → open the file
 - Could not gather that evidence here (no shell, DB or browser) → name each check
   that was not run and give the steps to run it — never word the report as verified
-- A turn that changed files ends with one of two forms — labels exactly as written
-  (a Stop hook looks for them), filled from evidence, so nobody has to ask for status.
-  Batch still open:
+- A turn that changed files ends with a report — labels exactly as written (a Stop
+  hook looks for them), one per line. Batch still open → three lines:
   ```
   Batch: items done / known items · not reviewed or pushed yet
   Checked: related tests · Screen ✓ / ✗ — what was not checked, and why
   Next: the next item, or "ปิดชุด" when nothing is left
   ```
-  Batch closed, or anything pushed / PR opened / merged in this turn — each line
-  ✓ / ✗ / n/a (`/ugt-done` gathers it):
-  ```
-  Tests: unit · lint · types · build
-  Review: whole diff reviewed · findings fixed / left — or why not
-  Screen: page · account/role · dev/prod — or what was not viewed, and why
-  User docs: items from `.claude/rules/<project>-done.md`
-  Quality: Sonar / Quality Gate
-  Delivery: branch · commit · PR · merged to develop/main
-  Record: handoff
-  Business notice: none, or who is affected · how many · money
-  Cleanup: session · worktree · branch
-  ```
+- Batch closed, or this turn pushed / opened or merged a PR → nine lines, each ✓ / ✗ /
+  n/a (`/ugt-done` gathers them): `Tests:` unit · lint · types · build — `Review:` who
+  reviewed the whole diff, at which commit; your own re-read is ✗ — `Screen:` page ·
+  account/role · dev/prod, or why not viewed — `User docs:` items from
+  `.claude/rules/<project>-done.md` — `Quality:` Sonar / Quality Gate — `Delivery:`
+  branch · commit · PR · merged — `Record:` handoff — `Business notice:` none, or who ·
+  how many · money — `Cleanup:` session · worktree · branch
 
 ## Where new knowledge goes
 

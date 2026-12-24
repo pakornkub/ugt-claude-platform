@@ -60,12 +60,28 @@ test('open batch: three lines are enough, nothing at all is not', () => {
 });
 
 test('pushed / PR: the three lines are not enough, even with no edit this turn', () => {
-  for (const c of ['git push -u origin HEAD', 'git -C ../app push', 'npm test && gh pr create --fill', 'gh pr merge 3 --merge']) {
+  for (const c of ['git push -u origin HEAD', 'git -C ../app push', 'npm test && gh pr create --fill', 'gh pr merge 3 --merge',
+    'git -C "D:/My Project/x" push', 'git -c user.name="A B" push', 'git.exe push', 'gh -R o/r pr create', 'git \\\n  push', 'cd x; git push']) {
     const { dir, input } = setup([human('push'), bash(c), toolResult, say(SHORT)], NEW);
     assert.match(verdict(input, dir), /Review:/, c);
   }
   const { dir, input } = setup([human('push'), bash('git push'), toolResult, say(BLOCK)], NEW);
   assert.equal(verdict(input, dir), null);
+});
+
+test('mentioning a push is not a push', () => {
+  for (const c of ['grep -rn "git push" .', 'echo "run git push"', 'git commit -m "docs: how to git push"', 'git push --dry-run', 'git -P log push', 'git stash push']) {
+    const { dir, input } = setup([human('look'), bash(c), toolResult, say('Found it.')], NEW);
+    assert.equal(verdict(input, dir), null, c);
+  }
+});
+
+test('a skill loaded after the push does not hide the push; bold labels count', () => {
+  const skill = { type: 'user', isMeta: true, message: { role: 'user', content: [{ type: 'text', text: 'Base directory for this skill' }] } };
+  const { dir, input } = setup([human('close'), tool('Edit'), toolResult, bash('git push'), toolResult, skill, tool('Edit'), toolResult, say(SHORT)], NEW);
+  assert.match(verdict(input, dir), /Review:/);
+  const bold = setup([human('fix'), tool('Edit'), toolResult, say(BATCH_LABELS.map((l) => `**${l.slice(0, -1)}**: x`).join('\n'))], NEW);
+  assert.equal(verdict(bold.input, bold.dir), null);
 });
 
 test('closing block without the Review line → sent back; older CLAUDE.md → accepted', () => {

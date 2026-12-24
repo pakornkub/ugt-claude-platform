@@ -107,7 +107,7 @@ Then fit the compose file to the project — the asset is the kit-wide shape:
 - **Seed**: no seed configured → drop `&& npx prisma db seed` from `migrate`.
 
 These files hold only test constants — they can be committed (tell the user;
-commit only when asked).
+commit as the project's CLAUDE.md says).
 
 ### 3.2 Bring it up
 
@@ -196,7 +196,7 @@ One table with **every** result, then one question:
 Then: totals (PASS / FAIL / BLOCKED), the mode and target, and the question
 "แก้ทุกข้อในชุดเดียวเลยไหม" — all the FAILs, or the ones the user picks. A FAIL that
 needs a decision (a business rule, a wording) → ask it in the same message, not
-after the first fix ships. Fix them as one batch (CLAUDE.md § Batch), re-run
+after the first fix ships. Fix them as one batch (one review, one push, one PR), re-run
 those lines (container: `docker compose -f docker-compose.smoke.yml up -d --build --no-deps app`
 — `--no-deps` so `migrate` and the seed don't run again; a schema change first
 runs only the migration: `docker compose -f docker-compose.smoke.yml run --rm --build migrate npx prisma migrate deploy`

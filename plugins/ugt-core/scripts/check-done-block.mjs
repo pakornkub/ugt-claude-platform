@@ -16,7 +16,15 @@ import { pathToFileURL } from 'node:url';
 
 export const LABELS = ['Tests:', 'Review:', 'Screen:', 'User docs:', 'Quality:', 'Delivery:', 'Record:', 'Business notice:', 'Cleanup:'];
 export const BATCH_LABELS = ['Batch:', 'Checked:', 'Next:'];
-const SHIP = /\bgit(\s+-\S+(\s+[^-\s]\S*)?)*\s+push\b|\bgh\s+pr\s+(create|merge)\b/;
+// A push / PR command at the start of a command, not one quoted in a grep or a commit message.
+const WORD = String.raw`(?:"[^"]*"|'[^']*'|[^\s"'])+`;
+const SHIP = new RegExp(
+  String.raw`(?:^|[;&|(\n])\s*(?:\w+=\S*\s+)*(?:` +
+    String.raw`git(?:\.exe)?(?:\s+-[Cc]\s+${WORD}|\s+-\S+)*\s+push\b|` +
+    String.raw`gh(?:\.exe)?(?:\s+(?:-R|--repo)\s+${WORD}|\s+-\S+)*\s+pr\s+(?:create|merge)\b` +
+    String.raw`)(?![^\n;&|]*\s--(?:dry-run|help)\b)`,
+);
+const ships = (cmd) => SHIP.test(cmd.replace(/[\\`]\r?\n/g, ' '));
 const EDIT_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit']);
 
 const blocks = (e) => (Array.isArray(e?.message?.content) ? e.message.content : []);
@@ -42,16 +50,17 @@ export function verdict(input, projectDir) {
     }
   });
   let start = entries.length - 1;
-  while (start >= 0 && !isHumanTurn(entries[start])) start--;
+  // Loading a skill adds a user entry marked isMeta: not a new turn, or a push before it is forgotten.
+  while (start >= 0 && (!isHumanTurn(entries[start]) || (batches && entries[start].isMeta))) start--;
   const turn = entries.slice(start + 1).filter((e) => e?.type === 'assistant');
 
   const calls = turn.flatMap((e) => blocks(e).filter((b) => b.type === 'tool_use'));
   const edited = calls.some((b) => EDIT_TOOLS.has(b.name));
-  const shipped = batches && calls.some((b) => SHIP.test(b.input?.command ?? ''));
+  const shipped = batches && calls.some((b) => ships(String(b.input?.command ?? '')));
   if (!edited && !shipped) return null;
 
   const texts = turn.flatMap((e) => blocks(e).filter((b) => b.type === 'text').map((b) => b.text));
-  const last = input.last_assistant_message ?? texts.at(-1) ?? '';
+  const last = (input.last_assistant_message ?? texts.at(-1) ?? '').replace(/\*/g, '');
   const labels = batches ? LABELS : LABELS.filter((l) => l !== 'Review:');
   const found = labels.filter((l) => last.includes(l)).length;
   if (found >= 6 && (!batches || last.includes('Review:'))) return null;
@@ -61,14 +70,15 @@ export function verdict(input, projectDir) {
       'This turn edited files but the reply does not end with its report. Batch still open → end with ' +
       'these three lines, labels exactly as written, and do not offer to push or open a PR for one item:\n' +
       BATCH_LABELS.join('\n') +
-      '\nBatch closed → the Definition-of-Done block instead (/ugt-done gathers it): ' +
+      '\nBatch closed → the Definition-of-Done block instead (/ugt-done gathers it; Review is ✓ only when someone other than this session reviewed the whole diff): ' +
       labels.join(' ')
     );
   }
 
   return (
-    `This turn ${shipped ? 'pushed, opened a PR or merged' : 'edited files'} but the reply does not end with the Definition-of-Done block. ` +
+    `This turn ${shipped ? 'pushed, or opened / merged a PR,' : 'edited files'} but the reply does not end with the Definition-of-Done block. ` +
     'Gather the evidence (/ugt-done does it) and end with these lines, labels exactly as written, ' +
+    (batches ? 'Review is ✓ only when someone other than this session reviewed the whole diff, ' : '') +
     'each ✓ / ✗ / n/a — a ✗ says why and the next step:\n' +
     labels.join('\n')
   );

@@ -18,7 +18,7 @@ git instead of messages, and cleaning up without losing anyone's work.
 
 | Role | Who | Does |
 | --- | --- | --- |
-| Worker | one session per task, in its own worktree branched from the latest develop | commits on its branch · reports branch, HEAD, files, test results, test points |
+| Worker | one session per task, in its own worktree branched from the latest develop | one task = one batch: commits locally, then closes it — full tests, one review of the whole diff by a reviewer that did not write it, findings fixed, push · reports branch, HEAD, files, test results, the `Review:` line, test points |
 | Tester | **a fresh-context subagent** given branch + HEAD + test points only — not the worker's reasoning, which would anchor it · a separate session if the user prefers | tests that HEAD, reports pass/fail |
 | Task owner | the worker's user | merges into `develop` after the Tester passes |
 | Coordinator | this session | the only one that merges `develop` → `main` (release) |
@@ -39,6 +39,7 @@ Messages between sessions arrive late and cross each other; a hash in a
 message can be an older commit. Mismatch → stop, tell the worker and the user;
 never test or merge a hash you could not match.
 
+- No `Review:` line for this HEAD in the worker's report → send it back to the worker; the Tester checks behaviour, not code. Commits after the review pass only when they are its own fixes.
 - No new commits on a branch while the Tester holds it (a merge of develop included).
 - The user changes the design mid-way → stop the Tester; the worker confirms the
   final version with the user before committing.
@@ -47,8 +48,9 @@ never test or merge a hash you could not match.
 ## Dispatch
 
 Each worker brief ends with: report back (SendMessage to the Coordinator) when
-done, when blocked, and before committing when its user gives it a new task —
-with branch, HEAD, files, test results and test points. No "acknowledged"
+done (batch closed and pushed), when blocked, and before starting a new task its
+user gives it — with branch, HEAD, files, test results, the `Review:` line and
+test points. No "acknowledged"
 round-trips: the app already tells you when a session ends its turn.
 
 ## After a merge

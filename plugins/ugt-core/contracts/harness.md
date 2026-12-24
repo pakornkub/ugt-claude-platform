@@ -69,13 +69,14 @@ rounds in a day, each for a single small item. The reviews themselves earned
 their place (5 of 7 found something to fix before the push), so the rule groups
 them and never drops them. A risky change (migration on existing data,
 login/permissions, money rules, CI/deploy config, urgent prod fix) is a batch of
-its own, closed right away. The stack CLAUDE-block (§ Batch) carries the steps.
+its own: its own branch from the base, never on top of unreviewed commits, and
+closing it is proposed at once (the user still says push). The stack CLAUDE-block (§ Batch) carries the steps.
 
 ## Definition of Done
 
 Every turn that changed files ends with a report, filled from evidence — never
 from memory. While the batch is open: three lines, `Batch:` · `Checked:` ·
-`Next:`. When it closes, or whenever the turn pushed, opened a PR or merged: the
+`Next:`. When it closes, or whenever the turn pushed or opened / merged a PR: the
 full closing block below, each line ✓ / ✗ / n/a. Without
 it the user has to ask for status: one project's transcripts show 80+ such
 requests, on the strongest model. The stack CLAUDE-block carries the block
@@ -89,7 +90,7 @@ because the hook matches them; the values follow the user's language.
 | Line | Covers |
 | --- | --- |
 | Tests | unit · lint · types · build |
-| Review | the whole diff of the batch reviewed · findings fixed / left — or why not |
+| Review | the whole diff of the batch, reviewed by someone other than the session that wrote it · findings fixed / left — or why not |
 | Screen | page · account/role · dev/prod — or what was not viewed, and why |
 | User docs | the project's items from `.claude/rules/<project>-done.md` |
 | Quality | Sonar / Quality Gate |

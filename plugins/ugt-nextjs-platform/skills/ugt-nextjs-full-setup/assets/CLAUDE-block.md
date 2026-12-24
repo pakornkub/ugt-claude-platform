@@ -58,16 +58,14 @@ private key in a committed file — when it refuses, fix the edit, don't route a
 
 - **Treat committed files as the latest truth** — on conflict with auto memory,
   they win (auto memory is machine-local, not shared with the team)
-- **Call `/ugt-handoff` at the end of every work chunk** — it updates the
-  handoff file + feature board + affected `docs/project-context/` files; commit
-  the whole set together
+- **Call `/ugt-handoff` when a batch closes and at the end of every work chunk** — it
+  updates handoff + board + affected `docs/project-context/` files; commit them together
 - ก่อนเสนอเปลี่ยนแนวทาง/lib/โครงสร้าง → เช็คบ้านมติของโปรเจค (`00-index.md`
   บอกว่าเป็น `decisions.md` หรือ `docs/adr/`) ก่อนว่าเคยเคาะไปแล้วหรือยัง —
   ถ้าขัดมติเดิม ให้ยกขึ้นมาคุย ไม่ทำเงียบ ๆ
 - เจอ error แปลก → เปิด `docs/project-context/troubleshooting.md` ก่อนเริ่ม debug
-- Keep `handoff.md` ≤ 8 KB and Done ≤ 10 — it loads into context every session;
-  `/ugt-handoff` trims it, and a SessionStart hook warns when any always-loaded
-  file is over its budget
+- Keep `handoff.md` ≤ 8 KB and Done ≤ 10 (it loads every session) — `/ugt-handoff`
+  trims it; a SessionStart hook warns when an always-loaded file is over its budget
 
 ## Model mode (subagent routing)
 
@@ -75,15 +73,12 @@ private key in a committed file — when it refuses, fix the edit, don't route a
 
 - Follow that table when dispatching subagents or spawning teammates · **print
   the dispatch plan first** (Work · Task type · Model · Why — one table per
-  batch, then proceed) so the user sees who gets which model · switch
-  preset with `/ugt-model-mode easy|default|god|auto` (new projects start on
-  `auto`) · main session model stays the user's `/model` · this table **wins
-  over model advice inside any pipeline skill** (e.g. superpowers SDD's Model
-  Selection section)
-- Every subagent prompt carries what the task needs — the answers already
-  collected, the files, the definition of done — and says the user is not
-  watching: the subagent proceeds without asking and stops only for a
-  destructive action or a question the prompt does not cover
+  dispatch, then proceed) · switch preset with `/ugt-model-mode easy|default|god|auto`
+  (new projects start on `auto`) · main session model stays the user's `/model` · this
+  table **wins over model advice inside any pipeline skill** (e.g. superpowers SDD's)
+- Every subagent prompt carries the answers already collected, the files and the
+  definition of done, and says the user is not watching: proceed without asking, stop
+  only for a destructive action or a question the prompt does not cover
 
 ## Which skill, when
 
@@ -125,33 +120,28 @@ private key in a committed file — when it refuses, fix the edit, don't route a
 <!-- [PIPELINE:superpowers] -->
 ### Sizing a feature/bug before the pipeline
 
-Judge on the same three signals as `/ugt-model-mode`'s `auto` preset — **ambiguity**
-of the requirement, **blast radius** (files/modules touched), **risk domain**
-(auth/money/concurrency):
+Judge on three signals — **ambiguity** of the requirement, **blast radius**
+(files/modules touched), **risk domain** (auth/money/concurrency):
 
 | Size | Signals | What happens |
 | --- | --- | --- |
 | Small | Requirement is unambiguous · ~1–3 files · not a risk domain | **Light version by default** (skip brainstorming, straight to TDD; review when the batch closes) — announce it in **one line before the first edit**, in this shape: `Small (N files, no risk domain) → light version — ตอบ "full" ถ้าต้องการ pipeline เต็ม`, then keep going; never wait for the answer |
 | Not small (ambiguous, cross-module, or risk domain) | — | Full pipeline, no need to ask — it's clearly warranted |
 
-The light version still writes a test first and still gets reviewed — once,
-when its batch closes (§ Batch) — those are the safety net against a broken change. Only brainstorming (exploring
-ambiguity) and the standalone plan step are skippable, and only when there is
-nothing ambiguous left to explore. If no test runner or pipeline plugin is
-installed, say so in that same line and still make the change — never install
-tooling as part of a bug fix (that is `ugt-nextjs-test-lint-setup`'s job).
+The light version skips only brainstorming and the plan step: it still writes a test
+first and is reviewed when its batch closes. No test runner or pipeline plugin → say
+so in that same line and still make the change — never install tooling as part of a
+bug fix (that is `ugt-nextjs-test-lint-setup`'s job).
 
 ### Layer contract — when work is split across sessions/subagents
 
-- A feature always goes to a **fresh session**, never a subagent — its
-  pipeline needs its own context, its own worktree, and its own
-  implementer/reviewer loop.
-- Merging a finished feature branch = **integration check only** (run the full
-  test/lint suite, update the board via `/ugt-handoff`) — the branch was
-  already reviewed twice inside its pipeline; never re-review the code.
-- The pipeline's ledger (`.superpowers/sdd/`, git-ignored) is task-level
-  scratch for one plan · feature-level status lives only in `board.md` +
-  `handoff.md` (committed). Never copy content between the two.
+- A feature always goes to a **fresh session**, never a subagent — its pipeline
+  needs its own context, worktree and implementer/reviewer loop.
+- Commits the full pipeline reviewed are not reviewed again: merging them is an
+  **integration check only** (full test/lint suite + `/ugt-handoff`). Light-version
+  commits on the same branch still need the review that closes the batch.
+- The pipeline's ledger (`.superpowers/sdd/`, git-ignored) is scratch for one plan ·
+  feature status lives only in `board.md` + `handoff.md`. Never copy between the two.
 <!-- [/PIPELINE:superpowers] -->
 <!-- [PIPELINE:mattpocock] -->
 ### Merging a feature branch (mattpocock)
@@ -163,25 +153,23 @@ branch. Never merge a feature branch it has not run on.
 
 ## Batch — one review, one push, one PR
 
-A batch is everything asked for since the last push or PR: a test report, a list,
-fixes that follow one another. A new request joins the open batch.
+A batch is everything asked for since the last push or PR; a new request joins it.
 
-- **Several problems found → list them all and ask every open decision in one
-  message**, then fix them in turn. Never ship one and then raise the next.
-- **Per item**: change → related tests → local commit on the work branch (this rule
-  is the standing OK; never on `develop`/`main`) → next item. No review, push, PR or
-  dev build per item, and never end a turn asking to push or open a PR for one item:
-  ask about the next item, or say the batch stays open.
-- **Close it when the user says so** ("ปิดชุด", "push", "เปิด PR"). Offer that once,
-  when nothing known is left or the next item can only be judged on dev.
-- **Closing, once each and in this order**: full lint · types · test · build → review
-  of the whole diff against the base branch → fix the findings → push + one PR → dev
-  build → one screen pass → `/ugt-handoff`. Commits a pipeline already reviewed are
-  not reviewed again. A second review only when a fix touches the risk list below;
-  other fixes are covered by tests.
-- **Risk list — a batch of its own, closed right away**: migration on existing data ·
-  login/permissions · money rules · CI/deploy config · urgent prod fix.
-- Past ~500 hand-written lines, suggest closing: a diff too big is reviewed badly.
+- Several problems found → list them all and ask every open decision in one message;
+  never ship one and then raise the next
+- Per item: change → related tests → local commit on the work branch (standing OK;
+  never on `develop`/`main`) → next item. No review, push, PR or dev build per item,
+  and no turn ends by offering one: ask about the next item instead
+- The user closes it ("ปิดชุด", "push", "เปิด PR"). Offer that once, when nothing known
+  is left or the next item can only be judged on dev
+- Closing, once each, in this order: full lint · types · test · build → a reviewer that
+  did not write it reviews the whole diff against the base branch → fix the findings →
+  `/ugt-handoff` → push + one PR → the user merges → dev build → one screen pass.
+  Review again only when a fix touches the risk list; tests cover the rest
+- Risk list — migration on existing data · login/permissions · money rules · CI/deploy
+  config · urgent prod fix: its own branch from the base, never on top of open commits.
+  Propose closing it at once; the user still says push
+- Past ~500 hand-written lines → propose closing: a diff too big is reviewed badly
 
 ## Before saying "done"
 
@@ -190,35 +178,26 @@ fixes that follow one another. A new request joins the open batch.
   Server Action/route → call it and read the stored row back · export → open the file
 - Could not gather that evidence here (no shell, DB or browser) → name each check
   that was not run and give the steps to run it — never word the report as verified
-- A turn that changed files ends with one of two forms — labels exactly as written
-  (a Stop hook looks for them), filled from evidence, so nobody has to ask for status.
-  Batch still open:
+- A turn that changed files ends with a report — labels exactly as written (a Stop
+  hook looks for them), one per line. Batch still open → three lines:
   ```
   Batch: items done / known items · not reviewed or pushed yet
   Checked: related tests · Screen ✓ / ✗ — what was not checked, and why
   Next: the next item, or "ปิดชุด" when nothing is left
   ```
-  Batch closed, or anything pushed / PR opened / merged in this turn — each line
-  ✓ / ✗ / n/a (`/ugt-done` gathers it):
-  ```
-  Tests: unit · lint · types · build
-  Review: whole diff reviewed · findings fixed / left — or why not
-  Screen: page · account/role · dev/prod — or what was not viewed, and why
-  User docs: items from `.claude/rules/<project>-done.md`
-  Quality: Sonar / Quality Gate
-  Delivery: branch · commit · PR · merged to develop/main
-  Record: handoff
-  Business notice: none, or who is affected · how many · money
-  Cleanup: session · worktree · branch
-  ```
+- Batch closed, or this turn pushed / opened or merged a PR → nine lines, each ✓ / ✗ /
+  n/a (`/ugt-done` gathers them): `Tests:` unit · lint · types · build — `Review:` who
+  reviewed the whole diff, at which commit; your own re-read is ✗ — `Screen:` page ·
+  account/role · dev/prod, or why not viewed — `User docs:` items from
+  `.claude/rules/<project>-done.md` — `Quality:` Sonar / Quality Gate — `Delivery:`
+  branch · commit · PR · merged — `Record:` handoff — `Business notice:` none, or who ·
+  how many · money — `Cleanup:` session · worktree · branch
 
 ## Code review
 
-- Root `REVIEW.md` is this repo's review policy (passes, what counts as
-  Important, nit cap, do-not-report list). Claude Code Review on GitHub reads
-  it by itself — **no other reviewer does**: whenever you dispatch or run a
-  review (a pipeline's code reviewer, `/code-review`, a review subagent), put
-  "read `REVIEW.md` first and follow it" into its prompt
+- Root `REVIEW.md` is this repo's review policy. Claude Code Review on GitHub reads it
+  by itself — **no other reviewer does**: whenever you run one (a pipeline's reviewer,
+  `/code-review`, a subagent), put "read `REVIEW.md` first and follow it" into its prompt
 - The session or subagent that wrote a change never approves it — review
   findings are advisory; a human merges
 - The same review finding twice → add a rule under `REVIEW.md` § Project-specific rules
@@ -238,9 +217,8 @@ fixes that follow one another. A new request joins the open batch.
 - มติ (ไม่ใช่ design) → `docs/adr/` (`domain-modeling` หรือ `/ugt-handoff` เพิ่มไฟล์ใหม่) — โปรเจคนี้
   **ไม่มี `decisions.md`** จะได้ไม่มีบ้านมติสองที่
 <!-- [/PIPELINE:mattpocock] -->
-- True for every project on this stack → **open a PR against the
-  `ugt-claude-platform` repo** — never edit installed skill files (plugin cache,
-  deleted on update)
+- True for every project on this stack → **open a PR against the `ugt-claude-platform`
+  repo** — never edit installed skill files (plugin cache, deleted on update)
 - Personal working style worth sharing → a behavior plugin `ugt-behavior-<name>`
   in the `ugt` marketplace (teammates opt in)
 - Personal preference not worth sharing → auto memory · never create `.claude/skills/ugt-<same-name>/`
