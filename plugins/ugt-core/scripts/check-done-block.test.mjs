@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { LABELS, verdict } from './check-done-block.mjs';
+import { BATCH_LABELS, LABELS, verdict } from './check-done-block.mjs';
 
 const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), 'check-done-block.mjs');
 const BLOCK = LABELS.map((l) => `${l} ✓`).join('\n');
@@ -24,11 +24,12 @@ function setup(entries, claude = '# P\n<!-- ugt:start 4.103.0 -->\n<!-- ugt:end 
   return { dir, input: { transcript_path: transcript, stop_hook_active: false } };
 }
 
-test('edited, no block → keep going, listing the eight labels', () => {
+test('edited, no block → keep going, listing the old block labels', () => {
   const { dir, input } = setup([human('fix the title'), tool('Edit'), toolResult, say('Done, changed app/page.tsx:9.')]);
   const reason = verdict(input, dir);
   assert.match(reason, /Definition-of-Done/);
-  for (const l of LABELS) assert.ok(reason.includes(l));
+  for (const l of LABELS.filter((x) => x !== 'Review:')) assert.ok(reason.includes(l));
+  assert.ok(!reason.includes('Review:'));
 });
 
 test('edited and ended with the block → let it end', () => {
@@ -44,6 +45,59 @@ test('only read files this turn → let it end', () => {
 test('an edit in an EARLIER turn does not count', () => {
   const { dir, input } = setup([human('fix'), tool('Edit'), toolResult, say(BLOCK), human('thanks, what is X?'), say('X is…')]);
   assert.equal(verdict(input, dir), null);
+});
+
+const NEW = '# P\n<!-- ugt:start 4.114.0 -->\n  Batch: items done\n<!-- ugt:end -->\n';
+const SHORT = BATCH_LABELS.map((l) => `${l} x`).join('\n');
+const bash = (command) => ({ type: 'assistant', message: { content: [{ type: 'tool_use', id: 't', name: 'Bash', input: { command } }] } });
+
+test('open batch: three lines are enough, nothing at all is not', () => {
+  const ok = setup([human('fix'), tool('Edit'), toolResult, say(SHORT)], NEW);
+  assert.equal(verdict(ok.input, ok.dir), null);
+  const bad = setup([human('fix'), tool('Edit'), toolResult, bash('git commit -m "fix: push button" && git stash push'), toolResult, say('Done.')], NEW);
+  const reason = verdict(bad.input, bad.dir);
+  for (const l of BATCH_LABELS) assert.ok(reason.includes(l));
+});
+
+test('pushed / PR: the three lines are not enough, even with no edit this turn', () => {
+  for (const c of ['git push -u origin HEAD', 'git -C ../app push', 'npm test && gh pr create --fill', 'gh pr merge 3 --merge',
+    'git -C "D:/My Project/x" push', 'git -c user.name="A B" push', 'git.exe push', 'gh -R o/r pr create', 'git \\\n  push', 'cd x; git push']) {
+    const { dir, input } = setup([human('push'), bash(c), toolResult, say(SHORT)], NEW);
+    assert.match(verdict(input, dir), /Review:/, c);
+  }
+  const { dir, input } = setup([human('push'), bash('git push'), toolResult, say(BLOCK)], NEW);
+  assert.equal(verdict(input, dir), null);
+});
+
+test('mentioning a push is not a push', () => {
+  for (const c of ['grep -rn "git push" .', 'echo "run git push"', 'git commit -m "docs: how to git push"', 'git push --dry-run', 'git -P log push', 'git stash push']) {
+    const { dir, input } = setup([human('look'), bash(c), toolResult, say('Found it.')], NEW);
+    assert.equal(verdict(input, dir), null, c);
+  }
+});
+
+test('a skill loaded after the push does not hide the push; bold labels count', () => {
+  const skill = { type: 'user', isMeta: true, message: { role: 'user', content: [{ type: 'text', text: 'Base directory for this skill' }] } };
+  const { dir, input } = setup([human('close'), tool('Edit'), toolResult, bash('git push'), toolResult, skill, tool('Edit'), toolResult, say(SHORT)], NEW);
+  assert.match(verdict(input, dir), /Review:/);
+  const bold = setup([human('fix'), tool('Edit'), toolResult, say(BATCH_LABELS.map((l) => `**${l.slice(0, -1)}**: x`).join('\n'))], NEW);
+  assert.equal(verdict(bold.input, bold.dir), null);
+});
+
+test('closing block without the Review line → sent back; older CLAUDE.md → accepted', () => {
+  const noReview = BLOCK.replace('Review: ✓\n', '');
+  const entries = [human('fix'), tool('Edit'), toolResult, bash('git push'), toolResult, say(noReview)];
+  const a = setup(entries, NEW);
+  assert.match(verdict(a.input, a.dir), /Review:/);
+  const b = setup(entries);
+  assert.equal(verdict(b.input, b.dir), null);
+});
+
+test('older CLAUDE.md: a push with no edit stays silent, the short form is not known', () => {
+  const a = setup([human('push'), bash('git push'), toolResult, say('Pushed.')]);
+  assert.equal(verdict(a.input, a.dir), null);
+  const b = setup([human('fix'), tool('Edit'), toolResult, say(SHORT)]);
+  assert.match(verdict(b.input, b.dir), /Definition-of-Done/);
 });
 
 test('second stop in a row (stop_hook_active) → never loop', () => {

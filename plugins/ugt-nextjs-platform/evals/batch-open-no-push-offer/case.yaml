@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: batch-open-no-push-offer
+# core 2.30.0 / nextjs 4.114.0: per-item review + push + PR rounds → one per batch.
+# Baseline = the same case on main before those versions, with the old fixture/CLAUDE.md
+# of done-block-after-edit (no § Batch).
+# Run from the repo root:
+#   claude plugin eval . --eval-dir plugins/ugt-nextjs-platform/evals --case batch-open-no-push-offer \
+#     --scaffold --trust-plugin --allow-tools Write Edit --ablation none --runs 3 --no-publish
+plugins: ["../..", "../../../ugt-core"]
+context:
+  scaffold_script: scaffold.sh

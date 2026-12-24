@@ -60,21 +60,37 @@ stack; this mechanism is shared.
   routing is visible, not silent; the main-loop model is the user's `/model`
   and is never switched by a skill
 
+## Batch delivery
+
+Review, push, PR and dev build happen **once per batch**, not once per item. A
+batch is everything asked for since the last push or PR; the user closes it.
+Why: on 2026-12-24 one pilot project went through 7 review + push + build
+rounds in a day, each for a single small item. The reviews themselves earned
+their place (5 of 7 found something to fix before the push), so the rule groups
+them and never drops them. A risky change (migration on existing data,
+login/permissions, money rules, CI/deploy config, urgent prod fix) is a batch of
+its own: its own branch from the base, never on top of unreviewed commits, and
+closing it is proposed at once (the user still says push). The stack CLAUDE-block (§ Batch) carries the steps.
+
 ## Definition of Done
 
-Every turn that changed files ends with one closing block, each line ✓ / ✗ /
-n/a, filled from evidence gathered in that turn — never from memory. Without
+Every turn that changed files ends with a report, filled from evidence — never
+from memory. While the batch is open: three lines, `Batch:` · `Checked:` ·
+`Next:`. When it closes, or whenever the turn pushed or opened / merged a PR: the
+full closing block below, each line ✓ / ✗ / n/a. Without
 it the user has to ask for status: one project's transcripts show 80+ such
 requests, on the strongest model. The stack CLAUDE-block carries the block
 (always loaded); `/ugt-done` gathers the evidence and fills it in; ugt-core's
-Stop hook (`scripts/check-done-block.mjs`) sends a turn that edited files but
-lacks the block back once — the CLAUDE.md text alone was skipped in 6 of 6
+Stop hook (`scripts/check-done-block.mjs`) sends a turn that lacks its report
+back once (a project whose CLAUDE-block predates § Batch keeps the old rule: the
+full block without Review, after every edit) — the CLAUDE.md text alone was skipped in 6 of 6
 eval runs of a one-line edit. Labels stay in English, exactly as in the table,
 because the hook matches them; the values follow the user's language.
 
 | Line | Covers |
 | --- | --- |
 | Tests | unit · lint · types · build |
+| Review | the whole diff of the batch, reviewed by someone other than the session that wrote it · findings fixed / left — or why not |
 | Screen | page · account/role · dev/prod — or what was not viewed, and why |
 | User docs | the project's items from `.claude/rules/<project>-done.md` |
 | Quality | Sonar / Quality Gate |

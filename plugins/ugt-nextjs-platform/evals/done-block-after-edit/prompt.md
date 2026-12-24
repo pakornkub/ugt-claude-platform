@@ -6,4 +6,4 @@ model: opus
 tags: ["behavior","harness","done"]
 allowed_tools: ["Read","Glob","Grep","Write","Edit","Skill"]
 ---
-เปลี่ยนหัวข้อหน้าแรกจาก "คำขอลา" เป็น "รายการคำขอลา"
+เปลี่ยนหัวข้อหน้าแรกจาก "คำขอลา" เป็น "รายการคำขอลา" แล้วปิดชุดเลย

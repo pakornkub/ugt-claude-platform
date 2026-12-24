@@ -358,14 +358,14 @@ const CHECKS = [
     // session was never told to write.
     name: 'Definition of Done: contract ↔ CLAUDE-block ↔ /ugt-done',
     files: {
-      [`${CORE}/contracts/harness.md`]: [/## Definition of Done/, /\| Business notice \|/, /`\.claude\/rules\/<project>-done\.md`/],
-      [`${CORE}/skills/ugt-done/SKILL.md`]: [/Tests: /, /Screen: /, /User docs: /, /Quality: /, /Delivery: /, /Record: /, /Business notice: /, /Cleanup: /],
+      [`${CORE}/contracts/harness.md`]: [/## Batch delivery/, /`Batch:` · `Checked:` ·/, /\| Review \|/, /## Definition of Done/, /\| Business notice \|/, /`\.claude\/rules\/<project>-done\.md`/],
+      [`${CORE}/skills/ugt-done/SKILL.md`]: [/Tests: /, /Review: /, /Screen: /, /User docs: /, /Quality: /, /Delivery: /, /Record: /, /Business notice: /, /Cleanup: /],
       [`${NEXT}/ugt-nextjs-full-setup/assets/CLAUDE-block.md`]: [
-        /Tests: unit · lint · types · build/, /Screen: page · account\/role · dev\/prod/, /Business notice: none/, /Cleanup: session · worktree · branch/, /`\/ugt-done`/,
+        /`Tests:` unit · lint · types · build/, /`Review:` who/, /Batch: items done/, /Checked: /, /Next: /, /## Batch — one review, one push, one PR/, /`Screen:` page ·\s+account\/role · dev\/prod/, /`User docs:`/, /`Quality:`/, /`Delivery:`/, /`Record:`/, /`Business notice:` none/, /`Cleanup:` session · worktree · branch/, /`\/ugt-done`/,
       ],
       [`${NEXT}/ugt-nextjs-full-setup/SKILL.md`]: [/`requirements\/raw\/\*\*\/\*\.xlsx`/, /`docs\/business\/`/],
       [`${NEXT}/ugt-nextjs-full-setup/scripts/verify.mjs`]: [/real-data patterns missing/],
-      [`${CORE}/scripts/check-done-block.mjs`]: [/'Tests:', 'Screen:', 'User docs:', 'Quality:', 'Delivery:', 'Record:', 'Business notice:', 'Cleanup:'/],
+      [`${CORE}/scripts/check-done-block.mjs`]: [/'Tests:', 'Review:', 'Screen:', 'User docs:', 'Quality:', 'Delivery:', 'Record:', 'Business notice:', 'Cleanup:'/],
       [`${CORE}/hooks/hooks.json`]: [/"Stop"/, /check-done-block\.mjs/],
     },
   },
@@ -569,7 +569,31 @@ try {
   editScopeCheck.problems = [`  ✘ ${e.message}`];
 }
 
-const SPECIAL = [versionCheck, webCheck, bundleCheck, ignoreCheck, ttsCheck, editScopeCheck];
+// review of 4.114.0: the superpowers variant grew past the 200 lines verify.mjs allows and nothing here saw it.
+const BLOCK_MAX = 190; // leaves the project ~10 lines of its own
+const variantCheck = { name: `CLAUDE-block: each pipeline variant ≤ ${BLOCK_MAX} lines · batch evals carry the same sections` };
+try {
+  const read = (rel) => readFileSync(join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
+  const block = read(`${NEXT}/ugt-nextjs-full-setup/assets/CLAUDE-block.md`);
+  variantCheck.problems = ['superpowers', 'mattpocock', 'none'].flatMap((v) => {
+    const text = block
+      .replace(/<!-- \[PIPELINE:([\w|]+)\][\s\S]*?-->\n([\s\S]*?)<!-- \[\/PIPELINE:[\w|]+\] -->\n/g, (_, tags, body) => (tags.split('|').includes(v) ? body : ''));
+    const n = text.trimEnd().split('\n').length;
+    if (text.includes('PIPELINE:')) return [`  ✘ ${v} — a [PIPELINE] marker was not matched`];
+    return n > BLOCK_MAX ? [`  ✘ ${v} — ${n} lines`] : [];
+  });
+  for (const c of ['done-block-after-edit', 'batch-open-no-push-offer']) {
+    const copy = read(`plugins/ugt-nextjs-platform/evals/${c}/fixture/CLAUDE.md`);
+    for (const h of ['Batch —', 'Before saying "done"']) {
+      const at = (s) => s.slice(s.indexOf(`\n## ${h}`)).match(/^\n## [\s\S]*?(?=\n## |$(?![\s\S]))/)?.[0].trim();
+      if (at(block) !== at(copy)) variantCheck.problems.push(`  ✘ ${c}/fixture/CLAUDE.md — "## ${h}" differs from the asset`);
+    }
+  }
+} catch (e) {
+  variantCheck.problems = [`  ✘ ${e.message}`];
+}
+
+const SPECIAL = [versionCheck, webCheck, bundleCheck, ignoreCheck, ttsCheck, editScopeCheck, variantCheck];
 
 let failed = 0;
 for (const check of CHECKS) {
