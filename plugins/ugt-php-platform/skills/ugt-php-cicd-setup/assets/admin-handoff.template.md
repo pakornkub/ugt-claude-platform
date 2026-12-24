@@ -142,7 +142,7 @@ RENDER RULES (delete this comment block in the rendered file):
 | Manage Jenkins → Plugins | ติดตั้ง plugin | **Docker Pipeline** (`docker-workflow` — ขาดตัวนี้ pipeline ตายที่ stage แรกด้วย `No such property: docker`) · SonarQube Scanner · OWASP Dependency-Check · JUnit · HTML Publisher · Email Extension · Pipeline · Git |
 | Manage Jenkins → Tools | เพิ่ม tool | SonarQube Scanner `SonarQube-Scanner` · Dependency-Check `Dependency-Check` (Install automatically) — ไม่ต้องตั้ง PHP/composer (รันใน CI image) |
 | Manage Jenkins → System → SonarQube servers | เพิ่ม server | Name `SonarQube` + token |
-| Manage Jenkins → System → Global properties | env var | `NOTIFY_EMAIL` · `SMTP_FROM` |
+| Manage Jenkins → System → Global properties | env var | `NOTIFY_EMAIL` · `NOTIFY_FROM` |
 | Jenkins → New Item (Pipeline, cron `H 2 * * *`) | job อัปเดตข้อมูล NVD | `dependency-check --updateonly --nvdApiKey <nvd>` (pipeline หลักรัน `--noupdate` — ไม่มีข้อมูล NVD = สแกนผ่านแบบหลอก) |
 | SonarQube → Quality Gates → Create | เงื่อนไข (On New Code) | `UGT way` (prod): `new_violations` ≤ 10 · `new_duplicated_lines_density` ≤ 5% · `new_coverage` ≥ 0% · `new_security_hotspots_reviewed` = 100% — `UGT develop way` (dev): ≤ 50 · ≤ 100% · ≥ 0% · = 100% |
 | Docker host | ให้ Jenkins สั่ง docker ได้ | `sudo usermod -aG docker jenkins` แล้ว restart Jenkins |

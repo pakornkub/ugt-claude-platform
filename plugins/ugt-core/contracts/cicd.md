@@ -71,7 +71,8 @@ SonarQube analysis token is bound once in the Jenkins server config
 - Secrets in shell steps are expanded by the **shell** (`"$VAR"`), never by the
   pipeline language's string interpolation (leaks into build logs)
 - Temp files holding secrets are deleted in the always-post block
-- `NOTIFY_EMAIL` / `SMTP_FROM` are server-global env vars, never hardcoded
+- `NOTIFY_EMAIL` / `NOTIFY_FROM` are server-global env vars, never hardcoded. Never name the sender
+  `SMTP_FROM`: compose would put it over the app's own `SMTP_FROM` at deploy
 
 ## Build & deploy rules
 

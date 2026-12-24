@@ -1,5 +1,9 @@
 # Changelog — ugt-core
 
+## 2.29.9 (2026-12-24)
+
+- contract `cicd.md`: ผู้ส่งเมลแจ้งผล build ใช้ตัวแปรกลาง `NOTIFY_FROM` ห้ามใช้ชื่อ `SMTP_FROM`
+
 ## 2.29.8 (2026-12-24)
 
 - **`ugt-help`: งานที่ผู้ใช้บันทึกไว้ในเบราว์เซอร์นับว่ายังขาด Database กับ Login** แม้ `architecture.md` จะจดว่า "⚠ deviation: ไม่มี database" (เคส ugt-wits: ตอบ "พร้อม 5/5" ทั้งที่โน้ตอยู่ใน `localStorage`) · เหตุผลในตารางบอกไฟล์ที่เจอ

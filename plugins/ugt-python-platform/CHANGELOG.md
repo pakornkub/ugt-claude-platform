@@ -1,5 +1,10 @@
 # Changelog — ugt-python-platform
 
+## 0.10.15 (2026-12-24)
+
+- **cicd-setup: เมลแจ้งผล build มาจาก `Jenkins CI <null>`** — ตัวแปรกลางใน Jenkins ชื่อ `NOTIFY_FROM` แล้ว (ชื่อเดิม `SMTP_FROM` ไปทับค่าของแอปตอน deploy) แต่ template ยังอ่านชื่อเดิม · `verify.mjs` เตือนโปรเจคที่ยังใช้ชื่อเดิม
+- โปรเจคเดิม: เปลี่ยน `env.SMTP_FROM` เป็น `env.NOTIFY_FROM` ใน `Jenkinsfile` (4 จุด) · asset: `Jenkinsfile`
+
 ## 0.10.14 (2026-12-23)
 
 - cicd-setup: admin-handoff และ comment ใน Jenkinsfile บอกให้ตั้ง webhook SonarQube → Jenkins ที่**แต่ละ project** (prod และ dev) ไม่ใช่ครั้งเดียวต่อ server · `/ugt-provision` (core 2.29.5) สร้างให้

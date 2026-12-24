@@ -80,7 +80,7 @@ contract ร่วมที่ **ทุกโปรเจคทำเหมื�
 - **Credentials** — `nvd` · `env-<project>` (prod `.env`) · `env-<project>-dev` · SonarQube
   token ผูกที่ `withSonarQubeEnv` — org-standards §5
 - **Secrets** — ใน `sh` ขยายค่าด้วย shell (`"$VAR"`) ห้าม Groovy interpolation (`"${VAR}"`)
-  · ลบ `dc-nvd.properties` ใน `post { always }` · `NOTIFY_EMAIL`/`SMTP_FROM` = Global env — org-standards §6
+  · ลบ `dc-nvd.properties` ใน `post { always }` · `NOTIFY_EMAIL`/`NOTIFY_FROM` = Global env — org-standards §6
 - **Build & deploy** — tag `BUILD_NUMBER` คู่ `latest` · migrate ก่อน deploy · `--no-build` ·
   `pull_policy: never` — org-standards §7
 - **Health** — `/api/health` ไม่ต้อง login · 200 `healthy` / 503 `degraded` · ไม่มี

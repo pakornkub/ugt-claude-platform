@@ -83,7 +83,7 @@ stack นี้ **ไม่มี** `sentry-dsn-<project>` (ไม่มี clie
   interpolation (`"${VAR}"`) เพราะรั่วลง build log (ระวังเป็นพิเศษใน
   `sh """..."""` ที่ Groovy interpolate ทุก `${}` ที่เจอ)
 - ไฟล์ชั่วคราวที่เก็บ secret (`dc-nvd.properties`) ลบใน `post { always }`
-- `NOTIFY_EMAIL` / `SMTP_FROM` = Jenkins Global env vars — ห้าม hardcode
+- `NOTIFY_EMAIL` / `NOTIFY_FROM` = Jenkins Global env vars — ห้าม hardcode
 
 ## 7. Build & deploy rules
 

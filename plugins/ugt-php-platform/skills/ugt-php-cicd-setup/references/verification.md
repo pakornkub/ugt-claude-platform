@@ -118,7 +118,7 @@ path ใน `sonar.sources` มีจริง, compose, tooling, health, ไฟ
 - [ ] **Jenkins user อยู่ใน `docker` group** (มติ M8 — ไม่มีข้อนี้ทุก stage พัง
       ตั้งแต่ Install ที่ `docker build -f Dockerfile.ci`)
 - [ ] Credentials ครบ: `nvd`, `env-<project>`, `env-<project>-dev`
-- [ ] Global env vars: `NOTIFY_EMAIL`, `SMTP_FROM`
+- [ ] Global env vars: `NOTIFY_EMAIL`, `NOTIFY_FROM`
 - [ ] webhook ทั้งคู่: GitHub → Jenkins (`/github-webhook/`) และ
       SonarQube → Jenkins (`/sonarqube-webhook/`)
 - [ ] SonarQube projects prod+dev สร้างแล้ว + assign Quality Gate ตาม `references/org-standards.md` §4
