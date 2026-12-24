@@ -240,6 +240,13 @@ check('Shell blocks reading DATABASE_URL turn off xtrace (set +x)', () => {
     : { ok: true };
 });
 
+check('CI mail sender reads NOTIFY_FROM', () => {
+  if (!jf) return { ok: false, msg: 'No Jenkinsfile' };
+  return /from:[^\n]*SMTP_FROM/.test(jf)
+    ? { ok: 'warn', msg: 'emailext reads SMTP_FROM — the Jenkins global is NOTIFY_FROM, so the mail arrives as "Jenkins CI <null>"; use ${env.NOTIFY_FROM}' }
+    : { ok: true };
+});
+
 check('post block complete (notifications + cleanWs)', () => {
   if (!jf) return { ok: false, msg: 'No Jenkinsfile' };
   const problems = [];

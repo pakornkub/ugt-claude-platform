@@ -382,6 +382,13 @@ check('Quality Gate actually blocks the pipeline', () => {
     : { ok: false, msg: 'waitForQualityGate without abortPipeline: true → gate goes red while the pipeline stays green' };
 });
 
+check('CI mail sender reads NOTIFY_FROM', () => {
+  if (!jfActive) return { ok: false, msg: 'No Jenkinsfile' };
+  return /from:[^\n]*SMTP_FROM/.test(jfActive)
+    ? { ok: 'warn', msg: 'emailext reads SMTP_FROM — the Jenkins global is NOTIFY_FROM, so the mail arrives as "Jenkins CI <null>"; use ${env.NOTIFY_FROM}' }
+    : { ok: true };
+});
+
 check('post block complete (emailext ×4 + cleanWs)', () => {
   if (!jf) return { ok: false, msg: 'No Jenkinsfile' };
   const problems = [];
@@ -796,7 +803,7 @@ console.log(
     'Install with "No such property: docker"; not the same as having the Docker CLI) · Jenkins tools ' +
     '(SonarQube-Scanner, Dependency-Check — no PHP/composer/NodeJS Global Tool needed, toolchain runs in docker ' +
     'per มติ M8) · Jenkins user in the docker group · the proxy-network docker network · ' +
-    'credentials (nvd, env-<project>, env-<project>-dev) + global env (NOTIFY_EMAIL, SMTP_FROM) · SonarQube projects + Quality Gate · ' +
+    'credentials (nvd, env-<project>, env-<project>-dev) + global env (NOTIFY_EMAIL, NOTIFY_FROM) · SonarQube projects + Quality Gate · ' +
     'both webhooks · Lightweight checkout disabled · /home/docker02/appdata writable\n'
 );
 process.exit(failed > 0 ? 1 : 0);

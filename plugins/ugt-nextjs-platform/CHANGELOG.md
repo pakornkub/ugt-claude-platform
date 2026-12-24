@@ -1,5 +1,10 @@
 # Changelog — ugt-nextjs-platform
 
+## 4.113.1 (2026-12-24)
+
+- **cicd-setup: เมลแจ้งผล build มาจาก `Jenkins CI <null>`** — ตัวแปรกลางใน Jenkins ชื่อ `NOTIFY_FROM` แล้ว (ชื่อเดิม `SMTP_FROM` ไปทับค่าของแอปตอน deploy) แต่ template ยังอ่านชื่อเดิม · `verify.mjs` เตือนโปรเจคที่ยังใช้ชื่อเดิม
+- โปรเจคเดิม: เปลี่ยน `env.SMTP_FROM` เป็น `env.NOTIFY_FROM` ใน `Jenkinsfile` (4 จุด) · asset: `Jenkinsfile`
+
 ## 4.113.0 (2026-12-24)
 
 จากการประเมิน full setup กับโปรเจคเดิม 3 ตัว (ugt-zstock-management, ugt-return-tank, ugt-wits-lead-finder)

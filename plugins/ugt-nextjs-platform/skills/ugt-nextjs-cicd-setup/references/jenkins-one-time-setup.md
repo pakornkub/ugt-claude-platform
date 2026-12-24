@@ -57,7 +57,11 @@ Manage Jenkins → System → Global properties → Environment variables:
 | Variable | Value |
 | --- | --- |
 | `NOTIFY_EMAIL` | recipient of pipeline result emails |
-| `SMTP_FROM` | from-address for those emails (used in `emailext`) |
+| `NOTIFY_FROM` | from-address for those emails (used in `emailext`) |
+
+Do not call it `SMTP_FROM`: a Jenkins global env var wins over `--env-file` when compose fills
+`${SMTP_FROM}`, so the app's own mail would go out as the CI address (ugt-hrms, 2026-09-22).
+Mail from `Jenkins CI <null>` = the Jenkinsfile still reads `env.SMTP_FROM` → change it to `env.NOTIFY_FROM`.
 
 Also configure SMTP at Manage Jenkins → System → Extended E-mail Notification.
 

@@ -125,7 +125,7 @@ OWASP publisher: **fail** at CRITICAL ≥ 1 · **unstable** at HIGH ≥ 1
 - Secrets in `sh` are expanded by the **shell** (`"$VAR"`) — never Groovy
   interpolation (`"${VAR}"`), which leaks them into the build log
 - Temp files holding secrets (e.g. `dc-nvd.properties`) are deleted in `post { always }`
-- `NOTIFY_EMAIL` / `SMTP_FROM` = Jenkins Global env vars — never hardcoded
+- `NOTIFY_EMAIL` / `NOTIFY_FROM` = Jenkins Global env vars — never hardcoded
 
 ### 2.6 Client-side vars rule
 
@@ -454,7 +454,7 @@ in and handed over covers this list by exact project name; the items:**
       `Dependency-Check` · SonarQube server named `SonarQube`
 - [ ] Credentials present: `nvd`, `env-<project>`, `env-<project>-dev`
       (+ `sentry-dsn-<project>` if used)
-- [ ] Global env vars: `NOTIFY_EMAIL`, `SMTP_FROM`
+- [ ] Global env vars: `NOTIFY_EMAIL`, `NOTIFY_FROM`
 - [ ] Both webhooks: GitHub → Jenkins (`/github-webhook/`) and
       SonarQube → Jenkins (`/sonarqube-webhook/`)
 - [ ] SonarQube prod+dev projects created + the gate assigned (prod `UGT way` · dev `UGT develop way`)

@@ -194,7 +194,7 @@ Admin สร้าง reverse proxy ของโปรเจคตามรู�
 | Manage Jenkins → Plugins | ติดตั้ง plugin | NodeJS · SonarQube Scanner · OWASP Dependency-Check · JUnit · HTML Publisher · Email Extension · Pipeline · Git |
 | Manage Jenkins → Tools | เพิ่ม tool | NodeJS `NodeJS-22` (22.x) · SonarQube Scanner `SonarQube-Scanner` · Dependency-Check `Dependency-Check` (Install automatically) |
 | Manage Jenkins → System → SonarQube servers | เพิ่ม server | Name `SonarQube` + token |
-| Manage Jenkins → System → Global properties | env var | `NOTIFY_EMAIL` · `SMTP_FROM` |
+| Manage Jenkins → System → Global properties | env var | `NOTIFY_EMAIL` · `NOTIFY_FROM` |
 | SonarQube → Quality Gates → Create | เงื่อนไข (On New Code) | `UGT way` (prod): `new_violations` ≤ 10 · `new_duplicated_lines_density` ≤ 5% · `new_coverage` ≥ 0% · `new_security_hotspots_reviewed` = 100% — `UGT develop way` (dev): ≤ 50 · ≤ 100% · ≥ 0% · = 100% |
 | Docker host | สร้าง network | `docker network create proxy-network` |
 | Docker host (Jenkins) | ให้ Jenkins สั่ง docker ได้ | Jenkins มี Docker CLI · user `jenkins` อยู่ใน group `docker` ที่ GID ตรงกับ host (`getent group docker`) |

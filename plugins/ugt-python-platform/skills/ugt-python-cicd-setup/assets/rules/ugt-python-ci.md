@@ -59,7 +59,7 @@ abortPipeline: true` คู่กับ timeout เสมอ — ถ้าไม
   (`export X=...; docker run -e X`) — `sh` รันแบบ `-x` และ `withCredentials`
   mask แค่ path ของไฟล์ ไม่ได้ mask ค่าข้างในไฟล์
 - ไฟล์ชั่วคราวที่เก็บ secret (เช่น `dc-nvd.properties`) ต้องลบใน `post { always }`
-- `NOTIFY_EMAIL` / `SMTP_FROM` เป็น Jenkins Global env vars — ห้าม hardcode
+- `NOTIFY_EMAIL` / `NOTIFY_FROM` เป็น Jenkins Global env vars — ห้าม hardcode
 - ชื่อ credential: `nvd` (global ต่อ server ไม่ผูกโปรเจค) · `env-<project>` ·
   `env-<project>-dev` — ไม่มี sentry credential ใน stack นี้
 
