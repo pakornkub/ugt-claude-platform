@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## 4.113.3 (2026-12-24)
+
+- cicd-setup: หมายเหตุ "ทำเร็ว" ใน `docs/admin-handoff.md` บอกว่าต้องเช็ค `NOTIFY_FROM` ใน Jenkins เอง แม้ใช้ `/ugt-provision`
+
 ## 4.113.2 (2026-12-24)
 
 - cicd-setup: `docs/admin-handoff.md` ให้ admin เช็คตัวแปรกลาง `NOTIFY_FROM` ใน Jenkins **ทุกโปรเจค** (หัวข้อ D) เดิมอยู่แค่ในภาคผนวก "ครั้งแรกของ server" ซึ่งถูกตัดออกเมื่อ server มีโปรเจคอื่นแล้ว

@@ -160,10 +160,10 @@
     <tbody>
       <tr><td><code>ugt-nextjs-standard-superpowers</code></td><td>3.0.0</td><td>bundle — ติดตัวเดียวได้ <code>ugt-nextjs-platform</code> + <code>superpowers</code> (pipeline คิด → วางแผน → TDD → review ทำเอง) + <code>frontend-design</code> + <code>skill-creator</code></td><td><span class="badge ok">แนะนำ</span></td></tr>
       <tr><td><code>ugt-nextjs-standard-mattpocock</code></td><td>1.0.0</td><td>bundle แบบเบา — สลับ <code>superpowers</code> เป็น <code>mattpocock-skills</code> (เรียกทีละคำสั่งเอง ใช้ token น้อยกว่า)</td><td><span class="badge">ทางเลือก</span></td></tr>
-      <tr><td><code>ugt-nextjs-platform</code></td><td>4.113.2</td><td>ความรู้มาตรฐานของงาน Next.js — ตัวช่วยติดตั้ง 8 ตัว + ตัวทดสอบทั้งระบบ + ตัวที่ทำงานเองระหว่างเขียนโค้ด</td><td><span class="badge ok">ใช้งานหลัก</span></td></tr>
-      <tr><td><code>ugt-core</code></td><td>2.29.10</td><td>มาตรฐานกลางขององค์กร (contracts) + ระบบความจำทีม (handoff, context) และตัวช่วยงานประจำวัน (case, done, coordinator, business-comms, onboard) — มาเองเมื่อติดตั้ง plugin ของ stack</td><td><span class="badge">มาเองอัตโนมัติ</span></td></tr>
-      <tr><td><code>ugt-python-platform</code></td><td>0.10.16</td><td>เฉพาะส่วน deploy ของ Python (FastAPI / Flask / Django / batch) ขึ้น Jenkins + SonarQube + Docker</td><td><span class="badge warn">ยังไม่ผ่าน pilot</span></td></tr>
-      <tr><td><code>ugt-php-platform</code></td><td>0.8.18</td><td>เฉพาะส่วน deploy ของ PHP (Laravel / CodeIgniter / PHP ล้วน / WordPress)</td><td><span class="badge warn">pilot ผ่านเฉพาะ PHP legacy ยังไม่ tag</span></td></tr>
+      <tr><td><code>ugt-nextjs-platform</code></td><td>4.113.3</td><td>ความรู้มาตรฐานของงาน Next.js — ตัวช่วยติดตั้ง 8 ตัว + ตัวทดสอบทั้งระบบ + ตัวที่ทำงานเองระหว่างเขียนโค้ด</td><td><span class="badge ok">ใช้งานหลัก</span></td></tr>
+      <tr><td><code>ugt-core</code></td><td>2.29.11</td><td>มาตรฐานกลางขององค์กร (contracts) + ระบบความจำทีม (handoff, context) และตัวช่วยงานประจำวัน (case, done, coordinator, business-comms, onboard) — มาเองเมื่อติดตั้ง plugin ของ stack</td><td><span class="badge">มาเองอัตโนมัติ</span></td></tr>
+      <tr><td><code>ugt-python-platform</code></td><td>0.10.17</td><td>เฉพาะส่วน deploy ของ Python (FastAPI / Flask / Django / batch) ขึ้น Jenkins + SonarQube + Docker</td><td><span class="badge warn">ยังไม่ผ่าน pilot</span></td></tr>
+      <tr><td><code>ugt-php-platform</code></td><td>0.8.19</td><td>เฉพาะส่วน deploy ของ PHP (Laravel / CodeIgniter / PHP ล้วน / WordPress)</td><td><span class="badge warn">pilot ผ่านเฉพาะ PHP legacy ยังไม่ tag</span></td></tr>
       <tr><td><code>ugt-devops-mcp</code></td><td>0.1.6</td><td>ไม่บังคับ ใช้ได้ทุก stack — ให้ Claude อ่าน Jenkins (สถานะ build, stage ที่พัง, console log) และ SonarQube (issue, Quality Gate) ได้เอง · อ่านอย่างเดียว · แทนสคริปต์ <code>install-*-mcp.ps1</code> เดิม</td><td><span class="badge warn">ยังไม่ผ่าน pilot</span></td></tr>
       <tr><td><code>ugt-gemini-media</code></td><td>0.1.0</td><td>ไม่บังคับ ใช้ได้ทุก stack — ให้ Claude สร้างเสียงพูด (<code>.wav</code> ไทย/อังกฤษ) และสร้าง/แต่งรูปด้วย Gemini · ใช้ Gemini API key ส่วนตัว ทุกครั้งที่เรียกเสียเงินจาก key นั้น (ยกเว้น <code>process_image</code>)</td><td><span class="badge warn">ยังไม่ผ่าน pilot</span></td></tr>
       <tr><td><code>ugt-behavior-pakorn</code></td><td>0.1.3</td><td>ไม่บังคับ ใช้ได้ทุก stack — สไตล์การทำงานของ pakorn: ตอบสั้นก่อน ให้ทางเลือก ก/ข และคำสั่ง <code>/pakorn-mock-first</code> (mock หน้าจอให้เลือกก่อนเขียนโค้ด)</td><td><span class="badge">เลือกติดตั้ง</span></td></tr>
@@ -3169,7 +3169,7 @@ Cleanup: n/a (still open)</pre>
 <section id="skill-ugt-python-cicd-setup" class="skill">
   <h2><code>ugt-python-cicd-setup</code></h2>
   <p class="lead">ติดตั้ง CI/CD มาตรฐานองค์กรให้โปรเจค Python ที่มีอยู่แล้ว — Jenkins 10 stage + SonarQube + OWASP + Docker</p>
-  <p><span class="badge">ugt-python-platform 0.10.16</span> <span class="badge">เรียกเอง</span> <span class="badge warn">pilot — ยังไม่ tag</span></p>
+  <p><span class="badge">ugt-python-platform 0.10.17</span> <span class="badge">เรียกเอง</span> <span class="badge warn">pilot — ยังไม่ tag</span></p>
 
   <div class="prose">
     <div class="callout"><b>งานตามรอบ: ช่วงเปลี่ยนผ่าน</b>ชุดนี้ยังใช้ host cron เป็นค่าเริ่มต้น โปรเจคใหม่ให้ทำตามมาตรฐานกลาง คือ service <code>cron</code> ใน compose prod (ต้องเพิ่มเอง)</div>
@@ -3269,7 +3269,7 @@ Cleanup: n/a (still open)</pre>
 <section id="skill-ugt-php-cicd-setup" class="skill">
   <h2><code>ugt-php-cicd-setup</code></h2>
   <p class="lead">ติดตั้ง CI/CD มาตรฐานองค์กรให้โปรเจค PHP ที่มีอยู่แล้ว — Laravel, CodeIgniter, PHP legacy และ WordPress</p>
-  <p><span class="badge">ugt-php-platform 0.8.18</span> <span class="badge">เรียกเอง</span> <span class="badge warn">pilot — ยังไม่ tag</span></p>
+  <p><span class="badge">ugt-php-platform 0.8.19</span> <span class="badge">เรียกเอง</span> <span class="badge warn">pilot — ยังไม่ tag</span></p>
 
   <div class="prose">
     <div class="callout"><b>งานตามรอบ: ช่วงเปลี่ยนผ่าน</b>ชุดนี้ยังใช้ host cron เป็นค่าเริ่มต้น โปรเจคใหม่ให้ทำตามมาตรฐานกลาง คือ service <code>cron</code> ใน compose prod (ต้องเพิ่มเอง)</div>
@@ -3559,7 +3559,7 @@ vendor/bin/phpunit</pre>
 </div><!-- /.with-toc -->
 </main>
 
-<footer class="site-foot"><div class="wrap"><span>UGT Claude Platform · IT Application</span><span>อัปเดตตาม ugt-nextjs-platform v4.113.2</span></div></footer>
+<footer class="site-foot"><div class="wrap"><span>UGT Claude Platform · IT Application</span><span>อัปเดตตาม ugt-nextjs-platform v4.113.3</span></div></footer>
 
 <script>
 (() => {

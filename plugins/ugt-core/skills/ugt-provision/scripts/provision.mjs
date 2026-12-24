@@ -448,7 +448,7 @@ async function main() {
     if (o.only) return 'รันให้ครบทุกขั้น: ไม่ใส่ --only';
     if (!(await Promise.all((await portPlan()).map((p) => p.exists || routed(p.app)))).every(Boolean)) return `วางเนื้อหาของ ${blockFile} ใน server { } ของ nginx → nginx -t → reload แล้วรันคำสั่งเดิมซ้ำ`;
     // lastSuccessfulBuild นับ UNSTABLE (เหลือง) ด้วย — ต้องเขียวก่อนไป prod
-    if (!(await builds(`${slug}-dev`, 'lastStableBuild'))) return `Jenkins → ${slug}-dev → Build Now (ตัว dev ก่อน) เหลืองหรือแดงให้แก้จนเขียว`;
+    if (!(await builds(`${slug}-dev`, 'lastStableBuild'))) return `เช็คว่า Manage Jenkins → System → Global properties มี NOTIFY_FROM (ไม่มี = เมลแจ้งผลไม่มีผู้ส่ง) แล้ว Jenkins → ${slug}-dev → Build Now (ตัว dev ก่อน) เหลืองหรือแดงให้แก้จนเขียว`;
     if (!(await builds(slug, 'lastStableBuild'))) return `login และทดสอบที่ dev ให้ผ่าน (Next.js: /ugt-nextjs-system-test) แล้ว merge develop เข้า main → Jenkins → ${slug} → Enable → Build Now — คือ deploy ขึ้น prod จริง`;
     return 'ตั้งค่าครบแล้ว — เหลือตั้ง backup ของ database และ folder ไฟล์แนบ ก่อนเปิดใช้งานจริง';
   };
