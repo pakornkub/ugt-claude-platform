@@ -185,7 +185,7 @@ not to the real recipients.
 
 ## 6. Report — before any fix
 
-One table, then one question:
+One table with **every** result, then one question:
 
 | # | Line | Result | What I saw |
 | --- | --- | --- | --- |
@@ -194,7 +194,9 @@ One table, then one question:
 | 3 | Mail on approval | BLOCKED | SMTP unreachable from this machine |
 
 Then: totals (PASS / FAIL / BLOCKED), the mode and target, and the question
-"แก้ข้อไหนก่อน" with the FAILs as options. Fix only what the user picks, re-run
+"แก้ทุกข้อในชุดเดียวเลยไหม" — all the FAILs, or the ones the user picks. A FAIL that
+needs a decision (a business rule, a wording) → ask it in the same message, not
+after the first fix ships. Fix them as one batch (CLAUDE.md § Batch), re-run
 those lines (container: `docker compose -f docker-compose.smoke.yml up -d --build --no-deps app`
 — `--no-deps` so `migrate` and the seed don't run again; a schema change first
 runs only the migration: `docker compose -f docker-compose.smoke.yml run --rm --build migrate npx prisma migrate deploy`

@@ -23,13 +23,13 @@ Keycloak (SSO) · Jenkins + SonarQube + Docker — Python / PHP รองรั�
 | --- | --- | --- |
 | `ugt-nextjs-standard-superpowers` | 3.0.0 | **แนะนำ (pipeline auto)** — ติดตัวเดียวได้ครบทุกอย่างข้างล่าง พร้อม `superpowers` (กระบวนการพัฒนา: คิดก่อน → วางแผน → เขียนเทสต์ก่อน → review, ทำเองอัตโนมัติ), `frontend-design`, `skill-creator` |
 | `ugt-nextjs-standard-mattpocock` | 1.0.0 | **ทางเลือก (pipeline manual, token น้อยกว่า)** — ตัวเดียวกันแต่สลับ `superpowers` เป็น `mattpocock-skills` (`/grill-with-docs → /to-spec → /to-tickets → /implement → /code-review` เรียกเองทีละคำสั่ง — ดูวิธีใช้ด้านล่าง) |
-| `ugt-nextjs-platform` | 4.113.3 | ตัวช่วย 12 เรื่องของงาน Next.js (ตารางถัดไป) |
+| `ugt-nextjs-platform` | 4.114.0 | ตัวช่วย 12 เรื่องของงาน Next.js (ตารางถัดไป) |
 | `ugt-python-platform` | 0.10.17 — ยังไม่ผ่าน pilot (ยังไม่ tag) | Deploy Python (FastAPI/Flask/Django/batch) ขึ้น Jenkins+SonarQube+Docker ตามมาตรฐานองค์กร — เฉพาะ delivery pipeline เท่านั้น ยังไม่มี database/auth |
 | `ugt-php-platform` | 0.8.19 — pilot ที่สอง (ugt-bd-forecast) deploy ผ่านแล้ว 2026-09-03 **แต่ยังไม่ tag** | Deploy PHP (Laravel/CodeIgniter/legacy/WordPress) ขึ้น Jenkins+SonarQube+Docker ตามมาตรฐานองค์กร — เฉพาะ delivery pipeline เท่านั้น ยังไม่มี database/auth |
 | `ugt-devops-mcp` | 0.1.6 — ยังไม่ผ่าน pilot (ยังไม่ tag) | **ไม่บังคับ ใช้ได้ทุก stack** — ให้ Claude อ่าน Jenkins (สถานะ build, stage ที่พัง, console log) และ SonarQube (issue, Quality Gate) ได้เอง · อ่านอย่างเดียว · ถาม URL + token ตอนเปิดใช้ (วิธีติดตั้งด้านล่าง) |
 | `ugt-gemini-media` | 0.1.0 — ยังไม่ผ่าน pilot (ยังไม่ tag) | **ไม่บังคับ ใช้ได้ทุก stack** — ให้ Claude สร้างเสียงพูด (`.wav` ไทย/อังกฤษ) และสร้าง/แต่งรูปด้วย Gemini · ถาม Gemini API key ส่วนตัวตอนเปิดใช้ (วิธีติดตั้งด้านล่าง) |
 | `ugt-behavior-pakorn` | 0.1.3 | **ไม่บังคับ ใช้ได้ทุก stack** — สไตล์การทำงานของ pakorn (ตอบสั้น · ทางเลือก ก/ข · dry run ก่อนแก้ข้อมูลจริง · `/pakorn-mock-first`) · แม่แบบของ `ugt-behavior-<ชื่อ>` → [README](plugins/ugt-behavior-pakorn/README.md) |
-| `ugt-core` | 2.29.11 | มาตรฐานกลางขององค์กร (ฐานข้อมูล, ระบบส่งงาน, ตัวตน, **ดีไซน์**) + ระบบความจำของทีม — มาเองไม่ต้องติดตั้ง |
+| `ugt-core` | 2.30.0 | มาตรฐานกลางขององค์กร (ฐานข้อมูล, ระบบส่งงาน, ตัวตน, **ดีไซน์**) + ระบบความจำของทีม — มาเองไม่ต้องติดตั้ง |
 
 **เลือก bundle ไหน?** ไม่แน่ใจ → ใช้ `-superpowers` (ระบบทำงานเองอัตโนมัติ
 ทั้งหมด) · อยากคุมทุกขั้นตอนเองและประหยัด token กว่า → ใช้ `-mattpocock`
@@ -67,7 +67,7 @@ context ใหม่ที่อ่านโปรเจคซ้ำ) ส่ว�
 | `ugt-provision` | ตั้งค่า Jenkins, SonarQube, Keycloak, webhook และ port ด้วย script ตามลำดับ SQL → `.env` → dry run → `--apply` → nginx → build dev → prod — คุณเป็นคนรันทุกคำสั่ง | "ตั้งค่า server" / หลัง full-setup จบ |
 | `ugt-help` | ดูว่าโปรเจคถึงไหนแล้ว บอกขั้นถัดไป 1–2 ข้อ + ตัวไหนทำงานเอง ตัวไหนต้องสั่ง (อ่านอย่างเดียว ไม่แก้ไฟล์) | ลง plugin แล้วไม่รู้จะเริ่มตรงไหน — `/ugt-help` |
 | `ugt-handoff` | ปิดงานหนึ่งรอบ: จดว่าค้างตรงไหน + อัปเดตความรู้ของโปรเจคให้ตรงปัจจุบัน | จบงานทุกครั้ง |
-| `ugt-done` | ตรวจงานที่แก้เสร็จกับ Definition of Done แล้วเติมบล็อกปิดงาน 8 บรรทัดจากหลักฐานจริง (เทส · หน้าจอ · Sonar · branch/PR/merge · handoff · แจ้งฝั่งธุรกิจ · เก็บกวาด) — รายงานอย่างเดียว | ก่อนบอกว่าเสร็จ — `/ugt-done` · hook Stop เตือนเองถ้าแก้ไฟล์แล้วไม่มีบล็อก |
+| `ugt-done` | ตรวจงานที่แก้เสร็จกับ Definition of Done แล้วเติมบล็อกปิดงาน 9 บรรทัดจากหลักฐานจริง (เทส · review · หน้าจอ · Sonar · branch/PR/merge · handoff · แจ้งฝั่งธุรกิจ · เก็บกวาด) — รายงานอย่างเดียว | ก่อนบอกว่าเสร็จ — `/ugt-done` · hook Stop เตือนเองถ้าแก้ไฟล์แล้วไม่มีบล็อก |
 | `ugt-case` | รับเคสจากผู้ใช้/ฝั่งธุรกิจ: ถามให้ครบ 5 ข้อ (ใคร · วันที่ · เห็นอะไร · ควรเป็นอะไร · ตรวจหรือแก้) → อ่านความรู้โปรเจคก่อนโค้ด → พิสูจน์จากข้อมูลต้นทางหลายแหล่ง → อธิบายด้วยตัวเลขของเคส → นับผลกระทบก่อนเสนอแก้ | "เช็คเคสนี้" · แคปจอที่มีรหัส/วันที่ · ข้อความที่ส่งต่อจากผู้ใช้ — `/ugt-case` |
 | `ugt-coordinator` | คุมหลาย session: ใครทำอะไร (worker · Tester เป็น subagent context ใหม่ · เจ้าของงาน merge develop · Coordinator คนเดียวที่ release เข้า main) · ตรวจ HEAD ด้วย git ก่อนส่งเทส/merge · เฝ้า build เอง · เก็บกวาดหลัง merge ครบ | งานหลายชิ้นขนานกัน — `/ugt-coordinator` |
 | `ugt-business-comms` | เอกสารถึงฝั่งธุรกิจ: เอกสารถามกติกาพร้อมตัวอย่างตัวเลขต่อกรณี · แจ้งหลัง release (เปลี่ยนอะไร · ใครโดน · กี่รายการ · เงิน · ต้องทำอะไร) · รายการสื่ออบรมที่ต้องแก้ | "แจ้ง HR" · "ทำเอกสารถาม…" · บรรทัด Business notice ไม่ใช่ none — `/ugt-business-comms` |

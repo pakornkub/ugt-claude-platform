@@ -92,11 +92,11 @@ of the requirement, **blast radius** (files/modules touched), **risk domain**
 
 | Size | Signals | What happens |
 | --- | --- | --- |
-| Small | Requirement is unambiguous · ~1–3 files · not a risk domain | **Light version by default** (skip brainstorming, straight to TDD → review) — announce it in **one line before the first edit**, in this shape: `Small (N files, no risk domain) → light version — ตอบ "full" ถ้าต้องการ pipeline เต็ม`, then keep going; never wait for the answer |
+| Small | Requirement is unambiguous · ~1–3 files · not a risk domain | **Light version by default** (skip brainstorming, straight to TDD; review when the batch closes) — announce it in **one line before the first edit**, in this shape: `Small (N files, no risk domain) → light version — ตอบ "full" ถ้าต้องการ pipeline เต็ม`, then keep going; never wait for the answer |
 | Not small (ambiguous, cross-module, or risk domain) | — | Full pipeline, no need to ask — it's clearly warranted |
 
-The light version still writes a test first and still gets reviewed — those
-are the safety net against a broken change. Only brainstorming (exploring
+The light version still writes a test first and still gets reviewed — once,
+when its batch closes (§ Batch) — those are the safety net against a broken change. Only brainstorming (exploring
 ambiguity) and the standalone plan step are skippable, and only when there is
 nothing ambiguous left to explore. If no test runner or pipeline plugin is
 installed, say so in that same line and still make the change — never install
@@ -114,6 +114,28 @@ tooling as part of a bug fix (that is `ugt-nextjs-test-lint-setup`'s job).
   scratch for one plan · feature-level status lives only in `board.md` +
   `handoff.md` (committed). Never copy content between the two.
 
+## Batch — one review, one push, one PR
+
+A batch is everything asked for since the last push or PR: a test report, a list,
+fixes that follow one another. A new request joins the open batch.
+
+- **Several problems found → list them all and ask every open decision in one
+  message**, then fix them in turn. Never ship one and then raise the next.
+- **Per item**: change → related tests → local commit on the work branch (this rule
+  is the standing OK; never on `develop`/`main`) → next item. No review, push, PR or
+  dev build per item, and never end a turn asking to push or open a PR for one item:
+  ask about the next item, or say the batch stays open.
+- **Close it when the user says so** ("ปิดชุด", "push", "เปิด PR"). Offer that once,
+  when nothing known is left or the next item can only be judged on dev.
+- **Closing, once each and in this order**: full lint · types · test · build → review
+  of the whole diff against the base branch → fix the findings → push + one PR → dev
+  build → one screen pass → `/ugt-handoff`. Commits a pipeline already reviewed are
+  not reviewed again. A second review only when a fix touches the risk list below;
+  other fixes are covered by tests.
+- **Risk list — a batch of its own, closed right away**: migration on existing data ·
+  login/permissions · money rules · CI/deploy config · urgent prod fix.
+- Past ~500 hand-written lines, suggest closing: a diff too big is reviewed badly.
+
 ## Before saying "done"
 
 - The evidence must match the change — a green `build`/`test` alone is not proof:
@@ -121,12 +143,19 @@ tooling as part of a bug fix (that is `ugt-nextjs-test-lint-setup`'s job).
   Server Action/route → call it and read the stored row back · export → open the file
 - Could not gather that evidence here (no shell, DB or browser) → name each check
   that was not run and give the steps to run it — never word the report as verified
-- Every turn that changed files ends with this block — labels exactly as written
-  (a Stop hook looks for them), each line ✓ / ✗ / n/a from evidence gathered in
-  that turn (`/ugt-done` gathers it); without it the user has to ask for status,
-  and one project's transcripts show 80+ such asks:
+- A turn that changed files ends with one of two forms — labels exactly as written
+  (a Stop hook looks for them), filled from evidence, so nobody has to ask for status.
+  Batch still open:
+  ```
+  Batch: items done / known items · not reviewed or pushed yet
+  Checked: related tests · Screen ✓ / ✗ — what was not checked, and why
+  Next: the next item, or "ปิดชุด" when nothing is left
+  ```
+  Batch closed, or anything pushed / PR opened / merged in this turn — each line
+  ✓ / ✗ / n/a (`/ugt-done` gathers it):
   ```
   Tests: unit · lint · types · build
+  Review: whole diff reviewed · findings fixed / left — or why not
   Screen: page · account/role · dev/prod — or what was not viewed, and why
   User docs: items from `.claude/rules/<project>-done.md`
   Quality: Sonar / Quality Gate
