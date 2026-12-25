@@ -26,6 +26,9 @@ function check(name, fn) {
   }
 }
 
+// โปรเจคที่ตั้งใจไม่มี dev: บรรทัดนี้ใน handoff คือคำยืนยัน (ugt-provision อ่านบรรทัดเดียวกัน)
+const NO_DEV = has('docs/admin-handoff.md') && /environment เดียว \(prod\)/.test(read('docs/admin-handoff.md'));
+const wanted = (f) => !NO_DEV || !['docker-compose.dev.yml', '.env.dev'].includes(f) || has(f);
 const CI_FILES = [
   'Jenkinsfile',
   'sonar-project.properties',
@@ -34,7 +37,7 @@ const CI_FILES = [
   'docker-compose.dev.yml',
   'owasp-suppressions.xml',
   'requirements-dev.txt',
-];
+].filter(wanted);
 const jf = has('Jenkinsfile') ? read('Jenkinsfile') : '';
 const pyproject = has('pyproject.toml') ? read('pyproject.toml') : '';
 
@@ -71,7 +74,7 @@ const isWebShape = dockerfile ? dockerShape === 'web' : jenkinsShape === 'web';
 
 // compose helpers — `volumes:`/`ports:` etc. ship commented-out in the
 // template, so every structural test must ignore `#`-led lines.
-const COMPOSE_FILES = ['docker-compose.yml', 'docker-compose.dev.yml'];
+const COMPOSE_FILES = ['docker-compose.yml', 'docker-compose.dev.yml'].filter(wanted);
 const composeActive = (f) =>
   has(f)
     ? read(f)
@@ -521,6 +524,15 @@ check('A compose cron service runs on prod only, in Bangkok time', () => {
     : { ok: true };
 });
 
+check('"ไม่มี dev" in docs/admin-handoff.md agrees with the project', () => {
+  if (!NO_DEV) return { ok: true };
+  const dev = ['docker-compose.dev.yml', '.env.dev'].filter((f) => has(f));
+  if (read('docs/admin-handoff.md').includes('*/develop')) dev.push('a */develop job in the handoff');
+  return dev.length
+    ? { ok: false, msg: `The handoff says there is no dev, but found: ${dev.join(', ')} — has dev → delete the [NODEV] line · no dev → remove these` }
+    : { ok: true };
+});
+
 check('docs/admin-handoff.md rendered', () => {
   // Content (leftover __*__) is covered by the placeholder scan above; this is
   // the existence half of the same references/verification.md line.
@@ -555,7 +567,7 @@ check('.env / .env.dev exist locally with APP_PORT set', () => {
   // clone legitimately has neither. It still catches the machine that is
   // about to run `docker compose up` and get the template default port.
   const problems = [];
-  for (const f of ['.env', '.env.dev']) {
+  for (const f of ['.env', '.env.dev'].filter(wanted)) {
     if (!has(f)) problems.push(`${f} missing`);
     else if (!/^\s*APP_PORT\s*=\s*\S/m.test(read(f))) problems.push(`${f} has no APP_PORT value`);
   }

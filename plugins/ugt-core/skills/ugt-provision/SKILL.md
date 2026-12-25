@@ -112,6 +112,16 @@ Command for step 5 — fill in the real absolute path of this skill's folder and
 node --env-file=C:\secure\provision.env <skill-dir>\scripts\provision.mjs --project my-app --name "My App" --like ugt-hrms --dir D:\Projects\my-app
 ```
 
+**No dev** — `docs/admin-handoff.md` says `มี environment เดียว (prod) ไม่มี dev` → add `--no-dev` to every
+run: prod only, every part still created, never `--only` or a copy of the script to get around dev.
+Steps 7–8 are skipped (สถานะ `ข้าม — ไม่มี dev`), step 1 needs no `.env.dev` / `develop` (the setup is
+merged into `main`), Keycloak token count 1. Step 3: one database; Next.js: the file is
+`docs/admin-db-setup-prod.sql` and done = `db_owner` 1, no `dbcreator` (never grant it on prod). Step 4: the
+user fills `DATABASE_URL` and the Keycloak keys of `.env.local` by hand: a database of its own, never prod's; for
+Keycloak the only client is prod's, so ask before its secret goes on a developer machine. Step 9 has nothing to merge and starts
+with the `NOTIFY_FROM` check of step 7. The user says there is no dev but the line is missing → write it
+under the header of that file first. Never decide it from a missing file: ask.
+
 Options: `--only nginx,keycloak,mail,local,credentials,sonarqube,jobs,github` (steps 3–4 not
 finished yet → `--only keycloak,sonarqube,jobs,github` can go first) · `--repo <url>` when
 `origin` is not the repo to deploy · `--build` never together with `--only`, and it starts nothing until nginx answers.

@@ -7,12 +7,18 @@ RENDER RULES (delete this comment block in the rendered file):
   point at them by letter. Never leave an empty table or "N/A" rows.
   [DB] = has a database · [VOLUME] = compose has an /home/docker02/appdata bind ·
   [CRON] = has scheduled jobs (one cron-table row per job) · [FIRST] = first org project on this Jenkins/Docker host
+- [NODEV] = the user chose no dev environment. Keep the line **word for word** (verify.mjs and
+  ugt-provision read it), then drop everything dev from this file: rows, columns, the `-dev` names and
+  "ทดสอบ dev ก่อน" notes, and write 1 where it counts 2 (database, login, job, project, client).
+  Has dev → delete the line.
 - Tags live in HTML comments (invisible when rendered) — strip them after deciding.
 -->
 # คำขอตั้งค่าระบบ — __PROJECT_DISPLAY_NAME__ (`__PROJECT_NAME__`)
 
 ผู้ขอ: __REQUESTER__ · __DATE__ · repo: `__REPO_URL__`
 **ทำเสร็จแล้ว กรอกตาราง "ส่งกลับ" ท้ายไฟล์ แล้วส่งไฟล์นี้คืนทีมพัฒนา** · ชื่อทุกตัวต้องพิมพ์ตามนี้เป๊ะ
+
+**มี environment เดียว (prod) ไม่มี dev** <!-- [NODEV] -->
 
 ## ขั้นตอนรวม
 

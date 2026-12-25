@@ -59,6 +59,14 @@ container ที่ถูกทิ้งเมื่อ stage จบ) จึง�
 `def br = (env.BRANCH_NAME ?: env.GIT_BRANCH?.tokenize('/')?.last())` เสมอ —
 ห้ามใส่ค่าเฉพาะ branch ใน `environment {}` ระดับ global
 
+### ไม่มี dev (ผู้ใช้เลือกเอง — ห้ามเดาจากไฟล์ที่ขาด)
+
+- ไม่สร้าง `docker-compose.dev.yml`, `.env.dev` และ branch `develop` · `Jenkinsfile` ใช้ตามแม่แบบ
+  ไม่ต้องแก้ (ทาง `develop` ไม่ถูกเรียก)
+- SKILL §5.7: คงบรรทัด `[NODEV]` ใน `docs/admin-handoff.md` คำต่อคำ —
+  `verify.mjs` และ `/ugt-provision` อ่านบรรทัดนี้
+- SKILL §5.8: push `main` แทน และ build แรกขึ้น prod ทันที บอกผู้ใช้ก่อน
+
 ## 4. Quality Gate thresholds (org standard — วัดที่ New Code)
 
 | Condition | prod (`UGT way`) | dev (`UGT develop way`) |

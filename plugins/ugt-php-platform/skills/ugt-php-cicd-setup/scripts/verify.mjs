@@ -26,6 +26,9 @@ function check(name, fn) {
   }
 }
 
+// โปรเจคที่ตั้งใจไม่มี dev: บรรทัดนี้ใน handoff คือคำยืนยัน (ugt-provision อ่านบรรทัดเดียวกัน)
+const NO_DEV = has('docs/admin-handoff.md') && /environment เดียว \(prod\)/.test(read('docs/admin-handoff.md'));
+const wanted = (f) => !NO_DEV || !['docker-compose.dev.yml', '.env.dev'].includes(f) || has(f);
 const CI_FILES = [
   'Jenkinsfile',
   'sonar-project.properties',
@@ -37,7 +40,7 @@ const CI_FILES = [
   'phpunit.xml',
   'phpstan.neon',
   '.php-cs-fixer.php',
-];
+].filter(wanted);
 const jf = has('Jenkinsfile') ? read('Jenkinsfile') : '';
 const sonar = has('sonar-project.properties') ? read('sonar-project.properties') : '';
 
@@ -69,7 +72,7 @@ const isWordPress = /^FROM\s+wordpress/im.test(dockerfileActive);
 // compose helpers — `volumes:` and the whole `[WP]` block ship commented out,
 // so every structural test must ignore `#`-led lines (a raw scan reports
 // `<name>` binds and healthchecks that do not exist).
-const COMPOSE_FILES = ['docker-compose.yml', 'docker-compose.dev.yml'];
+const COMPOSE_FILES = ['docker-compose.yml', 'docker-compose.dev.yml'].filter(wanted);
 const composeActive = (f) =>
   has(f)
     ? read(f)
@@ -587,7 +590,7 @@ check('healthcheck survives redirects and PHP hardening', () => {
 check('[WP] wp-content volume present when Dockerfile is FROM wordpress', () => {
   if (!isWordPress) return { ok: true };
   const problems = [];
-  for (const f of ['docker-compose.yml', 'docker-compose.dev.yml']) {
+  for (const f of COMPOSE_FILES) {
     if (!has(f)) {
       problems.push(`${f}: file missing`);
       continue;
@@ -718,7 +721,7 @@ check('.env / .env.dev exist locally with APP_PORT set', () => {
   // legitimately has neither. It still catches the machine that is about to
   // run `docker compose up` and silently get the template's default port.
   const problems = [];
-  for (const f of ['.env', '.env.dev']) {
+  for (const f of ['.env', '.env.dev'].filter(wanted)) {
     if (!has(f)) problems.push(`${f} missing`);
     else if (!/^\s*APP_PORT\s*=\s*\S/m.test(read(f))) problems.push(`${f} has no APP_PORT value`);
   }
@@ -742,6 +745,15 @@ check('Scheduled jobs go through host cron, not the Laravel scheduler', () => {
   );
   return hit
     ? { ok: false, msg: `${hit} defines a Laravel schedule — org rule: each job is an artisan command with its own host-cron line in the admin handoff cron table (references/docker-deploy.md, host cron), never schedule:run` }
+    : { ok: true };
+});
+
+check('"ไม่มี dev" in docs/admin-handoff.md agrees with the project', () => {
+  if (!NO_DEV) return { ok: true };
+  const dev = ['docker-compose.dev.yml', '.env.dev'].filter((f) => has(f));
+  if (read('docs/admin-handoff.md').includes('*/develop')) dev.push('a */develop job in the handoff');
+  return dev.length
+    ? { ok: false, msg: `The handoff says there is no dev, but found: ${dev.join(', ')} — has dev → delete the [NODEV] line · no dev → remove these` }
     : { ok: true };
 });
 

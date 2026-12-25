@@ -37,6 +37,11 @@ Jenkins: prod and dev are always **two separate Pipeline jobs** on the same
 2026-11-16). A plain Pipeline job has no `BRANCH_NAME`; the branch comes from
 `GIT_BRANCH` (`origin/develop` → `develop`).
 
+**No dev** is allowed when the project owner chose it (small internal API, one
+environment): only `<project>` on `*/main`, no `-dev` anything. The choice is the line
+`มี environment เดียว (prod) ไม่มี dev` in `docs/admin-handoff.md` — never inferred from a
+missing file, because a forgotten dev setup would then deploy straight to prod.
+
 ## Quality Gate thresholds (on New Code — identical for every language)
 
 | Condition | prod (`UGT way`) | dev (`UGT develop way`) |

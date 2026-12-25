@@ -13,6 +13,10 @@ RENDER RULES (delete this comment block in the rendered file):
   [SAME] / [SPLIT] = prod and dev on one SQL Server / on separate ones (interview Q4b — keep exactly one)
 - [DB] → table A points at `docs/admin-db-setup*.sql`, rendered from `assets/admin-db-setup.template.sql`
   in the same step (SKILL.md §4.6) — never write the CREATE/GRANT steps into this file by hand.
+- [NODEV] = the user chose no dev environment. Keep the line **word for word** (verify.mjs and
+  ugt-provision read it), then drop everything dev from this file: rows, columns, the `-dev` names and
+  "ทดสอบ dev ก่อน" notes, and write 1 where it counts 2 (database, login, job, project, client).
+  Has dev → delete the line.
 - Tags live in HTML comments (invisible when rendered) — strip them after deciding.
 - Section H is words only — never paste nginx (or any proxy) config into this file; the admin
   writes the entry the way every other project on that server is done.
@@ -21,6 +25,8 @@ RENDER RULES (delete this comment block in the rendered file):
 
 ผู้ขอ: __REQUESTER__ · __DATE__ · repo: `__REPO_URL__`
 **ทำเสร็จแล้ว กรอกตาราง "ส่งกลับ" ท้ายไฟล์ แล้วส่งไฟล์นี้คืนทีมพัฒนา** · ชื่อทุกตัวต้องพิมพ์ตามนี้เป๊ะ
+
+**มี environment เดียว (prod) ไม่มี dev** <!-- [NODEV] -->
 
 ## ขั้นตอนรวม
 

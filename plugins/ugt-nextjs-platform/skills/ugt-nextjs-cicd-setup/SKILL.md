@@ -151,7 +151,8 @@ chown ให้ตรง UID ใน container (idempotent); admin เตรี�
 
 1. **Project name** (kebab-case) → becomes image/container/credential/sonar key
    + display name
-2. **Host ports** — prod / dev (e.g. 3000 / 3001)
+2. **Host ports** — prod / dev (e.g. 3000 / 3001) · **is there a dev environment?** (default yes, also
+   when not answered) — no dev only when the user says so, never inferred from a missing file → §4.3
 3. **Domain + basePath** — domain (org default `https://ugtweb.ube.co.th`) and
    basePath (org default `/<project>` prod, `/<project>-dev` dev) → derive
    `__APP_URL_PROD__` = `<domain>/<project>`, `__APP_URL_DEV__` = `<domain>/<project>-dev`;
@@ -255,6 +256,12 @@ Names derived automatically from `__PROJECT_NAME__`: dev image/container =
 
 ### 4.3 Adjust per interview answers
 
+- **No dev** (interview 2) → no `docker-compose.dev.yml`, no `.env.dev`, no `develop` branch. The
+  `Jenkinsfile` stays as the template (its `develop` path never runs; fill the `__…_DEV__`
+  placeholders with the defaults). §4.6: keep the `[NODEV]` line in `docs/admin-handoff.md` word for word
+  — `verify.mjs` and `/ugt-provision` read it — and render only `docs/admin-db-setup-prod.sql`.
+  `.env.local` needs a database of its own, never the prod one. §4.7: push `main`; the first
+  build deploys to production, so tell the user first.
 - Next.js < 15.5 → delete the `next typegen` line in Install (no such command).
 - No DB → delete every block commented `[DB]` (prisma generate in Install +
   Dockerfile, builder image build, migrate step in Deploy, `DATABASE_URL` in
@@ -414,7 +421,7 @@ Checklist §6
 
 ## 6. Verification Checklist
 
-**Run the script first** (cwd = target project root):
+**Run the script first** (cwd = target project root) · no dev (§4.3) → skip every dev item below, `main` in place of `develop`:
 
 ```bash
 node <skill-dir>/scripts/verify.mjs

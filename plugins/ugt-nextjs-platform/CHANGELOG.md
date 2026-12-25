@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## 4.115.0 (2026-12-25)
+
+- cicd-setup: ถามว่ามี dev ไหม (ค่าปกติคือมี) · ไม่มี → จดบรรทัด `มี environment เดียว (prod) ไม่มี dev` ใน `docs/admin-handoff.md` และ `verify.mjs` ไม่ฟ้องว่าขาดไฟล์ dev · ใช้คู่กับ `/ugt-provision` ใน ugt-core 2.32.0
+
 ## 4.114.0 (2026-12-24)
 
 - **CLAUDE-block มีหัวข้อ § Batch** — ลิสต์ปัญหาและถามให้ครบทีเดียว · แต่ละข้อแก้ + test + commit ในเครื่อง · ผู้ใช้สั่งปิดชุดแล้วจึง review ทั้ง diff, push และเปิด PR อย่างละครั้ง · งานเสี่ยง (migration, สิทธิ์, เงิน, config deploy, prod ด่วน) แยกชุดและปิดทันที
