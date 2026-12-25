@@ -316,6 +316,9 @@ test('ชื่อข้อใน script ตรงกับตารางใน
   const names = [...file('./provision.mjs').match(/const GUIDE = \[(.*)\]/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
   const rows = [...file('../SKILL.md').matchAll(/^\| (\d+) \| \*\*(.+?)\*\*/gm)];
   assert.deepEqual(rows.map((m) => [Number(m[1]), m[2]]), names.map((n, i) => [i + 1, n]));
+  // แผง /ugt-map ใช้ 7 ข้อแรก
+  const map = [...file('../../../hooks/map/stages.ts').match(/const SERVER = \[(.*)\]/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  assert.deepEqual(map, names.slice(0, 7));
 });
 
 test('สร้าง job: ต้องใช้ credential ของคนที่รัน ไม่ใส่หรือใส่ผิด → บอกรายชื่อ', async () => {
