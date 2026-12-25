@@ -147,7 +147,8 @@ message, or back-to-back AskUserQuestion calls (≤4 per call):
    (org default `/<project>` prod, `/<project>-dev` dev) — these fill `BETTER_AUTH_URL`,
    `KEYCLOAK_ISSUER` = `<domain>/keycloak/realms/ugt` and the client IDs in every real
    env file (`ugt-nextjs-database-setup` `references/env-files.md`)
-3. **[If SSO] Do the Keycloak clients (`<project>` + `<project>-dev`) exist yet?**
+3. **[If SSO] Do the Keycloak clients (`<project>` + `<project>-dev`) exist yet?** (no dev → only
+   `<project>`: cicd-setup §4.3)
    - exist → request each client's `CLIENT_SECRET` (issuer + IDs are derived)
    - not yet → follow `references/keycloak-client.md` (the redirect URI must
      be known before requesting) — and **render the request as a project file

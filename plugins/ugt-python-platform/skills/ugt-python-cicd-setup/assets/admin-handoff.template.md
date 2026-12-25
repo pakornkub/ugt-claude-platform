@@ -8,8 +8,9 @@ RENDER RULES (delete this comment block in the rendered file):
   [DB] = has a database · [VOLUME] = compose has an /home/docker02/appdata bind ·
   [CRON] = has host-cron jobs (one cron-table row per job; none when the jobs run in a compose cron service) · [FIRST] = first org project on this Jenkins/Docker host
 - [NODEV] = the user chose no dev environment. Keep the line **word for word** (verify.mjs and
-  ugt-provision read it), then drop everything dev from this file: rows, columns, the `-dev` names and
-  "ทดสอบ dev ก่อน" notes, and write 1 where it counts 2 (database, login, job, project, client).
+  ugt-provision read it), then drop everything dev from this file: rows, columns and the `-dev` names, and write 1 where it counts 2 (database, login, job, project, client).
+  The two notes under table D stay, reworded: "ทำตาราง C เสร็จแล้วค่อย Enable + Build Now (= deploy ขึ้น prod จริง)" and
+  "สร้าง job แล้วกด Disable ไว้จนทำตาราง C เสร็จ" — an enabled job deploys to prod on the next push.
   Has dev → delete the line.
 - Tags live in HTML comments (invisible when rendered) — strip them after deciding.
 -->

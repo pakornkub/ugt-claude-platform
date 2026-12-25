@@ -118,7 +118,8 @@ Steps 7–8 are skipped (สถานะ `ข้าม — ไม่มี dev`)
 merged into `main`), Keycloak token count 1. Step 3: one database; Next.js: the file is
 `docs/admin-db-setup-prod.sql` and done = `db_owner` 1, no `dbcreator` (never grant it on prod). Step 4: the
 user fills `DATABASE_URL` and the Keycloak keys of `.env.local` by hand: a database of its own, never prod's; for
-Keycloak the only client is prod's, so ask before its secret goes on a developer machine. Step 9 has nothing to merge and starts
+Keycloak the only client is prod's (`KEYCLOAK_CLIENT_ID=<project>`; the script allows `localhost:3000/<project>-dev` on it, so the
+local basePath stays `/<project>-dev`): ask before its secret goes on a developer machine. Step 9 has nothing to merge and starts
 with the `NOTIFY_FROM` check of step 7. The user says there is no dev but the line is missing → write it
 under the header of that file first. Never decide it from a missing file: ask.
 

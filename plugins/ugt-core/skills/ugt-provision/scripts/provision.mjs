@@ -197,7 +197,7 @@ async function main() {
   const declared = existsSync(handoff) && NO_DEV_LINE.test(readFileSync(handoff, 'utf8'));
   if (!noDev && declared) throw new Error('docs/admin-handoff.md ระบุว่าไม่มี dev — เติม --no-dev (หรือแก้ไฟล์ ถ้าจะมี dev)');
   const devFile = ['docker-compose.dev.yml', '.env.dev'].find((f) => existsSync(join(o.dir, f)));
-  if (noDev && devFile) throw new Error(`ใส่ --no-dev แต่โปรเจคมี ${devFile} — ถ้ามี dev: เอา --no-dev ออก และลบบรรทัด "ไม่มี dev" ใน docs/admin-handoff.md (ถ้ามี)`);
+  if (noDev && devFile) throw new Error(`ใส่ --no-dev แต่โปรเจคมี ${devFile} — ถ้ามี dev: เอา --no-dev ออก และลบบรรทัด "ไม่มี dev" ใน docs/admin-handoff.md (ถ้ามี) · ถ้าไม่มี dev: ลบหรือย้าย ${devFile} ออก`);
   if (noDev && !declared) throw new Error('ใส่ --no-dev แต่ docs/admin-handoff.md ไม่ได้ระบุไว้ — ถ้าตั้งใจไม่มี dev ให้เพิ่มบรรทัด: มี environment เดียว (prod) ไม่มี dev');
   const slug = o.project;
   const name = o.name ?? slug;
@@ -316,7 +316,9 @@ async function main() {
         // มติผู้ใช้ 2026-12-23: มี localhost ทั้ง prod และ dev เหมือน ugt-hrms
         const origins = [new URL(env('APP_ORIGIN')).origin, 'http://localhost:3000'];
         const appUrl = `${origins[0]}/${a.app}`;
-        const redirectUris = origins.map((x) => `${x}/${a.app}/api/auth/callback/keycloak`);
+        // ไม่มี client dev → เครื่องนักพัฒนา (basePath /<slug>-dev) login ผ่าน client ของ prod
+        const bases = [...origins.map((x) => `${x}/${a.app}`), ...(noDev ? [`${origins[1]}/${slug}-dev`] : [])];
+        const redirectUris = bases.map((x) => `${x}/api/auth/callback/keycloak`);
         // หน้า login สาธารณะบอกได้ว่า client / redirect URI / PKCE ถูกไหม โดยไม่ต้องมีสิทธิ์อ่าน client
         const probe = (path, params) => {
           const url = apiUrl(issuer, `protocol/openid-connect/${path}`);
@@ -330,9 +332,9 @@ async function main() {
           if ((res.headers.get('location') ?? '').includes('code_challenge_method')) ok(`client ${a.app} มีแล้ว · redirect URI และ PKCE ถูก`);
           else block(`client ${a.app} มีแล้ว แต่ไม่ได้บังคับ PKCE S256`);
           const missing = [];
-          if ((await login(redirectUris[1])).status === 400) missing.push(`Valid redirect URIs: ${redirectUris[1]}`);
-          for (const x of origins) {
-            const uri = `${x}/${a.app}/login`;
+          for (const uri of redirectUris.slice(1)) if ((await login(uri)).status === 400) missing.push(`Valid redirect URIs: ${uri}`);
+          for (const x of bases) {
+            const uri = `${x}/login`;
             if ((await probe('logout', { post_logout_redirect_uri: uri })).status === 400) missing.push(`Post logout: ${uri}`);
           }
           if (missing.length) block(`client ${a.app} ขาดค่า — เพิ่มเองใน Keycloak หรือลบแล้วรันใหม่:\n       ${missing.join('\n       ')}`);
@@ -355,7 +357,7 @@ async function main() {
               attributes: {
                 'pkce.code.challenge.method': 'S256',
                 'frontchannel.logout.session.required': 'true',
-                'post.logout.redirect.uris': origins.map((x) => `${x}/${a.app}/login`).join('##'),
+                'post.logout.redirect.uris': bases.map((x) => `${x}/login`).join('##'),
               },
             }),
           });

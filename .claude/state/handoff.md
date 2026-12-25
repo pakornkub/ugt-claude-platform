@@ -3,10 +3,10 @@
 Last updated: 2026-12-25 · รายละเอียดเต็มก่อนย่อ: `.claude/state/archive/handoff-2026-12-25.md`
 
 ## In progress
-- branch `feat/provision-no-dev`: core 2.32.0 + nextjs 4.115.0 + python 0.11.0 + php 0.9.0 โปรเจคที่ตั้งใจไม่มี dev (`provision.mjs --no-dev`, บรรทัด `[NODEV]` ใน admin-handoff) review แล้ว รอ PR · ยังไม่ได้ลองกับ server จริง (โปรเจคแรก: `ugt-claim-extract-api`)
+- Nothing in progress (core 2.32.1 + nextjs 4.115.1 ล่าสุด)
 
 ## Next
-- **ลองของจริง core 2.31.3**: `/ugt-provision` กับ server จริง (รอบแรกไม่ใส่ `--apply`) โปรเจคถัดไป `ugt-wits-lead-finder` · `/ugt-map` ในแอปจริง · ทีมต้องใช้ Claude Code 2.1.352+ (รุ่นเก่ากว่ายังไม่เคยลอง)
+- **ลองของจริง core 2.32.1**: `/ugt-provision` กับ server จริง (รอบแรกไม่ใส่ `--apply`) โปรเจคแรก `ugt-claim-extract-api` ด้วย `--no-dev` ถัดไป `ugt-wits-lead-finder` · `/ugt-map` ในแอปจริง · ทีมต้องใช้ Claude Code 2.1.352+ (รุ่นเก่ากว่ายังไม่เคยลอง)
 - **devops-mcp 0.2.1 ก่อน tag**: ลองกับ Jenkins จริงตอน push แรก: ตัวเฝ้า build, สร้าง job ด้วย `JENKINS_GIT_CREDENTIAL`, certificate
 - `ugt-wits-lead-finder` (repo หลัก, Keycloak, ย้าย `frontend/` ขึ้น root): 3 PR ย้าย → อัป Next 16 → full-setup แล้ว provision
 - บล็อก `ugt:start` ใน CLAUDE.md ของ zstock, wits-lead-finder, return-tank: อัปเดตพร้อมงานรอบหน้า
@@ -15,7 +15,7 @@ Last updated: 2026-12-25 · รายละเอียดเต็มก่อ�
 - ส่งประกาศให้ทีมอัปเดต plugin + `/ugt-nextjs-kit-sync` (ผู้ใช้ส่งเอง)
 - `ugt-wisdom-hub`: backup (ผู้ใช้จัดการ) · ตรวจซ้ำบน dev DB จริง
 - eval `run-through-plan`/no-reask-run-shape ยังตก
-- pilot ก่อน tag: gemini-media 0.1.0 · python 0.10.17 · php 0.8.19 (provision กับ Python/PHP ยังไม่เคยลอง, batch ใช้ `--build` ไม่ได้)
+- pilot ก่อน tag: gemini-media 0.1.0 · python 0.11.1 · php 0.9.1 (provision กับ Python/PHP ยังไม่เคยลอง, batch ใช้ `--build` ไม่ได้)
 - ดูบนจอจริง: fluid font 4.99.0 · ฟอร์มบทบาท 4.97.0 · Combobox 4.83.3
 - ย้าย trn-invoice-tracking, rea-weight-scale, gov-customs-drawback ออกจาก bundle mattpocock
 - เก็บตกเล็ก (รีวิว #131/#146, PHP hardening, Jenkinsfile Next.js+Python, verify Sheet): archive
@@ -28,6 +28,7 @@ Last updated: 2026-12-25 · รายละเอียดเต็มก่อ�
 - AI Studio อาการ 3: รอค่า `tailwindcss` + 3 บรรทัดแรก `app/globals.css` จากน้อง
 
 ## Done (newest first — keep only 10; older history lives in git and board.md)
+- 2026-12-25 **core 2.32.0–2.32.1 + nextjs 4.115.1 + python 0.11.1 + php 0.9.1** (#192 + PR ถัดมา) โปรเจคที่ไม่มี dev
 - 2026-12-25 **core 2.31.3** (#191) provision ข้อ 6 ไม่บอกเปิดไฟล์ที่ไม่มี
 - 2026-12-25 **core 2.31.2** (#190) แก้ `routed is not defined` · บทเรียน: review ทั้ง script และรัน test ทางไม่มี `--nginx-conf`
 - 2026-12-25 **core 2.31.0–2.31.1** (#187, #189) แผง `/ugt-map` (`plugins/ugt-core/hooks/map/`)
@@ -37,4 +38,3 @@ Last updated: 2026-12-25 · รายละเอียดเต็มก่อ�
 - 2026-12-24 **core 2.29.11 + nextjs 4.113.3** (#182) `NOTIFY_FROM`
 - 2026-12-23 **core 2.29.7 + nextjs 4.112.4** (#178) ย่อ description 5 skill
 - 2026-12-23 **nextjs 4.111.2** verify หาแอปในโฟลเดอร์ย่อย
-- 2026-12-23 **core 2.28.1 + nextjs 4.111.1** (#161–#166) เว็บครบ ugt-core

@@ -1,0 +1,6 @@
+services:
+  app:
+    image: claim-api:latest
+    pull_policy: never
+    ports:
+      - "${APP_PORT:-3072}:8000"

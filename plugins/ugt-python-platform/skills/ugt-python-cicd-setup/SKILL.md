@@ -230,7 +230,7 @@ sonar keys = `<project>`, `<project>-dev`
 
 - **ไม่มี dev (ข้อ 2)** → ไม่สร้าง `docker-compose.dev.yml`, `.env.dev` และ branch `develop` · `Jenkinsfile` ใช้ตามแม่แบบ
   ไม่ต้องแก้ (ทาง `develop` ไม่ถูกเรียก) · §5.7 คงบรรทัด `[NODEV]` ใน `docs/admin-handoff.md` คำต่อคำ —
-  `verify.mjs` และ `/ugt-provision` อ่านบรรทัดนี้ · §5.8 push `main` แทน และ build แรกขึ้น prod ทันที บอกผู้ใช้ก่อน
+  `verify.mjs` และ `/ugt-provision` อ่านบรรทัดนี้ (ไฟล์มีอยู่แล้ว → เติมใต้หัวเรื่องและลบแถว dev) · §5.8 push `main` แทน และ build แรกขึ้น prod ทันที บอกผู้ใช้ก่อน
 - **ไม่มี DB (ข้อ 5 = ไม่มี)** → ลบทุกบล็อกที่ติดป้าย `[DB]`: บล็อก migrate ใน
   สเตจ Deploy ของ `Jenkinsfile`, บรรทัด `DATABASE_URL:` ใน compose **ทั้ง 2
   ไฟล์**, และคอมเมนต์ `[DB]` ในไฟล์ health (ตัว health ยัง return `healthy`

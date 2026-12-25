@@ -260,7 +260,9 @@ Names derived automatically from `__PROJECT_NAME__`: dev image/container =
   `Jenkinsfile` stays as the template (its `develop` path never runs; fill the `__…_DEV__`
   placeholders with the defaults). §4.6: keep the `[NODEV]` line in `docs/admin-handoff.md` word for word
   — `verify.mjs` and `/ugt-provision` read it — and render only `docs/admin-db-setup-prod.sql`.
-  `.env.local` needs a database of its own, never the prod one. §4.7: push `main`; the first
+  A `docs/admin-handoff.md` that already exists gets the line under its header too, and loses its dev
+  rows and the `-dev` Keycloak client. `.env.local`: a database of its own, never the prod one;
+  `KEYCLOAK_CLIENT_ID` = `<project>`, basePath still `/<project>-dev`. §4.7: push `main`; the first
   build deploys to production, so tell the user first.
 - Next.js < 15.5 → delete the `next typegen` line in Install (no such command).
 - No DB → delete every block commented `[DB]` (prisma generate in Install +
