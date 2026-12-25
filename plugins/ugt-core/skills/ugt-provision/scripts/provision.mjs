@@ -4,11 +4,11 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { connect } from 'node:net';
-import { basename, dirname, join } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
-const STEPS = ['nginx', 'keycloak', 'local', 'credentials', 'sonarqube', 'jobs', 'github'];
+const STEPS = ['nginx', 'keycloak', 'mail', 'local', 'credentials', 'sonarqube', 'jobs', 'github'];
 
 // ---------- pure helpers (provision.test.mjs) ----------
 const env = (name) => process.env[name]?.trim() || undefined;
@@ -35,7 +35,7 @@ export function setEnv(text, key, value) {
 }
 
 // ชื่อตัวแปรที่ยังเป็น placeholder หรือค่าจำเป็นที่ยังว่าง (คืนแค่ชื่อ ไม่คืนค่า)
-const EMPTY_REQUIRED = /^\s*(DATABASE_URL|DB_HOST|DB_DATABASE|DB_USERNAME|DB_PASSWORD|APP_PORT|BETTER_AUTH_SECRET|KEYCLOAK_CLIENT_ID|KEYCLOAK_CLIENT_SECRET)=\s*(""|'')?\s*$/;
+const EMPTY_REQUIRED = /^\s*(DATABASE_URL|DB_HOST|DB_DATABASE|DB_USERNAME|DB_PASSWORD|APP_PORT|BETTER_AUTH_SECRET|KEYCLOAK_CLIENT_ID|KEYCLOAK_CLIENT_SECRET|SMTP_HOST|SMTP_FROM)=\s*(""|'')?\s*$/;
 export const unfilled = (text) =>
   activeLines(text).filter((l) => /CHANGE_ME|__[A-Z][A-Z_]*__/.test(l) || EMPTY_REQUIRED.test(l)).map((l) => l.slice(0, l.indexOf('=')).trim());
 
@@ -229,6 +229,7 @@ async function main() {
   const envFlag = process.execArgv.find((a) => a.startsWith('--env-file='))?.slice('--env-file='.length);
   const blockFile = join(dirname(o['nginx-conf'] ?? envFlag ?? join(o.dir, 'x')), `nginx-${slug}.conf`);
   const portSet = new Set(); // แอปที่ (จะ) เขียน APP_PORT รอบนี้
+  const mailSet = new Set(); // แอปที่ (จะ) เขียน SMTP_* รอบนี้
 
   const steps = {
     async nginx() {
@@ -307,6 +308,28 @@ async function main() {
       }
     },
 
+    // มติผู้ใช้ 2026-12-25: ใช้ค่า mail แบบเดียวกับต้นแบบ (ugt-hrms) — relay เดียวกัน ผู้ส่ง <slug>@ube.com ทั้ง prod, dev และ local
+    // เติมเฉพาะ key ที่มีในไฟล์และยังไม่กรอก · repo นี้ public จึงไม่เขียนชื่อ relay ไว้ในโค้ด
+    async mail() {
+      const twinFile = join(dirname(resolve(o.dir)), o.like, '.env');
+      const twin = existsSync(twinFile) ? readFileSync(twinFile, 'utf8') : '';
+      const host = env('SMTP_HOST') ?? (unfilled(twin).includes('SMTP_HOST') ? undefined : getEnv(twin, 'SMTP_HOST'));
+      const values = { SMTP_HOST: host, SMTP_FROM: `${slug}@ube.com` };
+      let used = false;
+      for (const { app, file } of [...apps, { file: join(o.dir, '.env.local') }]) {
+        const text = existsSync(file) ? readFileSync(file, 'utf8') : '';
+        if (getEnv(text, 'SMTP_HOST') === undefined) continue;
+        used = true;
+        const keys = unfilled(text).filter((k) => k in values);
+        if (!keys.length) { ok(`SMTP ใน ${file} กรอกแล้ว`); continue; }
+        if (keys.includes('SMTP_HOST') && !host) { block(`${file}: ไม่รู้ SMTP_HOST — ไม่พบค่าใน ${twinFile} ให้ใส่ SMTP_HOST ใน provision.env`); continue; }
+        if (app) mailSet.add(app);
+        await change(`เขียน ${keys.map((k) => `${k}=${values[k]}`).join(', ')} ลง ${file}`, () =>
+          writeFileSync(file, keys.reduce((t, k) => setEnv(t, k, values[k]), text)));
+      }
+      if (!used) ok('ข้าม — โปรเจคไม่ได้ส่งเมล (ไม่มี SMTP_HOST ใน .env)');
+    },
+
     // .env.local ใช้ database + client ตัวเดียวกับ dev · DATABASE_URL ที่กรอกไว้แล้วไม่ทับ (อาจใช้ DB ในเครื่อง)
     async local() {
       const file = join(o.dir, '.env.local');
@@ -334,7 +357,7 @@ async function main() {
       for (const [i, a] of apps.entries()) {
         const id = `env-${a.app}`;
         if ((await jenkins(`${store}/credential/${id}/api/json`, {}, [404])).ok) {
-          const changed = [created.has(a.app) && 'KEYCLOAK_CLIENT_SECRET', portSet.has(a.app) && 'APP_PORT'].filter(Boolean).join(' และ ');
+          const changed = [created.has(a.app) && 'KEYCLOAK_CLIENT_SECRET', portSet.has(a.app) && 'APP_PORT', mailSet.has(a.app) && 'SMTP'].filter(Boolean).join(' และ ');
           if (changed) block(`credential ${id} เป็นไฟล์เก่า แต่ ${changed} เปลี่ยนรอบนี้ — อัปโหลด ${a.file} ทับเองใน Jenkins`);
           else ok(`credential ${id} มีแล้ว (ไม่ได้เทียบเนื้อไฟล์)`);
           continue;
@@ -343,7 +366,7 @@ async function main() {
         if (text === undefined) { block(`ไม่พบ ${a.file}`); continue; }
         const { port } = (await portPlan())[i];
         if (getEnv(text, 'APP_PORT') !== String(port) && !(portSet.has(a.app) && !o.apply)) { block(`ยังไม่อัปโหลด ${id} — APP_PORT ต้องเป็น ${port}`); continue; }
-        const missing = unfilled(text).filter((k) => o.apply || !((created.has(a.app) && k.startsWith('KEYCLOAK_CLIENT_')) || (portSet.has(a.app) && k === 'APP_PORT')));
+        const missing = unfilled(text).filter((k) => o.apply || !((created.has(a.app) && k.startsWith('KEYCLOAK_CLIENT_')) || (portSet.has(a.app) && k === 'APP_PORT') || (mailSet.has(a.app) && ['SMTP_HOST', 'SMTP_FROM'].includes(k))));
         if (missing.length) { block(`${a.file} ยังกรอกไม่ครบ: ${missing.join(', ')}`); continue; }
         if (usesSa(text) && o['allow-sa']) ok(`${a.file} ใช้ login sa — ยกเว้นตามที่สั่ง (--allow-sa)`);
         else if (usesSa(text)) { block(`${a.file} ใช้ login sa — เปลี่ยนเป็น login ของเจ้าของโปรเจค (ตัวที่สร้างจาก admin-db-setup.sql)`); continue; }
