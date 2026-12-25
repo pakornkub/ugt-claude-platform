@@ -24,16 +24,18 @@ const job = (light = 'false') => `<flow-definition><actions><url>x</url></action
 <hudson.plugins.git.BranchSpec>
 <name>*/main</name>
 </hudson.plugins.git.BranchSpec></scm><lightweight>${light}</lightweight><disabled>false</disabled></flow-definition>`;
-test('jobXml เปลี่ยน repo/branch คง credentialsId', () => {
-  const out = jobXml(job(), { repo: 'https://github.com/o/new.git', branch: 'develop' });
+test('jobXml เปลี่ยน repo/branch และใช้ credential ของคนที่รัน ไม่ใช่ของต้นแบบ', () => {
+  const out = jobXml(job(), { repo: 'https://github.com/o/new.git', branch: 'develop', credential: 'mine' });
   assert.match(out, /<actions\/>/);
   assert.match(out, /new\.git/);
   assert.match(out, /\*\/develop/);
-  assert.match(out, /<credentialsId>cred</);
+  assert.match(out, /new\.git<\/url><credentialsId>mine</);
+  assert.doesNotMatch(out, />cred</);
+  assert.match(jobXml(job().replace(/<credentialsId>.*?<\/credentialsId>/, ''), { repo: 'r', branch: 'b', credential: 'mine' }), /<credentialsId>mine</);
   assert.match(out, /<disabled>false</);
-  assert.match(jobXml(job(), { repo: 'r', branch: 'main', disabled: true }), /<disabled>true</);
+  assert.match(jobXml(job(), { repo: 'r', branch: 'main', credential: 'c', disabled: true }), /<disabled>true</);
   assert.doesNotMatch(out, /old\.git|\*\/main/);
-  assert.throws(() => jobXml(job('true'), { repo: 'r', branch: 'b' }), /Lightweight/);
+  assert.throws(() => jobXml(job('true'), { repo: 'r', branch: 'b', credential: 'c' }), /Lightweight/);
 });
 
 const conf = `upstream u { server 10.0.0.1:3009 max_fails=3; }
@@ -93,7 +95,7 @@ test('portOpen แยกมีแอป / ว่าง', async () => {
 
 // ---------- รันทั้งสคริปต์กับ Keycloak/Jenkins จำลอง ----------
 const HOOK = { name: 'jenkins', url: 'http://ci:8080/jenkins/sonarqube-webhook/', hasSecret: false };
-async function run({ prod, dev, local, twin, smtpHost = '', args = [], credentialExists = false, oldClient = false, jobs = {}, hooks = { ref: [HOOK], 'ref-dev': [HOOK] } }) {
+async function run({ prod, dev, local, twin, smtpHost = '', gitCredential = '', args = [], credentialExists = false, jenkinsDown = false, oldClient = false, jobs = {}, hooks = { ref: [HOOK], 'ref-dev': [HOOK] } }) {
   const posts = [];
   const bodies = [];
   const server = createServer((req, res) => {
@@ -113,6 +115,9 @@ async function run({ prod, dev, local, twin, smtpHost = '', args = [], credentia
     }
     const j = req.method === 'GET' && jobs[req.url.match(/\/job\/([^/]+)\//)?.[1]];
     if (j) return send(200, req.url.includes('config.xml') ? `github.com/o/new<name>*/${j.branch}</name><disabled>${Boolean(j.disabled)}</disabled>` : JSON.stringify({ lastBuild: j.built ? { number: 1 } : null }));
+    if (jenkinsDown && req.url.includes('/jenkins/')) return send(503);
+    if (req.url.includes('tree=credentials')) return send(200, JSON.stringify({ credentials: [{ id: 'owner-git', typeName: 'Username with password' }, { id: 'my-git', typeName: 'Username with password' }, { id: 'key', typeName: 'SSH Username with private key' }, { id: 'nvd', typeName: 'Secret text' }] }));
+    if (req.method === 'GET' && req.url.includes('/job/ref/config.xml')) return send(200, job());
     if (req.url.includes('/credential/')) return send(credentialExists ? 200 : 404, '{}');
     return send(req.method === 'POST' ? 200 : 404, '{}');
   });
@@ -129,7 +134,7 @@ async function run({ prod, dev, local, twin, smtpHost = '', args = [], credentia
   try {
     const child = spawn(process.execPath, [fileURLToPath(new URL('./provision.mjs', import.meta.url)),
       '--project', 'new', '--like', 'ref', '--dir', dir, '--repo', 'https://github.com/o/new.git', ...args.map((a) => a.replace('NGINX', join(dir, 'nginx.conf')))],
-    { env: { ...process.env, DOCKER_HOST_IP: '', SMTP_HOST: smtpHost, JENKINS_URL: `${base}/jenkins/`, JENKINS_USER: 'u', JENKINS_TOKEN: 't', KEYCLOAK_ISSUER: `${base}/realms/r`, KEYCLOAK_INITIAL_TOKEN: 'i', SONARQUBE_URL: base, SONARQUBE_TOKEN: 's', APP_ORIGIN: 'https://x.test' } });
+    { env: { ...process.env, DOCKER_HOST_IP: '', SMTP_HOST: smtpHost, JENKINS_GIT_CREDENTIAL: gitCredential, JENKINS_URL: `${base}/jenkins/`, JENKINS_USER: 'u', JENKINS_TOKEN: 't', KEYCLOAK_ISSUER: `${base}/realms/r`, KEYCLOAK_INITIAL_TOKEN: 'i', SONARQUBE_URL: base, SONARQUBE_TOKEN: 's', APP_ORIGIN: 'https://x.test' } });
     let out = '';
     child.stdout.on('data', (d) => { out += d; });
     child.stderr.on('data', (d) => { out += d; });
@@ -286,6 +291,18 @@ test('ขั้นต่อไป: dry run ที่มีรายการ →
   assert.match((await run({ ...files, args: ['--only', 'local'] })).out, /ขั้นต่อไป: รันให้ครบทุกขั้น/);
 });
 
+test('สร้าง job: ต้องใช้ credential ของคนที่รัน ไม่ใส่หรือใส่ผิด → บอกรายชื่อ', async () => {
+  const go = (gitCredential) => run({ ...good, gitCredential, args: ['--only', 'jobs', '--apply'] });
+  const [none, wrong, mine] = await Promise.all([go(''), go('nope'), go('my-git')]);
+  for (const r of [none, wrong]) {
+    assert.equal(r.code, 1);
+    assert.deepEqual(r.posts, []);
+    assert.match(r.out, /JENKINS_GIT_CREDENTIAL .*: owner-git, my-git$/m);
+  }
+  assert.equal(mine.code, 0, mine.out);
+  assert.equal(mine.bodies.filter((b) => b.includes('<credentialsId>my-git<')).length, 2);
+});
+
 test('job prod ที่เปิดอยู่และยังไม่เคย build → ต้องเตือน', async () => {
   const dev = { branch: 'develop' };
   const go = (prod) => run({ ...good, jobs: { new: { branch: 'main', ...prod }, 'new-dev': dev }, args: ['--only', 'jobs'] });
@@ -314,6 +331,10 @@ test('mail: เติมตามต้นแบบ ผู้ส่งเป็�
 
   const own = await run({ ...files, twin, smtpHost: 'own.test', args: ['--only', 'mail', '--apply'] });
   assert.equal(getEnv(own.prodAfter, 'SMTP_HOST'), 'own.test');
+  assert.equal(own.out.match(/เคยอัปโหลด credential env-new(-dev)? แล้ว/g)?.length, 2); // prod + dev ไม่รวม .env.local
+  assert.doesNotMatch(r.out, /เคยอัปโหลด credential/);
+  const down = await run({ ...files, twin, jenkinsDown: true, args: [...args, '--apply'] }); // เขียนไฟล์แล้วแต่ยังไม่ได้เช็คกับ Jenkins
+  assert.equal(down.out.match(/เคยอัปโหลด credential env-new/g)?.length, 2);
 
   const stale = await run({ ...files, twin, credentialExists: true, args });
   assert.equal(stale.code, 1);

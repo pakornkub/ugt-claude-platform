@@ -39,13 +39,14 @@ const EMPTY_REQUIRED = /^\s*(DATABASE_URL|DB_HOST|DB_DATABASE|DB_USERNAME|DB_PAS
 export const unfilled = (text) =>
   activeLines(text).filter((l) => /CHANGE_ME|__[A-Z][A-Z_]*__/.test(l) || EMPTY_REQUIRED.test(l)).map((l) => l.slice(0, l.indexOf('=')).trim());
 
-export function jobXml(source, { repo, branch, disabled = false }) {
-  let out = source.replace(/<actions>[\s\S]*?<\/actions>/, '<actions/>').replace(/<authToken>[\s\S]*?<\/authToken>/, '');
+// credential = ของคนที่รัน: job ต้นแบบผูกกับ credential ของเจ้าของมัน ห้ามติดมาด้วย
+export function jobXml(source, { repo, branch, credential, disabled = false }) {
+  let out = source.replace(/\s*<credentialsId>[^<]*<\/credentialsId>/g, '').replace(/<actions>[\s\S]*?<\/actions>/, '<actions/>').replace(/<authToken>[\s\S]*?<\/authToken>/, '');
   const swap = (re, to, what) => {
     if ((out.match(new RegExp(re, 'g')) ?? []).length !== 1) throw new Error(`job ต้นแบบต้องมี ${what} 1 ค่าพอดี`);
     out = out.replace(re, () => to);
   };
-  swap(/<url>[^<]*<\/url>/, `<url>${xml(repo)}</url>`, 'repo URL');
+  swap(/<url>[^<]*<\/url>/, `<url>${xml(repo)}</url><credentialsId>${xml(credential)}</credentialsId>`, 'repo URL');
   swap(/(?<=<hudson\.plugins\.git\.BranchSpec>\s*)<name>[^<]*<\/name>/, `<name>*/${xml(branch)}</name>`, 'branch');
   if (!/<lightweight>false<\/lightweight>/.test(out)) throw new Error('job ต้นแบบเปิด Lightweight checkout อยู่');
   swap(/<disabled>[^<]*<\/disabled>/, `<disabled>${disabled}</disabled>`, 'disabled');
@@ -230,6 +231,7 @@ async function main() {
   const blockFile = join(dirname(o['nginx-conf'] ?? envFlag ?? join(o.dir, 'x')), `nginx-${slug}.conf`);
   const portSet = new Set(); // แอปที่ (จะ) เขียน APP_PORT รอบนี้
   const mailSet = new Set(); // แอปที่ (จะ) เขียน SMTP_* รอบนี้
+  const compared = new Set(); // แอปที่ขั้น credentials เช็คกับ Jenkins แล้วรอบนี้
 
   const steps = {
     async nginx() {
@@ -356,7 +358,9 @@ async function main() {
       const [prod, dev] = apps.map(read);
       for (const [i, a] of apps.entries()) {
         const id = `env-${a.app}`;
-        if ((await jenkins(`${store}/credential/${id}/api/json`, {}, [404])).ok) {
+        const uploaded = (await jenkins(`${store}/credential/${id}/api/json`, {}, [404])).ok;
+        compared.add(a.app);
+        if (uploaded) {
           const changed = [created.has(a.app) && 'KEYCLOAK_CLIENT_SECRET', portSet.has(a.app) && 'APP_PORT', mailSet.has(a.app) && 'SMTP'].filter(Boolean).join(' และ ');
           if (changed) block(`credential ${id} เป็นไฟล์เก่า แต่ ${changed} เปลี่ยนรอบนี้ — อัปโหลด ${a.file} ทับเองใน Jenkins`);
           else ok(`credential ${id} มีแล้ว (ไม่ได้เทียบเนื้อไฟล์)`);
@@ -411,6 +415,15 @@ async function main() {
     async jobs() {
       if (!need(...JENKINS)) return;
       let model;
+      // ไม่เดาให้ และไม่ใช้ของต้นแบบ: บอกรายชื่อที่มีให้เลือก
+      const gitCredential = async () => {
+        const { credentials = [] } = await (await jenkins('credentials/store/system/domain/_/api/json?tree=credentials[id,typeName]')).json();
+        const ids = credentials.filter((c) => !/secret|certificate|ssh/i.test(c.typeName ?? '')).map((c) => c.id);
+        const mine = env('JENKINS_GIT_CREDENTIAL');
+        if (mine && ids.includes(mine)) return mine;
+        block(`${mine ? `ไม่พบ credential "${mine}" ใน Jenkins` : 'ยังไม่ได้บอกว่า job จะใช้ credential ไหนดึงโค้ดจาก GitHub'} — ใส่ ID ของคุณเองที่ JENKINS_GIT_CREDENTIAL ใน provision.env · ที่มีอยู่: ${ids.join(', ') || '(ไม่มี)'}`);
+      };
+      let credential;
       for (const a of apps) {
         const res = await jenkins(`job/${a.app}/config.xml`, {}, [404]);
         if (res.ok) {
@@ -421,11 +434,13 @@ async function main() {
           else block(`job ${a.app} มีแล้ว แต่ repo หรือ branch ไม่ใช่ ${ghRepo} */${a.branch}`);
           continue;
         }
+        credential ??= await gitCredential();
+        if (!credential) return;
         model ??= await (await jenkins(`job/${o.like}/config.xml`)).text();
         // push branch ไหนก็ปลุกทุก job ของ repo และ job ที่ไม่เคย build จะ build ทันที → prod ต้องปิดไว้จนทดสอบ dev ผ่าน
         const disabled = a.branch === 'main';
-        const body = jobXml(model, { repo, branch: a.branch, disabled });
-        await change(`สร้าง job ${a.app} (${ghRepo} */${a.branch}) ตามแบบ ${o.like}${disabled ? ' — ปิดไว้ก่อน เปิดเองตอนจะขึ้น prod' : ''}`, () =>
+        const body = jobXml(model, { repo, branch: a.branch, credential, disabled });
+        await change(`สร้าง job ${a.app} (${ghRepo} */${a.branch}) ตามแบบ ${o.like} · ดึงโค้ดด้วย credential ${credential}${disabled ? ' — ปิดไว้ก่อน เปิดเองตอนจะขึ้น prod' : ''}`, () =>
           jenkins(`createItem?name=${a.app}`, { method: 'POST', headers: { 'Content-Type': 'application/xml' }, body }));
       }
     },
@@ -450,6 +465,11 @@ async function main() {
     // ระบบหนึ่งล่มไม่ควรซ่อนผลของระบบอื่น
     try { await steps[step](); } catch (err) { block(err.message); }
   }
+
+  // รอบถัดไปไฟล์กรอกครบแล้ว ขั้น credentials จะไม่รู้ว่าค่าเปลี่ยน → ต้องบอกในรอบที่เขียน
+  const stale = apps.filter((a) => [created, portSet, mailSet].some((s) => s.has(a.app)) && !compared.has(a.app));
+  if (stale.length) console.log('');
+  for (const a of stale) console.log(`  เคยอัปโหลด credential env-${a.app} แล้ว → ต้องอัปโหลด ${a.file} ทับเองใน Jenkins`);
 
   if (o.build) {
     console.log('\n[build]');

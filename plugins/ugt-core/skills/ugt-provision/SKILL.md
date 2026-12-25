@@ -28,7 +28,7 @@ default, safe to rerun, never prints a secret, never changes what already exists
 | `.env.local`: `DATABASE_URL` (only if unfilled) + `KEYCLOAK_CLIENT_SECRET` from `.env.dev` | — |
 | Jenkins credentials `env-<project>` (`.env`) and `env-<project>-dev` (`.env.dev`) | C |
 | SonarQube projects, each on the gate its `--like` twin uses (prod `UGT way`, dev `UGT develop way`) + a webhook → Jenkins on each, copied from the twin (skipped when the server has a global one) | F |
-| Jenkins jobs prod `*/main` + dev `*/develop` | D |
+| Jenkins jobs prod `*/main` + dev `*/develop`, checking out with the runner's own `JENKINS_GIT_CREDENTIAL` (never the `--like` owner's) | D |
 | GitHub webhook: json, push only, SSL verification off | E |
 
 **By hand, always:** SQL (A) · backup (B) · pasting nginx · `sentry-dsn-*` · the
@@ -84,6 +84,7 @@ finished yet → `--only keycloak,sonarqube,jobs,github` can go first) · `--rep
 | `401 … clients-registrations` | the Initial Access Token is used up or expired: realm → Clients → Initial access token → Create (1 day, count 2), save the env file, rerun |
 | `client … ขาดค่า` | an older client: add the listed values in Keycloak, or — nothing uses it yet — delete that client, new token, rerun |
 | `ไม่รู้ SMTP_HOST` | the `--like` project is not cloned next to this one: add `SMTP_HOST=` to `provision.env` (its value is in that project's `.env`) |
+| `JENKINS_GIT_CREDENTIAL` | the line lists the credential IDs Jenkins has: ask the user which one is theirs, they put it in `provision.env`, rerun. None is theirs → they add one (Username with password = GitHub user + token) |
 | `ใช้ login sa` | `sa` opens every database on the server: use the owner's login from step 3 |
 | `เป็นไฟล์เก่า` | Jenkins keeps the old file: upload `.env` / `.env.dev` again there |
 | `credential … มีแล้ว` | the content is **not** compared — changed `.env` since → Jenkins → credential → Update |
