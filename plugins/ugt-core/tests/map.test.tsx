@@ -73,6 +73,7 @@ test('a worktree reads the main repo, and a sub-folder finds its project', async
   const f = await scan(fs, '/p/app/.claude/worktrees/x', true)
   expect([f.remote, f.base, f.name].join()).toBe('yes,/p/app,app')
   expect(await rootOf(fs, '/p/app/frontend')).toBe('/p/app')
+  expect((await scan(fs, '/p/app/.claude/worktrees/x/apps/a', true)).base).toBe('/p/app/apps/a')
   expect(resolvePath('..\\x\\.', 'D:/p/app')).toBe('D:/p/x')
   expect(resolvePath('.', '/p/app')).toBe('/p/app')
   expect(resolvePath('.', 'D:\\p\\app')).toBe('D:/p/app')

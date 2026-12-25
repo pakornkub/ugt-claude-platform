@@ -103,7 +103,7 @@ export const scan = async (fs: Fs, root: string, isHere: boolean): Promise<Facts
   const uses = (dep: string) => (app?.text ?? '').includes(`"${dep}"`)
   const gitRoot = await gitRootOf(fs, root)
   const gitBase = await baseOf(fs, gitRoot || root)
-  const base = gitRoot === root ? gitBase : root
+  const base = gitRoot ? gitBase + root.slice(gitRoot.length) : root
   const [isThere, isOther, reqs, hasBrief, claude, board, handoff, hasTracker, gitConfig] = await Promise.all([
     fs.exists(root).catch(() => false),
     any('package.json', 'pyproject.toml', 'requirements.txt', 'composer.json', '.claude-plugin'),

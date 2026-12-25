@@ -235,16 +235,14 @@ async function main() {
   const JENKINS = ['JENKINS_URL', 'JENKINS_USER', 'JENKINS_TOKEN'];
   const created = new Set(); // client ที่ (จะ) สร้างรอบนี้ → secret จะถูกเติมให้
   // ยังไม่มี location → nginx ตอบ 404 · คำตอบอื่น (502 container ยังไม่ขึ้น, 500, 401) = มีแล้ว
-  // ถามของจริงทุกตัว: มี location ใน --nginx-conf ไม่ได้แปลว่า reload แล้ว
-  const allRouted = async () => {
+  const routed = async (app) => {
     if (!env('APP_ORIGIN')) throw new Error('เช็คไม่ได้ — ยังไม่ได้กรอก APP_ORIGIN ใน provision.env');
-    const found = await Promise.all(apps.map(async ({ app }) => {
-      const url = apiUrl(env('APP_ORIGIN'), `${app}/api/health`);
-      const res = await fetch(url, { signal: AbortSignal.timeout(30_000) }).catch((e) => { throw fetchError(e, url); });
-      return res.status !== 404;
-    }));
-    return found.every(Boolean);
+    const url = apiUrl(env('APP_ORIGIN'), `${app}/api/health`);
+    const res = await fetch(url, { signal: AbortSignal.timeout(30_000) }).catch((e) => { throw fetchError(e, url); });
+    return res.status !== 404;
   };
+  // ถามของจริงทุกตัว: มี location ใน --nginx-conf ไม่ได้แปลว่า reload แล้ว
+  const allRouted = async () => (await Promise.all(apps.map((a) => routed(a.app)))).every(Boolean);
   const planPorts = async () => {
     const raw = o['nginx-conf'] && readFileSync(o['nginx-conf'], 'utf8');
     const own = apps.map((a) => Number(getEnv(read(a) ?? '', 'APP_PORT')));
