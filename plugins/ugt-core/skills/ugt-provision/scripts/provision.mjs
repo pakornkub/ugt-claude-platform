@@ -151,17 +151,19 @@ const LABEL = { nginx: 'Port / nginx', keycloak: 'Keycloak', mail: 'Mail', local
 // บรรทัดที่ cicd-setup เขียนไว้ใน docs/admin-handoff.md เมื่อโปรเจคไม่มี dev
 const NO_DEV_LINE = /environment เดียว \(prod\)/;
 
-export async function nextStep({ slug, noDev, blockFile, apply, build, only, problems, pending, updated = [], routed, isGreen, hasBuild }) {
-  if (problems) return [5, ['แก้เรื่องใน 🔴 ข้างบน', 'รันคำสั่งเดิมซ้ำ', ...(pending.length && !apply ? [`ไม่อยากรอ → สร้างส่วนที่พร้อมก่อน: --only ${pending} --apply${build ? ' (เอา --build ออก)' : ''}`] : [])], 'ไม่มี 🔴'];
-  if (pending.length && !apply) return [String(pending) === 'build' ? 7 : 5, ['ตรวจรายการ + ข้างบน', 'ถูกแล้ว → รันคำสั่งเดิมโดยเติม --apply'], 'ทุกรายการขึ้น ✓'];
-  // ค่าใหม่ถึงแอปตอน deploy เท่านั้น · ยังไม่เคย build = ยังตั้งค่าไม่จบ ไปต่อตามลำดับปกติ
+export async function nextStep({ slug, noDev, blockFile, apply, build, only, problems, pending, updated = [], updateEnv = false, routed, isGreen, hasBuild }) {
+  // ค่าใหม่ถึงแอปตอน deploy เท่านั้น · ยังไม่เคย build = ยังตั้งค่าไม่จบ ไปต่อตามลำดับปกติ · เช็คไม่ได้ = บอกให้ build ไว้ก่อน
   const rebuild = [];
-  for (const app of updated) if (await hasBuild(app)) rebuild.push(app);
+  for (const app of updated) if (await hasBuild(app).catch(() => true)) rebuild.push(app);
+  const buildNow = rebuild.map((app) => `Jenkins → ${app} → Build Now (ค่าใหม่มีผลหลัง build)`);
+  const prodBuild = rebuild.includes(slug) ? `build ของ ${slug} ขึ้น prod ทันที` : undefined;
+  if (problems) return [5, [...buildNow, 'แก้เรื่องใน 🔴 ข้างบน', updated.length ? 'รันซ้ำโดยเหลือ --update-env เฉพาะตัวที่ยังไม่ผ่าน' : 'รันคำสั่งเดิมซ้ำ', ...(pending.length && !apply ? [`ไม่อยากรอ → สร้างส่วนที่พร้อมก่อน: --only ${pending} --apply${build ? ' (เอา --build ออก)' : ''}${updateEnv && !pending.includes('credentials') ? ' (เอา --update-env ออก)' : ''}`] : [])], 'ไม่มี 🔴', prodBuild];
+  if (pending.length && !apply) return [String(pending) === 'build' ? 7 : 5, ['ตรวจรายการ + ข้างบน', 'ถูกแล้ว → รันคำสั่งเดิมโดยเติม --apply'], 'ทุกรายการขึ้น ✓'];
   if (rebuild.length) {
-    return [5, [...rebuild.map((app) => `Jenkins → ${app} → Build Now (ค่าใหม่มีผลหลัง build)`), ...(pending.some((p) => p !== 'credentials') ? ['รันคำสั่งเดิมโดยไม่ใส่ --apply และ --update-env'] : [])],
-      'build เป็นสีเขียว และแอปใช้ค่าใหม่', rebuild.includes(slug) ? `build ของ ${slug} ขึ้น prod ทันที` : undefined];
+    return [5, [...buildNow, ...(pending.some((p) => p !== 'credentials') ? ['รันคำสั่งเดิมโดยไม่ใส่ --apply และ --update-env'] : [])],
+      'build เป็นสีเขียว และแอปใช้ค่าใหม่', prodBuild];
   }
-  if (pending.length && !build) return [5, [`รันคำสั่งเดิมโดยไม่ใส่ --apply${updated.length ? ' และ --update-env' : ''} อีกครั้ง`], 'จะทำ 0 รายการ'];
+  if (pending.length && !build) return [5, [`รันคำสั่งเดิมโดยไม่ใส่ --apply${updated.length ? ' และ --update-env' : ''} อีกครั้ง`, ...(updated.length ? ['แอปใช้งานอยู่แล้วแต่ job ใช้ชื่ออื่น → build job นั้นใหม่ ค่าใหม่จึงมีผล'] : [])], 'จะทำ 0 รายการ'];
   if (only) return [5, ['รันให้ครบทุกส่วน: ไม่ใส่ --only'], 'จะทำ 0 รายการ'];
   if (pending.includes('build')) return [7, [`Jenkins → ${slug}-dev → ดูผล build`], 'build เป็นสีเขียว'];
   if (!routed) {
@@ -429,6 +431,7 @@ async function main() {
       if (!need(...JENKINS)) return;
       const store = 'credentials/store/system/domain/_';
       const [prod, dev] = apps.map(read);
+      const old = []; // รวมเป็นข้อเดียว: แก้ทีละตัว รอบถัดไป script จำไม่ได้แล้วว่าอีกไฟล์เปลี่ยน
       for (const [i, a] of apps.entries()) {
         if (updateEnv.length && !updateEnv.includes(a.env)) continue; // สั่ง dev ต้องไม่แตะ prod แม้แต่สร้างใหม่
         const id = `env-${a.app}`;
@@ -437,7 +440,7 @@ async function main() {
         compared.add(a.app);
         if (uploaded && !updateEnv.length) {
           const changed = [created.has(a.app) && 'KEYCLOAK_CLIENT_SECRET', portSet.has(a.app) && 'APP_PORT', mailSet.has(a.app) && 'SMTP'].filter(Boolean).join(' และ ');
-          if (changed) block(`credential ${id} เป็นไฟล์เก่า แต่ ${changed} เปลี่ยนรอบนี้ — เติม --update-env ${a.env} เพื่ออัปโหลด ${a.file} ทับ`);
+          if (changed) old.push({ env: a.env, msg: `credential ${id} เป็นไฟล์เก่า แต่ ${changed} เปลี่ยนรอบนี้` });
           else ok(`credential ${id} มีแล้ว (เทียบเนื้อไฟล์ไม่ได้ · แก้ ${basename(a.file)} แล้ว → เติม --update-env ${a.env})`);
           continue;
         }
@@ -449,8 +452,9 @@ async function main() {
         const port = uploaded ? undefined : (await portPlan())[i].port;
         if (uploaded && !/^\d+$/.test(getEnv(text, 'APP_PORT') ?? '0')) { block(`ยังไม่อัปเดต ${id} — ${a.file}: APP_PORT ต้องเป็นตัวเลข`); continue; }
         if (!uploaded && getEnv(text, 'APP_PORT') !== String(port) && !(portSet.has(a.app) && !o.apply)) { block(`ยังไม่อัปโหลด ${id} — APP_PORT ต้องเป็น ${port}`); continue; }
+        if (uploaded && prod && dev && getEnv(prod, 'APP_PORT') && getEnv(prod, 'APP_PORT') === getEnv(dev, 'APP_PORT')) { block('.env กับ .env.dev ใช้ APP_PORT เดียวกัน'); continue; }
         const missing = unfilled(text).filter((k) => o.apply || !((created.has(a.app) && k.startsWith('KEYCLOAK_CLIENT_')) || (portSet.has(a.app) && k === 'APP_PORT') || (mailSet.has(a.app) && ['SMTP_HOST', 'SMTP_FROM'].includes(k))));
-        if (missing.length) { block(`${a.file} ยังกรอกไม่ครบ: ${missing.join(', ')}`); continue; }
+        if (missing.length) { block(`${a.file} ยังกรอกไม่ครบ: ${missing.join(', ')}${uploaded ? ' — key ที่แอปไม่ใช้ ให้ลบบรรทัดนั้นออก' : ''}`); continue; }
         if (usesSa(text) && o['allow-sa']) ok(`${a.file} ใช้ login sa — ยกเว้นตามที่สั่ง (--allow-sa)`);
         else if (usesSa(text)) { block(`${a.file} ใช้ login sa — เปลี่ยนเป็น login ของเจ้าของโปรเจค (ตัวที่สร้างจาก admin-db-setup.sql)`); continue; }
         if (prod && dev && sameDb(prod, dev)) { block('.env กับ .env.dev ใช้ database เดียวกัน'); continue; }
@@ -466,6 +470,7 @@ async function main() {
           if (uploaded) updated.push(a.app);
         });
       }
+      if (old.length) block(`${old.map((x) => x.msg).join(' · ')} — เติม --update-env ${old.map((x) => x.env).reverse()} เพื่ออัปโหลดไฟล์ในเครื่องทับ`);
     },
 
     async sonarqube() {
@@ -580,7 +585,7 @@ async function main() {
 
   const [n, todo, done, careful] = await nextStep({
     // มี location ใน --nginx-conf แล้ว = ไม่ได้สร้างไฟล์ เหลือแค่ reload
-    slug, noDev, blockFile: existsSync(blockFile) && blockFile, apply: o.apply, build: o.build, only: Boolean(o.only), problems: problems.length, pending: [...pending], updated,
+    slug, noDev, blockFile: existsSync(blockFile) && blockFile, apply: o.apply, build: o.build, only: Boolean(o.only), problems: problems.length, pending: [...pending], updated, updateEnv: updateEnv.length > 0,
     routed: isRouted,
     // lastSuccessfulBuild นับ UNSTABLE (เหลือง) ด้วย — ต้องเขียวก่อนไป prod
     isGreen: (app) => builds(app, 'lastStableBuild'),

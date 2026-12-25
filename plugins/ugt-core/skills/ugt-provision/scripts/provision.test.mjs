@@ -290,6 +290,7 @@ test('credential มีแล้วแต่ APP_PORT เพิ่งเปล�
   const r = await run({ prod: envFile('p', 3000, filled), dev: envFile('d', 3001, filled), credentialExists: true, args: ['--only', 'nginx,credentials', '--nginx-conf', 'NGINX'] });
   assert.equal(r.code, 1);
   assert.match(r.out, /เป็นไฟล์เก่า แต่ APP_PORT เปลี่ยนรอบนี้/);
+  assert.match(r.out, /ต้องแก้เอง 1 เรื่อง[^]*--update-env dev,prod /); // ข้อเดียว ไม่ให้ลืมอีกตัว
 });
 
 test('--update-env ทับเฉพาะ environment ที่สั่ง หลังผ่านการเช็คเดิม', async () => {
@@ -315,7 +316,7 @@ test('--update-env ทับเฉพาะ environment ที่สั่ง �
   assert.match((await go('dev', {}, '--apply')).out, /ไม่ใส่ --apply และ --update-env/); // ยังไม่เคย build → ไม่ชวน build
   assert.equal((await go('dev,prod', {}, '--apply')).posts.length, 2);
 
-  for (const dev of [envFile('d;user=sa', 3063, filled), envFile('CHANGE_ME', 3063, filled), envFile('p', 3063, filled), envFile('d', '', filled)]) {
+  for (const dev of [envFile('d;user=sa', 3063, filled), envFile('CHANGE_ME', 3063, filled), envFile('p', 3063, filled), envFile('d', '', filled), envFile('d', 3062, filled), envFile('d', 3063, `${filled}SMTP_HOST=\n`)]) {
     const bad = await go('dev', { dev }, '--apply');
     assert.equal(bad.code, 1, bad.out);
     assert.deepEqual(bad.posts, []);
@@ -325,6 +326,15 @@ test('--update-env ทับเฉพาะ environment ที่สั่ง �
   assert.equal(absent.code, 1);
   assert.match(absent.out, /ไม่พบ credential env-new-dev ให้อัปเดต/);
   assert.deepEqual(absent.posts, []);
+  // prod ทับแล้วแต่ dev ติด → ยังต้องบอกให้ build prod
+  const half = await go('dev,prod', { jobs: built, dev: envFile('d;user=sa', 3063, filled) }, '--apply');
+  assert.equal(half.code, 1);
+  assert.equal(half.posts.length, 1);
+  assert.match(half.out, /1\. Jenkins → new → Build Now[^]*ระวัง: build ของ new ขึ้น prod ทันที/);
+  const step = (o) => nextStep({ slug: 'new', apply: true, only: true, problems: 0, pending: ['credentials'], updated: ['new-dev'], updateEnv: true, ...o });
+  assert.match((await step({ hasBuild: async () => { throw new Error('403'); } })).join(), /new-dev → Build Now/);
+  assert.match((await step({ hasBuild: async () => false })).join(), /job ใช้ชื่ออื่น/);
+  assert.match((await step({ apply: false, problems: 1, updated: [], pending: ['sonarqube'] })).join(), /เอา --update-env ออก/);
   const denied = await go('dev', { credentialDenied: true }, '--apply');
   assert.equal(denied.code, 1);
   assert.match(denied.out, /Credentials\/Update/);
