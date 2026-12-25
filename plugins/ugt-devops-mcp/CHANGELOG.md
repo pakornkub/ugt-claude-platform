@@ -1,5 +1,12 @@
 # Changelog — ugt-devops-mcp
 
+## 0.2.1 (2026-12-25)
+
+- ตัวเฝ้า build: รายงานแล้วไม่ปลุกซ้ำ เดิม build ที่ล้มก่อน checkout ถูกบอกซ้ำว่า "ยังไม่มี build เริ่ม" · ยังไม่มี build แล้วพิมพ์ "push แล้ว" อีกครั้งยังเฝ้าใหม่ได้
+- พิมพ์ "push แล้ว" หลัง push commit ที่ทำไว้นานเองก็เฝ้าให้ เดิมเงียบถ้า commit เก่ากว่า 30 นาที
+- ไม่สับสนกับ `git stash push` หรือคำว่า push ใน commit message · Jenkins สะดุดตอนเริ่มลองใหม่ให้ · build ของ commit ใหม่กว่าที่เริ่มไปก่อนแล้วก็นับ
+- ข้อจำกัด: ดู repo ของโฟลเดอร์ที่เปิด session เท่านั้น push repo อื่นด้วย `git -C` / `gh -R` จะเงียบ
+
 ## 0.2.0 (2026-12-25)
 
 - **เฝ้า build ให้เองหลัง push / merge** — hook ใหม่ `scripts/watch-build.mjs` เดิมต้องสั่ง "เช็ค build ให้หน่อย" ซ้ำทุกครั้ง · เริ่มเมื่อ Claude รัน `git push` / `gh pr merge` หรือผู้ใช้พิมพ์ว่า "merge แล้ว" / "push แล้ว" · build จบแล้วปลุก Claude (`asyncRewake`) มารายงานผล เวลาที่ใช้ และ stage ที่พัง

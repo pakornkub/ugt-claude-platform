@@ -33,7 +33,7 @@ test('matchJobs: เทียบ repo จาก build ล่าสุด · ไ�
 
 // ---------- repo จริง + Jenkins จำลอง ----------
 // builds(sha, n) = สิ่งที่ Jenkins ตอบในการถามครั้งที่ n
-async function scenario({ builds, branch = 'develop', input, jenkinsfile = true, twice = false, killFirst = false, staleMain = false, mainFails = false }) {
+async function scenario({ builds, branch = 'develop', input, jenkinsfile = true, twice = false, killFirst = false, staleMain = false, mainFails = false, oldCommit = false, blip = false }) {
   const root = mkdtempSync(join(tmpdir(), 'watch-'));
   const [remote, work] = [join(root, 'o', 'app.git'), join(root, 'work')];
   const g = (...a) => execFileSync('git', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
@@ -42,21 +42,24 @@ async function scenario({ builds, branch = 'develop', input, jenkinsfile = true,
   g('-C', work, 'remote', 'add', 'origin', remote.replaceAll('\\', '/'));
   writeFileSync(join(work, jenkinsfile ? 'Jenkinsfile' : 'x'), root);
   g('-C', work, 'add', '.');
-  g('-C', work, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'x');
+  const at = (date, ...a) => execFileSync('git', ['-C', work, '-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { encoding: 'utf8', env: { ...process.env, GIT_COMMITTER_DATE: date } }).trim();
+  const now = new Date().toISOString();
+  at(oldCommit ? '2020-01-01T00:00:00Z' : now, 'commit', '-qm', 'x');
   g('-C', work, 'push', '-q', 'origin', branch);
   const sha = g('-C', work, 'rev-parse', 'HEAD');
   if (staleMain || mainFails) {
-    const date = staleMain ? '2020-01-01T00:00:00Z' : new Date().toISOString();
-    const c = execFileSync('git', ['-C', work, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit-tree', 'HEAD^{tree}', '-m', 'main'], { encoding: 'utf8', env: { ...process.env, GIT_COMMITTER_DATE: date } }).trim();
-    g('-C', work, 'push', '-q', 'origin', `${c}:refs/heads/main`);
+    const c = at(staleMain ? '2020-01-01T00:00:00Z' : now, 'commit-tree', 'HEAD^{tree}', '-m', 'main');
+    g('-C', work, 'push', '-q', remote, `${c}:refs/heads/main`);
   }
+  const newer = at(now, 'commit-tree', 'HEAD^{tree}', '-p', 'HEAD', '-m', 'newer');
   let n = 0;
   const server = createServer((req, res) => {
     const url = decodeURIComponent(req.url);
+    if (blip) { blip = false; res.writeHead(503); return res.end(); }
     if (url.includes('/job/app/') && mainFails) { res.writeHead(500); return res.end(); }
     let body = { jobs: ['app', 'app-dev'].map((name) => ({ name, buildable: true, lastBuild: null })) };
     if (url.includes('wfapi')) body = { stages: [{ name: 'Build', status: 'SUCCESS' }, { name: 'Quality Gate', status: 'FAILED' }] };
-    else if (url.includes('/job/')) body = { inQueue: false, builds: builds(sha, n++) };
+    else if (url.includes('/job/')) body = { inQueue: false, builds: builds(sha, n++, newer) };
     res.end(JSON.stringify(body));
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -77,7 +80,7 @@ async function scenario({ builds, branch = 'develop', input, jenkinsfile = true,
   } finally {
     server.close();
     rmSync(root, { recursive: true, force: true });
-    for (const f of readdirSync(tmpdir()).filter((x) => x.startsWith('ugt-watch-') && x.endsWith(sha))) rmSync(join(tmpdir(), f));
+    for (const f of readdirSync(tmpdir()).filter((x) => x.startsWith('ugt-watch-') && [sha, newer].some((s) => x.endsWith(s)))) rmSync(join(tmpdir(), f));
   }
 }
 const build = (number, sha, more = {}) => ({ number, building: false, result: 'SUCCESS', duration: 180000, url: `http://j/${number}/`, actions: sha ? [{ lastBuiltRevision: { SHA1: sha } }] : [], ...more });
@@ -101,8 +104,29 @@ test('build แดง → บอก stage · ล้มก่อน checkout ก�
 });
 
 test('commit ใหม่กว่าแซง → รายงาน build นั้น ไม่ใช่ "ไม่มี build"', async () => {
-  const r = await scenario({ builds: (sha, n) => (n ? [build(7, 'f'.repeat(40)), old] : [old]) });
-  assert.match(r.err, /รวมอยู่ใน build ของ commit ใหม่กว่า fffffff #7: SUCCESS/);
+  const r = await scenario({ builds: (sha, n, newer) => (n ? [build(7, newer), old] : [old]) });
+  assert.match(r.err, /รวมอยู่ใน build ของ commit ใหม่กว่า \w{7} #7: SUCCESS/);
+  // เริ่ม build ไปก่อนเราเริ่มเฝ้า · build ของ commit อื่นที่ไม่ได้ต่อยอดจากเราไม่นับ
+  const [running, other] = await Promise.all([
+    scenario({ builds: (sha, n, newer) => [build(7, newer, n < 3 ? { building: true, result: null } : {}), old] }),
+    scenario({ builds: (sha, n) => [build(7, 'e'.repeat(40), n < 3 ? { building: true, result: null } : {}), old] }),
+  ]);
+  assert.match(running.err, /ใหม่กว่า \w{7} #7: SUCCESS/);
+  assert.match(other.err, /ยังไม่มี build เริ่ม/);
+});
+
+test('รายงานแล้วไม่ปลุกซ้ำ · ยังไม่มี build แล้วผู้ใช้สั่งเองเฝ้าใหม่ได้', async () => {
+  const [early, none, asked] = await Promise.all([
+    scenario({ twice: true, builds: (sha, n) => (n ? [build(7, null, { result: 'FAILURE' }), old] : [old]) }),
+    scenario({ twice: true, builds: () => [old] }),
+    scenario({ twice: true, builds: () => [old], input: said('push แล้ว') }),
+  ]);
+  assert.deepEqual([early, none, asked].map((r) => r.map((x) => x.code)), [[2, 0], [2, 0], [2, 2]]);
+});
+
+test('commit เก่าที่ผู้ใช้เพิ่ง push เอง · Jenkins สะดุดครั้งแรก → ยังเฝ้า', async () => {
+  const r = await scenario({ oldCommit: true, blip: true, input: said('push แล้ว'), builds: (sha, n) => (n ? [build(7, sha), old] : [old]) });
+  assert.match(r.err, /#7: SUCCESS/);
 });
 
 test('ตัวเฝ้าถูกปิดกลางทาง → รอบหลังรับช่วงต่อ', async () => {
