@@ -3,7 +3,7 @@
 Last updated: 2026-12-25 · รายละเอียดเต็มก่อนย่อ: `.claude/state/archive/handoff-2026-12-25.md`
 
 ## In progress
-- branch `feat/provision-update-env`: core 2.33.0 + nextjs 4.115.2 + python 0.11.2 + php 0.9.2 — test กับ eval ผ่าน ยังไม่ merge
+- branch `fix/merge-button`: core 2.33.1 ปุ่ม merge หาย — ยังไม่ merge · ยังไม่เห็นผลบนแอปจริง ดูตอนเปิด PR ครั้งแรกหลังอัปเดต plugin
 
 ## Next
 - **ลองของจริง core 2.32.1**: `/ugt-provision` กับ server จริง (รอบแรกไม่ใส่ `--apply`) โปรเจคแรก `ugt-claim-extract-api` ด้วย `--no-dev` (Python, credential + webhook มีแล้ว เหลือ SonarQube + Jenkins job · nginx ใช้ block ใน `docs/admin-handoff.md` ของโปรเจคนั้น เพราะต้องตัด prefix) ถัดไป `ugt-wits-lead-finder` · `/ugt-map` ในแอปจริง · ทีมต้องใช้ Claude Code 2.1.352+ (รุ่นเก่ากว่ายังไม่เคยลอง)
@@ -30,7 +30,7 @@ Last updated: 2026-12-25 · รายละเอียดเต็มก่อ�
 - AI Studio อาการ 3: รอค่า `tailwindcss` + 3 บรรทัดแรก `app/globals.css` จากน้อง
 
 ## Done (newest first — keep only 10; older history lives in git and board.md)
-- 2026-12-25 **core 2.33.0** provision `--update-env dev|prod` ทับ credential ใน Jenkins แทนการอัปโหลดเอง · ต้องระบุ environment เพราะ Jenkins ไม่ให้อ่านไฟล์เดิม · ไม่เก็บ fingerprint ของไฟล์ไว้ใน Jenkins เพราะคำนวณจาก secret
+- 2026-12-25 **core 2.33.0** (#195) provision `--update-env dev|prod` ทับ credential ใน Jenkins แทนการอัปโหลดเอง · ต้องระบุ environment เพราะ Jenkins ไม่ให้อ่านไฟล์เดิม · ไม่เก็บ fingerprint ของไฟล์ไว้ใน Jenkins เพราะคำนวณจาก secret
 - 2026-12-25 **core 2.32.0–2.32.1 + nextjs 4.115.1 + python 0.11.1 + php 0.9.1** (#192, #193) โปรเจคที่ไม่มี dev: `provision.mjs --no-dev` + บรรทัด `[NODEV]` ใน admin-handoff ที่ `verify.mjs` 3 ภาษาอ่าน · ไม่เดาจากไฟล์ที่ขาด เพราะโปรเจคที่ลืมทำ dev จะขึ้น prod เลย
 - 2026-12-25 **core 2.31.3** (#191) provision ข้อ 6 ไม่บอกเปิดไฟล์ที่ไม่มี
 - 2026-12-25 **core 2.31.2** (#190) แก้ `routed is not defined` · บทเรียน: review ทั้ง script และรัน test ทางไม่มี `--nginx-conf`
