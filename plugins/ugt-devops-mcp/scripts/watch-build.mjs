@@ -25,7 +25,8 @@ export function trigger(input) {
   }
   const cmd = String(input.tool_input?.command ?? '').replace(/[\\`]\r?\n/g, ' ');
   if (/\bgh(?:\.exe)?\b[^\n;&|]*\spr\s+merge\b/.test(cmd)) return 'merge';
-  if (/\bgit(?:\.exe)?\b[^\n;&|]*\spush\b/.test(cmd)) return 'push';
+  // push ต้องเป็นคำสั่งย่อยของ git เอง ไม่ใช่ git stash push หรือคำใน commit message
+  if (/\bgit(?:\.exe)?(?:\s+-[cC]\s+(?:"[^"]*"|'[^']*'|\S+)|\s+--?[\w-]+(?:=\S+)?)*\s+push\b/.test(cmd)) return 'push';
 }
 
 export const repoKey = (url = '') => url.trim().toLowerCase().replace(/\.git$/, '').split(/[/:]/).slice(-2).join('/');
@@ -53,15 +54,21 @@ export function tips(cwd, kind) {
       // merge เข้า develop ต้องไม่ไปทัก main ที่รอคนกด build อยู่
       if (Date.now() / 1000 - Number(git(cwd, 'log', '-1', '--format=%ct', sha)) < JUST_MERGED) out[ref.replace('refs/heads/', '')] = sha;
     }
-    return out;
+    // ไปต่อ: ผู้ใช้พิมพ์ว่า "push แล้ว" กับ commit ที่ทำไว้นานแล้ว ต้องดูเวลา push
   }
   // push: นับเฉพาะ branch ที่เพิ่ง push จริง — push ของ feature branch จึงเงียบ
   for (const b of ['main', 'develop']) {
     const ref = `refs/remotes/origin/${b}`;
     const [, at, why] = git(cwd, 'log', '-g', '-1', '--date=unix', '--format=%gd %gs', ref).match(/@\{(\d+)\} (.*)/) ?? [];
-    if (why?.includes('push') && Date.now() / 1000 - at < JUST_PUSHED) out[b] = git(cwd, 'rev-parse', ref);
+    if (why?.includes('push') && Date.now() / 1000 - at < JUST_PUSHED) out[b] ??= git(cwd, 'rev-parse', ref);
   }
   return out;
+}
+
+// newer ต่อยอดจาก sha → build ของ newer มีงานของเราอยู่ด้วย
+function contains(cwd, branch, newer, sha) {
+  git(cwd, 'fetch', '-q', '--no-tags', '--no-write-fetch-head', '--refmap=', 'origin', `refs/heads/${branch}`);
+  return git(cwd, 'rev-list', '-1', '--ancestry-path', `${sha}..${newer}`) !== '';
 }
 
 const revisions = (build) => (build?.actions ?? []).map((a) => a.lastBuiltRevision).filter(Boolean);
@@ -86,9 +93,9 @@ export function matchJobs(jobs, repoUrl) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// งานเดียวกันถูกเฝ้าอยู่แล้ว (merge แล้วผู้ใช้พิมพ์ว่า merge แล้ว) → ไม่เฝ้าซ้ำ
+// งานเดียวกันเฝ้าและรายงานครั้งเดียว · ในไฟล์: pid = กำลังเฝ้า, done = รายงานผลแล้ว, none = ยังไม่เห็น build จบ (ผู้ใช้สั่งซ้ำได้)
 const claimFile = (job, sha) => join(tmpdir(), `ugt-watch-${job}-${sha}`);
-function claim(job, sha) {
+function claim(job, sha, asked) {
   const file = claimFile(job, sha);
   try {
     writeFileSync(file, String(process.pid), { flag: 'wx' });
@@ -96,10 +103,12 @@ function claim(job, sha) {
   } catch (err) {
     if (err.code !== 'EEXIST') return true;
   }
+  const was = readFileSync(file, 'utf8');
+  if (was === 'done' || (was === 'none' && !asked)) return false;
   try {
     // ตัวเฝ้าเดิมถูกปิดไปกลางทาง → รับช่วงต่อ
     if (Date.now() - statSync(file).mtimeMs < TOTAL_WAIT) {
-      process.kill(Number(readFileSync(file, 'utf8')), 0);
+      process.kill(Number(was), 0);
       return false;
     }
   } catch {}
@@ -107,18 +116,18 @@ function claim(job, sha) {
   return true;
 }
 
-async function watch(jenkins, job, sha) {
+async function watch(jenkins, job, sha, { root, asked }) {
   const claimed = [];
+  const mark = (state) => claimed.forEach((s) => writeFileSync(claimFile(job.name, s), state));
   try {
-    return await follow(jenkins, job, sha, (s) => claim(job.name, s) && claimed.push(s));
+    return await follow(jenkins, job, sha, { root, mark, take: (s) => claim(job.name, s, asked) && claimed.push(s) });
   } catch (err) {
-    return `${job.name}: เฝ้าไม่ได้ — ${err.message}`; // job หนึ่งล้มต้องไม่ทิ้งผลของอีก job
-  } finally {
     for (const s of claimed) rmSync(claimFile(job.name, s), { force: true });
+    return `${job.name}: เฝ้าไม่ได้ — ${err.message}`; // job หนึ่งล้มต้องไม่ทิ้งผลของอีก job
   }
 }
 
-async function follow(jenkins, job, sha, take) {
+async function follow(jenkins, job, sha, { root, mark, take }) {
   const path = `job/${encodeURIComponent(job.name)}`;
   const state = () => jenkins(`${path}/api/json?tree=inQueue,builds[number,building,result,duration,url,actions[lastBuiltRevision[SHA1]]]{0,8}`);
   let s = await state();
@@ -127,37 +136,38 @@ async function follow(jenkins, job, sha, take) {
   let label = `${job.name} (${job.branch} ${sha.slice(0, 7)})`;
   const before = Math.max(0, ...s.builds.filter((b) => !b.building).map((b) => b.number));
   const newest = Math.max(0, ...s.builds.map((b) => b.number));
+  // commit ใหม่กว่าอาจเริ่ม build ไปก่อนเราเริ่มเฝ้า
+  const running = s.builds.find((b) => b.building && revisions(b).length && !hasSha(b, sha) && contains(root, job.branch, revisions(b)[0].SHA1, sha))?.number;
   let later; // commit ใหม่กว่าที่ Jenkins build รวมของเราไปด้วย
   const end = Date.now() + TOTAL_WAIT;
   let idleSince = Date.now();
-  let failures = 0;
   while (Date.now() < end) {
     // ล้มก่อน checkout (ต่อ GitHub ไม่ได้) จะไม่มี commit ติดมา แต่ก็คือ build ของเรา
     let b = s.builds.find((x) => hasSha(x, sha)) ?? s.builds.find((x) => x.number > before && !x.building && !revisions(x).length);
     if (!b) {
-      b = s.builds.findLast((x) => x.number > newest && revisions(x).length);
+      b = s.builds.findLast((x) => (x.number > newest || x.number === running) && revisions(x).length);
       const sha2 = b && revisions(b)[0].SHA1;
       if (b && later !== sha2) {
-        if (!take(sha2)) return undefined; // push ถัดมามีตัวเฝ้าของมันเองแล้ว
+        if (!take(sha2)) return mark('done'); // push ถัดมามีตัวเฝ้าของมันเองแล้ว
         later = sha2;
         label += ` รวมอยู่ใน build ของ commit ใหม่กว่า ${sha2.slice(0, 7)}`;
       }
     }
     if (b && !b.building) {
-      const stages = b.result === 'SUCCESS' ? [] : await jenkins(`${path}/${b.number}/wfapi/describe`).then((d) => d.stages ?? [], () => []);
+      const stages = b.result === 'SUCCESS' ? [] : await jenkins(`${path}/${b.number}/wfapi/describe`, 1).then((d) => d.stages ?? [], () => []);
       const bad = stages.filter((x) => /FAILED|UNSTABLE|ABORTED/.test(x.status)).map((x) => x.name);
+      mark('done');
       return `${label} #${b.number}: ${b.result} ใช้ ${minutes(b.duration)}${bad.length ? ` · stage ที่มีปัญหา: ${bad.join(', ')}` : ''} · ${b.url}`;
     }
     if (b || s.inQueue || s.builds.some((x) => x.building)) idleSince = Date.now();
-    else if (Date.now() - idleSince > START_WAIT) return `${label}: ยังไม่มี build เริ่มใน ${minutes(START_WAIT)} — เช็ค GitHub webhook${job.branch === 'main' ? '' : ' หรือกด Build Now'}`;
-    await sleep(POLL);
-    try {
-      s = await state();
-      failures = 0;
-    } catch (err) {
-      if (++failures >= 5) throw err; // เน็ตสะดุดครั้งเดียวไม่ควรเลิกเฝ้า
+    else if (Date.now() - idleSince > START_WAIT) {
+      mark('none');
+      return `${label}: ยังไม่มี build เริ่มใน ${minutes(START_WAIT)} — เช็ค GitHub webhook${job.branch === 'main' ? '' : ' หรือกด Build Now'}`;
     }
+    await sleep(POLL);
+    s = await state();
   }
+  mark('none');
   return `${label}: เฝ้าครบ ${minutes(TOTAL_WAIT)} แล้ว build ยังไม่จบ`;
 }
 
@@ -173,11 +183,22 @@ async function main() {
   if (tls.setDefaultCACertificates) tls.setDefaultCACertificates([...tls.getCACertificates('default'), ...tls.getCACertificates('system')]);
   const want = tips(root, kind);
   if (!Object.keys(want).length) return undefined;
-  const jenkins = (path) => getJson(apiUrl(url, path), basicAuth(user, token));
+  // เน็ตสะดุดครั้งเดียวไม่ควรเลิกเฝ้า
+  const jenkins = async (path, tries = 5) => {
+    for (;;) {
+      try {
+        return await getJson(apiUrl(url, path), basicAuth(user, token));
+      } catch (err) {
+        if (--tries < 1) throw err;
+        await sleep(POLL);
+      }
+    }
+  };
+  const asked = input.hook_event_name === 'UserPromptSubmit';
   try {
     const { jobs } = await jenkins('api/json?tree=jobs[name,buildable,lastBuild[actions[remoteUrls,lastBuiltRevision[SHA1,branch[name]]]],lastCompletedBuild[actions[remoteUrls,lastBuiltRevision[SHA1,branch[name]]]]]');
     const mine = matchJobs(jobs ?? [], git(root, 'remote', 'get-url', 'origin')).filter((j) => want[j.branch]);
-    const lines = (await Promise.all(mine.map((j) => watch(jenkins, j, want[j.branch])))).filter(Boolean);
+    const lines = (await Promise.all(mine.map((j) => watch(jenkins, j, want[j.branch], { root, asked })))).filter(Boolean);
     return lines.length ? `ผล Jenkins ของ ${basename(root)}:\n${lines.map((l) => `- ${l}`).join('\n')}` : undefined;
   } catch (err) {
     return `เฝ้า Jenkins ไม่ได้: ${err.message}`;

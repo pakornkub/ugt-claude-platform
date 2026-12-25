@@ -3,7 +3,7 @@
 Last updated: 2026-12-25
 
 ## In progress
-- **branch `fix/provision-mail`** (core 2.30.1 + devops-mcp 0.2.0): provision เติม mail + credential ดึงโค้ดของแต่ละคน, ตัวเฝ้า build หลัง push/merge, ช้อย "Merge เลย" · review 1 รอบ 10 ข้อแก้ครบ รอ merge · **ยังไม่ได้ลองกับ Jenkins จริง** (ตัวเฝ้า, การสร้าง job, certificate บนเครื่องที่ไม่ตั้ง NODE_USE_SYSTEM_CA) → เช็คตอน push แรกหลัง `/plugin update`
+- core 2.30.1 (PR #184) + devops-mcp 0.2.1 (ตัวเฝ้า build หลัง push/merge) merge แล้ว · core 2.30.1 ยังไม่ติด tag · devops-mcp รอลองกับ **Jenkins จริง** ก่อน tag: ตัวเฝ้า, การสร้าง job ด้วย `JENKINS_GIT_CREDENTIAL`, certificate บนเครื่องที่ไม่ตั้ง NODE_USE_SYSTEM_CA → เช็คตอน push แรกหลัง `/plugin update` · ส่วนที่แก้ใน 0.2.1 มี test แต่ยังไม่ได้ review ซ้ำ
 - core 2.30.0 + nextjs 4.114.0 (ปิดงานเป็นชุด) merge แล้ว (PR #183)
 - **หลังออกรุ่น:** อัปเดตบล็อก `ugt:start` ใน CLAUDE.md ของ zstock (4.98.0), wits-lead-finder, return-tank พร้อมงานรอบหน้า ไม่เปิด PR แยก
 - core 2.29.11 + nextjs 4.113.3 + python 0.10.17 + php 0.8.19 merge แล้ว (PR #182)
