@@ -1,5 +1,9 @@
 # Changelog — ugt-core
 
+## 2.31.3 (2026-12-25)
+
+- provision ข้อ 6: nginx.conf มี location แล้วแต่ยังไม่ reload → บอกแค่ `nginx -t` แล้ว reload ไม่บอกให้เปิดไฟล์ที่ไม่มีอยู่
+
 ## 2.31.2 (2026-12-25)
 
 - แก้ provision 2.31.1 หยุดที่ขั้นหา port ด้วย `routed is not defined` เมื่อไม่ใส่ `--nginx-conf`

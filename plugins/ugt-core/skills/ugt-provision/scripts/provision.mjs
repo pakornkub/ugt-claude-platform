@@ -154,7 +154,7 @@ export async function nextStep({ slug, blockFile, apply, build, only, problems, 
   if (only) return [5, ['รันให้ครบทุกส่วน: ไม่ใส่ --only'], 'จะทำ 0 รายการ'];
   if (pending.includes('build')) return [7, [`Jenkins → ${slug}-dev → ดูผล build`], 'build เป็นสีเขียว'];
   if (!routed) {
-    return [6, [`เปิด ${blockFile} แล้ววางเนื้อหาใน server { } ของ nginx`, 'nginx -t → reload', 'รันคำสั่งเดิมซ้ำ'], 'script พาไปข้อ 7', 'อย่าเพิ่ง push เข้า main / develop จนกว่าจะ reload เสร็จ'];
+    return [6, [...(blockFile ? [`เปิด ${blockFile} แล้ววางเนื้อหาใน server { } ของ nginx`] : []), 'nginx -t → reload', 'รันคำสั่งเดิมซ้ำ'], 'script พาไปข้อ 7', 'อย่าเพิ่ง push เข้า main / develop จนกว่าจะ reload เสร็จ'];
   }
   if (!(await isGreen(`${slug}-dev`))) {
     return [7, ['Jenkins → Manage Jenkins → System → Global properties → ดูว่า NOTIFY_FROM มีค่า', `Jenkins → ${slug}-dev → Build Now (เคย build แล้วไม่เขียว → แก้ก่อน)`], 'build เป็นสีเขียว (เหลืองยังไม่ผ่าน)', `อย่ากด ${slug} เพราะเป็น prod`];
@@ -537,7 +537,8 @@ async function main() {
   console.log(`\nสรุป: ${o.apply ? 'ทำแล้ว' : 'จะทำ'} ${changes} รายการ · ต้องแก้เอง ${problems.length} เรื่อง`);
 
   const [n, todo, done, careful] = await nextStep({
-    slug, blockFile, apply: o.apply, build: o.build, only: Boolean(o.only), problems: problems.length, pending: [...pending],
+    // มี location ใน --nginx-conf แล้ว = ไม่ได้สร้างไฟล์ เหลือแค่ reload
+    slug, blockFile: existsSync(blockFile) && blockFile, apply: o.apply, build: o.build, only: Boolean(o.only), problems: problems.length, pending: [...pending],
     routed: isRouted,
     // lastSuccessfulBuild นับ UNSTABLE (เหลือง) ด้วย — ต้องเขียวก่อนไป prod
     isGreen: (app) => builds(app, 'lastStableBuild'),

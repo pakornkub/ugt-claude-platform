@@ -97,7 +97,7 @@ test('portOpen แยกมีแอป / ว่าง', async () => {
 const HOOK = { name: 'jenkins', url: 'http://ci:8080/jenkins/sonarqube-webhook/', hasSecret: false };
 // ห้ามเรียก gh จริงจาก test
 const GH_STUB = `--import=data:text/javascript,${encodeURIComponent("import cp from 'node:child_process';import{syncBuiltinESMExports}from'node:module';cp.execFileSync=()=>process.env.GH_HOOKS;syncBuiltinESMExports()")}`;
-async function run({ prod, dev, local, twin, smtpHost = '', gitCredential = '', args = [], credentialExists = false, jenkinsDown = false, ready = false, health = 200, origin, dockerHost = '', located = false, oldClient = false, jobs = {}, hooks = { ref: [HOOK], 'ref-dev': [HOOK] } }) {
+async function run({ prod, dev, local, twin, smtpHost = '', gitCredential = '', args = [], credentialExists = false, jenkinsDown = false, ready = false, health = 200, origin, dockerHost = '', located = false, noBlock = false, oldClient = false, jobs = {}, hooks = { ref: [HOOK], 'ref-dev': [HOOK] } }) {
   const posts = [];
   const bodies = [];
   const server = createServer((req, res) => {
@@ -135,7 +135,7 @@ async function run({ prod, dev, local, twin, smtpHost = '', gitCredential = '', 
   writeFileSync(join(dir, '.env.dev'), dev);
   if (local) writeFileSync(join(dir, '.env.local'), local);
   writeFileSync(join(dir, 'nginx.conf'), located ? `${conf}\nlocation /new { proxy_pass http://10.0.0.1:3062/new; }\nlocation /new-dev { proxy_pass http://10.0.0.1:3063/new-dev; }` : conf);
-  if (ready) writeFileSync(join(dir, 'nginx-new.conf'), `${nginxPlan(conf, { slug: 'new', like: 'ref', own: [3062, 3063] }).map((p) => p.block).join('\n\n')}\n`);
+  if (ready && !noBlock) writeFileSync(join(dir, 'nginx-new.conf'), `${nginxPlan(conf, { slug: 'new', like: 'ref', own: [3062, 3063] }).map((p) => p.block).join('\n\n')}\n`);
   const gh = JSON.stringify([{ id: 1, active: true, config: { url: `${base}/jenkins/github-webhook/`, content_type: 'json', insecure_ssl: '1' } }]);
   try {
     const child = spawn(process.execPath, [fileURLToPath(new URL('./provision.mjs', import.meta.url)),
@@ -341,6 +341,18 @@ test('รันครบทุกส่วน: ข้อที่บอกตร
     assert.equal(r.code, code, at);
     assert.equal(r.posts.length, posts, at);
   }
+});
+
+test('ข้อ 6 บอกให้เปิดไฟล์ nginx เฉพาะเมื่อมีไฟล์นั้นจริง', async () => {
+  const go = (extra) => run({
+    prod: envFile('p', 3062, ''), dev: envFile('d', 3063, ''), ready: true, credentialExists: true, health: 404, located: true,
+    jobs: { new: { branch: 'main', disabled: true }, 'new-dev': { branch: 'develop' } },
+    hooks: { ref: [HOOK], 'ref-dev': [HOOK], new: [HOOK], 'new-dev': [HOOK] }, args: ['--nginx-conf', 'NGINX'], ...extra,
+  });
+  assert.match((await go({})).out, /ข้อ 6\/[^]*1\. เปิด .*nginx-new\.conf/);
+  const { out } = await go({ noBlock: true });
+  assert.match(out, /ข้อ 6\/[^]*1\. nginx -t → reload/);
+  assert.doesNotMatch(out, /เปิด .*nginx-new\.conf/);
 });
 
 test('ไม่มี nginx.conf: สแกน port จาก DOCKER_HOST_IP แล้วเลือกคู่ใหม่ เว้นแต่ nginx มี location อยู่แล้ว', async () => {
