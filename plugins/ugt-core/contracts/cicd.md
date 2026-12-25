@@ -65,7 +65,7 @@ only after a real finding was reviewed.
 | --- | --- | --- |
 | `nvd` | Secret text | NVD API key, shared server-wide |
 | `env-<project>` | Secret file | prod `.env`, copied into the workspace at Deploy |
-| `env-<project>-dev` | Secret file | dev `.env` — separate DB + fresh secrets |
+| `env-<project>-dev` | Secret file | dev `.env` — separate DB + fresh secrets; either file changed → `/ugt-provision` (`--update-env`) replaces it |
 | `sentry-dsn-<project>` | Secret text | client-side DSN (optional) |
 
 SonarQube analysis token is bound once in the Jenkins server config

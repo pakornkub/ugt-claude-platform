@@ -1,5 +1,9 @@
 # Changelog — ugt-php-platform
 
+## 0.9.2 (2026-12-25)
+
+- rule CI: แก้ `.env` / `.env.dev` แล้วให้ใช้ `/ugt-provision` อัปเดต credential แทนการบอกให้อัปโหลดเองใน Jenkins (ต้องใช้ ugt-core 2.33.0+)
+
 ## 0.9.1 (2026-12-25)
 
 - cicd-setup แบบไม่มี dev: คงคำเตือนให้ Disable job prod ไว้ก่อนใน `docs/admin-handoff.md` · ไฟล์ที่มีอยู่แล้วก็เติมบรรทัด "ไม่มี dev" ได้ · `verify.mjs` เห็นชื่อ `-dev` ที่ค้าง และบอกทางออกเมื่อขาด `docker-compose.dev.yml`

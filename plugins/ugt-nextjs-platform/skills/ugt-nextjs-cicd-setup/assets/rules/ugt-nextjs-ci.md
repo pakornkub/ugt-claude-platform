@@ -47,6 +47,9 @@ worse than no gate because it manufactures false confidence.
 - Temp files holding secrets are deleted in `post { always }`
 - `NOTIFY_EMAIL` / `NOTIFY_FROM` are Jenkins Global env vars — never hardcode
 - Credential naming: `nvd` · `env-<project>` · `env-<project>-dev` · `sentry-dsn-<project>`
+- `.env` / `.env.dev` changed → `/ugt-provision` replaces the Jenkins credential
+  (`--update-env dev|prod`), then build; never tell the user to upload it in Jenkins by
+  hand. A new key must also be in `environment:` of the compose file
 
 ## Branch / per-branch values
 

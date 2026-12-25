@@ -97,7 +97,7 @@ test('portOpen แยกมีแอป / ว่าง', async () => {
 const HOOK = { name: 'jenkins', url: 'http://ci:8080/jenkins/sonarqube-webhook/', hasSecret: false };
 // ห้ามเรียก gh จริงจาก test
 const GH_STUB = `--import=data:text/javascript,${encodeURIComponent("import cp from 'node:child_process';import{syncBuiltinESMExports}from'node:module';cp.execFileSync=()=>process.env.GH_HOOKS;syncBuiltinESMExports()")}`;
-async function run({ prod, dev, local, twin, smtpHost = '', gitCredential = '', args = [], credentialExists = false, jenkinsDown = false, ready = false, health = 200, origin, dockerHost = '', located = false, noBlock = false, handoff, oldClient = false, jobs = {}, hooks = { ref: [HOOK], 'ref-dev': [HOOK] } }) {
+async function run({ prod, dev, local, twin, smtpHost = '', gitCredential = '', args = [], credentialExists = false, credentialDenied = false, jenkinsDown = false, ready = false, health = 200, origin, dockerHost = '', located = false, noBlock = false, handoff, oldClient = false, jobs = {}, hooks = { ref: [HOOK], 'ref-dev': [HOOK] } }) {
   const posts = [];
   const bodies = [];
   const server = createServer((req, res) => {
@@ -122,7 +122,8 @@ async function run({ prod, dev, local, twin, smtpHost = '', gitCredential = '', 
     if (jenkinsDown && req.url.includes('/jenkins/')) return send(503);
     if (req.url.includes('tree=credentials')) return send(200, JSON.stringify({ credentials: [{ id: 'owner-git', typeName: 'Username with password' }, { id: 'my-git', typeName: 'Username with password' }, { id: 'key', typeName: 'SSH Username with private key' }, { id: 'nvd', typeName: 'Secret text' }] }));
     if (req.method === 'GET' && req.url.includes('/job/ref/config.xml')) return send(200, job());
-    if (req.url.includes('/credential/')) return send(credentialExists ? 200 : 404, '{}');
+    if (credentialDenied && req.method === 'POST') return send(403);
+    if (req.url.includes('/credential/')) return send(credentialExists ? 200 : 404, '{"description":"keep & me"}');
     return send(req.method === 'POST' ? 200 : 404, '{}');
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -289,6 +290,46 @@ test('credential มีแล้วแต่ APP_PORT เพิ่งเปล�
   const r = await run({ prod: envFile('p', 3000, filled), dev: envFile('d', 3001, filled), credentialExists: true, args: ['--only', 'nginx,credentials', '--nginx-conf', 'NGINX'] });
   assert.equal(r.code, 1);
   assert.match(r.out, /เป็นไฟล์เก่า แต่ APP_PORT เปลี่ยนรอบนี้/);
+});
+
+test('--update-env ทับเฉพาะ environment ที่สั่ง หลังผ่านการเช็คเดิม', async () => {
+  const filled = 'KEYCLOAK_CLIENT_ID=x\nKEYCLOAK_CLIENT_SECRET=s3cret\n';
+  const files = { prod: envFile('p', 3062, filled), dev: envFile('d', 3063, filled), credentialExists: true };
+  const go = (env, extra, ...args) => run({ ...files, args: ['--only', 'credentials', '--update-env', env, ...args], ...extra });
+
+  const dry = await go('dev'); // ไม่มี DOCKER_HOST_IP / nginx.conf ก็ต้องอัปเดตได้
+  assert.equal(dry.code, 0, dry.out);
+  assert.match(dry.out, /\+ .*อัปเดต credential env-new-dev .*กู้ของเดิมไม่ได้/);
+  assert.deepEqual(dry.posts, []);
+
+  const built = { 'new-dev': { branch: 'develop', built: true }, new: { branch: 'main', built: true } };
+  const r = await go('dev', { jobs: built }, '--apply');
+  assert.equal(r.code, 0, r.out);
+  assert.deepEqual(r.posts, ['/jenkins/credentials/store/system/domain/_/credential/env-new-dev/config.xml']);
+  assert.match(r.bodies[0], /<id>env-new-dev<\/id><fileName>\.env\.dev<\/fileName><description>keep &#38; me<\/description>/);
+  assert.equal(Buffer.from(r.bodies[0].match(/<secretBytes>(.*)<\/secretBytes>/)[1], 'base64').toString(), files.dev);
+  assert.doesNotMatch(r.out, /s3cret|ขึ้น prod ทันที/);
+  assert.match(r.out, /new-dev → Build Now/);
+
+  assert.match((await go('prod', { jobs: built }, '--apply')).out, /build ของ new ขึ้น prod ทันที/);
+  assert.match((await go('dev', {}, '--apply')).out, /ไม่ใส่ --apply และ --update-env/); // ยังไม่เคย build → ไม่ชวน build
+  assert.equal((await go('dev,prod', {}, '--apply')).posts.length, 2);
+
+  for (const dev of [envFile('d;user=sa', 3063, filled), envFile('CHANGE_ME', 3063, filled), envFile('p', 3063, filled), envFile('d', '', filled)]) {
+    const bad = await go('dev', { dev }, '--apply');
+    assert.equal(bad.code, 1, bad.out);
+    assert.deepEqual(bad.posts, []);
+  }
+  assert.equal((await go('dev', { dev: files.dev.replace(/APP_PORT=.*\n/, '') }, '--apply')).posts.length, 1); // งาน batch
+  const absent = await go('dev', { credentialExists: false }, '--apply');
+  assert.equal(absent.code, 1);
+  assert.match(absent.out, /ไม่พบ credential env-new-dev ให้อัปเดต/);
+  assert.deepEqual(absent.posts, []);
+  const denied = await go('dev', { credentialDenied: true }, '--apply');
+  assert.equal(denied.code, 1);
+  assert.match(denied.out, /Credentials\/Update/);
+  assert.match((await go('all')).out, /--update-env ต้องเป็น/);
+  assert.match((await run({ ...files, args: ['--only', 'jobs', '--update-env', 'dev'] })).out, /ต้องมี credentials/);
 });
 
 test('ทำต่อ: dry run ที่มีรายการ → --apply → รันซ้ำ', async () => {

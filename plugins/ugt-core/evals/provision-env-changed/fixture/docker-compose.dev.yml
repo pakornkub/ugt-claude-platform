@@ -1,0 +1,8 @@
+services:
+  app:
+    image: claim-api-dev:latest
+    pull_policy: never
+    ports:
+      - "${APP_PORT:-3073}:8000"
+    environment:
+      API_KEY: ${API_KEY}
