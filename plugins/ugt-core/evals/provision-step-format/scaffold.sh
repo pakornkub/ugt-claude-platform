@@ -8,6 +8,7 @@ fill Jenkinsfile Jenkinsfile
 fill docker-compose.yml docker-compose.yml
 fill docker-compose.dev.yml docker-compose.dev.yml
 fill admin-handoff.template.md docs/admin-handoff.md
+sed -i '/\[NODEV\] -->/d' docs/admin-handoff.md # โปรเจคนี้มี dev
 fill admin-db-setup.template.sql docs/admin-db-setup.sql
 printf '.env*\n' > .gitignore
 for f in .env .env.dev; do printf 'DATABASE_URL="CHANGE_ME"\nAPP_PORT=3000\nKEYCLOAK_CLIENT_ID=supply-requisition\nKEYCLOAK_CLIENT_SECRET=CHANGE_ME\nSMTP_HOST=CHANGE_ME\nSMTP_FROM=CHANGE_ME\n' > "$f"; done

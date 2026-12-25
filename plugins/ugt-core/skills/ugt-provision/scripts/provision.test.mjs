@@ -364,7 +364,11 @@ test('--no-dev สร้างครบทุกส่วนเฉพาะ prod
   for (const part of ['clients-registrations', 'createCredentials', 'projects/create', 'qualitygates/select', 'webhooks/create', 'createItem']) {
     assert.equal(r.posts.filter((u) => u.includes(part)).length, 1, part);
   }
-  assert.doesNotMatch([r.blocks, ...r.posts, ...r.bodies].join('\n'), /new-dev|\*\/develop/);
+  // new-dev มีได้ที่เดียว: localhost ของเครื่องนักพัฒนาบน client ของ prod
+  assert.doesNotMatch([r.blocks, ...r.posts, ...r.bodies].join('\n').replaceAll('http://localhost:3000/new-dev/', ''), /new-dev|\*\/develop/);
+  const client = JSON.parse(r.bodies.find((b) => b.startsWith('{"clientId"')));
+  assert.deepEqual(client.redirectUris, ['https://x.test/new', 'http://localhost:3000/new', 'http://localhost:3000/new-dev'].map((x) => `${x}/api/auth/callback/keycloak`));
+  assert.match(client.attributes['post.logout.redirect.uris'], /localhost:3000\/new-dev\/login$/);
   assert.match(r.bodies.join('\n'), /<disabled>true</);
   assert.match(r.blocks, /location \/new \{/);
 });

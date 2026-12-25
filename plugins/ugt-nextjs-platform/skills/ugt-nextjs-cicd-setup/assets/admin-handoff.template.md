@@ -14,8 +14,11 @@ RENDER RULES (delete this comment block in the rendered file):
 - [DB] → table A points at `docs/admin-db-setup*.sql`, rendered from `assets/admin-db-setup.template.sql`
   in the same step (SKILL.md §4.6) — never write the CREATE/GRANT steps into this file by hand.
 - [NODEV] = the user chose no dev environment. Keep the line **word for word** (verify.mjs and
-  ugt-provision read it), then drop everything dev from this file: rows, columns, the `-dev` names and
-  "ทดสอบ dev ก่อน" notes, and write 1 where it counts 2 (database, login, job, project, client).
+  ugt-provision read it), then drop everything dev from this file: rows, columns and the `-dev` names, and write 1 where it counts 2 (database, login, job, project, client).
+  The two notes under table D stay, reworded: "ทำตาราง C และ H เสร็จแล้วค่อย Enable + Build Now (= deploy ขึ้น prod จริง)" and
+  "สร้าง job แล้วกด Disable ไว้จนทำตาราง C และ H เสร็จ" — an enabled job deploys to prod on the next push.
+  [DB] → table A keeps only the prod [SPLIT] row and loses every `dbcreator` mention. [SSO] → the prod client gets two
+  more localhost lines, redirect and post logout, with `__BASE_PATH_DEV__`: developers log in through it.
   Has dev → delete the line.
 - Tags live in HTML comments (invisible when rendered) — strip them after deciding.
 - Section H is words only — never paste nginx (or any proxy) config into this file; the admin

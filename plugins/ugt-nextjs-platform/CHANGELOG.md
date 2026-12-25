@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## 4.115.1 (2026-12-25)
+
+- cicd-setup แบบไม่มี dev: คงคำเตือนให้ Disable job prod ไว้ก่อนใน `docs/admin-handoff.md` · ไฟล์ที่มีอยู่แล้วก็เติมบรรทัด "ไม่มี dev" ได้ · `verify.mjs` เห็นชื่อ `-dev` ที่ค้าง และบอกทางออกเมื่อขาด `docker-compose.dev.yml`
+
 ## 4.115.0 (2026-12-25)
 
 - cicd-setup: ถามว่ามี dev ไหม (ค่าปกติคือมี) · ไม่มี → จดบรรทัด `มี environment เดียว (prod) ไม่มี dev` ใน `docs/admin-handoff.md` และ `verify.mjs` ไม่ฟ้องว่าขาดไฟล์ dev · ใช้คู่กับ `/ugt-provision` ใน ugt-core 2.32.0

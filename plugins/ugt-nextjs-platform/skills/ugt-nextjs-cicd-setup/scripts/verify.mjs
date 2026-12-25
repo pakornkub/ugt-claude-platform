@@ -93,7 +93,7 @@ check('Install generates Next.js route types before tsc', () => {
 check('CI files present', () => {
   const missing = CI_FILES.filter((f) => !has(f));
   return missing.length
-    ? { ok: false, msg: `Missing: ${missing.join(', ')} — run ugt-nextjs-cicd-setup first` }
+    ? { ok: false, msg: `Missing: ${missing.join(', ')} — run ugt-nextjs-cicd-setup first${missing.includes('docker-compose.dev.yml') ? ' · the user chose no dev → add the line "มี environment เดียว (prod) ไม่มี dev" to docs/admin-handoff.md instead' : ''}` }
     : { ok: true };
 });
 
@@ -470,7 +470,8 @@ check('.env.example keeps the canonical section order', () => {
 check('"ไม่มี dev" in docs/admin-handoff.md agrees with the project', () => {
   if (!NO_DEV) return { ok: true };
   const dev = ['docker-compose.dev.yml', '.env.dev'].filter((f) => has(f));
-  if (read('docs/admin-handoff.md').includes('*/develop')) dev.push('a */develop job in the handoff');
+  const names = read('docs/admin-handoff.md').match(/\*\/develop|`[a-z0-9][a-z0-9-]*-dev`/g);
+  if (names) dev.push(`${[...new Set(names)].join(' ')} in the handoff`);
   return dev.length
     ? { ok: false, msg: `The handoff says there is no dev, but found: ${dev.join(', ')} — has dev → delete the [NODEV] line · no dev → remove these` }
     : { ok: true };

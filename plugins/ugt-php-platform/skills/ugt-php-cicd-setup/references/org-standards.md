@@ -65,6 +65,7 @@ container ที่ถูกทิ้งเมื่อ stage จบ) จึง�
   ไม่ต้องแก้ (ทาง `develop` ไม่ถูกเรียก)
 - SKILL §5.7: คงบรรทัด `[NODEV]` ใน `docs/admin-handoff.md` คำต่อคำ —
   `verify.mjs` และ `/ugt-provision` อ่านบรรทัดนี้
+- ไฟล์ `docs/admin-handoff.md` มีอยู่แล้ว → เติมบรรทัดนี้ใต้หัวเรื่อง และลบแถวของ dev ออก
 - SKILL §5.8: push `main` แทน และ build แรกขึ้น prod ทันที บอกผู้ใช้ก่อน
 
 ## 4. Quality Gate thresholds (org standard — วัดที่ New Code)
