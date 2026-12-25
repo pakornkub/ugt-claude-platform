@@ -40,7 +40,7 @@ export const firstItem = (text: string): string => {
 // Absolute, forward slashes, no . or .. : one spelling per project.
 export const resolvePath = (path: string, cwd: string): string => {
   const slashed = path.trim().replace(/^["']|["']$/g, '').replace(/\\/g, '/')
-  const full = /^([A-Za-z]:)?\//.test(slashed) ? slashed : `${cwd}/${slashed}`
+  const full = /^([A-Za-z]:)?\//.test(slashed) ? slashed : `${cwd.replace(/\\/g, '/')}/${slashed}`
   const out: string[] = []
   for (const part of full.split('/')) {
     if (part === '..') { if (out.length > 1) out.pop() } else if (part !== '.' && (part !== '' || out.length === 0)) out.push(part)
@@ -54,12 +54,22 @@ export const baseOf = async (fs: Fs, root: string): Promise<string> => {
   return link ? resolvePath(link[1]!, root) : root
 }
 
-// The session may start in a sub-folder such as frontend/.
-export const rootOf = async (fs: Fs, cwd: string): Promise<string> => {
+const gitRootOf = async (fs: Fs, cwd: string): Promise<string> => {
   for (let dir = cwd, i = 0; i < 6 && dir.includes('/'); i++, dir = dir.replace(/\/[^/]*$/, '')) {
     if (await fs.exists(`${dir}/.git`).catch(() => false)) return dir
   }
-  return cwd
+  return ''
+}
+
+const nextApp = async (fs: Fs, root: string) =>
+  (await Promise.all(['', 'frontend/', 'web/'].map(async dir => ({ dir, text: await fs.read(`${root}/${dir}package.json`).catch(() => '') }))))
+    .find(p => /"next"\s*:/.test(p.text))
+
+// The session may start in a sub-folder such as frontend/, or in one app of a bigger repo.
+export const rootOf = async (fs: Fs, cwd: string): Promise<string> => {
+  const top = await gitRootOf(fs, cwd)
+  if (!top || top === cwd || (await nextApp(fs, top))) return top || cwd
+  return (await nextApp(fs, cwd)) ? cwd : top
 }
 
 export const parseBoard = (text: string): Feature[] => {
@@ -88,18 +98,19 @@ export const scan = async (fs: Fs, root: string, isHere: boolean): Promise<Facts
   const read = (path: string) => fs.read(at(path)).catch(() => '')
   const any = async (...paths: string[]) => (await Promise.all(paths.map(has))).some(Boolean)
 
-  const pkgs = await Promise.all(['', 'frontend/', 'web/'].map(async dir => ({ dir, text: await read(`${dir}package.json`) })))
-  const app = pkgs.find(p => /"next"\s*:/.test(p.text))
+  const app = await nextApp(fs, root)
   const dir = app?.dir ?? ''
   const uses = (dep: string) => (app?.text ?? '').includes(`"${dep}"`)
-  const base = await baseOf(fs, root)
-  const [isThere, isOther, reqs, hasBrief, claude, board, handoff, git, gitConfig] = await Promise.all([
+  const gitRoot = await gitRootOf(fs, root)
+  const gitBase = await baseOf(fs, gitRoot || root)
+  const base = gitRoot === root ? gitBase : root
+  const [isThere, isOther, reqs, hasBrief, claude, board, handoff, hasTracker, gitConfig] = await Promise.all([
     fs.exists(root).catch(() => false),
     any('package.json', 'pyproject.toml', 'requirements.txt', 'composer.json', '.claude-plugin'),
     fs.list(at('docs/requirements')).catch(() => []),
     has('docs/requirements-brief/00-overview.md'),
     read('CLAUDE.md'), read('docs/project-context/board.md'), read('.claude/state/handoff.md'),
-    has('.git'), fs.read(`${base}/.git/config`).catch(() => ''),
+    has('docs/agents/issue-tracker.md'), fs.read(`${gitBase}/.git/config`).catch(() => ''),
   ])
   const [db, design, guard, cicd, context] = await Promise.all([
     any('prisma/schema.prisma', `${dir}prisma/schema.prisma`), any('docs/DESIGN.md', `${dir}docs/DESIGN.md`),
@@ -112,10 +123,10 @@ export const scan = async (fs: Fs, root: string, isHere: boolean): Promise<Facts
     hasReq: reqs.some(f => !f.name.startsWith('.')), hasBrief,
     isSetup: claude.includes('<!-- ugt:start'),
     parts: { db, design, cicd, context, test: uses('vitest'), auth: uses('better-auth') || guard },
-    remote: gitConfig.includes('[remote') ? 'yes' : git && !gitConfig ? 'unknown' : 'no',
+    remote: gitConfig.includes('[remote') ? 'yes' : gitRoot && !gitConfig ? 'unknown' : 'no',
     pipeline: claude.includes('### Merging a feature branch (mattpocock)') ? 'mattpocock'
       : claude.includes('### Sizing a feature/bug before the pipeline') ? 'superpowers' : '',
-    features: parseBoard(board),
+    hasTracker, features: parseBoard(board),
     inProgress: firstItem(section(handoff, 'In progress')), next: section(handoff, 'Next'),
   }
 }
@@ -130,7 +141,8 @@ export const derive = (f: Facts, marks: Marks): View => {
   }
   const isDone = (n: Node) => n.state === 'done' || n.state === 'skip'
   const stage = (id: string, title: string, proof: State, all: Node[] = [], canMark = false, note = ''): Stage => {
-    const kids = all.slice(0, MAX_KIDS)
+    // A marked row past the limit stays, or its undo button would be gone.
+    const kids = all.filter((k, i) => i < MAX_KIDS || marks[k.id])
     const more = all.length - kids.length
     const share = all.filter(isDone).length / Math.max(1, all.length)
     const isClosed = all.length > 0 && all.every(isDone)
@@ -153,7 +165,10 @@ export const derive = (f: Facts, marks: Marks): View => {
     stage('req', 'เก็บ requirement', f.hasReq || f.hasBrief ? 'done' : isApp ? 'skip' : 'todo', [], false, isApp && !f.hasReq ? 'ไม่ใช้ มี code อยู่แล้ว' : ''),
     stage('brief', 'สรุปเป็นรายการ feature', f.hasBrief ? 'done' : isApp && !f.hasReq ? 'skip' : 'todo', [], false, isApp && !f.hasReq ? 'ไม่ใช้ มี code อยู่แล้ว' : ''),
     stage('setup', 'ติดตั้งมาตรฐาน', f.isSetup ? 'unknown' : 'todo',
-      PARTS.map(([id, t]) => node(`setup/${id}`, t, isApp && f.parts[id] ? 'done' : 'todo', false, f.isSetup ? 'ไม่พบในโปรเจค' : '')), false, f.isSetup ? 'ยังไม่ครบ' : ''),
+      [
+        ...PARTS.map(([id, t]) => node(`setup/${id}`, t, isApp && f.parts[id] ? 'done' : 'todo', false, f.isSetup ? 'ไม่พบในโปรเจค' : '')),
+        ...(f.pipeline === 'mattpocock' ? [node('setup/tracker', 'ที่เก็บรายการงาน (mattpocock)', f.hasTracker ? 'done' : 'todo', false, 'ไม่พบในโปรเจค')] : []),
+      ], false, f.isSetup ? 'ยังไม่ครบ' : ''),
     stage('github', 'Push ขึ้น GitHub', f.remote === 'yes' ? 'done' : f.remote === 'unknown' ? 'unknown' : 'todo', [], f.remote === 'unknown', f.remote === 'unknown' ? 'ยังไม่ยืนยัน' : ''),
     stage('features', 'สร้าง feature ทีละตัว', f.features.length === 0 ? (isApp ? 'unknown' : 'todo') : left.length === 0 ? 'done' : 'todo',
       features,
@@ -163,19 +178,21 @@ export const derive = (f: Facts, marks: Marks): View => {
     stage('prod', 'ขึ้น prod', 'unknown', manual('prod', PROD), true, 'ยังไม่ยืนยัน'),
   ]
   const isOpen = (id: string) => { const s = stages.find(x => x.id === id)!; return s.state !== 'done' && s.state !== 'skip' }
-  const context = f.isSetup ? stages[2]!.kids.find(k => k.id === 'setup/context' && !isDone(k)) : undefined
-  const first = (id: string) => (id === 'setup' && context) || stages.find(s => s.id === id)!.kids.find(k => !isDone(k))
+  const missing = (id: string) => f.isSetup ? stages[2]!.kids.find(k => k.id === id && !isDone(k)) : undefined
+  const context = missing('setup/context')
+  const tracker = missing('setup/tracker')
+  const first = (id: string) => (id === 'setup' && (context ?? tracker)) || stages.find(s => s.id === id)!.kids.find(k => !isDone(k))
   const feature = f.features.find(x => x.id === first('features')?.id)
   const build = !feature ? '' : f.pipeline === 'mattpocock' ? `/grill-with-docs ${feature.name}` : `สร้าง feature ${feature.name}${feature.brief ? ` ตาม ${feature.brief}` : ''}`
   // "Ship the setup" stays under Next until the setup is merged; sent to the admin = nothing left here.
   const ship = f.next.split('\n').find(l => /\/ugt-provision|ship the setup/i.test(l)) ?? ''
-  const isSent = /ส่ง.*(admin|ผู้ดูแล)\s*(แล้ว|✅)|sent to (the )?admin/i.test(ship)
-  const isShipping = /ship the setup/i.test(ship) && first('server')?.id === 'server/1'
+  const isSent = /ส่ง.*(admin|ผู้ดูแล)(\/DBA)?\s*(แล้ว|✅|\d{4}-)|sent to (the )?admin/i.test(ship)
+  const isShipping = !isSent && /ship the setup/i.test(ship) && first('server')?.id === 'server/1'
   const action: { [id: string]: [string, string] } = {
     req: ['เขียนสิ่งที่อยากสร้างก่อน', '/ugt-help'],
     brief: ['สรุป requirement เป็นรายการ feature', '/ugt-requirements'],
     setup: f.isSetup
-      ? [`ยังไม่มี ${first('setup')?.title ?? 'บางส่วน'}: ติดตั้งเพิ่ม หรือกดข้าม`, first('setup')?.id === 'setup/context' ? '/ugt-context' : '/ugt-help']
+      ? [`ยังไม่มี ${first('setup')?.title ?? 'บางส่วน'}: ติดตั้งเพิ่ม หรือกดข้าม`, context ? '/ugt-context' : tracker ? '/setup-matt-pocock-skills' : '/ugt-help']
       : ['ติดตั้งมาตรฐานของทีม', '/ugt-nextjs-full-setup'],
     github: ['Push โปรเจคขึ้น GitHub', 'push โปรเจคนี้ขึ้น GitHub'],
     features: !feature ? ['เลือก feature ถัดไป', '/ugt-help']
@@ -186,7 +203,7 @@ export const derive = (f: Facts, marks: Marks): View => {
   }
   // Same priority as the table in ugt-help §2; what is left goes top to bottom.
   const order = [
-    'req', 'brief', (!f.isSetup || context !== undefined) && 'setup', f.remote === 'no' && 'github',
+    'req', 'brief', (!f.isSetup || context !== undefined) && 'setup', f.remote === 'no' && 'github', tracker !== undefined && 'setup',
     ship !== '' && !isSent && 'server', feature !== undefined && feature.state !== 'blocked' && 'features',
     f.next.includes('/ugt-nextjs-system-test') && 'test', ...stages.map(s => s.id),
   ].filter((x): x is string => typeof x === 'string')

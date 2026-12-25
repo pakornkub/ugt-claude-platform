@@ -153,7 +153,7 @@ export async function nextStep({ slug, blockFile, apply, build, only, problems, 
   if (pending.length && !build) return [5, ['รันคำสั่งเดิมโดยไม่ใส่ --apply อีกครั้ง'], 'จะทำ 0 รายการ'];
   if (only) return [5, ['รันให้ครบทุกส่วน: ไม่ใส่ --only'], 'จะทำ 0 รายการ'];
   if (pending.includes('build')) return [7, [`Jenkins → ${slug}-dev → ดูผล build`], 'build เป็นสีเขียว'];
-  if (!(await routed())) {
+  if (!routed) {
     return [6, [`เปิด ${blockFile} แล้ววางเนื้อหาใน server { } ของ nginx`, 'nginx -t → reload', 'รันคำสั่งเดิมซ้ำ'], 'script พาไปข้อ 7', 'อย่าเพิ่ง push เข้า main / develop จนกว่าจะ reload เสร็จ'];
   }
   if (!(await isGreen(`${slug}-dev`))) {
@@ -161,7 +161,7 @@ export async function nextStep({ slug, blockFile, apply, build, only, problems, 
   }
   // script ไม่รู้ว่าทดสอบผ่านหรือยัง จึงหยุดที่ข้อ 8 จน prod เขียว
   if (await isGreen(slug)) return [10, ['ตั้ง backup ของ database ทั้งสองตัว รวม transaction log', 'ตั้ง backup ของ folder ไฟล์แนบ'], 'ผู้ดูแล backup ยืนยัน'];
-  if (await hasBuild(slug)) return [9, [`Jenkins → ${slug} → ดูผล build ล่าสุด`, 'ไม่เขียว → แก้แล้ว build ใหม่'], 'build เป็นสีเขียว (เหลืองยังไม่ผ่าน)'];
+  if (await hasBuild(slug)) return [9, [`Jenkins → ${slug} → ดูผล build ล่าสุด`, 'ไม่เขียว → แก้แล้ว build ใหม่'], 'build เป็นสีเขียว (เหลืองยังไม่ผ่าน)', 'ยังไม่ได้ทดสอบ dev → ทำข้อ 8 ก่อน'];
   return [8, ['login และทดสอบที่ dev (Next.js: /ugt-nextjs-system-test)'], `dev ใช้งานได้จริง → ไป${title(9)}`];
 }
 
@@ -234,8 +234,17 @@ async function main() {
   };
   const JENKINS = ['JENKINS_URL', 'JENKINS_USER', 'JENKINS_TOKEN'];
   const created = new Set(); // client ที่ (จะ) สร้างรอบนี้ → secret จะถูกเติมให้
-  // ยังไม่มี location → nginx ตอบ 404 · มีแล้วแต่ container ยังไม่ขึ้น → 502
-  const routed = async (app) => (await http(apiUrl(env('APP_ORIGIN'), `${app}/api/health`), {}, [404, 502, 503, 504])).status !== 404;
+  // ยังไม่มี location → nginx ตอบ 404 · คำตอบอื่น (502 container ยังไม่ขึ้น, 500, 401) = มีแล้ว
+  // ถามของจริงทุกตัว: มี location ใน --nginx-conf ไม่ได้แปลว่า reload แล้ว
+  const allRouted = async () => {
+    if (!env('APP_ORIGIN')) throw new Error('เช็คไม่ได้ — ยังไม่ได้กรอก APP_ORIGIN ใน provision.env');
+    const found = await Promise.all(apps.map(async ({ app }) => {
+      const url = apiUrl(env('APP_ORIGIN'), `${app}/api/health`);
+      const res = await fetch(url, { signal: AbortSignal.timeout(30_000) }).catch((e) => { throw fetchError(e, url); });
+      return res.status !== 404;
+    }));
+    return found.every(Boolean);
+  };
   const planPorts = async () => {
     const raw = o['nginx-conf'] && readFileSync(o['nginx-conf'], 'utf8');
     const own = apps.map((a) => Number(getEnv(read(a) ?? '', 'APP_PORT')));
@@ -257,11 +266,6 @@ async function main() {
   };
   let planned;
   const portPlan = () => (planned ??= planPorts()); // สแกนครั้งเดียวต่อรอบ
-  const allRouted = async () => {
-    const left = (await portPlan()).filter((p) => !p.exists);
-    if (left.length && !env('APP_ORIGIN')) throw new Error('เช็ค nginx ไม่ได้ — ยังไม่ได้กรอก APP_ORIGIN ใน provision.env');
-    return (await Promise.all(left.map((p) => routed(p.app)))).every(Boolean);
-  };
   // นอก repo เสมอ: ข้าง nginx.conf หรือข้าง provision.env
   const envFlag = process.execArgv.find((a) => a.startsWith('--env-file='))?.slice('--env-file='.length);
   const blockFile = join(dirname(o['nginx-conf'] ?? envFlag ?? join(o.dir, 'x')), `nginx-${slug}.conf`);
@@ -512,6 +516,11 @@ async function main() {
   if (stale.length) console.log('');
   for (const a of stale) console.log(`⚠️  เคยอัปโหลด credential env-${a.app} แล้ว → ต้องอัปโหลด ${a.file} ทับเองใน Jenkins`);
 
+  let isRouted = false;
+  if (!o.only && !problems.length && (o.build || !pending.size)) {
+    label = LABEL.nginx;
+    try { isRouted = await allRouted(); } catch (err) { block(err.message); }
+  }
   if (o.build) {
     part = 'build';
     label = LABEL.build;
@@ -521,7 +530,7 @@ async function main() {
       const { app } = apps[1];
       try {
         if (await builds(app, 'lastBuild')) ok(`job ${app} เคย build แล้ว`);
-        else if (!(await allRouted())) line('-', 'ยังไม่สั่ง build — วาง nginx ก่อน');
+        else if (!isRouted) line('-', 'ยังไม่สั่ง build — วาง nginx ก่อน');
         else await change(`สั่ง build แรกของ ${app}`, () => jenkins(`job/${app}/build`, { method: 'POST' }));
       } catch (err) { block(err.message); }
     }
@@ -531,7 +540,7 @@ async function main() {
 
   const [n, todo, done, careful] = await nextStep({
     slug, blockFile, apply: o.apply, build: o.build, only: Boolean(o.only), problems: problems.length, pending: [...pending],
-    routed: allRouted,
+    routed: isRouted,
     // lastSuccessfulBuild นับ UNSTABLE (เหลือง) ด้วย — ต้องเขียวก่อนไป prod
     isGreen: (app) => builds(app, 'lastStableBuild'),
     hasBuild: (app) => builds(app, 'lastBuild'),
