@@ -140,6 +140,30 @@ export function nginxPlan(raw = '', { slug, like, own = [], host, busy = [] }) {
   });
 }
 
+// ---------- ข้อความ ----------
+// ชื่อและลำดับเดียวกับตารางใน SKILL.md
+const GUIDE = ['ไฟล์และ branch พร้อม', 'กรอก provision.env', 'สร้าง database', 'กรอก .env', 'รัน script', 'วาง nginx', 'Build dev', 'ทดสอบ dev', 'Build prod', 'ตั้ง backup'];
+const title = (n) => `ข้อ ${n}/${GUIDE.length} · ${GUIDE[n - 1]}`;
+const LABEL = { nginx: 'Port / nginx', keycloak: 'Keycloak', mail: 'Mail', local: '.env.local', credentials: 'Credential', sonarqube: 'SonarQube', jobs: 'Jenkins job', github: 'Webhook', build: 'Build dev' };
+
+// คืน [ข้อ, สิ่งที่ต้องทำ, เสร็จเมื่อ, ระวัง] · pending = ส่วนที่มีรายการ + ในรอบนี้
+export async function nextStep({ slug, blockFile, apply, build, only, problems, pending, routed, isGreen }) {
+  if (problems) return [5, ['แก้เรื่องใน 🔴 ข้างบน', 'รันคำสั่งเดิมซ้ำ', ...(pending.length && !apply ? [`ไม่อยากรอ → สร้างส่วนที่พร้อมก่อน: --only ${pending} --apply`] : [])], 'ไม่มี 🔴'];
+  if (pending.length && !apply) return [String(pending) === 'build' ? 7 : 5, ['ตรวจรายการ + ข้างบน', 'ถูกแล้ว → รันคำสั่งเดิมโดยเติม --apply'], 'ทุกรายการขึ้น ✓'];
+  if (pending.length && !build) return [5, ['รันคำสั่งเดิมโดยไม่ใส่ --apply อีกครั้ง'], 'จะทำ 0 รายการ'];
+  if (only) return [5, ['รันให้ครบทุกส่วน: ไม่ใส่ --only'], 'จะทำ 0 รายการ'];
+  if (!(await routed())) {
+    return [6, [`เปิด ${blockFile} แล้ววางเนื้อหาใน server { } ของ nginx`, 'nginx -t → reload', 'รันคำสั่งเดิมซ้ำ'], 'script พาไปข้อ 7', 'อย่าเพิ่ง push เข้า main / develop จนกว่าจะ reload เสร็จ'];
+  }
+  if (pending.includes('build')) return [7, [`Jenkins → ${slug}-dev → ดูผล build`], 'build เป็นสีเขียว'];
+  if (!(await isGreen(`${slug}-dev`))) {
+    return [7, ['Jenkins → Manage Jenkins → System → Global properties → ดูว่า NOTIFY_FROM มีค่า', `Jenkins → ${slug}-dev → Build Now (เคย build แล้วไม่เขียว → แก้ก่อน)`], 'build เป็นสีเขียว (เหลืองยังไม่ผ่าน)', `อย่ากด ${slug} เพราะเป็น prod`];
+  }
+  // script ไม่รู้ว่าทดสอบผ่านหรือยัง จึงหยุดที่ข้อ 8 จน prod เขียว
+  if (!(await isGreen(slug))) return [8, ['login และทดสอบที่ dev (Next.js: /ugt-nextjs-system-test)'], `dev ใช้งานได้จริง → ไป${title(9)}`];
+  return [10, ['ตั้ง backup ของ database ทั้งสองตัว รวม transaction log', 'ตั้ง backup ของ folder ไฟล์แนบ'], 'ผู้ดูแล backup ยืนยัน'];
+}
+
 // ---------- main ----------
 async function main() {
   const { values: o } = parseArgs({
@@ -170,13 +194,19 @@ async function main() {
   const read = (a) => (existsSync(a.file) ? readFileSync(a.file, 'utf8') : undefined);
 
   let changes = 0;
-  let blocked = 0;
-  const ok = (msg) => console.log(`  =  ${msg}`);
-  const block = (msg) => { blocked++; console.log(`  !  ${msg}`); };
+  const pending = new Set();
+  let part = '';
+  let label = '';
+  let preview = '';
+  const problems = []; // พิมพ์รวมท้ายสุด จะได้ไม่จมอยู่กลางรายการ
+  const line = (mark, msg) => console.log(`  ${mark}  ${label.padEnd(13)}${msg}`);
+  const ok = (msg) => line('=', msg);
+  const block = (msg) => problems.push(`${label}: ${msg}`);
   const change = async (msg, run) => {
     if (o.apply) await run();
+    pending.add(part);
     changes++; // หลัง run — รายการที่ล้มเหลวไม่นับว่าทำแล้ว
-    console.log(`  ${o.apply ? '✓ ' : '+ '} ${msg}`);
+    line(o.apply ? '✓' : '+', msg);
   };
   const need = (...names) => {
     const missing = names.filter((n) => !env(n));
@@ -247,8 +277,10 @@ async function main() {
       if (!blocks.length) return;
       const body = `${blocks.join('\n\n')}\n`;
       if (existsSync(blockFile) && readFileSync(blockFile, 'utf8') === body) ok(`ไฟล์ ${blockFile} มีแล้ว`);
-      else await change(`สร้างไฟล์ ${blockFile} ไว้วางใน server { } ของ nginx`, () => writeFileSync(blockFile, body));
-      console.log(`\n${body}`);
+      else {
+        await change(`สร้างไฟล์ ${blockFile} ไว้วางใน server { } ของ nginx`, () => writeFileSync(blockFile, body));
+        if (!o.apply) preview = body; // หลัง --apply เปิดดูในไฟล์ได้แล้ว
+      }
     },
 
     async keycloak() {
@@ -459,21 +491,25 @@ async function main() {
     },
   };
 
-  console.log(`${o.apply ? 'APPLY' : 'DRY RUN — ยังไม่สร้างอะไร'} · ${slug} + ${slug}-dev · ต้นแบบ ${o.like}`);
+  console.log(`━━━ ${title(5)} (${o.apply ? 'สร้างจริง' : 'ลองดู ยังไม่สร้างอะไร'}) ━━━\n${slug} + ${slug}-dev · ต้นแบบ ${o.like}\n`);
   for (const step of STEPS.filter((s) => only.includes(s))) {
-    console.log(`\n[${step}]`);
+    part = step;
+    label = LABEL[step];
     // ระบบหนึ่งล่มไม่ควรซ่อนผลของระบบอื่น
     try { await steps[step](); } catch (err) { block(err.message); }
   }
 
+  if (preview) console.log(`\nเนื้อหาที่จะอยู่ใน ${blockFile}:\n\n${preview.trimEnd()}`);
+
   // รอบถัดไปไฟล์กรอกครบแล้ว ขั้น credentials จะไม่รู้ว่าค่าเปลี่ยน → ต้องบอกในรอบที่เขียน
   const stale = apps.filter((a) => [created, portSet, mailSet].some((s) => s.has(a.app)) && !compared.has(a.app));
   if (stale.length) console.log('');
-  for (const a of stale) console.log(`  เคยอัปโหลด credential env-${a.app} แล้ว → ต้องอัปโหลด ${a.file} ทับเองใน Jenkins`);
+  for (const a of stale) console.log(`⚠️  เคยอัปโหลด credential env-${a.app} แล้ว → ต้องอัปโหลด ${a.file} ทับเองใน Jenkins`);
 
   if (o.build) {
-    console.log('\n[build]');
-    if (blocked) block('ยังไม่สั่ง build เพราะมีรายการ ! ค้างอยู่');
+    part = 'build';
+    label = LABEL.build;
+    if (problems.length) block('ยังไม่สั่ง build เพราะมีเรื่องที่ต้องแก้ค้างอยู่');
     else if (need(...JENKINS)) {
       // dev เท่านั้น — prod ให้คนกดเองหลัง login และทดสอบ dev ผ่าน
       const { app } = apps[1];
@@ -481,22 +517,17 @@ async function main() {
       else await change(`สั่ง build แรกของ ${app}`, () => jenkins(`job/${app}/build`, { method: 'POST' }));
     }
   }
-  console.log(`\n${o.apply ? 'ทำแล้ว' : 'จะทำ'} ${changes} รายการ · ต้องแก้เอง ${blocked} รายการ`);
+  if (problems.length) console.log(`\n🔴 ต้องแก้เอง ${problems.length} เรื่อง\n${problems.map((m, i) => `  ${i + 1}. ${m}`).join('\n')}`);
+  console.log(`\nสรุป: ${o.apply ? 'ทำแล้ว' : 'จะทำ'} ${changes} รายการ · ต้องแก้เอง ${problems.length} เรื่อง`);
 
-  const next = async () => {
-    if (blocked) return 'แก้รายการ ! ข้างบน แล้วรันคำสั่งเดิมซ้ำ' + (changes && !o.apply ? ' (รายการ + ของขั้นอื่นสร้างก่อนได้ ด้วย --only <ขั้น> --apply)' : '');
-    if (changes && !o.apply) return 'ตรวจรายการ + ข้างบน ถ้าถูกแล้วรันคำสั่งเดิมโดยเติม --apply';
-    if (changes && o.build) return `ดูผล build ของ ${slug}-dev ใน Jenkins ผ่านแล้วลอง login ที่ dev`;
-    if (changes) return 'รันคำสั่งเดิมโดยไม่ใส่ --apply อีกครั้ง ต้องเหลือ 0 รายการ';
-    if (o.only) return 'รันให้ครบทุกขั้น: ไม่ใส่ --only';
-    if (!(await Promise.all((await portPlan()).map((p) => p.exists || routed(p.app)))).every(Boolean)) return `วางเนื้อหาของ ${blockFile} ใน server { } ของ nginx → nginx -t → reload แล้วรันคำสั่งเดิมซ้ำ`;
+  const [n, todo, done, careful] = await nextStep({
+    slug, blockFile, apply: o.apply, build: o.build, only: Boolean(o.only), problems: problems.length, pending: [...pending],
+    routed: async () => (await Promise.all((await portPlan()).map((p) => p.exists || routed(p.app)))).every(Boolean),
     // lastSuccessfulBuild นับ UNSTABLE (เหลือง) ด้วย — ต้องเขียวก่อนไป prod
-    if (!(await builds(`${slug}-dev`, 'lastStableBuild'))) return `เช็คว่า Manage Jenkins → System → Global properties มี NOTIFY_FROM (ไม่มี = เมลแจ้งผลไม่มีผู้ส่ง) แล้ว Jenkins → ${slug}-dev → Build Now (ตัว dev ก่อน) เหลืองหรือแดงให้แก้จนเขียว`;
-    if (!(await builds(slug, 'lastStableBuild'))) return `login และทดสอบที่ dev ให้ผ่าน (Next.js: /ugt-nextjs-system-test) แล้ว merge develop เข้า main → Jenkins → ${slug} → Enable → Build Now — คือ deploy ขึ้น prod จริง`;
-    return 'ตั้งค่าครบแล้ว — เหลือตั้ง backup ของ database และ folder ไฟล์แนบ ก่อนเปิดใช้งานจริง';
-  };
-  console.log(`\nขั้นต่อไป: ${await next()}`);
-  if (blocked) process.exitCode = 1;
+    isGreen: (app) => builds(app, 'lastStableBuild'),
+  });
+  console.log(`\n👉 ทำต่อ: ${title(n)}\n${todo.map((t, i) => `  ${i + 1}. ${t}`).join('\n')}\n✅ เสร็จเมื่อ: ${done}${careful ? `\n⚠️  ระวัง: ${careful}` : ''}`);
+  if (problems.length) process.exitCode = 1;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

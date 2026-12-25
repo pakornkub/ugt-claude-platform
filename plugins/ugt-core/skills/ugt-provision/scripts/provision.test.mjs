@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { busyPorts, getEnv, jobXml, nginxPlan, portOpen, sameDb, setEnv, unfilled, usesSa } from './provision.mjs';
+import { busyPorts, getEnv, jobXml, nginxPlan, portOpen, sameDb, setEnv, unfilled, usesSa, nextStep } from './provision.mjs';
 
 test('setEnv แทนเฉพาะบรรทัดของตัวเอง คง CRLF และไม่ตีความ $', () => {
   assert.equal(setEnv('A=1\r\nB=2\r\n', 'A', "x$&$'"), "A=x$&$'\r\nB=2\r\n");
@@ -268,7 +268,7 @@ test('login sa ถูกจับทุกรูปแบบ และไม่�
   assert.equal(r.code, 1);
   assert.deepEqual(r.posts, []);
   assert.match(r.localAfter, /CHANGE_ME/);
-  assert.match(r.out, /ขั้นต่อไป: แก้รายการ !/);
+  assert.match(r.out, /🔴 ต้องแก้เอง \d เรื่อง\n {2}1\. [\s\S]*👉 ทำต่อ: ข้อ 5\/10 · รัน script\n {2}1\. แก้เรื่องใน 🔴/);
   const files = { prod: envFile('p;user=sa', 3062, filled), dev: envFile('d;user=sa', 3063, filled), local: envFile('CHANGE_ME', 3000, filled) };
   const allowed = await run({ ...files, args: ['--only', 'nginx,local,credentials', '--nginx-conf', 'NGINX', '--apply', '--allow-sa'] });
   assert.equal(allowed.code, 0, allowed.out);
@@ -283,12 +283,39 @@ test('credential มีแล้วแต่ APP_PORT เพิ่งเปล�
   assert.match(r.out, /เป็นไฟล์เก่า แต่ APP_PORT เปลี่ยนรอบนี้/);
 });
 
-test('ขั้นต่อไป: dry run ที่มีรายการ → --apply → รันซ้ำ', async () => {
+test('ทำต่อ: dry run ที่มีรายการ → --apply → รันซ้ำ', async () => {
   const files = { prod: envFile('p', 3000, ''), dev: envFile('d', 3001, '') };
   const args = ['--only', 'nginx', '--nginx-conf', 'NGINX'];
-  assert.match((await run({ ...files, args })).out, /ขั้นต่อไป: ตรวจรายการ \+ .*--apply/);
-  assert.match((await run({ ...files, args: [...args, '--apply'] })).out, /ขั้นต่อไป: รันคำสั่งเดิมโดยไม่ใส่ --apply/);
-  assert.match((await run({ ...files, args: ['--only', 'local'] })).out, /ขั้นต่อไป: รันให้ครบทุกขั้น/);
+  assert.match((await run({ ...files, args })).out, /^━━━ ข้อ 5\/10 · รัน script \(ลองดู[\s\S]*👉 ทำต่อ: ข้อ 5\/10 · รัน script\n {2}1\. ตรวจรายการ \+ .*\n.*--apply\n✅ เสร็จเมื่อ: /);
+  assert.match((await run({ ...files, args: [...args, '--apply'] })).out, /ข้อ 5\/10 · รัน script \(สร้างจริง[\s\S]*รันคำสั่งเดิมโดยไม่ใส่ --apply/);
+  assert.match((await run({ ...files, args: ['--only', 'local'] })).out, /รันให้ครบทุกส่วน/);
+});
+
+test('nextStep: เลขข้อตามสถานะจริง และไม่พาไป prod ก่อนทดสอบ dev', async () => {
+  const go = (x) => nextStep({ slug: 'new', blockFile: 'b.conf', apply: false, build: false, only: false, problems: 0, pending: [], routed: async () => true, isGreen: async () => true, ...x });
+  assert.match((await go({ problems: 1, pending: ['github', 'jobs'] }))[1].join(), /--only github,jobs --apply/);
+  assert.equal((await go({ build: true, pending: ['build'] }))[0], 7);
+  assert.equal((await go({ build: true, pending: ['jobs', 'build'] }))[0], 5);
+  assert.equal((await go({ build: true, apply: true, pending: ['jobs', 'build'], routed: async () => false }))[0], 6);
+  assert.equal((await go({ build: true, apply: true, pending: ['build'] }))[0], 7);
+  assert.equal((await go({ routed: async () => false }))[0], 6);
+  assert.equal((await go({ isGreen: async () => false }))[0], 7);
+  const test8 = await go({ isGreen: async (app) => app === 'new-dev' });
+  assert.equal(test8[0], 8);
+  assert.doesNotMatch(test8.join(), /merge|Enable|Build Now/);
+  assert.equal((await go({}))[0], 10);
+});
+
+test('--only ที่แนะนำพิมพ์ใช้ได้จริง', async () => {
+  const r = await run({ ...good, gitCredential: 'nope', args: ['--only', 'keycloak,jobs'] });
+  assert.match(r.out, /--only keycloak --apply/);
+});
+
+test('ชื่อข้อใน script ตรงกับตารางใน SKILL.md', () => {
+  const file = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
+  const names = [...file('./provision.mjs').match(/const GUIDE = \[(.*)\]/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  const rows = [...file('../SKILL.md').matchAll(/^\| (\d+) \| \*\*(.+?)\*\*/gm)];
+  assert.deepEqual(rows.map((m) => [Number(m[1]), m[2]]), names.map((n, i) => [i + 1, n]));
 });
 
 test('สร้าง job: ต้องใช้ credential ของคนที่รัน ไม่ใส่หรือใส่ผิด → บอกรายชื่อ', async () => {
