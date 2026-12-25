@@ -1,0 +1,16 @@
+pipeline {
+    agent any
+    environment {
+        ENV_CRED = "${env.GIT_BRANCH?.endsWith('main') ? 'env-claim-api' : 'env-claim-api-dev'}"
+        COMPOSE = "${env.GIT_BRANCH?.endsWith('main') ? 'docker-compose.yml' : 'docker-compose.dev.yml'}"
+    }
+    stages {
+        stage("Deploy") {
+            steps {
+                withCredentials([file(credentialsId: env.ENV_CRED, variable: 'ENV_FILE')]) {
+                    sh 'cp $ENV_FILE .env && docker compose -f $COMPOSE up -d --no-build'
+                }
+            }
+        }
+    }
+}

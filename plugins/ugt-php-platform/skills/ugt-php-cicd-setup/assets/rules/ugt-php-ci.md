@@ -63,6 +63,9 @@ abortPipeline: true` คู่กับ timeout เสมอ — ถ้าไม
 - `NOTIFY_EMAIL` / `NOTIFY_FROM` เป็น Jenkins Global env vars — ห้าม hardcode
 - ชื่อ credential: `nvd` (global ต่อ server ไม่ผูกโปรเจค) · `env-<project>` ·
   `env-<project>-dev` — ไม่มี sentry credential ใน stack นี้
+- แก้ `.env` / `.env.dev` แล้ว → `/ugt-provision` อัปเดต credential ใน Jenkins ให้
+  (`--update-env dev|prod`) แล้ว build ใหม่ — ห้ามบอกให้ผู้ใช้ไปอัปโหลดเองในหน้า Jenkins ·
+  key ใหม่ต้องอยู่ใน `environment:` ของ compose ด้วย
 
 ## Scheduled jobs — host cron เท่านั้น (มติ 2026-10-09)
 

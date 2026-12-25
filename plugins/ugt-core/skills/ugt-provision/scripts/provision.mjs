@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ตั้งค่า Jenkins / SonarQube / Keycloak / GitHub ให้โปรเจคใหม่ แทนการทำมือตาม docs/admin-handoff.md
-// ค่าเริ่มต้นเป็น dry run · รันซ้ำได้ (ของที่มีแล้วไม่แตะ) · ไม่พิมพ์ token/secret ออกจอ · วิธีใช้: ../SKILL.md
+// ค่าเริ่มต้นเป็น dry run · รันซ้ำได้ (ของที่มีแล้วไม่แตะ ยกเว้น credential ที่สั่งด้วย --update-env) · ไม่พิมพ์ token/secret ออกจอ · วิธีใช้: ../SKILL.md
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { connect } from 'node:net';
@@ -151,10 +151,19 @@ const LABEL = { nginx: 'Port / nginx', keycloak: 'Keycloak', mail: 'Mail', local
 // บรรทัดที่ cicd-setup เขียนไว้ใน docs/admin-handoff.md เมื่อโปรเจคไม่มี dev
 const NO_DEV_LINE = /environment เดียว \(prod\)/;
 
-export async function nextStep({ slug, noDev, blockFile, apply, build, only, problems, pending, routed, isGreen, hasBuild }) {
-  if (problems) return [5, ['แก้เรื่องใน 🔴 ข้างบน', 'รันคำสั่งเดิมซ้ำ', ...(pending.length && !apply ? [`ไม่อยากรอ → สร้างส่วนที่พร้อมก่อน: --only ${pending} --apply${build ? ' (เอา --build ออก)' : ''}`] : [])], 'ไม่มี 🔴'];
+export async function nextStep({ slug, noDev, blockFile, apply, build, only, problems, pending, updated = [], updateEnv = false, routed, isGreen, hasBuild }) {
+  // ค่าใหม่ถึงแอปตอน deploy เท่านั้น · ยังไม่เคย build = ยังตั้งค่าไม่จบ ไปต่อตามลำดับปกติ · เช็คไม่ได้ = บอกให้ build ไว้ก่อน
+  const rebuild = [];
+  for (const app of updated) if (await hasBuild(app).catch(() => true)) rebuild.push(app);
+  const buildNow = rebuild.map((app) => `Jenkins → ${app} → Build Now (ค่าใหม่มีผลหลัง build)`);
+  const prodBuild = rebuild.includes(slug) ? `build ของ ${slug} ขึ้น prod ทันที` : undefined;
+  if (problems) return [5, [...buildNow, 'แก้เรื่องใน 🔴 ข้างบน', updated.length ? 'รันซ้ำโดยเหลือ --update-env เฉพาะตัวที่ยังไม่ผ่าน' : 'รันคำสั่งเดิมซ้ำ', ...(pending.length && !apply ? [`ไม่อยากรอ → สร้างส่วนที่พร้อมก่อน: --only ${pending} --apply${build ? ' (เอา --build ออก)' : ''}${updateEnv && !pending.includes('credentials') ? ' (เอา --update-env ออก)' : ''}`] : [])], 'ไม่มี 🔴', prodBuild];
   if (pending.length && !apply) return [String(pending) === 'build' ? 7 : 5, ['ตรวจรายการ + ข้างบน', 'ถูกแล้ว → รันคำสั่งเดิมโดยเติม --apply'], 'ทุกรายการขึ้น ✓'];
-  if (pending.length && !build) return [5, ['รันคำสั่งเดิมโดยไม่ใส่ --apply อีกครั้ง'], 'จะทำ 0 รายการ'];
+  if (rebuild.length) {
+    return [5, [...buildNow, ...(pending.some((p) => p !== 'credentials') ? ['รันคำสั่งเดิมโดยไม่ใส่ --apply และ --update-env'] : [])],
+      'build เป็นสีเขียว และแอปใช้ค่าใหม่', prodBuild];
+  }
+  if (pending.length && !build) return [5, [`รันคำสั่งเดิมโดยไม่ใส่ --apply${updated.length ? ' และ --update-env' : ''} อีกครั้ง`, ...(updated.length ? ['แอปใช้งานอยู่แล้วแต่ job ใช้ชื่ออื่น → build job นั้นใหม่ ค่าใหม่จึงมีผล'] : [])], 'จะทำ 0 รายการ'];
   if (only) return [5, ['รันให้ครบทุกส่วน: ไม่ใส่ --only'], 'จะทำ 0 รายการ'];
   if (pending.includes('build')) return [7, [`Jenkins → ${slug}-dev → ดูผล build`], 'build เป็นสีเขียว'];
   if (!routed) {
@@ -175,16 +184,17 @@ export async function nextStep({ slug, noDev, blockFile, apply, build, only, pro
 async function main() {
   const { values: o } = parseArgs({
     options: {
-      project: { type: 'string' }, dir: { type: 'string' }, name: { type: 'string' }, like: { type: 'string' },
+      project: { type: 'string' }, dir: { type: 'string' }, name: { type: 'string' }, like: { type: 'string', default: 'ugt-hrms' },
       repo: { type: 'string' }, 'nginx-conf': { type: 'string' }, only: { type: 'string' },
       apply: { type: 'boolean', default: false }, build: { type: 'boolean', default: false },
       'no-dev': { type: 'boolean', default: false },
+      'update-env': { type: 'string' }, // ทับ credential ที่มีแล้ว: dev, prod หรือ dev,prod
       'allow-sa': { type: 'boolean', default: false }, // ข้อยกเว้นรายโปรเจค ผู้ใช้ต้องสั่งเอง
     },
   });
   const slugOk = (s) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(s ?? '') && !s.endsWith('-dev');
   if (!slugOk(o.project) || !slugOk(o.like) || !o.dir) {
-    throw new Error('ต้องมี --project <slug> --like <โปรเจคต้นแบบ> --dir <โฟลเดอร์โปรเจค> (slug ไม่ต้องใส่ -dev)');
+    throw new Error('ต้องมี --project <slug> --dir <โฟลเดอร์โปรเจค> และ --like ต้องเป็น slug (slug ไม่ต้องใส่ -dev)');
   }
   const only = o.only?.split(',') ?? STEPS;
   const bad = only.filter((s) => !STEPS.includes(s));
@@ -192,6 +202,11 @@ async function main() {
   if (o.build && o.only) throw new Error('--build ใช้คู่กับ --only ไม่ได้ — ต้องตรวจครบทุกขั้นก่อนสั่ง build');
   const noDev = o['no-dev'];
   if (o.build && noDev) throw new Error('--build สั่งได้เฉพาะ dev — โปรเจคที่ไม่มี dev ให้กด Build Now เอง');
+  // ต้องระบุ environment เอง: Jenkins ไม่ให้อ่านไฟล์เดิม จึงเทียบหรือสำรองก่อนทับไม่ได้ และไฟล์ในเครื่องอาจเก่ากว่า
+  const updateEnv = o['update-env']?.split(',') ?? [];
+  if (updateEnv.some((e) => !(noDev ? ['prod'] : ['dev', 'prod']).includes(e))) throw new Error(`--update-env ต้องเป็น ${noDev ? 'prod' : 'dev, prod หรือ dev,prod'}`);
+  if (updateEnv.length && !only.includes('credentials')) throw new Error('--update-env ต้องมี credentials อยู่ใน --only');
+  if (updateEnv.length && o.build) throw new Error('--update-env ใช้คู่กับ --build ไม่ได้ — อัปเดตก่อน แล้วค่อยสั่ง build');
   // ไม่เดาจากการไม่มี .env.dev (อาจแค่ลืม): ต้องสั่งเอง และต้องไม่ขัดกับไฟล์ในโปรเจค
   const handoff = join(o.dir, 'docs', 'admin-handoff.md');
   const declared = existsSync(handoff) && NO_DEV_LINE.test(readFileSync(handoff, 'utf8'));
@@ -205,8 +220,8 @@ async function main() {
   const ghRepo = repo.match(/^https:\/\/github\.com\/([\w.-]+\/[\w.-]+?)(?:\.git)?$/)?.[1];
   if (!ghRepo) throw new Error('repo ต้องเป็น https://github.com/<owner>/<name>.git (ใส่ --repo ถ้า remote เป็นแบบอื่น)');
   const apps = [
-    { app: slug, branch: 'main', label: name, file: join(o.dir, '.env') },
-    { app: `${slug}-dev`, branch: 'develop', label: `${name} (Dev)`, file: join(o.dir, '.env.dev') },
+    { app: slug, env: 'prod', branch: 'main', label: name, file: join(o.dir, '.env') },
+    { app: `${slug}-dev`, env: 'dev', branch: 'develop', label: `${name} (Dev)`, file: join(o.dir, '.env.dev') },
   ].slice(0, noDev ? 1 : 2);
   const read = (a) => (existsSync(a.file) ? readFileSync(a.file, 'utf8') : undefined);
 
@@ -286,6 +301,7 @@ async function main() {
   const portSet = new Set(); // แอปที่ (จะ) เขียน APP_PORT รอบนี้
   const mailSet = new Set(); // แอปที่ (จะ) เขียน SMTP_* รอบนี้
   const compared = new Set(); // แอปที่ขั้น credentials เช็คกับ Jenkins แล้วรอบนี้
+  const updated = []; // แอปที่ทับ credential แล้วรอบนี้
 
   const steps = {
     async nginx() {
@@ -415,34 +431,46 @@ async function main() {
       if (!need(...JENKINS)) return;
       const store = 'credentials/store/system/domain/_';
       const [prod, dev] = apps.map(read);
+      const old = []; // รวมเป็นข้อเดียว: แก้ทีละตัว รอบถัดไป script จำไม่ได้แล้วว่าอีกไฟล์เปลี่ยน
       for (const [i, a] of apps.entries()) {
+        if (updateEnv.length && !updateEnv.includes(a.env)) continue; // สั่ง dev ต้องไม่แตะ prod แม้แต่สร้างใหม่
         const id = `env-${a.app}`;
-        const uploaded = (await jenkins(`${store}/credential/${id}/api/json`, {}, [404])).ok;
+        const found = await jenkins(`${store}/credential/${id}/api/json`, {}, [404]);
+        const uploaded = found.ok;
         compared.add(a.app);
-        if (uploaded) {
+        if (uploaded && !updateEnv.length) {
           const changed = [created.has(a.app) && 'KEYCLOAK_CLIENT_SECRET', portSet.has(a.app) && 'APP_PORT', mailSet.has(a.app) && 'SMTP'].filter(Boolean).join(' และ ');
-          if (changed) block(`credential ${id} เป็นไฟล์เก่า แต่ ${changed} เปลี่ยนรอบนี้ — อัปโหลด ${a.file} ทับเองใน Jenkins`);
-          else ok(`credential ${id} มีแล้ว (ไม่ได้เทียบเนื้อไฟล์)`);
+          if (changed) old.push({ env: a.env, msg: `credential ${id} เป็นไฟล์เก่า แต่ ${changed} เปลี่ยนรอบนี้` });
+          else ok(`credential ${id} มีแล้ว (เทียบเนื้อไฟล์ไม่ได้ · แก้ ${basename(a.file)} แล้ว → เติม --update-env ${a.env})`);
           continue;
         }
+        // สร้างตัวใหม่ชื่อผิดเงียบ ๆ = build เขียวแต่แอปได้ค่าเก่า
+        if (!uploaded && updateEnv.length) { block(`ไม่พบ credential ${id} ให้อัปเดต — เทียบชื่อกับ credentialsId ใน Jenkinsfile · ยังไม่เคยสร้าง → เอา --update-env ออก`); continue; }
         const text = read(a);
         if (text === undefined) { block(`ไม่พบ ${a.file}`); continue; }
-        const { port } = (await portPlan())[i];
-        if (getEnv(text, 'APP_PORT') !== String(port) && !(portSet.has(a.app) && !o.apply)) { block(`ยังไม่อัปโหลด ${id} — APP_PORT ต้องเป็น ${port}`); continue; }
+        // ของที่ใช้อยู่ไม่ต้องหา port ใหม่ — แอปที่ล่มจะดูเหมือน port ชน แล้วแก้ env ไม่ได้ · งาน batch ไม่มี APP_PORT
+        const port = uploaded ? undefined : (await portPlan())[i].port;
+        if (uploaded && !/^\d+$/.test(getEnv(text, 'APP_PORT') ?? '0')) { block(`ยังไม่อัปเดต ${id} — ${a.file}: APP_PORT ต้องเป็นตัวเลข`); continue; }
+        if (!uploaded && getEnv(text, 'APP_PORT') !== String(port) && !(portSet.has(a.app) && !o.apply)) { block(`ยังไม่อัปโหลด ${id} — APP_PORT ต้องเป็น ${port}`); continue; }
+        if (uploaded && prod && dev && getEnv(prod, 'APP_PORT') && getEnv(prod, 'APP_PORT') === getEnv(dev, 'APP_PORT')) { block('.env กับ .env.dev ใช้ APP_PORT เดียวกัน'); continue; }
         const missing = unfilled(text).filter((k) => o.apply || !((created.has(a.app) && k.startsWith('KEYCLOAK_CLIENT_')) || (portSet.has(a.app) && k === 'APP_PORT') || (mailSet.has(a.app) && ['SMTP_HOST', 'SMTP_FROM'].includes(k))));
-        if (missing.length) { block(`${a.file} ยังกรอกไม่ครบ: ${missing.join(', ')}`); continue; }
+        if (missing.length) { block(`${a.file} ยังกรอกไม่ครบ: ${missing.join(', ')}${uploaded ? ' — key ที่แอปไม่ใช้ ให้ลบบรรทัดนั้นออก' : ''}`); continue; }
         if (usesSa(text) && o['allow-sa']) ok(`${a.file} ใช้ login sa — ยกเว้นตามที่สั่ง (--allow-sa)`);
         else if (usesSa(text)) { block(`${a.file} ใช้ login sa — เปลี่ยนเป็น login ของเจ้าของโปรเจค (ตัวที่สร้างจาก admin-db-setup.sql)`); continue; }
         if (prod && dev && sameDb(prod, dev)) { block('.env กับ .env.dev ใช้ database เดียวกัน'); continue; }
-        await change(`อัปโหลด ${a.file} เป็น credential ${id}`, () => {
+        const description = uploaded ? (await found.json()).description ?? '' : '';
+        await change(uploaded ? `อัปเดต credential ${id} ด้วย ${a.file} — ทับทั้งไฟล์ กู้ของเดิมไม่ได้` : `อัปโหลด ${a.file} เป็น credential ${id}`, async () => {
           const cls = 'org.jenkinsci.plugins.plaincredentials.impl.FileCredentialsImpl';
-          return jenkins(`${store}/createCredentials`, {
+          const res = await jenkins(uploaded ? `${store}/credential/${id}/config.xml` : `${store}/createCredentials`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/xml' },
-            body: `<${cls}><scope>GLOBAL</scope><id>${id}</id><fileName>${basename(a.file)}</fileName><description></description><secretBytes>${Buffer.from(text).toString('base64')}</secretBytes></${cls}>`,
-          });
+            headers: { 'Content-Type': 'application/xml; charset=utf-8' },
+            body: `<${cls}><scope>GLOBAL</scope><id>${id}</id><fileName>${basename(a.file)}</fileName><description>${xml(description)}</description><secretBytes>${Buffer.from(text).toString('base64')}</secretBytes></${cls}>`,
+          }, [403]);
+          if (!res.ok) throw new Error(`403 — บัญชี ${env('JENKINS_USER')} ไม่มีสิทธิ์ Credentials/${uploaded ? 'Update' : 'Create'} ใน Jenkins`);
+          if (uploaded) updated.push(a.app);
         });
       }
+      if (old.length) block(`${old.map((x) => x.msg).join(' · ')} — เติม --update-env ${old.map((x) => x.env).reverse()} เพื่ออัปโหลดไฟล์ในเครื่องทับ`);
     },
 
     async sonarqube() {
@@ -531,7 +559,7 @@ async function main() {
   // รอบถัดไปไฟล์กรอกครบแล้ว ขั้น credentials จะไม่รู้ว่าค่าเปลี่ยน → ต้องบอกในรอบที่เขียน
   const stale = apps.filter((a) => [created, portSet, mailSet].some((s) => s.has(a.app)) && !compared.has(a.app));
   if (stale.length) console.log('');
-  for (const a of stale) console.log(`⚠️  เคยอัปโหลด credential env-${a.app} แล้ว → ต้องอัปโหลด ${a.file} ทับเองใน Jenkins`);
+  for (const a of stale) console.log(`⚠️  เคยอัปโหลด credential env-${a.app} แล้ว → รันต่อ: --only credentials --update-env ${stale.map((s) => s.env).reverse()}`);
 
   let isRouted = false;
   if (!o.only && !problems.length && (o.build || !pending.size)) {
@@ -557,7 +585,7 @@ async function main() {
 
   const [n, todo, done, careful] = await nextStep({
     // มี location ใน --nginx-conf แล้ว = ไม่ได้สร้างไฟล์ เหลือแค่ reload
-    slug, noDev, blockFile: existsSync(blockFile) && blockFile, apply: o.apply, build: o.build, only: Boolean(o.only), problems: problems.length, pending: [...pending],
+    slug, noDev, blockFile: existsSync(blockFile) && blockFile, apply: o.apply, build: o.build, only: Boolean(o.only), problems: problems.length, pending: [...pending], updated, updateEnv: updateEnv.length > 0,
     routed: isRouted,
     // lastSuccessfulBuild นับ UNSTABLE (เหลือง) ด้วย — ต้องเขียวก่อนไป prod
     isGreen: (app) => builds(app, 'lastStableBuild'),

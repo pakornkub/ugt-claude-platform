@@ -3,11 +3,12 @@
 Last updated: 2026-12-25 · รายละเอียดเต็มก่อนย่อ: `.claude/state/archive/handoff-2026-12-25.md`
 
 ## In progress
-- Nothing in progress (core 2.32.1 + nextjs 4.115.1 merge และติด tag แล้ว)
+- branch `feat/provision-update-env`: core 2.33.0 + nextjs 4.115.2 + python 0.11.2 + php 0.9.2 — test กับ eval ผ่าน ยังไม่ merge
 
 ## Next
 - **ลองของจริง core 2.32.1**: `/ugt-provision` กับ server จริง (รอบแรกไม่ใส่ `--apply`) โปรเจคแรก `ugt-claim-extract-api` ด้วย `--no-dev` (Python, credential + webhook มีแล้ว เหลือ SonarQube + Jenkins job · nginx ใช้ block ใน `docs/admin-handoff.md` ของโปรเจคนั้น เพราะต้องตัด prefix) ถัดไป `ugt-wits-lead-finder` · `/ugt-map` ในแอปจริง · ทีมต้องใช้ Claude Code 2.1.352+ (รุ่นเก่ากว่ายังไม่เคยลอง)
-- 5 ข้อที่แก้ใน #193 ยังไม่ได้ review ซ้ำ และ eval `provision-no-dev` รันก่อนแก้ → รันซ้ำเมื่อแตะ provision/cicd-setup รอบหน้า
+- **ลอง `--update-env dev` กับ Jenkins จริง** (ทดสอบแค่กับ server จำลอง): บัญชีต้องมีสิทธิ์ Credentials/Update แล้วดูว่า build ถัดไปได้ค่าใหม่
+- 5 ข้อที่แก้ใน #193 ยังไม่ได้ review ซ้ำ (eval `provision-no-dev` รันซ้ำแล้ว ผ่าน 2/2)
 - **devops-mcp 0.2.1 ก่อน tag**: ลองกับ Jenkins จริงตอน push แรก: ตัวเฝ้า build, สร้าง job ด้วย `JENKINS_GIT_CREDENTIAL`, certificate
 - `ugt-wits-lead-finder` (repo หลัก, Keycloak, ย้าย `frontend/` ขึ้น root): 3 PR ย้าย → อัป Next 16 → full-setup แล้ว provision
 - บล็อก `ugt:start` ใน CLAUDE.md ของ zstock, wits-lead-finder, return-tank: อัปเดตพร้อมงานรอบหน้า
@@ -29,6 +30,7 @@ Last updated: 2026-12-25 · รายละเอียดเต็มก่อ�
 - AI Studio อาการ 3: รอค่า `tailwindcss` + 3 บรรทัดแรก `app/globals.css` จากน้อง
 
 ## Done (newest first — keep only 10; older history lives in git and board.md)
+- 2026-12-25 **core 2.33.0** provision `--update-env dev|prod` ทับ credential ใน Jenkins แทนการอัปโหลดเอง · ต้องระบุ environment เพราะ Jenkins ไม่ให้อ่านไฟล์เดิม · ไม่เก็บ fingerprint ของไฟล์ไว้ใน Jenkins เพราะคำนวณจาก secret
 - 2026-12-25 **core 2.32.0–2.32.1 + nextjs 4.115.1 + python 0.11.1 + php 0.9.1** (#192, #193) โปรเจคที่ไม่มี dev: `provision.mjs --no-dev` + บรรทัด `[NODEV]` ใน admin-handoff ที่ `verify.mjs` 3 ภาษาอ่าน · ไม่เดาจากไฟล์ที่ขาด เพราะโปรเจคที่ลืมทำ dev จะขึ้น prod เลย
 - 2026-12-25 **core 2.31.3** (#191) provision ข้อ 6 ไม่บอกเปิดไฟล์ที่ไม่มี
 - 2026-12-25 **core 2.31.2** (#190) แก้ `routed is not defined` · บทเรียน: review ทั้ง script และรัน test ทางไม่มี `--nginx-conf`
@@ -38,4 +40,3 @@ Last updated: 2026-12-25 · รายละเอียดเต็มก่อ�
 - 2026-12-24 **core 2.30.0 + nextjs 4.114.0** (#183) ปิดงานเป็นชุด
 - 2026-12-24 **core 2.29.11 + nextjs 4.113.3** (#182) `NOTIFY_FROM`
 - 2026-12-23 **core 2.29.7 + nextjs 4.112.4** (#178) ย่อ description 5 skill
-- 2026-12-23 **nextjs 4.111.2** verify หาแอปในโฟลเดอร์ย่อย

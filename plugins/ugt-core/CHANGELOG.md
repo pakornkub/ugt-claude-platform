@@ -1,5 +1,12 @@
 # Changelog — ugt-core
 
+## 2.33.0 (2026-12-25)
+
+- provision `--update-env dev|prod`: ทับ credential `env-<project>` ใน Jenkins ด้วยไฟล์ในเครื่อง เดิมต้องไปอัปโหลดเองในหน้า Jenkins · ต้องระบุ environment เสมอ เพราะ Jenkins ไม่ให้อ่านไฟล์เดิม จึงเทียบหรือกู้คืนไม่ได้ · ตรวจค่าที่ยังไม่กรอก, `sa` และ database ซ้ำก่อนทับเหมือนตอนสร้าง
+- skill `ugt-provision` มีทางสั้นสำหรับโปรเจคที่ใช้งานอยู่แล้ว: แก้ `.env` → อัปเดต credential → build
+- provision: ไม่ใส่ `--like` ใช้ `ugt-hrms` ตามที่ skill บอก เดิม script หยุด
+- eval ใหม่ `provision-env-changed`
+
 ## 2.32.1 (2026-12-25)
 
 - provision `--no-dev`: client ของ prod รับ `localhost:3000/<project>-dev` ด้วย เดิมเครื่องนักพัฒนา login ไม่ได้ · ข้อความเมื่อมีไฟล์ dev ค้างบอกทางออกทั้งสองกรณี

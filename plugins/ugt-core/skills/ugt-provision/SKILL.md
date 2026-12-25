@@ -9,7 +9,8 @@ description: >
   `ugt-<stack>-full-setup` / cicd-setup wrote `docs/admin-handoff.md`, or when
   the user says "ตั้งค่า server", "ตั้ง Jenkins/Keycloak/Sonar ให้หน่อย", "ทำตาม
   admin-handoff", "รัน provision", "provision", "ขั้นต่อไปของการ deploy", or pastes
-  the script's output. Do NOT use to write the Jenkinsfile or the handoff file
+  the script's output — and on a running project when `.env` / `.env.dev` changed and
+  Jenkins needs the new file ("อัปเดต credential", "เพิ่ม env แล้วต้องทำไงต่อ"). Do NOT use to write the Jenkinsfile or the handoff file
   (→ the stack's cicd-setup), or to fix a red pipeline (→ cicd-setup).
 ---
 
@@ -18,7 +19,7 @@ description: >
 `scripts/provision.mjs` creates what `docs/admin-handoff.md` asks for, copying the
 settings of a project that already runs (`--like`, default `ugt-hrms`). Dry run by
 default, safe to rerun, never prints a secret, never changes what already exists
-(except a webhook with the wrong options). Node 22+, nothing to install.
+(except a webhook with the wrong options, and a credential named with `--update-env`). Node 22+, nothing to install.
 
 | Script does | Handoff table |
 | --- | --- |
@@ -26,7 +27,7 @@ default, safe to rerun, never prints a secret, never changes what already exists
 | Keycloak client prod + dev, secret written to `.env` / `.env.dev` | G |
 | Mail, only where the file has an unfilled `SMTP_HOST` / `SMTP_FROM`: same relay as the `--like` project (read from its `.env` in the folder next to this project, or `SMTP_HOST` in `provision.env`), sender `<project>@ube.com` for prod, dev and local | — |
 | `.env.local`: `DATABASE_URL` (only if unfilled) + `KEYCLOAK_CLIENT_SECRET` from `.env.dev` | — |
-| Jenkins credentials `env-<project>` (`.env`) and `env-<project>-dev` (`.env.dev`) | C |
+| Jenkins credentials `env-<project>` (`.env`) and `env-<project>-dev` (`.env.dev`); replaces an existing one with `--update-env dev` / `prod` | C |
 | SonarQube projects, each on the gate its `--like` twin uses (prod `UGT way`, dev `UGT develop way`) + a webhook → Jenkins on each, copied from the twin (skipped when the server has a global one) | F |
 | Jenkins jobs prod `*/main` + dev `*/develop`, checking out with the runner's own `JENKINS_GIT_CREDENTIAL` (never the `--like` owner's) | D |
 | GitHub webhook: json, push only, SSL verification off | E |
@@ -127,6 +128,24 @@ Options: `--only nginx,keycloak,mail,local,credentials,sonarqube,jobs,github` (s
 finished yet → `--only keycloak,sonarqube,jobs,github` can go first) · `--repo <url>` when
 `origin` is not the repo to deploy · `--build` never together with `--only`, and it starts nothing until nginx answers.
 
+## `.env` changed on a running project
+
+Never send the user to the Jenkins credential page. No 10-step table, no step number: heading
+`## 🔑 อัปเดต credential · dev`, then the usual shape.
+
+1. A new key → check it is also in `environment:` of that environment's compose file (compose passes env
+   by name) and in `.env.example`. Missing → add it; it has to be merged before the build.
+2. The file on this machine replaces **the whole file** in Jenkins, which cannot be read back or
+   restored. Ask whether it is the latest one: someone else may have uploaded since. Not sure → stop and
+   get the latest file from whoever uploaded last.
+3. Give the step 5 command with `--only credentials --update-env dev` (no nginx or port scan needed):
+   dry run → the user looks at the `+` line → `--apply`. The content cannot be compared, so a rerun with
+   `--update-env` shows `+` again: do not rerun to check.
+4. Build Now on `<project>-dev`: the app gets the new value only from a build. Green + the feature works
+   → the same for `prod`. That build deploys to production: ask first.
+
+One environment at a time; `dev,prod` only when the user asks for both. No dev → `--no-dev --update-env prod`. Only `.env.local` changed → nothing to upload.
+
 ## Reading the output
 
 | Line | Tell the user |
@@ -138,9 +157,11 @@ finished yet → `--only keycloak,sonarqube,jobs,github` can go first) · `--rep
 | `ไม่รู้ SMTP_HOST` | the `--like` project is not cloned next to this one: add `SMTP_HOST=` to `provision.env` (its value is in that project's `.env`) |
 | `JENKINS_GIT_CREDENTIAL` | the line lists the credential IDs Jenkins has: ask the user which one is theirs, they put it in `provision.env`, rerun. None is theirs → they add one (Username with password = GitHub user + token) |
 | `ใช้ login sa` | `sa` opens every database on the server: use the owner's login from step 3 |
-| `เป็นไฟล์เก่า` | Jenkins keeps the old file: upload `.env` / `.env.dev` again there |
-| `⚠️  เคยอัปโหลด credential` | shown once, no later run repeats it: always pass it on, as the first action of your reply, and wait until they say it is uploaded |
-| `credential … มีแล้ว` | the content is **not** compared — changed `.env` since → Jenkins → credential → Update |
+| `เป็นไฟล์เก่า` | this run changed `.env` / `.env.dev`, Jenkins has the old file: same command + the `--update-env` the line names |
+| `⚠️  เคยอัปโหลด credential` | shown once, no later run repeats it: always pass it on, as the first action of your reply, with the full command it names |
+| `credential … มีแล้ว` | the content is **not** compared — changed `.env` since → `--update-env` (section above) |
+| `ไม่พบ credential … ให้อัปเดต` | the job reads another ID: compare with `credentialsId` in the Jenkinsfile and check `--project` |
+| `ไม่มีสิทธิ์ Credentials/Update` | the Jenkins account in `provision.env` lacks that permission: ask the Jenkins admin for it |
 
 Limits: a stopped container's port looks free (the pair is taken above the highest port in use, which lowers the risk; `docker ps -a` or `--nginx-conf` settles it) · jobs at the Jenkins root only · one
 `location` per app on the shared domain. **Python / PHP**: no `KEYCLOAK_CLIENT_ID` in `.env` →
