@@ -134,6 +134,6 @@ finished yet → `--only keycloak,sonarqube,jobs,github` can go first) · `--rep
 Limits: a stopped container's port looks free (the pair is taken above the highest port in use, which lowers the risk; `docker ps -a` or `--nginx-conf` settles it) · jobs at the Jenkins root only · one
 `location` per app on the shared domain. **Python / PHP**: no `KEYCLOAK_CLIENT_ID` in `.env` →
 the Keycloak step skips itself; the redirect path and `.env.local` step are Next.js-only;
-not yet tried on a real Python / PHP project — check the printed nginx block by hand.
+not yet tried on a real Python / PHP project — check the printed nginx block by hand. A `[BATCH]` project has no route, so the script stays on step 6 and `--build` never starts: use Build Now.
 
 Finished → `/ugt-handoff` (step 1 done → the "Ship the setup" line leaves `handoff.md` Next).

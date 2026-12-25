@@ -34,6 +34,7 @@ const ring = (percent: number) => {
 }
 
 const title = 'แผนที่โปรเจค'
+let filled = ''
 const files = ($: EngineInterface): Fs => ({ exists: p => $.fs.exists(p), read: p => $.fs.read(p), list: p => $.fs.list(p) })
 const markKey = (facts: Facts) => `marks:${facts.base.toLowerCase()}`
 
@@ -121,8 +122,10 @@ export const register: Register = on => {
     const text = facts.isHere ? view.command : `เปิด session ใหม่ที่ ${facts.root} แล้วสั่ง ${view.command}`
     const press = async () => {
       const box = await $.prompt.read()
-      const put = await $.prompt.fill(box.text.trim() ? { text: `\n${text}`, mode: 'append' } : { text })
-      if (!put.isFilled) $.ui.toast(`พิมพ์ในแชต: ${text}`)
+      // Only an empty box or this button's own unsent text may be replaced, never the person's draft.
+      const isFree = !box.text.trim() || box.text.trim() === filled
+      if (isFree) filled = text
+      if (!isFree || !(await $.prompt.fill({ text })).isFilled) $.ui.toast(`พิมพ์ในแชต: ${text}`)
     }
     const actions = (n: Node) => {
       if (marks[n.id] && (n.state === 'skip' || n.state === 'done')) {

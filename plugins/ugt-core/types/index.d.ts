@@ -14,6 +14,8 @@ export type Facts = {
   parts: { [id: string]: boolean }
   remote: 'yes' | 'no' | 'unknown'
   pipeline: 'mattpocock' | 'superpowers' | ''
+  /** docs/agents/issue-tracker.md, which mattpocock needs before its first feature. */
+  hasTracker: boolean
   features: Feature[]
   inProgress: string
   next: string

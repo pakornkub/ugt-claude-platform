@@ -55,6 +55,14 @@ test('a blocked feature is never the next thing to build', async () => {
   expect(derive(f, { 'features/A': 'skip', 'features/B': 'skip' }).stages[4]?.state).toBe('skip')
 })
 
+test('a skipped feature past the limit keeps its row', async () => {
+  const board = ['| Feature | สถานะ |', '| --- | --- |', ...Array.from({ length: 12 }, (_, i) => `| F${i} | ☐ todo |`)].join('\n')
+  const f = await scan(files({ ...APP, 'docs/project-context/board.md': board }), '/p/app', true)
+  const s = derive(f, { 'features/F3': 'skip' }).stages[4]!
+  expect(s.kids.some(k => k.id === 'features/F3')).toBe(true)
+  expect(s.kids.length + s.more).toBe(12)
+})
+
 test('a worktree reads the main repo, and a sub-folder finds its project', async () => {
   const all: { [path: string]: string } = { '/p/app/.git/config': '[remote "origin"]', '/p/app/.claude/worktrees/x/.git': 'gitdir: /p/app/.git/worktrees/x', '/p/app/.claude/worktrees/x/package.json': APP['package.json'] }
   const fs = {
@@ -67,8 +75,16 @@ test('a worktree reads the main repo, and a sub-folder finds its project', async
   expect(await rootOf(fs, '/p/app/frontend')).toBe('/p/app')
   expect(resolvePath('..\\x\\.', 'D:/p/app')).toBe('D:/p/x')
   expect(resolvePath('.', '/p/app')).toBe('/p/app')
+  expect(resolvePath('.', 'D:\\p\\app')).toBe('D:/p/app')
+  expect(resolvePath('../other', 'D:\\p\\app')).toBe('D:/p/other')
+  const mono = files({ '../.git/config': '[remote "origin"]' })
+  const inMono = { ...mono, exists: async (p: string) => p === '/r/.git' || p === '/r/apps/web', read: async (p: string) => { if (p === '/r/.git/config') return '[remote "origin"]'; if (p === '/r/apps/web/package.json') return APP['package.json']!; throw new Error('ENOENT') } }
+  expect(await rootOf(inMono, '/r/apps/web')).toBe('/r/apps/web')
+  const w = await scan(inMono, '/r/apps/web', true)
+  expect([w.kind, w.remote, w.base].join()).toBe('app,yes,/r/apps/web')
 })
 
+const MATT = '<!-- ugt:start -->\n### Merging a feature branch (mattpocock)'
 test('next step follows the pipeline, the board and the handoff', async () => {
   const long = 'ก'.repeat(80)
   const board = `| Feature | Brief | สถานะ |\n| --- | --- | --- |\n| ${long} | docs/requirements-brief/01-a.md | ☐ todo |\n| ${long} | | ☐ todo |`
@@ -76,11 +92,14 @@ test('next step follows the pipeline, the board and the handoff', async () => {
   const v = await get({})
   expect(v.command).toBe(`สร้าง feature ${long} ตาม docs/requirements-brief/01-a.md`)
   expect(new Set(v.stages[4]?.kids.map(k => k.id)).size).toBe(2)
-  expect((await get({ 'CLAUDE.md': '<!-- ugt:start -->\n### Merging a feature branch (mattpocock)' })).command).toBe(`/grill-with-docs ${long}`)
+  expect((await get({ 'CLAUDE.md': MATT, 'docs/agents/issue-tracker.md': 'x' })).command).toBe(`/grill-with-docs ${long}`)
+  expect((await get({ 'CLAUDE.md': MATT })).command).toBe('/setup-matt-pocock-skills')
   const next = (line: string) => get({ '.claude/state/handoff.md': `## Next\n- ${line}` })
   expect(now(await next('Ship the setup: commit แล้ว /ugt-provision'))).toBe('server')
   expect((await next('Ship the setup: commit แล้ว /ugt-provision')).command).toBe('/ugt-help')
-  expect(now(await next('Ship the setup: ส่ง docs/admin-handoff.md ให้ admin แล้ว'))).toBe('features')
+  for (const sent of ['admin แล้ว', 'admin/DBA แล้ว', 'admin 2026-12-21']) expect(now(await next(`Ship the setup: ส่ง docs/admin-handoff.md ให้ ${sent}`))).toBe('features')
+  const sent = await scan(files({ ...APP, '.claude/state/handoff.md': '## Next\n- Ship the setup: ส่ง admin แล้ว' }), '/p/app', true)
+  expect(derive(sent, { features: 'done' }).command).toBe('/ugt-provision')
   const { 'docs/project-context/00-index.md': _, ...noContext } = APP
   const c = derive(await scan(files({ ...noContext, 'docs/project-context/board.md': board }), '/p/app', true), {})
   expect(c.command).toBe('/ugt-context')
@@ -123,17 +142,27 @@ test('the pane draws, expands, and skip is stored and undone, on every surface',
 test('for another project the button asks for a session there', async ($, on) => {
   const fs = files(APP)
   const filled: string[] = []
+  const toasts: string[] = []
+  on('ui.toast', (_, e) => { toasts.push(e.text); return { value: undefined } })
   mock.store(on)
   on('ui.open', () => ({ value: { isPlaced: true } }))
-  on('session.cwd', () => ({ value: '/p/other' }))
+  on('session.cwd', () => ({ value: 'D:\\p\\other' }))
   on('fs.exists', async (_, e) => ({ value: await fs.exists(posix(e.path)) }))
   on('fs.read', async (_, e) => { try { return { value: await fs.read(posix(e.path)) } } catch { return { deny: 'ENOENT' } } })
   on('fs.list', () => ({ deny: 'ENOENT' }))
-  on('prompt.read', () => ({ value: { text: '', cursor: 0 } }))
-  on('prompt.fill', (_, e) => { filled.push(e.text); return { isFilled: true, text: e.text, cursor: e.text.length } })
+  let box = ''
+  on('prompt.read', () => ({ value: { text: box, cursor: 0 } }))
+  on('prompt.fill', (_, e) => { filled.push(e.text); box = e.text; return { isFilled: true, text: e.text, cursor: e.text.length } })
   await $.command.run({ command: 'ugt-map', args: 'app', origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 80 } })
   const ui = await $.ui.mount({ plugin: 'ugt-core', component: 'Pane', requestId: 'ugt-map', props: PROPS, surface: 'desktop' })
   await ui.press({ key: 'go' })
-  expect(filled[0]).toBe('เปิด session ใหม่ที่ /p/app แล้วสั่ง /ugt-help')
+  const ask = 'เปิด session ใหม่ที่ D:/p/app แล้วสั่ง /ugt-help'
+  await ui.press({ key: 'go' })
+  expect(filled).toEqual([ask, ask])
+  // The person's own draft is never touched.
+  box = 'ร่างของฉัน'
+  await ui.press({ key: 'go' })
+  expect(filled.length).toBe(2)
+  expect(toasts.join()).toContain(ask)
   await ui.unmount()
 })
