@@ -33,7 +33,7 @@ default, safe to rerun, never prints a secret, never changes what already exists
 
 **By hand, always:** SQL (A) · backup (B) · pasting nginx · `sentry-dsn-*` · the
 first-time server appendix · checking that Jenkins has the global `NOTIFY_FROM` (note under
-table D), before step 8 on every project.
+table D), before step 7 on every project.
 
 ## Rules
 
@@ -45,34 +45,74 @@ table D), before step 8 on every project.
 - Always dry run → the user looks at the `+` lines → `--apply` → dry run again = 0.
 - **`sa` is refused.** `--allow-sa` exists for one case: the user says, in their own words
   and for this project, that `sa` is intended. Never offer it, never carry it to another project.
-- One step per reply, with the result it should show. The script ends every run with
-  `ขั้นต่อไป: …` — follow that line; do not invent another order.
+- One step per reply, in the shape below. The script ends every run with
+  `👉 ทำต่อ: ข้อ n/10 …` — follow it; do not invent another order.
+  It cannot see a test result, so it stays on step 8 until prod is green: the user says dev passes → give step 9.
+
+## What the user sees
+
+Every reply of this skill opens with the step number, so the user always knows where they are:
+
+```markdown
+## 📍 ข้อ 7/10 · Build dev
+✅ ผ่านแล้ว 1–6 · ต่อไป: ทดสอบ dev
+
+**👉 ทำตามนี้**
+1. Jenkins → Manage Jenkins → System → Global properties → ดูว่า **`NOTIFY_FROM` มีค่า**
+2. Jenkins → **`my-app-dev`** → **Build Now**
+
+**✅ เสร็จเมื่อ:** build เป็น**สีเขียว** (เหลืองยังไม่ผ่าน)
+
+**⚠️ ระวัง:** อย่ากด `my-app` เพราะเป็น **prod**
+```
+
+Stuck → same shape, one problem at a time in the order the script lists them:
+
+```markdown
+## 🔴 ข้อ 5/10 · รัน script: ติด 1 เรื่อง
+**ติดที่:** ยังไม่ได้บอกว่า job จะใช้ credential ไหนดึงโค้ด
+
+**👉 แก้:** เปิด `provision.env` แล้วเพิ่ม **`JENKINS_GIT_CREDENTIAL=<ID ของคุณ>`** · มีให้เลือก: `somchai-git`, `suda-git`
+
+**แล้ว:** รันคำสั่งเดิมซ้ำ
+```
+
+- **Full list of 10** (table: # · ข้อ · สถานะ, with ✅ done / 👉 ตอนนี้ / blank): in the **first**
+  reply of the run, right under the one heading · in the **last** one, all ✅, under
+  `## 🎉 ครบ 10/10` · and when the user asks where they are. Never in between.
+  ✅ only for what you checked or the user confirmed; not verified → write `ยังไม่ได้เช็ค` in its สถานะ cell.
+- At most 5 actions, one action per line. A command goes in its own code block.
+- Bold only what they must click, type or not get wrong. `⚠️ ระวัง` only when a mistake here
+  touches prod, loses data or cannot be undone; otherwise leave the line out.
+- Only the parts of the shape, nothing in between: no opening paragraph, no list of what you
+  checked, no background reasons, no other steps' details, no text after the last line. `ติดที่` is one sentence. They ask why → explain then.
 
 ## The order
 
+Step names are what the user sees; the script uses the same ones.
+
 | # | Step | Done when |
 | --- | --- | --- |
-| 1 | **Files ready**: `docs/admin-handoff.md`, `.env`, `.env.dev`, `origin` on GitHub with `main` + `develop`, and the setup merged into `develop` (`git fetch origin`, then `git show origin/develop:Jenkinsfile` prints it, and it picks env file, compose file and port by branch). Not yet → commit → review → PR into `develop` first — every fix this step turns up goes into that one PR; no `develop` → create it from `main`. An older Jenkins job already deploys this repo → ask which branch it builds before any push. Node project → `npm audit --audit-level=high` too: one HIGH turns the first build yellow; fix it with an upgrade or `overrides` (cicd-setup has the known ones) and push before step 8 | they exist · audit exits 0 |
-| 2 | **Tokens** (once per person, Keycloak's once per project): copy `<skill-dir>/scripts/provision.env.example` to e.g. `C:\secure\provision.env`, fill it in | file exists |
-| 3 | **SQL**: check the names first — database `UGT_WisdomHub` / `UGT_WisdomHub_DEV`, never the slug `ugt-wisdom-hub`. Copy `docs/admin-db-setup.sql` outside the repo, fill `LoginName` (the project owner's login, **never `sa`**) + `LoginPassword`, SSMS → SQLCMD Mode → F5, delete the copy | `dbcreator` and `db_owner` = 1 |
-| 4 | **`DATABASE_URL`** in `.env` and `.env.dev`: that login, prod / dev database. Leave `APP_PORT`, `KEYCLOAK_CLIENT_SECRET`, `SMTP_*` and `.env.local` — the script fills them. **The app reads a view of another database** → the user opens SSMS **as that login** on the dev server and runs `SELECT TOP 1 * FROM <server>.<db>.<schema>.<view>` for each one the code names | no `CHANGE_ME` but the Keycloak secret and `SMTP_*` · every view returns a row (an error here = wrong server name or missing right: fix it now, the app would only show "no data") |
-| 5 | `DOCKER_HOST_IP` in `provision.env` (once per machine; blank in the example on purpose: this repo is public, never write an internal IP into it) · on the company network or VPN. No `nginx.conf` needed; `--nginx-conf <file>` is an optional second check that also sees stopped apps | dry run prints a port pair |
-| 6 | **Dry run**, then `--apply`, then dry run again | `!` 0, then 0 items |
-| 7 | **nginx**: paste `nginx-<project>.conf` into `server { }`, `nginx -t`, reload | rerun moves on to the build step |
-| 8 | **Build dev** — first the user opens Manage Jenkins → System → Global properties and sees `NOTIFY_FROM` with a value (missing → add it, same value as the old `SMTP_FROM`; without it the result mail comes from `Jenkins CI <null>`; the script cannot check this). Then Jenkins → `<project>-dev` → Build Now (or `--apply --build`, dev only). **A push to any branch wakes every job of the repo, and a job that never built builds at once** — so the script creates the prod job disabled; a prod job made by hand must be disabled too | dev build green |
-| 9 | **Test on dev**: log in; Next.js → `/ugt-nextjs-system-test` live mode | user says it passes |
-| 10 | **Build prod** — merge `develop` into `main`, then Enable + Build Now on `<project>`. This deploys to production: ask first. Next.js: log in right away and claim `/admin/setup`, open to the first login | `/api/health` 200 |
-| 11 | **Backup**: both databases incl. transaction log + the upload folder in table B | user confirms |
+| 1 | **ไฟล์และ branch พร้อม**: `docs/admin-handoff.md`, `.env`, `.env.dev`, `origin` on GitHub with `main` + `develop`, and the setup merged into `develop` (`git fetch origin`, then `git show origin/develop:Jenkinsfile` prints it, and it picks env file, compose file and port by branch). Not yet → commit → review → PR into `develop` first — every fix this step turns up goes into that one PR; no `develop` → create it from `main`. An older Jenkins job already deploys this repo → ask which branch it builds before any push. Node project → `npm audit --audit-level=high` too: one HIGH turns the first build yellow; fix it with an upgrade or `overrides` (cicd-setup has the known ones) and push before step 7 | they exist · audit exits 0 |
+| 2 | **กรอก provision.env** (once per person, Keycloak's token once per project): copy `<skill-dir>/scripts/provision.env.example` to e.g. `C:\secure\provision.env`, fill it in, incl. `DOCKER_HOST_IP` (blank in the example on purpose: this repo is public, never write an internal IP into it) and `JENKINS_GIT_CREDENTIAL` | user says every line is filled |
+| 3 | **สร้าง database**: check the names first — database `UGT_WisdomHub` / `UGT_WisdomHub_DEV`, never the slug `ugt-wisdom-hub`. Copy `docs/admin-db-setup.sql` outside the repo, fill `LoginName` (the project owner's login, **never `sa`**) + `LoginPassword`, SSMS → SQLCMD Mode → F5, delete the copy | `dbcreator` and `db_owner` = 1 |
+| 4 | **กรอก .env**: `DATABASE_URL` in `.env` and `.env.dev`: that login, prod / dev database. Leave `APP_PORT`, `KEYCLOAK_CLIENT_SECRET`, `SMTP_*` and `.env.local` — the script fills them. **The app reads a view of another database** → the user opens SSMS **as that login** on the dev server and runs `SELECT TOP 1 * FROM <server>.<db>.<schema>.<view>` for each one the code names | no `CHANGE_ME` but the Keycloak secret and `SMTP_*` · every view returns a row (an error here = wrong server name or missing right: fix it now, the app would only show "no data") |
+| 5 | **รัน script**: on the company network or VPN. Dry run, then `--apply`, then dry run again. No `nginx.conf` needed; `--nginx-conf <file>` is an optional second check that also sees stopped apps | no 🔴, then 0 items |
+| 6 | **วาง nginx**: paste `nginx-<project>.conf` into `server { }`, `nginx -t`, reload | rerun moves on to the build step |
+| 7 | **Build dev** — first the user opens Manage Jenkins → System → Global properties and sees `NOTIFY_FROM` with a value (missing → add it, same value as the old `SMTP_FROM`; without it the result mail comes from `Jenkins CI <null>`; the script cannot check this). Then Jenkins → `<project>-dev` → Build Now (or `--apply --build`, dev only). **A push to any branch wakes every job of the repo, and a job that never built builds at once** — so the script creates the prod job disabled; a prod job made by hand must be disabled too | dev build green |
+| 8 | **ทดสอบ dev**: log in; Next.js → `/ugt-nextjs-system-test` live mode | user says it passes |
+| 9 | **Build prod** — merge `develop` into `main`, then Enable + Build Now on `<project>`. This deploys to production: ask first. Next.js: log in right away and claim `/admin/setup`, open to the first login | `/api/health` 200 |
+| 10 | **ตั้ง backup**: both databases incl. transaction log + the upload folder in table B | user confirms |
 
-No push to `main` / `develop` between 6 and 7: a push there is a build once a job has run.
+No push to `main` / `develop` between 5 and 6: a push there is a build once a job has run.
 
-Command for step 6 — fill in the real absolute path of this skill's folder and show it whole:
+Command for step 5 — fill in the real absolute path of this skill's folder and show it whole:
 
 ```powershell
 node --env-file=C:\secure\provision.env <skill-dir>\scripts\provision.mjs --project my-app --name "My App" --like ugt-hrms --dir D:\Projects\my-app
 ```
 
-Options: `--only nginx,keycloak,mail,local,credentials,sonarqube,jobs,github` (steps 3–5 not
+Options: `--only nginx,keycloak,mail,local,credentials,sonarqube,jobs,github` (steps 3–4 not
 finished yet → `--only keycloak,sonarqube,jobs,github` can go first) · `--repo <url>` when
 `origin` is not the repo to deploy · `--build` never together with `--only`.
 
@@ -81,12 +121,14 @@ finished yet → `--only keycloak,sonarqube,jobs,github` can go first) · `--rep
 | Line | Tell the user |
 | --- | --- |
 | `+` / `✓` / `=` | will create / created / already there |
+| `🔴 ต้องแก้เอง` | the numbered list of what blocks this run: take number 1 first |
 | `401 … clients-registrations` | the Initial Access Token is used up or expired: realm → Clients → Initial access token → Create (1 day, count 2), save the env file, rerun |
 | `client … ขาดค่า` | an older client: add the listed values in Keycloak, or — nothing uses it yet — delete that client, new token, rerun |
 | `ไม่รู้ SMTP_HOST` | the `--like` project is not cloned next to this one: add `SMTP_HOST=` to `provision.env` (its value is in that project's `.env`) |
 | `JENKINS_GIT_CREDENTIAL` | the line lists the credential IDs Jenkins has: ask the user which one is theirs, they put it in `provision.env`, rerun. None is theirs → they add one (Username with password = GitHub user + token) |
 | `ใช้ login sa` | `sa` opens every database on the server: use the owner's login from step 3 |
 | `เป็นไฟล์เก่า` | Jenkins keeps the old file: upload `.env` / `.env.dev` again there |
+| `⚠️  เคยอัปโหลด credential` | shown once, no later run repeats it: always pass it on, as the first action of your reply, and wait until they say it is uploaded |
 | `credential … มีแล้ว` | the content is **not** compared — changed `.env` since → Jenkins → credential → Update |
 
 Limits: a stopped container's port looks free (the pair is taken above the highest port in use, which lowers the risk; `docker ps -a` or `--nginx-conf` settles it) · jobs at the Jenkins root only · one
