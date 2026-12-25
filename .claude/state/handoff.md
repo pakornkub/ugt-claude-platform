@@ -1,9 +1,10 @@
 # Handoff
 
-Last updated: 2026-12-24
+Last updated: 2026-12-25
 
 ## In progress
-- **branch `feat/batch-delivery`** (core 2.30.0 + nextjs 4.114.0): review/push/PR ครั้งเดียวต่อชุด · gate + review + eval เสร็จแล้ว รอ push/PR · eval `batch-open-no-push-offer` ใหม่ผ่าน 8/9 รอบ (รอบที่ตกไม่ได้เก็บ trace) เทียบรุ่นเดิม 0/3
+- **branch `fix/provision-mail`** (core 2.30.1 + devops-mcp 0.2.0): provision เติม mail + credential ดึงโค้ดของแต่ละคน, ตัวเฝ้า build หลัง push/merge, ช้อย "Merge เลย" · review 1 รอบ 10 ข้อแก้ครบ รอ merge · **ยังไม่ได้ลองกับ Jenkins จริง** (ตัวเฝ้า, การสร้าง job, certificate บนเครื่องที่ไม่ตั้ง NODE_USE_SYSTEM_CA) → เช็คตอน push แรกหลัง `/plugin update`
+- core 2.30.0 + nextjs 4.114.0 (ปิดงานเป็นชุด) merge แล้ว (PR #183)
 - **หลังออกรุ่น:** อัปเดตบล็อก `ugt:start` ใน CLAUDE.md ของ zstock (4.98.0), wits-lead-finder, return-tank พร้อมงานรอบหน้า ไม่เปิด PR แยก
 - core 2.29.11 + nextjs 4.113.3 + python 0.10.17 + php 0.8.19 merge แล้ว (PR #182)
 - **โปรเจคเดิม 23 ตัวที่ Jenkinsfile ยังอ่าน `env.SMTP_FROM`** ต้องแก้เอง · zstock มี PR แล้ว (pakornkub/ugt-zstock-management#2) รอดูเมลจาก build จริงก่อนทำตัวอื่น

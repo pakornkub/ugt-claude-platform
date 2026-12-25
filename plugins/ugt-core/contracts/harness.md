@@ -72,6 +72,11 @@ login/permissions, money rules, CI/deploy config, urgent prod fix) is a batch of
 its own: its own branch from the base, never on top of unreviewed commits, and
 closing it is proposed at once (the user still says push). The stack CLAUDE-block (§ Batch) carries the steps.
 
+After a push or merge that Jenkins builds, nobody has to ask for the result:
+`ugt-devops-mcp`'s hook (`scripts/watch-build.mjs`) watches the `main` / `develop`
+build and wakes Claude when it ends. A hook, not a CLAUDE.md line, for the same reason
+as the closing block below.
+
 ## Definition of Done
 
 Every turn that changed files ends with a report, filled from evidence — never

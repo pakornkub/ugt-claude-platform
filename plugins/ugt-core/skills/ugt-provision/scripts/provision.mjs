@@ -4,11 +4,11 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { connect } from 'node:net';
-import { basename, dirname, join } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
-const STEPS = ['nginx', 'keycloak', 'local', 'credentials', 'sonarqube', 'jobs', 'github'];
+const STEPS = ['nginx', 'keycloak', 'mail', 'local', 'credentials', 'sonarqube', 'jobs', 'github'];
 
 // ---------- pure helpers (provision.test.mjs) ----------
 const env = (name) => process.env[name]?.trim() || undefined;
@@ -35,17 +35,18 @@ export function setEnv(text, key, value) {
 }
 
 // ชื่อตัวแปรที่ยังเป็น placeholder หรือค่าจำเป็นที่ยังว่าง (คืนแค่ชื่อ ไม่คืนค่า)
-const EMPTY_REQUIRED = /^\s*(DATABASE_URL|DB_HOST|DB_DATABASE|DB_USERNAME|DB_PASSWORD|APP_PORT|BETTER_AUTH_SECRET|KEYCLOAK_CLIENT_ID|KEYCLOAK_CLIENT_SECRET)=\s*(""|'')?\s*$/;
+const EMPTY_REQUIRED = /^\s*(DATABASE_URL|DB_HOST|DB_DATABASE|DB_USERNAME|DB_PASSWORD|APP_PORT|BETTER_AUTH_SECRET|KEYCLOAK_CLIENT_ID|KEYCLOAK_CLIENT_SECRET|SMTP_HOST|SMTP_FROM)=\s*(""|'')?\s*$/;
 export const unfilled = (text) =>
   activeLines(text).filter((l) => /CHANGE_ME|__[A-Z][A-Z_]*__/.test(l) || EMPTY_REQUIRED.test(l)).map((l) => l.slice(0, l.indexOf('=')).trim());
 
-export function jobXml(source, { repo, branch, disabled = false }) {
-  let out = source.replace(/<actions>[\s\S]*?<\/actions>/, '<actions/>').replace(/<authToken>[\s\S]*?<\/authToken>/, '');
+// credential = ของคนที่รัน: job ต้นแบบผูกกับ credential ของเจ้าของมัน ห้ามติดมาด้วย
+export function jobXml(source, { repo, branch, credential, disabled = false }) {
+  let out = source.replace(/\s*<credentialsId>[^<]*<\/credentialsId>/g, '').replace(/<actions>[\s\S]*?<\/actions>/, '<actions/>').replace(/<authToken>[\s\S]*?<\/authToken>/, '');
   const swap = (re, to, what) => {
     if ((out.match(new RegExp(re, 'g')) ?? []).length !== 1) throw new Error(`job ต้นแบบต้องมี ${what} 1 ค่าพอดี`);
     out = out.replace(re, () => to);
   };
-  swap(/<url>[^<]*<\/url>/, `<url>${xml(repo)}</url>`, 'repo URL');
+  swap(/<url>[^<]*<\/url>/, `<url>${xml(repo)}</url><credentialsId>${xml(credential)}</credentialsId>`, 'repo URL');
   swap(/(?<=<hudson\.plugins\.git\.BranchSpec>\s*)<name>[^<]*<\/name>/, `<name>*/${xml(branch)}</name>`, 'branch');
   if (!/<lightweight>false<\/lightweight>/.test(out)) throw new Error('job ต้นแบบเปิด Lightweight checkout อยู่');
   swap(/<disabled>[^<]*<\/disabled>/, `<disabled>${disabled}</disabled>`, 'disabled');
@@ -229,6 +230,8 @@ async function main() {
   const envFlag = process.execArgv.find((a) => a.startsWith('--env-file='))?.slice('--env-file='.length);
   const blockFile = join(dirname(o['nginx-conf'] ?? envFlag ?? join(o.dir, 'x')), `nginx-${slug}.conf`);
   const portSet = new Set(); // แอปที่ (จะ) เขียน APP_PORT รอบนี้
+  const mailSet = new Set(); // แอปที่ (จะ) เขียน SMTP_* รอบนี้
+  const compared = new Set(); // แอปที่ขั้น credentials เช็คกับ Jenkins แล้วรอบนี้
 
   const steps = {
     async nginx() {
@@ -307,6 +310,28 @@ async function main() {
       }
     },
 
+    // มติผู้ใช้ 2026-12-25: ใช้ค่า mail แบบเดียวกับต้นแบบ (ugt-hrms) — relay เดียวกัน ผู้ส่ง <slug>@ube.com ทั้ง prod, dev และ local
+    // เติมเฉพาะ key ที่มีในไฟล์และยังไม่กรอก · repo นี้ public จึงไม่เขียนชื่อ relay ไว้ในโค้ด
+    async mail() {
+      const twinFile = join(dirname(resolve(o.dir)), o.like, '.env');
+      const twin = existsSync(twinFile) ? readFileSync(twinFile, 'utf8') : '';
+      const host = env('SMTP_HOST') ?? (unfilled(twin).includes('SMTP_HOST') ? undefined : getEnv(twin, 'SMTP_HOST'));
+      const values = { SMTP_HOST: host, SMTP_FROM: `${slug}@ube.com` };
+      let used = false;
+      for (const { app, file } of [...apps, { file: join(o.dir, '.env.local') }]) {
+        const text = existsSync(file) ? readFileSync(file, 'utf8') : '';
+        if (getEnv(text, 'SMTP_HOST') === undefined) continue;
+        used = true;
+        const keys = unfilled(text).filter((k) => k in values);
+        if (!keys.length) { ok(`SMTP ใน ${file} กรอกแล้ว`); continue; }
+        if (keys.includes('SMTP_HOST') && !host) { block(`${file}: ไม่รู้ SMTP_HOST — ไม่พบค่าใน ${twinFile} ให้ใส่ SMTP_HOST ใน provision.env`); continue; }
+        if (app) mailSet.add(app);
+        await change(`เขียน ${keys.map((k) => `${k}=${values[k]}`).join(', ')} ลง ${file}`, () =>
+          writeFileSync(file, keys.reduce((t, k) => setEnv(t, k, values[k]), text)));
+      }
+      if (!used) ok('ข้าม — โปรเจคไม่ได้ส่งเมล (ไม่มี SMTP_HOST ใน .env)');
+    },
+
     // .env.local ใช้ database + client ตัวเดียวกับ dev · DATABASE_URL ที่กรอกไว้แล้วไม่ทับ (อาจใช้ DB ในเครื่อง)
     async local() {
       const file = join(o.dir, '.env.local');
@@ -333,8 +358,10 @@ async function main() {
       const [prod, dev] = apps.map(read);
       for (const [i, a] of apps.entries()) {
         const id = `env-${a.app}`;
-        if ((await jenkins(`${store}/credential/${id}/api/json`, {}, [404])).ok) {
-          const changed = [created.has(a.app) && 'KEYCLOAK_CLIENT_SECRET', portSet.has(a.app) && 'APP_PORT'].filter(Boolean).join(' และ ');
+        const uploaded = (await jenkins(`${store}/credential/${id}/api/json`, {}, [404])).ok;
+        compared.add(a.app);
+        if (uploaded) {
+          const changed = [created.has(a.app) && 'KEYCLOAK_CLIENT_SECRET', portSet.has(a.app) && 'APP_PORT', mailSet.has(a.app) && 'SMTP'].filter(Boolean).join(' และ ');
           if (changed) block(`credential ${id} เป็นไฟล์เก่า แต่ ${changed} เปลี่ยนรอบนี้ — อัปโหลด ${a.file} ทับเองใน Jenkins`);
           else ok(`credential ${id} มีแล้ว (ไม่ได้เทียบเนื้อไฟล์)`);
           continue;
@@ -343,7 +370,7 @@ async function main() {
         if (text === undefined) { block(`ไม่พบ ${a.file}`); continue; }
         const { port } = (await portPlan())[i];
         if (getEnv(text, 'APP_PORT') !== String(port) && !(portSet.has(a.app) && !o.apply)) { block(`ยังไม่อัปโหลด ${id} — APP_PORT ต้องเป็น ${port}`); continue; }
-        const missing = unfilled(text).filter((k) => o.apply || !((created.has(a.app) && k.startsWith('KEYCLOAK_CLIENT_')) || (portSet.has(a.app) && k === 'APP_PORT')));
+        const missing = unfilled(text).filter((k) => o.apply || !((created.has(a.app) && k.startsWith('KEYCLOAK_CLIENT_')) || (portSet.has(a.app) && k === 'APP_PORT') || (mailSet.has(a.app) && ['SMTP_HOST', 'SMTP_FROM'].includes(k))));
         if (missing.length) { block(`${a.file} ยังกรอกไม่ครบ: ${missing.join(', ')}`); continue; }
         if (usesSa(text) && o['allow-sa']) ok(`${a.file} ใช้ login sa — ยกเว้นตามที่สั่ง (--allow-sa)`);
         else if (usesSa(text)) { block(`${a.file} ใช้ login sa — เปลี่ยนเป็น login ของเจ้าของโปรเจค (ตัวที่สร้างจาก admin-db-setup.sql)`); continue; }
@@ -388,6 +415,15 @@ async function main() {
     async jobs() {
       if (!need(...JENKINS)) return;
       let model;
+      // ไม่เดาให้ และไม่ใช้ของต้นแบบ: บอกรายชื่อที่มีให้เลือก
+      const gitCredential = async () => {
+        const { credentials = [] } = await (await jenkins('credentials/store/system/domain/_/api/json?tree=credentials[id,typeName]')).json();
+        const ids = credentials.filter((c) => !/secret|certificate|ssh/i.test(c.typeName ?? '')).map((c) => c.id);
+        const mine = env('JENKINS_GIT_CREDENTIAL');
+        if (mine && ids.includes(mine)) return mine;
+        block(`${mine ? `ไม่พบ credential "${mine}" ใน Jenkins` : 'ยังไม่ได้บอกว่า job จะใช้ credential ไหนดึงโค้ดจาก GitHub'} — ใส่ ID ของคุณเองที่ JENKINS_GIT_CREDENTIAL ใน provision.env · ที่มีอยู่: ${ids.join(', ') || '(ไม่มี)'}`);
+      };
+      let credential;
       for (const a of apps) {
         const res = await jenkins(`job/${a.app}/config.xml`, {}, [404]);
         if (res.ok) {
@@ -398,11 +434,13 @@ async function main() {
           else block(`job ${a.app} มีแล้ว แต่ repo หรือ branch ไม่ใช่ ${ghRepo} */${a.branch}`);
           continue;
         }
+        credential ??= await gitCredential();
+        if (!credential) return;
         model ??= await (await jenkins(`job/${o.like}/config.xml`)).text();
         // push branch ไหนก็ปลุกทุก job ของ repo และ job ที่ไม่เคย build จะ build ทันที → prod ต้องปิดไว้จนทดสอบ dev ผ่าน
         const disabled = a.branch === 'main';
-        const body = jobXml(model, { repo, branch: a.branch, disabled });
-        await change(`สร้าง job ${a.app} (${ghRepo} */${a.branch}) ตามแบบ ${o.like}${disabled ? ' — ปิดไว้ก่อน เปิดเองตอนจะขึ้น prod' : ''}`, () =>
+        const body = jobXml(model, { repo, branch: a.branch, credential, disabled });
+        await change(`สร้าง job ${a.app} (${ghRepo} */${a.branch}) ตามแบบ ${o.like} · ดึงโค้ดด้วย credential ${credential}${disabled ? ' — ปิดไว้ก่อน เปิดเองตอนจะขึ้น prod' : ''}`, () =>
           jenkins(`createItem?name=${a.app}`, { method: 'POST', headers: { 'Content-Type': 'application/xml' }, body }));
       }
     },
@@ -427,6 +465,11 @@ async function main() {
     // ระบบหนึ่งล่มไม่ควรซ่อนผลของระบบอื่น
     try { await steps[step](); } catch (err) { block(err.message); }
   }
+
+  // รอบถัดไปไฟล์กรอกครบแล้ว ขั้น credentials จะไม่รู้ว่าค่าเปลี่ยน → ต้องบอกในรอบที่เขียน
+  const stale = apps.filter((a) => [created, portSet, mailSet].some((s) => s.has(a.app)) && !compared.has(a.app));
+  if (stale.length) console.log('');
+  for (const a of stale) console.log(`  เคยอัปโหลด credential env-${a.app} แล้ว → ต้องอัปโหลด ${a.file} ทับเองใน Jenkins`);
 
   if (o.build) {
     console.log('\n[build]');

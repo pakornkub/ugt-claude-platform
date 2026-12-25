@@ -1,5 +1,12 @@
 # Changelog — ugt-devops-mcp
 
+## 0.2.0 (2026-12-25)
+
+- **เฝ้า build ให้เองหลัง push / merge** — hook ใหม่ `scripts/watch-build.mjs` เดิมต้องสั่ง "เช็ค build ให้หน่อย" ซ้ำทุกครั้ง · เริ่มเมื่อ Claude รัน `git push` / `gh pr merge` หรือผู้ใช้พิมพ์ว่า "merge แล้ว" / "push แล้ว" · build จบแล้วปลุก Claude (`asyncRewake`) มารายงานผล เวลาที่ใช้ และ stage ที่พัง
+- เฝ้าเฉพาะโปรเจคที่มี `Jenkinsfile` และเฉพาะ `main` / `develop` · push ของ feature branch จะเงียบ · job ที่ปิดไว้ข้าม · งานเดียวกันเฝ้าครั้งเดียว · merge เข้า develop ไม่ทัก main · push ซ้อนกันรายงาน build ที่รวมกันครั้งเดียว
+- ไม่มี build เริ่มใน 5 นาที → บอกให้เช็ค webhook · เฝ้านานสุด 55 นาที · อ่านอย่างเดียว ใช้ token ชุดเดิม ไม่ต้องตั้งค่าเพิ่ม
+- ข้อจำกัด: ดูเฉพาะ job ที่ root ของ Jenkins · ปิด Claude Code ระหว่างรอ = เลิกเฝ้า · ยังไม่ได้ลองกับ Jenkins จริง
+
 ## 0.1.6 (2026-11-17)
 
 - **ติดตั้ง/อัปเดตไม่ต้องรัน npm แล้ว** — เดิม plugin มี `package.json` ทำให้ Claude Code รัน `npm ci` ตอน install/update ซึ่งมี timeout 60 วินาที แต่บนเน็ตบริษัทใช้ 47–55 วินาที (95 แพ็กเกจ) · 2026-11-17 อัปเดตเป็น 0.1.5 แล้วเกินเวลา → ไม่มี `node_modules` → server พังตอนเริ่ม (`ERR_MODULE_NOT_FOUND @modelcontextprotocol/sdk`) และ `claude mcp list` ขึ้น `Connection closed` ทั้ง Jenkins และ SonarQube · ตอนนี้ bundle SDK + zod ด้วย esbuild ไว้ใน `mcp/` (commit ไว้ในตัว plugin · server ละไฟล์ + chunk ร่วม ~1.3 MB) · source ย้ายไป `src/` · `package.json`/lock + ตัว build อยู่ที่ `scripts/devops-mcp/` นอก plugin · `node build.mjs --check` ยืนยันว่า `mcp/` ตรงกับ `src/` · ทดสอบจากสำเนาที่ไม่มี `node_modules`: ทั้งสอง server ตอบ `initialize`/`tools/list`/`tools/call` ได้

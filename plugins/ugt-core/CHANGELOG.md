@@ -1,5 +1,16 @@
 # Changelog — ugt-core
 
+## 2.30.1 (2026-12-25)
+
+- provision: เติมค่า mail ใน `.env`, `.env.dev` และ `.env.local` ให้แล้ว (ขั้น `mail`) ใช้ relay เดียวกับโปรเจคต้นแบบ ผู้ส่งเป็น `<project>@ube.com` เดิมปล่อย `CHANGE_ME` ไว้ให้กรอกเอง
+- เติมเฉพาะ `SMTP_HOST` / `SMTP_FROM` ที่ยังไม่กรอก ค่าที่กรอกแล้วไม่ทับ · โปรเจคที่ไม่ส่งเมลข้ามเอง
+- `provision.env.example` ใส่ `JENKINS_URL` ไว้แล้ว ส่วน `SONARQUBE_URL` กับ `DOCKER_HOST_IP` เว้นว่างไว้ เพราะเป็น IP ภายในและ repo นี้ public
+- `SMTP_HOST` หรือ `SMTP_FROM` ว่าง → ไม่อัปโหลด credential (เดิมอัปโหลดทั้งที่ว่าง)
+- provision: เขียน `.env` แล้วแต่รอบนั้นยังไม่ได้เช็คกับ Jenkins (ใช้ `--only` หรือ Jenkins ล่ม) → เตือนให้อัปโหลด credential ทับ
+- provision: job ใหม่ใช้ credential ดึงโค้ดของคนที่รัน (`JENKINS_GIT_CREDENTIAL` ใน `provision.env`) เดิมติดของเจ้าของโปรเจคต้นแบบมา · ยังไม่ใส่ → script บอกรายชื่อที่มีให้เลือก · job ที่มีอยู่แล้วไม่แตะ
+- hook ใหม่ `keep-merge-button`: ช้อยหลังเปิด PR มี "Merge เลย" ครบ เดิมแอปถอดปุ่ม merge ออกจนเหลือช้อยเดียว · กดแล้ว Claude เป็นคน merge ตัวเฝ้า build จึงเริ่มเอง
+- contract + coordinator: หลัง push / merge ใช้ตัวเฝ้า build ของ `ugt-devops-mcp` 0.2.0 ไม่ตั้งซ้ำ
+
 ## 2.30.0 (2026-12-24)
 
 - **review / push / PR ครั้งเดียวต่อชุดงาน ไม่ใช่ต่อเรื่อง** (contract `harness.md` § Batch delivery) — pilot โปรเจคหนึ่งวนรอบ review + push + build 7 รอบในวันเดียว

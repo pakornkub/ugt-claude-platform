@@ -55,8 +55,9 @@ round-trips: the app already tells you when a session ends its turn.
 
 ## After a merge
 
-Watch the build yourself (Jenkins MCP, or Monitor on the job) and report the
-result — the user should not have to type "check again". A build failing at
+With `ugt-devops-mcp` ≥ 0.2.0 a hook watches the build and wakes you with the
+result: start no second watcher. Without it, watch the build yourself (Monitor on the
+job) and report the result — the user should not have to type "check again". A build failing at
 checkout on host resolution is the network, not the code.
 
 ## Report
