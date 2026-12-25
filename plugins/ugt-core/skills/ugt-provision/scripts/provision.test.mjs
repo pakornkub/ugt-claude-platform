@@ -95,7 +95,9 @@ test('portOpen แยกมีแอป / ว่าง', async () => {
 
 // ---------- รันทั้งสคริปต์กับ Keycloak/Jenkins จำลอง ----------
 const HOOK = { name: 'jenkins', url: 'http://ci:8080/jenkins/sonarqube-webhook/', hasSecret: false };
-async function run({ prod, dev, local, twin, smtpHost = '', gitCredential = '', args = [], credentialExists = false, jenkinsDown = false, oldClient = false, jobs = {}, hooks = { ref: [HOOK], 'ref-dev': [HOOK] } }) {
+// ห้ามเรียก gh จริงจาก test
+const GH_STUB = `--import=data:text/javascript,${encodeURIComponent("import cp from 'node:child_process';import{syncBuiltinESMExports}from'node:module';cp.execFileSync=()=>process.env.GH_HOOKS;syncBuiltinESMExports()")}`;
+async function run({ prod, dev, local, twin, smtpHost = '', gitCredential = '', args = [], credentialExists = false, jenkinsDown = false, ready = false, health = 200, origin, oldClient = false, jobs = {}, hooks = { ref: [HOOK], 'ref-dev': [HOOK] } }) {
   const posts = [];
   const bodies = [];
   const server = createServer((req, res) => {
@@ -113,8 +115,10 @@ async function run({ prod, dev, local, twin, smtpHost = '', gitCredential = '', 
       const list = hooks[new URL(req.url, 'http://x').searchParams.get('project') ?? ''] ?? [];
       return list === 403 ? send(403, '{"errors":[{"msg":"Insufficient privileges"}]}') : send(200, JSON.stringify({ webhooks: list }));
     }
+    if (req.url.endsWith('/api/health')) return send(health, '{}');
+    if (ready && req.url.includes('components/show')) return send(200, '{}');
     const j = req.method === 'GET' && jobs[req.url.match(/\/job\/([^/]+)\//)?.[1]];
-    if (j) return send(200, req.url.includes('config.xml') ? `github.com/o/new<name>*/${j.branch}</name><disabled>${Boolean(j.disabled)}</disabled>` : JSON.stringify({ lastBuild: j.built ? { number: 1 } : null }));
+    if (j) return send(200, req.url.includes('config.xml') ? `github.com/o/new<name>*/${j.branch}</name><disabled>${Boolean(j.disabled)}</disabled>` : JSON.stringify({ lastBuild: j.built ? { number: 1 } : null, lastStableBuild: j.green ? { number: 1 } : null }));
     if (jenkinsDown && req.url.includes('/jenkins/')) return send(503);
     if (req.url.includes('tree=credentials')) return send(200, JSON.stringify({ credentials: [{ id: 'owner-git', typeName: 'Username with password' }, { id: 'my-git', typeName: 'Username with password' }, { id: 'key', typeName: 'SSH Username with private key' }, { id: 'nvd', typeName: 'Secret text' }] }));
     if (req.method === 'GET' && req.url.includes('/job/ref/config.xml')) return send(200, job());
@@ -131,10 +135,12 @@ async function run({ prod, dev, local, twin, smtpHost = '', gitCredential = '', 
   writeFileSync(join(dir, '.env.dev'), dev);
   if (local) writeFileSync(join(dir, '.env.local'), local);
   writeFileSync(join(dir, 'nginx.conf'), conf);
+  if (ready) writeFileSync(join(dir, 'nginx-new.conf'), `${nginxPlan(conf, { slug: 'new', like: 'ref', own: [3062, 3063] }).map((p) => p.block).join('\n\n')}\n`);
+  const gh = JSON.stringify([{ id: 1, active: true, config: { url: `${base}/jenkins/github-webhook/`, content_type: 'json', insecure_ssl: '1' } }]);
   try {
     const child = spawn(process.execPath, [fileURLToPath(new URL('./provision.mjs', import.meta.url)),
       '--project', 'new', '--like', 'ref', '--dir', dir, '--repo', 'https://github.com/o/new.git', ...args.map((a) => a.replace('NGINX', join(dir, 'nginx.conf')))],
-    { env: { ...process.env, DOCKER_HOST_IP: '', SMTP_HOST: smtpHost, JENKINS_GIT_CREDENTIAL: gitCredential, JENKINS_URL: `${base}/jenkins/`, JENKINS_USER: 'u', JENKINS_TOKEN: 't', KEYCLOAK_ISSUER: `${base}/realms/r`, KEYCLOAK_INITIAL_TOKEN: 'i', SONARQUBE_URL: base, SONARQUBE_TOKEN: 's', APP_ORIGIN: 'https://x.test' } });
+    { env: { ...process.env, DOCKER_HOST_IP: '', SMTP_HOST: smtpHost, JENKINS_GIT_CREDENTIAL: gitCredential, JENKINS_URL: `${base}/jenkins/`, JENKINS_USER: 'u', JENKINS_TOKEN: 't', KEYCLOAK_ISSUER: `${base}/realms/r`, KEYCLOAK_INITIAL_TOKEN: 'i', SONARQUBE_URL: base, SONARQUBE_TOKEN: 's', APP_ORIGIN: origin ?? (ready ? base : 'https://x.test'), ...(ready && { NODE_OPTIONS: GH_STUB, GH_HOOKS: gh }) } });
     let out = '';
     child.stdout.on('data', (d) => { out += d; });
     child.stderr.on('data', (d) => { out += d; });
@@ -292,11 +298,10 @@ test('ทำต่อ: dry run ที่มีรายการ → --apply →
 });
 
 test('nextStep: เลขข้อตามสถานะจริง และไม่พาไป prod ก่อนทดสอบ dev', async () => {
-  const go = (x) => nextStep({ slug: 'new', blockFile: 'b.conf', apply: false, build: false, only: false, problems: 0, pending: [], routed: async () => true, isGreen: async () => true, ...x });
+  const go = (x) => nextStep({ slug: 'new', blockFile: 'b.conf', apply: false, build: false, only: false, problems: 0, pending: [], routed: async () => true, isGreen: async () => true, hasBuild: async () => false, ...x });
   assert.match((await go({ problems: 1, pending: ['github', 'jobs'] }))[1].join(), /--only github,jobs --apply/);
   assert.equal((await go({ build: true, pending: ['build'] }))[0], 7);
   assert.equal((await go({ build: true, pending: ['jobs', 'build'] }))[0], 5);
-  assert.equal((await go({ build: true, apply: true, pending: ['jobs', 'build'], routed: async () => false }))[0], 6);
   assert.equal((await go({ build: true, apply: true, pending: ['build'] }))[0], 7);
   assert.equal((await go({ routed: async () => false }))[0], 6);
   assert.equal((await go({ isGreen: async () => false }))[0], 7);
@@ -304,6 +309,36 @@ test('nextStep: เลขข้อตามสถานะจริง และ
   assert.equal(test8[0], 8);
   assert.doesNotMatch(test8.join(), /merge|Enable|Build Now/);
   assert.equal((await go({}))[0], 10);
+});
+
+test('รันครบทุกส่วน: ข้อที่บอกตรงกับสถานะจริงของ nginx และ Jenkins', async () => {
+  const dev = { branch: 'develop' };
+  const prod = { branch: 'main', disabled: true };
+  const go = (jobs, extra = {}, ...args) => run({
+    prod: envFile('p', 3062, ''), dev: envFile('d', 3063, ''), ready: true, credentialExists: true, jobs: { new: prod, 'new-dev': dev, ...jobs },
+    hooks: { ref: [HOOK], 'ref-dev': [HOOK], new: [HOOK], 'new-dev': [HOOK] }, args: ['--nginx-conf', 'NGINX', ...args], ...extra,
+  });
+  const built = { ...dev, built: true };
+  const green = { ...built, green: true };
+  for (const [step, code, posts, ...a] of [
+    [6, 0, 0, {}, { health: 404 }],
+    [6, 0, 0, {}, { health: 404 }, '--build'],
+    [6, 0, 0, {}, { health: 404 }, '--build', '--apply'],
+    [7, 0, 0, {}, {}, '--build'],
+    [7, 0, 1, {}, { health: 502 }, '--build', '--apply'],
+    [5, 1, 0, {}, { health: 500 }, '--build', '--apply'],
+    [5, 1, 0, {}, { origin: '' }, '--build', '--apply'],
+    [7, 0, 0, { 'new-dev': built }],
+    [8, 0, 0, { 'new-dev': green }],
+    [9, 0, 0, { 'new-dev': green, new: { branch: 'main', built: true } }],
+    [10, 0, 0, { 'new-dev': green, new: { branch: 'main', built: true, green: true } }],
+  ]) {
+    const r = await go(...a);
+    const at = JSON.stringify(a) + r.out;
+    assert.match(r.out, new RegExp(`👉 ทำต่อ: ข้อ ${step}/`), at);
+    assert.equal(r.code, code, at);
+    assert.equal(r.posts.length, posts, at);
+  }
 });
 
 test('--only ที่แนะนำพิมพ์ใช้ได้จริง', async () => {

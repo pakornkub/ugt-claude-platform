@@ -147,21 +147,22 @@ const title = (n) => `ข้อ ${n}/${GUIDE.length} · ${GUIDE[n - 1]}`;
 const LABEL = { nginx: 'Port / nginx', keycloak: 'Keycloak', mail: 'Mail', local: '.env.local', credentials: 'Credential', sonarqube: 'SonarQube', jobs: 'Jenkins job', github: 'Webhook', build: 'Build dev' };
 
 // คืน [ข้อ, สิ่งที่ต้องทำ, เสร็จเมื่อ, ระวัง] · pending = ส่วนที่มีรายการ + ในรอบนี้
-export async function nextStep({ slug, blockFile, apply, build, only, problems, pending, routed, isGreen }) {
-  if (problems) return [5, ['แก้เรื่องใน 🔴 ข้างบน', 'รันคำสั่งเดิมซ้ำ', ...(pending.length && !apply ? [`ไม่อยากรอ → สร้างส่วนที่พร้อมก่อน: --only ${pending} --apply`] : [])], 'ไม่มี 🔴'];
+export async function nextStep({ slug, blockFile, apply, build, only, problems, pending, routed, isGreen, hasBuild }) {
+  if (problems) return [5, ['แก้เรื่องใน 🔴 ข้างบน', 'รันคำสั่งเดิมซ้ำ', ...(pending.length && !apply ? [`ไม่อยากรอ → สร้างส่วนที่พร้อมก่อน: --only ${pending} --apply${build ? ' (เอา --build ออก)' : ''}`] : [])], 'ไม่มี 🔴'];
   if (pending.length && !apply) return [String(pending) === 'build' ? 7 : 5, ['ตรวจรายการ + ข้างบน', 'ถูกแล้ว → รันคำสั่งเดิมโดยเติม --apply'], 'ทุกรายการขึ้น ✓'];
   if (pending.length && !build) return [5, ['รันคำสั่งเดิมโดยไม่ใส่ --apply อีกครั้ง'], 'จะทำ 0 รายการ'];
   if (only) return [5, ['รันให้ครบทุกส่วน: ไม่ใส่ --only'], 'จะทำ 0 รายการ'];
+  if (pending.includes('build')) return [7, [`Jenkins → ${slug}-dev → ดูผล build`], 'build เป็นสีเขียว'];
   if (!(await routed())) {
     return [6, [`เปิด ${blockFile} แล้ววางเนื้อหาใน server { } ของ nginx`, 'nginx -t → reload', 'รันคำสั่งเดิมซ้ำ'], 'script พาไปข้อ 7', 'อย่าเพิ่ง push เข้า main / develop จนกว่าจะ reload เสร็จ'];
   }
-  if (pending.includes('build')) return [7, [`Jenkins → ${slug}-dev → ดูผล build`], 'build เป็นสีเขียว'];
   if (!(await isGreen(`${slug}-dev`))) {
     return [7, ['Jenkins → Manage Jenkins → System → Global properties → ดูว่า NOTIFY_FROM มีค่า', `Jenkins → ${slug}-dev → Build Now (เคย build แล้วไม่เขียว → แก้ก่อน)`], 'build เป็นสีเขียว (เหลืองยังไม่ผ่าน)', `อย่ากด ${slug} เพราะเป็น prod`];
   }
   // script ไม่รู้ว่าทดสอบผ่านหรือยัง จึงหยุดที่ข้อ 8 จน prod เขียว
-  if (!(await isGreen(slug))) return [8, ['login และทดสอบที่ dev (Next.js: /ugt-nextjs-system-test)'], `dev ใช้งานได้จริง → ไป${title(9)}`];
-  return [10, ['ตั้ง backup ของ database ทั้งสองตัว รวม transaction log', 'ตั้ง backup ของ folder ไฟล์แนบ'], 'ผู้ดูแล backup ยืนยัน'];
+  if (await isGreen(slug)) return [10, ['ตั้ง backup ของ database ทั้งสองตัว รวม transaction log', 'ตั้ง backup ของ folder ไฟล์แนบ'], 'ผู้ดูแล backup ยืนยัน'];
+  if (await hasBuild(slug)) return [9, [`Jenkins → ${slug} → ดูผล build ล่าสุด`, 'ไม่เขียว → แก้แล้ว build ใหม่'], 'build เป็นสีเขียว (เหลืองยังไม่ผ่าน)'];
+  return [8, ['login และทดสอบที่ dev (Next.js: /ugt-nextjs-system-test)'], `dev ใช้งานได้จริง → ไป${title(9)}`];
 }
 
 // ---------- main ----------
@@ -256,6 +257,11 @@ async function main() {
   };
   let planned;
   const portPlan = () => (planned ??= planPorts()); // สแกนครั้งเดียวต่อรอบ
+  const allRouted = async () => {
+    const left = (await portPlan()).filter((p) => !p.exists);
+    if (left.length && !env('APP_ORIGIN')) throw new Error('เช็ค nginx ไม่ได้ — ยังไม่ได้กรอก APP_ORIGIN ใน provision.env');
+    return (await Promise.all(left.map((p) => routed(p.app)))).every(Boolean);
+  };
   // นอก repo เสมอ: ข้าง nginx.conf หรือข้าง provision.env
   const envFlag = process.execArgv.find((a) => a.startsWith('--env-file='))?.slice('--env-file='.length);
   const blockFile = join(dirname(o['nginx-conf'] ?? envFlag ?? join(o.dir, 'x')), `nginx-${slug}.conf`);
@@ -513,8 +519,11 @@ async function main() {
     else if (need(...JENKINS)) {
       // dev เท่านั้น — prod ให้คนกดเองหลัง login และทดสอบ dev ผ่าน
       const { app } = apps[1];
-      if (await builds(app, 'lastBuild')) ok(`job ${app} เคย build แล้ว`);
-      else await change(`สั่ง build แรกของ ${app}`, () => jenkins(`job/${app}/build`, { method: 'POST' }));
+      try {
+        if (await builds(app, 'lastBuild')) ok(`job ${app} เคย build แล้ว`);
+        else if (!(await allRouted())) line('-', 'ยังไม่สั่ง build — วาง nginx ก่อน');
+        else await change(`สั่ง build แรกของ ${app}`, () => jenkins(`job/${app}/build`, { method: 'POST' }));
+      } catch (err) { block(err.message); }
     }
   }
   if (problems.length) console.log(`\n🔴 ต้องแก้เอง ${problems.length} เรื่อง\n${problems.map((m, i) => `  ${i + 1}. ${m}`).join('\n')}`);
@@ -522,9 +531,10 @@ async function main() {
 
   const [n, todo, done, careful] = await nextStep({
     slug, blockFile, apply: o.apply, build: o.build, only: Boolean(o.only), problems: problems.length, pending: [...pending],
-    routed: async () => (await Promise.all((await portPlan()).map((p) => p.exists || routed(p.app)))).every(Boolean),
+    routed: allRouted,
     // lastSuccessfulBuild นับ UNSTABLE (เหลือง) ด้วย — ต้องเขียวก่อนไป prod
     isGreen: (app) => builds(app, 'lastStableBuild'),
+    hasBuild: (app) => builds(app, 'lastBuild'),
   });
   console.log(`\n👉 ทำต่อ: ${title(n)}\n${todo.map((t, i) => `  ${i + 1}. ${t}`).join('\n')}\n✅ เสร็จเมื่อ: ${done}${careful ? `\n⚠️  ระวัง: ${careful}` : ''}`);
   if (problems.length) process.exitCode = 1;
