@@ -114,7 +114,7 @@ node --env-file=C:\secure\provision.env <skill-dir>\scripts\provision.mjs --proj
 
 Options: `--only nginx,keycloak,mail,local,credentials,sonarqube,jobs,github` (steps 3–4 not
 finished yet → `--only keycloak,sonarqube,jobs,github` can go first) · `--repo <url>` when
-`origin` is not the repo to deploy · `--build` never together with `--only`.
+`origin` is not the repo to deploy · `--build` never together with `--only`, and it starts nothing until nginx answers.
 
 ## Reading the output
 
