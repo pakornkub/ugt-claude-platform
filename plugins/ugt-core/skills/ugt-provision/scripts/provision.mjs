@@ -122,15 +122,16 @@ export const portOpen = (host) => (port) => new Promise((resolve, reject) => {
 // port เดิมถ้ามี location แล้ว ไม่งั้นคู่ที่อยู่ใน .env (own) ถ้ายังว่าง ไม่งั้นคู่ถัดไปที่ว่าง
 // 3000/3001 = ค่าเริ่มต้นของ template ไม่นับว่าเลือกแล้ว
 // raw (nginx.conf) ไม่บังคับ — ไม่ใส่ก็ใช้ block มาตรฐาน + port ที่สแกนได้ (busy)
-export function nginxPlan(raw = '', { slug, like, own = [], host, busy = [] }) {
+export function nginxPlan(raw = '', { slug, like, own = [], host, busy = [], noDev = false }) {
   const conf = raw.replace(/#.*$/gm, '');
   const used = [...busy, ...[...conf.matchAll(/(?:proxy_pass http:\/\/|server )[\d.]+:(3\d{3})\b/g)].map((m) => Number(m[1]))];
   const next = Math.max(3001, ...used) + 1;
-  const keep = own.length === 2 && own[0] !== own[1] && own.every((p) => p > 3001 && p < 4000 && !used.includes(p));
+  const names = noDev ? [slug] : [slug, `${slug}-dev`];
+  const keep = own.length === names.length && new Set(own).size === own.length && own.every((p) => p > 3001 && p < 4000 && !used.includes(p));
   const free = keep ? own : [next, next + 1];
   const model = raw ? locationBlock(conf, `/${like}`) : standardBlock(host, like);
   if (!blockPort(model)) throw new Error(`ไม่พบ location /${like} ที่ชี้ไป host:port ใน nginx.conf`);
-  return [slug, `${slug}-dev`].map((app, i) => {
+  return names.map((app, i) => {
     const current = locationBlock(conf, `/${app}`);
     const port = blockPort(current);
     if (port) return { app, port, exists: true };
@@ -147,21 +148,26 @@ const title = (n) => `ข้อ ${n}/${GUIDE.length} · ${GUIDE[n - 1]}`;
 const LABEL = { nginx: 'Port / nginx', keycloak: 'Keycloak', mail: 'Mail', local: '.env.local', credentials: 'Credential', sonarqube: 'SonarQube', jobs: 'Jenkins job', github: 'Webhook', build: 'Build dev' };
 
 // คืน [ข้อ, สิ่งที่ต้องทำ, เสร็จเมื่อ, ระวัง] · pending = ส่วนที่มีรายการ + ในรอบนี้
-export async function nextStep({ slug, blockFile, apply, build, only, problems, pending, routed, isGreen, hasBuild }) {
+// บรรทัดที่ cicd-setup เขียนไว้ใน docs/admin-handoff.md เมื่อโปรเจคไม่มี dev
+const NO_DEV_LINE = /environment เดียว \(prod\)/;
+
+export async function nextStep({ slug, noDev, blockFile, apply, build, only, problems, pending, routed, isGreen, hasBuild }) {
   if (problems) return [5, ['แก้เรื่องใน 🔴 ข้างบน', 'รันคำสั่งเดิมซ้ำ', ...(pending.length && !apply ? [`ไม่อยากรอ → สร้างส่วนที่พร้อมก่อน: --only ${pending} --apply${build ? ' (เอา --build ออก)' : ''}`] : [])], 'ไม่มี 🔴'];
   if (pending.length && !apply) return [String(pending) === 'build' ? 7 : 5, ['ตรวจรายการ + ข้างบน', 'ถูกแล้ว → รันคำสั่งเดิมโดยเติม --apply'], 'ทุกรายการขึ้น ✓'];
   if (pending.length && !build) return [5, ['รันคำสั่งเดิมโดยไม่ใส่ --apply อีกครั้ง'], 'จะทำ 0 รายการ'];
   if (only) return [5, ['รันให้ครบทุกส่วน: ไม่ใส่ --only'], 'จะทำ 0 รายการ'];
   if (pending.includes('build')) return [7, [`Jenkins → ${slug}-dev → ดูผล build`], 'build เป็นสีเขียว'];
   if (!routed) {
-    return [6, [...(blockFile ? [`เปิด ${blockFile} แล้ววางเนื้อหาใน server { } ของ nginx`] : []), 'nginx -t → reload', 'รันคำสั่งเดิมซ้ำ'], 'script พาไปข้อ 7', 'อย่าเพิ่ง push เข้า main / develop จนกว่าจะ reload เสร็จ'];
+    return [6, [...(blockFile ? [`เปิด ${blockFile} แล้ววางเนื้อหาใน server { } ของ nginx`] : []), 'nginx -t → reload', 'รันคำสั่งเดิมซ้ำ'], `script พาไปข้อ ${noDev ? 9 : 7}`, `อย่าเพิ่ง push เข้า main${noDev ? '' : ' / develop'} จนกว่าจะ reload เสร็จ`];
   }
-  if (!(await isGreen(`${slug}-dev`))) {
-    return [7, ['Jenkins → Manage Jenkins → System → Global properties → ดูว่า NOTIFY_FROM มีค่า', `Jenkins → ${slug}-dev → Build Now (เคย build แล้วไม่เขียว → แก้ก่อน)`], 'build เป็นสีเขียว (เหลืองยังไม่ผ่าน)', `อย่ากด ${slug} เพราะเป็น prod`];
+  const notify = 'Jenkins → Manage Jenkins → System → Global properties → ดูว่า NOTIFY_FROM มีค่า';
+  if (!noDev && !(await isGreen(`${slug}-dev`))) {
+    return [7, [notify, `Jenkins → ${slug}-dev → Build Now (เคย build แล้วไม่เขียว → แก้ก่อน)`], 'build เป็นสีเขียว (เหลืองยังไม่ผ่าน)', `อย่ากด ${slug} เพราะเป็น prod`];
   }
   // script ไม่รู้ว่าทดสอบผ่านหรือยัง จึงหยุดที่ข้อ 8 จน prod เขียว
-  if (await isGreen(slug)) return [10, ['ตั้ง backup ของ database ทั้งสองตัว รวม transaction log', 'ตั้ง backup ของ folder ไฟล์แนบ'], 'ผู้ดูแล backup ยืนยัน'];
-  if (await hasBuild(slug)) return [9, [`Jenkins → ${slug} → ดูผล build ล่าสุด`, 'ไม่เขียว → แก้แล้ว build ใหม่'], 'build เป็นสีเขียว (เหลืองยังไม่ผ่าน)', 'ยังไม่ได้ทดสอบ dev → ทำข้อ 8 ก่อน'];
+  if (await isGreen(slug)) return [10, [`ตั้ง backup ของ database${noDev ? '' : ' ทั้งสองตัว'} รวม transaction log`, 'ตั้ง backup ของ folder ไฟล์แนบ'], 'ผู้ดูแล backup ยืนยัน'];
+  if (await hasBuild(slug)) return [9, [`Jenkins → ${slug} → ดูผล build ล่าสุด`, 'ไม่เขียว → แก้แล้ว build ใหม่'], 'build เป็นสีเขียว (เหลืองยังไม่ผ่าน)', noDev ? undefined : 'ยังไม่ได้ทดสอบ dev → ทำข้อ 8 ก่อน'];
+  if (noDev) return [9, [notify, `Jenkins → ${slug} → Enable → Build Now`], 'build เป็นสีเขียว (เหลืองยังไม่ผ่าน)', 'build นี้ขึ้น prod ทันที ไม่มี dev ให้ลองก่อน'];
   return [8, ['login และทดสอบที่ dev (Next.js: /ugt-nextjs-system-test)'], `dev ใช้งานได้จริง → ไป${title(9)}`];
 }
 
@@ -172,6 +178,7 @@ async function main() {
       project: { type: 'string' }, dir: { type: 'string' }, name: { type: 'string' }, like: { type: 'string' },
       repo: { type: 'string' }, 'nginx-conf': { type: 'string' }, only: { type: 'string' },
       apply: { type: 'boolean', default: false }, build: { type: 'boolean', default: false },
+      'no-dev': { type: 'boolean', default: false },
       'allow-sa': { type: 'boolean', default: false }, // ข้อยกเว้นรายโปรเจค ผู้ใช้ต้องสั่งเอง
     },
   });
@@ -183,6 +190,15 @@ async function main() {
   const bad = only.filter((s) => !STEPS.includes(s));
   if (bad.length) throw new Error(`--only ไม่รู้จัก: ${bad} (มี ${STEPS})`);
   if (o.build && o.only) throw new Error('--build ใช้คู่กับ --only ไม่ได้ — ต้องตรวจครบทุกขั้นก่อนสั่ง build');
+  const noDev = o['no-dev'];
+  if (o.build && noDev) throw new Error('--build สั่งได้เฉพาะ dev — โปรเจคที่ไม่มี dev ให้กด Build Now เอง');
+  // ไม่เดาจากการไม่มี .env.dev (อาจแค่ลืม): ต้องสั่งเอง และต้องไม่ขัดกับไฟล์ในโปรเจค
+  const handoff = join(o.dir, 'docs', 'admin-handoff.md');
+  const declared = existsSync(handoff) && NO_DEV_LINE.test(readFileSync(handoff, 'utf8'));
+  if (!noDev && declared) throw new Error('docs/admin-handoff.md ระบุว่าไม่มี dev — เติม --no-dev (หรือแก้ไฟล์ ถ้าจะมี dev)');
+  const devFile = ['docker-compose.dev.yml', '.env.dev'].find((f) => existsSync(join(o.dir, f)));
+  if (noDev && devFile) throw new Error(`ใส่ --no-dev แต่โปรเจคมี ${devFile} — ถ้ามี dev: เอา --no-dev ออก และลบบรรทัด "ไม่มี dev" ใน docs/admin-handoff.md (ถ้ามี)`);
+  if (noDev && !declared) throw new Error('ใส่ --no-dev แต่ docs/admin-handoff.md ไม่ได้ระบุไว้ — ถ้าตั้งใจไม่มี dev ให้เพิ่มบรรทัด: มี environment เดียว (prod) ไม่มี dev');
   const slug = o.project;
   const name = o.name ?? slug;
   const repo = (o.repo ?? execFileSync('git', ['-C', o.dir, 'remote', 'get-url', 'origin'], { encoding: 'utf8' })).trim();
@@ -191,7 +207,7 @@ async function main() {
   const apps = [
     { app: slug, branch: 'main', label: name, file: join(o.dir, '.env') },
     { app: `${slug}-dev`, branch: 'develop', label: `${name} (Dev)`, file: join(o.dir, '.env.dev') },
-  ];
+  ].slice(0, noDev ? 1 : 2);
   const read = (a) => (existsSync(a.file) ? readFileSync(a.file, 'utf8') : undefined);
 
   let changes = 0;
@@ -249,14 +265,14 @@ async function main() {
     const host = env('DOCKER_HOST_IP');
     if (!host) {
       if (!raw) throw new Error('หา port ไม่ได้ — ใส่ DOCKER_HOST_IP ใน provision.env (หรือ --nginx-conf)');
-      return nginxPlan(raw, { slug, like: o.like, own });
+      return nginxPlan(raw, { slug, like: o.like, own, noDev });
     }
     let busy = await busyPorts(portOpen(host), own);
     // port ของเราเองที่ deploy แล้วไม่นับว่าชน (503 = แอปเราที่ database ล่ม)
     const mine = await Promise.all(apps.map((a, i) => busy.includes(own[i])
       && fetch(`http://${host}:${own[i]}/${a.app}/api/health`, { signal: AbortSignal.timeout(10_000) }).then((r) => (r.ok || r.status === 503) && /json/.test(r.headers.get('content-type')), () => false)));
     busy = busy.filter((p) => !own.some((q, i) => q === p && mine[i]));
-    const plan = nginxPlan(raw, { slug, like: o.like, own, host, busy });
+    const plan = nginxPlan(raw, { slug, like: o.like, own, host, busy, noDev });
     for (const [i, p] of plan.entries()) {
       if (!raw && p.port !== own[i] && await routed(p.app)) throw new Error(`nginx มี /${p.app} อยู่แล้ว แต่ APP_PORT ใน ${apps[i].file} ใช้ต่อไม่ได้ — ใส่ port จริงใน .env หรือใส่ --nginx-conf`);
     }
@@ -375,7 +391,8 @@ async function main() {
     // .env.local ใช้ database + client ตัวเดียวกับ dev · DATABASE_URL ที่กรอกไว้แล้วไม่ทับ (อาจใช้ DB ในเครื่อง)
     async local() {
       const file = join(o.dir, '.env.local');
-      const dev = read(apps[1]);
+      const dev = noDev ? undefined : read(apps[1]); // ไม่ copy จาก .env ของ prod มาใช้ในเครื่อง
+      if (noDev && existsSync(file)) return ok('ข้าม — ไม่มี dev ให้ copy: กรอก DATABASE_URL และค่า Keycloak ใน .env.local เอง');
       if (!existsSync(file) || dev === undefined) return ok('ข้าม — ไม่มี .env.local หรือ .env.dev');
       const local = () => readFileSync(file, 'utf8');
       for (const key of ['DATABASE_URL', 'KEYCLOAK_CLIENT_SECRET']) {
@@ -469,7 +486,7 @@ async function main() {
         if (res.ok) {
           const cur = await res.text();
           const right = cur.includes(`<name>*/${a.branch}</name>`) && cur.includes(`github.com/${ghRepo}`);
-          if (right && a.branch === 'main' && !cur.includes('<disabled>true</disabled>') && !(await builds(a.app, 'lastBuild'))) block(`job ${a.app} เปิดอยู่และยังไม่เคย build — push ครั้งถัดไปจะขึ้น prod ทันที กด Disable ไว้จนทดสอบ dev ผ่าน (ผ่านแล้ว → กด Build Now)`);
+          if (right && a.branch === 'main' && !cur.includes('<disabled>true</disabled>') && !(await builds(a.app, 'lastBuild'))) block(`job ${a.app} เปิดอยู่และยังไม่เคย build — push ครั้งถัดไปจะขึ้น prod ทันที กด Disable ไว้จน${noDev ? 'วาง nginx เสร็จ (เสร็จแล้ว' : 'ทดสอบ dev ผ่าน (ผ่านแล้ว'} → กด Build Now)`);
           else if (right) ok(`job ${a.app} มีแล้ว`);
           else block(`job ${a.app} มีแล้ว แต่ repo หรือ branch ไม่ใช่ ${ghRepo} */${a.branch}`);
           continue;
@@ -499,7 +516,7 @@ async function main() {
     },
   };
 
-  console.log(`━━━ ${title(5)} (${o.apply ? 'สร้างจริง' : 'ลองดู ยังไม่สร้างอะไร'}) ━━━\n${slug} + ${slug}-dev · ต้นแบบ ${o.like}\n`);
+  console.log(`━━━ ${title(5)} (${o.apply ? 'สร้างจริง' : 'ลองดู ยังไม่สร้างอะไร'}) ━━━\n${noDev ? `${slug} (ไม่มี dev → ข้ามข้อ 7–8)` : `${slug} + ${slug}-dev`} · ต้นแบบ ${o.like}\n`);
   for (const step of STEPS.filter((s) => only.includes(s))) {
     part = step;
     label = LABEL[step];
@@ -538,7 +555,7 @@ async function main() {
 
   const [n, todo, done, careful] = await nextStep({
     // มี location ใน --nginx-conf แล้ว = ไม่ได้สร้างไฟล์ เหลือแค่ reload
-    slug, blockFile: existsSync(blockFile) && blockFile, apply: o.apply, build: o.build, only: Boolean(o.only), problems: problems.length, pending: [...pending],
+    slug, noDev, blockFile: existsSync(blockFile) && blockFile, apply: o.apply, build: o.build, only: Boolean(o.only), problems: problems.length, pending: [...pending],
     routed: isRouted,
     // lastSuccessfulBuild นับ UNSTABLE (เหลือง) ด้วย — ต้องเขียวก่อนไป prod
     isGreen: (app) => builds(app, 'lastStableBuild'),

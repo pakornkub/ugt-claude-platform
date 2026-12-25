@@ -1,5 +1,9 @@
 # Changelog — ugt-php-platform
 
+## 0.9.0 (2026-12-25)
+
+- cicd-setup: ถามว่ามี dev ไหม (ค่าปกติคือมี) · ไม่มี → จดบรรทัด `มี environment เดียว (prod) ไม่มี dev` ใน `docs/admin-handoff.md` และ `verify.mjs` ไม่ฟ้องว่าขาดไฟล์ dev · ใช้คู่กับ `/ugt-provision` ใน ugt-core 2.32.0
+
 ## 0.8.19 (2026-12-24)
 
 - cicd-setup: หมายเหตุ "ทำเร็ว" ใน `docs/admin-handoff.md` บอกว่าต้องเช็ค `NOTIFY_FROM` ใน Jenkins เอง แม้ใช้ `/ugt-provision`

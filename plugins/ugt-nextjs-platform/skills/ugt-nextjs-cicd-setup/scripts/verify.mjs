@@ -45,6 +45,9 @@ function check(name, fn) {
   }
 }
 
+// โปรเจคที่ตั้งใจไม่มี dev: บรรทัดนี้ใน handoff คือคำยืนยัน (ugt-provision อ่านบรรทัดเดียวกัน)
+const NO_DEV = has('docs/admin-handoff.md') && /environment เดียว \(prod\)/.test(read('docs/admin-handoff.md'));
+const wanted = (f) => !NO_DEV || !['docker-compose.dev.yml', '.env.dev'].includes(f) || has(f);
 const CI_FILES = [
   'Jenkinsfile',
   'sonar-project.properties',
@@ -52,7 +55,7 @@ const CI_FILES = [
   'docker-compose.yml',
   'docker-compose.dev.yml',
   'owasp-suppressions.xml',
-];
+].filter(wanted);
 const pkg = has('package.json') ? JSON.parse(read('package.json')) : null;
 const jf = has('Jenkinsfile') ? read('Jenkinsfile') : '';
 
@@ -343,7 +346,7 @@ check('sonar points at the lcov file', () => {
 });
 
 // ── 6. compose / Dockerfile ────────────────────────────────────────────────
-for (const f of ['docker-compose.yml', 'docker-compose.dev.yml']) {
+for (const f of ['docker-compose.yml', 'docker-compose.dev.yml'].filter(wanted)) {
   check(`${f} configured correctly`, () => {
     if (!has(f)) return { ok: false, msg: `No ${f}` };
     const body = read(f);
@@ -462,6 +465,15 @@ check('.env.example keeps the canonical section order', () => {
   );
   if (at.includes(-1)) return { ok: 'warn', msg: 'Not on the canonical layout (sections 1–7, database-setup env.example) — re-sort the keys into it' };
   return at.every((v, i) => i === 0 || v > at[i - 1]) ? { ok: true } : { ok: false, msg: '.env.example sections out of order' };
+});
+
+check('"ไม่มี dev" in docs/admin-handoff.md agrees with the project', () => {
+  if (!NO_DEV) return { ok: true };
+  const dev = ['docker-compose.dev.yml', '.env.dev'].filter((f) => has(f));
+  if (read('docs/admin-handoff.md').includes('*/develop')) dev.push('a */develop job in the handoff');
+  return dev.length
+    ? { ok: false, msg: `The handoff says there is no dev, but found: ${dev.join(', ')} — has dev → delete the [NODEV] line · no dev → remove these` }
+    : { ok: true };
 });
 
 check('docs/admin-handoff.md rendered (no __*__ left)', () => {

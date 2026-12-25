@@ -97,7 +97,7 @@ test('portOpen แยกมีแอป / ว่าง', async () => {
 const HOOK = { name: 'jenkins', url: 'http://ci:8080/jenkins/sonarqube-webhook/', hasSecret: false };
 // ห้ามเรียก gh จริงจาก test
 const GH_STUB = `--import=data:text/javascript,${encodeURIComponent("import cp from 'node:child_process';import{syncBuiltinESMExports}from'node:module';cp.execFileSync=()=>process.env.GH_HOOKS;syncBuiltinESMExports()")}`;
-async function run({ prod, dev, local, twin, smtpHost = '', gitCredential = '', args = [], credentialExists = false, jenkinsDown = false, ready = false, health = 200, origin, dockerHost = '', located = false, noBlock = false, oldClient = false, jobs = {}, hooks = { ref: [HOOK], 'ref-dev': [HOOK] } }) {
+async function run({ prod, dev, local, twin, smtpHost = '', gitCredential = '', args = [], credentialExists = false, jenkinsDown = false, ready = false, health = 200, origin, dockerHost = '', located = false, noBlock = false, handoff, oldClient = false, jobs = {}, hooks = { ref: [HOOK], 'ref-dev': [HOOK] } }) {
   const posts = [];
   const bodies = [];
   const server = createServer((req, res) => {
@@ -132,10 +132,12 @@ async function run({ prod, dev, local, twin, smtpHost = '', gitCredential = '', 
   mkdirSync(dir);
   if (twin) { mkdirSync(join(root, 'ref')); writeFileSync(join(root, 'ref', '.env'), twin); }
   writeFileSync(join(dir, '.env'), prod);
-  writeFileSync(join(dir, '.env.dev'), dev);
+  if (dev !== undefined) writeFileSync(join(dir, '.env.dev'), dev);
+  handoff ??= args.includes('--no-dev') && '**มี environment เดียว (prod) ไม่มี dev**';
+  if (handoff) { mkdirSync(join(dir, 'docs')); writeFileSync(join(dir, 'docs', 'admin-handoff.md'), handoff); }
   if (local) writeFileSync(join(dir, '.env.local'), local);
   writeFileSync(join(dir, 'nginx.conf'), located ? `${conf}\nlocation /new { proxy_pass http://10.0.0.1:3062/new; }\nlocation /new-dev { proxy_pass http://10.0.0.1:3063/new-dev; }` : conf);
-  if (ready && !noBlock) writeFileSync(join(dir, 'nginx-new.conf'), `${nginxPlan(conf, { slug: 'new', like: 'ref', own: [3062, 3063] }).map((p) => p.block).join('\n\n')}\n`);
+  if (ready && !noBlock) writeFileSync(join(dir, 'nginx-new.conf'), `${nginxPlan(conf, { slug: 'new', like: 'ref', own: dev === undefined ? [3062] : [3062, 3063], noDev: dev === undefined }).map((p) => p.block).join('\n\n')}\n`);
   const gh = JSON.stringify([{ id: 1, active: true, config: { url: `${base}/jenkins/github-webhook/`, content_type: 'json', insecure_ssl: '1' } }]);
   try {
     const child = spawn(process.execPath, [fileURLToPath(new URL('./provision.mjs', import.meta.url)),
@@ -145,7 +147,7 @@ async function run({ prod, dev, local, twin, smtpHost = '', gitCredential = '', 
     child.stdout.on('data', (d) => { out += d; });
     child.stderr.on('data', (d) => { out += d; });
     const code = await new Promise((r) => child.on('close', r));
-    return { code, out, posts, bodies, prodAfter: readFileSync(join(dir, '.env'), 'utf8'), devAfter: readFileSync(join(dir, '.env.dev'), 'utf8'), blocks: existsSync(join(dir, 'nginx-new.conf')) ? readFileSync(join(dir, 'nginx-new.conf'), 'utf8') : undefined, localAfter: local && readFileSync(join(dir, '.env.local'), 'utf8') };
+    return { code, out, posts, bodies, prodAfter: readFileSync(join(dir, '.env'), 'utf8'), devAfter: dev && readFileSync(join(dir, '.env.dev'), 'utf8'), blocks: existsSync(join(dir, 'nginx-new.conf')) ? readFileSync(join(dir, 'nginx-new.conf'), 'utf8') : undefined, localAfter: local && readFileSync(join(dir, '.env.local'), 'utf8') };
   } finally {
     server.close();
     rmSync(root, { recursive: true, force: true });
@@ -353,6 +355,53 @@ test('ข้อ 6 บอกให้เปิดไฟล์ nginx เฉพา�
   const { out } = await go({ noBlock: true });
   assert.match(out, /ข้อ 6\/[^]*1\. nginx -t → reload/);
   assert.doesNotMatch(out, /เปิด .*nginx-new\.conf/);
+});
+
+test('--no-dev สร้างครบทุกส่วนเฉพาะ prod', async () => {
+  const r = await run({ prod: envFile('p', 3062), gitCredential: 'my-git', args: ['--no-dev', '--nginx-conf', 'NGINX', '--apply'] });
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /ข้ามข้อ 7–8/);
+  for (const part of ['clients-registrations', 'createCredentials', 'projects/create', 'qualitygates/select', 'webhooks/create', 'createItem']) {
+    assert.equal(r.posts.filter((u) => u.includes(part)).length, 1, part);
+  }
+  assert.doesNotMatch([r.blocks, ...r.posts, ...r.bodies].join('\n'), /new-dev|\*\/develop/);
+  assert.match(r.bodies.join('\n'), /<disabled>true</);
+  assert.match(r.blocks, /location \/new \{/);
+});
+
+test('--no-dev พาไปข้อ 9 พร้อมเตือน prod แล้วข้อ 10', async () => {
+  const go = (job, extra) => run({
+    prod: envFile('p', 3062, ''), ready: true, credentialExists: true, hooks: { ref: [HOOK], new: [HOOK] },
+    jobs: { new: { branch: 'main', ...job } }, args: ['--no-dev', '--nginx-conf', 'NGINX'], ...extra,
+  });
+  assert.match((await go({ disabled: true }, { health: 404 })).out, /ทำต่อ: ข้อ 6\/[^]*พาไปข้อ 9/);
+  const { out } = await go({ disabled: true });
+  assert.match(out, /ทำต่อ: ข้อ 9\/[^]*new → Enable → Build Now[^]*ระวัง: build นี้ขึ้น prod ทันที/);
+  assert.match((await go({ disabled: true, built: true })).out, /ทำต่อ: ข้อ 9\/[^]*ดูผล build/);
+  const last = (await go({ built: true, green: true })).out;
+  assert.match(last, /ทำต่อ: ข้อ 10\//);
+  assert.doesNotMatch(last, /ทั้งสองตัว/);
+  assert.match((await go({})).out, /กด Disable ไว้จนวาง nginx เสร็จ/);
+});
+
+test('--no-dev ไม่ copy ค่า prod ลง .env.local', async () => {
+  const local = 'DATABASE_URL=\nKEYCLOAK_CLIENT_ID=x\nKEYCLOAK_CLIENT_SECRET=\n';
+  const r = await run({ prod: envFile('p', 3062), local, args: ['--no-dev', '--only', 'keycloak,local', '--nginx-conf', 'NGINX', '--apply'] });
+  assert.equal(r.localAfter, local);
+  assert.match(r.out, /กรอก DATABASE_URL และค่า Keycloak ใน \.env\.local เอง/);
+});
+
+test('--no-dev ขัดกับไฟล์ในโปรเจค → หยุดก่อนแตะ server', async () => {
+  const stop = async (opts, why) => {
+    const r = await run({ prod: envFile('p', 3062), ...opts });
+    assert.equal(r.code, 1);
+    assert.match(r.out, why);
+    assert.equal(r.posts.length, 0);
+  };
+  await stop({ handoff: '**มี environment เดียว (prod) ไม่มี dev**', args: ['--apply'] }, /เติม --no-dev/);
+  await stop({ dev: envFile('d', 3063), args: ['--no-dev', '--apply'] }, /โปรเจคมี \.env\.dev/);
+  await stop({ handoff: '| Branch Specifier | */main | */develop |', args: ['--no-dev', '--apply'] }, /ไม่ได้ระบุไว้/);
+  await stop({ args: ['--no-dev', '--apply', '--build'] }, /--build สั่งได้เฉพาะ dev/);
 });
 
 test('ไม่มี nginx.conf: สแกน port จาก DOCKER_HOST_IP แล้วเลือกคู่ใหม่ เว้นแต่ nginx มี location อยู่แล้ว', async () => {

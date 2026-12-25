@@ -1,5 +1,11 @@
 # Changelog — ugt-core
 
+## 2.32.0 (2026-12-25)
+
+- provision: `--no-dev` สำหรับโปรเจคที่ตั้งใจมีแค่ prod — สร้างครบทุกส่วนเฉพาะ prod แล้วข้ามข้อ 7–8 · เดิมบังคับสร้าง `-dev` คู่เสมอ
+- provision หยุดก่อนแตะ server ถ้า `docs/admin-handoff.md` ระบุว่าไม่มี dev แต่ไม่ได้ใส่ `--no-dev` หรือใส่แต่ยังมี `.env.dev` / `docker-compose.dev.yml`
+- contract `cicd.md`: ไม่มี dev ได้ เมื่อเจ้าของโปรเจคเลือกเองและจดไว้
+
 ## 2.31.3 (2026-12-25)
 
 - provision ข้อ 6: nginx.conf มี location แล้วแต่ยังไม่ reload → บอกแค่ `nginx -t` แล้ว reload ไม่บอกให้เปิดไฟล์ที่ไม่มีอยู่

@@ -115,6 +115,7 @@ contract ร่วมที่ **ทุกโปรเจคทำเหมื�
    key + display name
 2. **Host ports** — prod / dev (เช่น 8000 / 8001) — ถ้ายังไม่ได้จัดสรรจาก admin
    ใส่ค่า placeholder ไปก่อนแล้วรอค่าจริงกลับมาทาง admin handoff
+   · **มี dev ไหม** (default: มี — ไม่ตอบ = มี) — ไม่มีได้เมื่อผู้ใช้บอกเองเท่านั้น ห้ามเดาจากไฟล์ที่ขาด → §5.3
 3. **อยู่หลัง reverse-proxy subpath ไหม** (เฉพาะ shape web) → ถ้าใช่ ขอ path
    prod/dev + URL เต็ม เพื่อไปตั้ง `root_path`/`SCRIPT_NAME`/`FORCE_SCRIPT_NAME`
    ของ framework เอง (ไม่มี placeholder ในชุดไฟล์นี้ — เป็นค่าฝั่งแอป)
@@ -227,6 +228,9 @@ sonar keys = `<project>`, `<project>-dev`
 
 ### 5.3 Adjust ตามคำตอบ interview
 
+- **ไม่มี dev (ข้อ 2)** → ไม่สร้าง `docker-compose.dev.yml`, `.env.dev` และ branch `develop` · `Jenkinsfile` ใช้ตามแม่แบบ
+  ไม่ต้องแก้ (ทาง `develop` ไม่ถูกเรียก) · §5.7 คงบรรทัด `[NODEV]` ใน `docs/admin-handoff.md` คำต่อคำ —
+  `verify.mjs` และ `/ugt-provision` อ่านบรรทัดนี้ · §5.8 push `main` แทน และ build แรกขึ้น prod ทันที บอกผู้ใช้ก่อน
 - **ไม่มี DB (ข้อ 5 = ไม่มี)** → ลบทุกบล็อกที่ติดป้าย `[DB]`: บล็อก migrate ใน
   สเตจ Deploy ของ `Jenkinsfile`, บรรทัด `DATABASE_URL:` ใน compose **ทั้ง 2
   ไฟล์**, และคอมเมนต์ `[DB]` ในไฟล์ health (ตัว health ยัง return `healthy`
@@ -433,7 +437,7 @@ push `develop` → ดู pipeline รันครบ 10 stages → ไล่ §
 
 **ไม่มี shell = เขียนว่า "ยังไม่ได้รัน"** + คำสั่งให้ผู้ใช้รัน — ห้าม "ผ่าน"/"ไล่ตรวจด้วยมือแล้วตรงหมด" · บอกชื่อไฟล์ที่เขียนไม่สำเร็จ (`references/verification.md`)
 
-**รัน script ก่อน** (cwd = root ของโปรเจคปลายทาง):
+**รัน script ก่อน** (cwd = root ของโปรเจคปลายทาง) · ไม่มี dev (§5.3) → ข้ามข้อที่เป็นของ dev และใช้ `main` แทน `develop`:
 
 ```bash
 node <skill-dir>/scripts/verify.mjs

@@ -16,7 +16,8 @@ line until the setup is merged and step 6 is finished or handed to the admin
 | 6 | **`/ugt-provision`** — server side, dev build, test on dev, then `develop` → `main` = prod. No server rights → `docs/admin-handoff.md` to the admin | the script says nothing is left |
 
 - `main` = prod and `develop` = dev. No `develop` yet → create it from `main`
-  (`git switch -c develop main`, push) before the PR.
+  (`git switch -c develop main`, push) before the PR. The user chose no dev (line `[NODEV]` of
+  cicd-setup, kept in `docs/admin-handoff.md`) → no `develop`: the PR goes into `main`.
 - **Something already deploys this repo** (an older Jenkins job, a script) → ask which
   branch it builds from before the first push: a merge there is a deploy.
 - Step 3 skipped ("รอ admin", "ข้าม container test") → the user's call, at any time. Say once what

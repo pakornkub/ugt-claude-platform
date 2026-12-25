@@ -119,7 +119,7 @@ contract ร่วมที่ **ทุกโปรเจคทำเหมื�
 1. **ชื่อโปรเจค** (kebab-case) → กลายเป็นชื่อ image/container/credential/sonar
    key + display name
 2. **Host ports** — prod / dev (เช่น 8081 / 8082 — เลี่ยง 8080 ที่ชนกับ Jenkins บน host) — ถ้ายังไม่ได้จัดสรรจาก admin
-   ใส่ค่า placeholder ไปก่อนแล้วรอค่าจริงกลับมาทาง admin handoff
+   ใส่ placeholder ไปก่อน · **มี dev ไหม** (default: มี) — ไม่มีได้เมื่อผู้ใช้บอกเองเท่านั้น → org-standards §3 "ไม่มี dev"
 3. **อยู่หลัง reverse-proxy subpath ไหม** → ถ้าใช่ ขอ path prod/dev + URL เต็ม
    เพื่อไปตั้งค่าฝั่งแอปเอง (Laravel `APP_URL`/`ASSET_URL` · CI4
    `app.baseURL` · WordPress `WP_HOME`/`WP_SITEURL`) — ไม่มี placeholder ใน
@@ -469,7 +469,7 @@ push `develop` → ดู pipeline รันครบ 10 stages → ไล่ §
 
 **ไม่มี shell = เขียนว่า "ยังไม่ได้รัน"** + คำสั่งให้ผู้ใช้รัน — ห้าม "ผ่าน"/"ไล่ตรวจด้วยมือแล้วตรงหมด" · บอกชื่อไฟล์ที่เขียนไม่สำเร็จ (`references/verification.md`)
 
-**รัน script ก่อน** (cwd = root ของโปรเจคปลายทาง):
+**รัน script ก่อน** (cwd = root ของโปรเจคปลายทาง) · ไม่มี dev (org-standards §3) → ข้ามข้อที่เป็นของ dev และใช้ `main` แทน `develop`:
 
 ```bash
 node <skill-dir>/scripts/verify.mjs

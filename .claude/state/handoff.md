@@ -3,7 +3,7 @@
 Last updated: 2026-12-25 · รายละเอียดเต็มก่อนย่อ: `.claude/state/archive/handoff-2026-12-25.md`
 
 ## In progress
-- Nothing in progress (core 2.31.3 ติด tag แล้ว)
+- branch `feat/provision-no-dev`: core 2.32.0 + nextjs 4.115.0 + python 0.11.0 + php 0.9.0 โปรเจคที่ตั้งใจไม่มี dev (`provision.mjs --no-dev`, บรรทัด `[NODEV]` ใน admin-handoff) review แล้ว รอ PR · ยังไม่ได้ลองกับ server จริง (โปรเจคแรก: `ugt-claim-extract-api`)
 
 ## Next
 - **ลองของจริง core 2.31.3**: `/ugt-provision` กับ server จริง (รอบแรกไม่ใส่ `--apply`) โปรเจคถัดไป `ugt-wits-lead-finder` · `/ugt-map` ในแอปจริง · ทีมต้องใช้ Claude Code 2.1.352+ (รุ่นเก่ากว่ายังไม่เคยลอง)
