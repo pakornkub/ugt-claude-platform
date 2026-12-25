@@ -97,7 +97,7 @@ test('portOpen แยกมีแอป / ว่าง', async () => {
 const HOOK = { name: 'jenkins', url: 'http://ci:8080/jenkins/sonarqube-webhook/', hasSecret: false };
 // ห้ามเรียก gh จริงจาก test
 const GH_STUB = `--import=data:text/javascript,${encodeURIComponent("import cp from 'node:child_process';import{syncBuiltinESMExports}from'node:module';cp.execFileSync=()=>process.env.GH_HOOKS;syncBuiltinESMExports()")}`;
-async function run({ prod, dev, local, twin, smtpHost = '', gitCredential = '', args = [], credentialExists = false, jenkinsDown = false, ready = false, health = 200, origin, located = false, oldClient = false, jobs = {}, hooks = { ref: [HOOK], 'ref-dev': [HOOK] } }) {
+async function run({ prod, dev, local, twin, smtpHost = '', gitCredential = '', args = [], credentialExists = false, jenkinsDown = false, ready = false, health = 200, origin, dockerHost = '', located = false, oldClient = false, jobs = {}, hooks = { ref: [HOOK], 'ref-dev': [HOOK] } }) {
   const posts = [];
   const bodies = [];
   const server = createServer((req, res) => {
@@ -140,7 +140,7 @@ async function run({ prod, dev, local, twin, smtpHost = '', gitCredential = '', 
   try {
     const child = spawn(process.execPath, [fileURLToPath(new URL('./provision.mjs', import.meta.url)),
       '--project', 'new', '--like', 'ref', '--dir', dir, '--repo', 'https://github.com/o/new.git', ...args.map((a) => a.replace('NGINX', join(dir, 'nginx.conf')))],
-    { env: { ...process.env, DOCKER_HOST_IP: '', SMTP_HOST: smtpHost, JENKINS_GIT_CREDENTIAL: gitCredential, JENKINS_URL: `${base}/jenkins/`, JENKINS_USER: 'u', JENKINS_TOKEN: 't', KEYCLOAK_ISSUER: `${base}/realms/r`, KEYCLOAK_INITIAL_TOKEN: 'i', SONARQUBE_URL: base, SONARQUBE_TOKEN: 's', APP_ORIGIN: origin ?? (ready ? base : 'https://x.test'), NODE_OPTIONS: GH_STUB, GH_HOOKS: gh } });
+    { env: { ...process.env, DOCKER_HOST_IP: dockerHost, SMTP_HOST: smtpHost, JENKINS_GIT_CREDENTIAL: gitCredential, JENKINS_URL: `${base}/jenkins/`, JENKINS_USER: 'u', JENKINS_TOKEN: 't', KEYCLOAK_ISSUER: `${base}/realms/r`, KEYCLOAK_INITIAL_TOKEN: 'i', SONARQUBE_URL: base, SONARQUBE_TOKEN: 's', APP_ORIGIN: origin ?? (ready ? base : 'https://x.test'), NODE_OPTIONS: GH_STUB, GH_HOOKS: gh } });
     let out = '';
     child.stdout.on('data', (d) => { out += d; });
     child.stderr.on('data', (d) => { out += d; });
@@ -341,6 +341,21 @@ test('รันครบทุกส่วน: ข้อที่บอกตร
     assert.equal(r.code, code, at);
     assert.equal(r.posts.length, posts, at);
   }
+});
+
+test('ไม่มี nginx.conf: สแกน port จาก DOCKER_HOST_IP แล้วเลือกคู่ใหม่ เว้นแต่ nginx มี location อยู่แล้ว', async () => {
+  const app = tcpServer();
+  // port ถูกใช้อยู่แล้วก็ได้ ขอแค่มีอะไรเปิดในช่วงนี้
+  await new Promise((r) => { app.once('error', r); app.listen(3041, '127.0.0.1', r); });
+  try {
+    const go = (health) => run({ prod: envFile('p', 3000, ''), dev: envFile('d', 3001, ''), ready: true, health, dockerHost: '127.0.0.1', args: ['--only', 'nginx'] });
+    const free = await go(404);
+    assert.equal(free.code, 0, free.out);
+    assert.ok(Number(free.out.match(/APP_PORT 3000 → (\d+)/)?.[1]) > 3041, free.out);
+    const taken = await go(200);
+    assert.equal(taken.code, 1);
+    assert.match(taken.out, /nginx มี \/new อยู่แล้ว/);
+  } finally { app.close(); }
 });
 
 test('--only ที่แนะนำพิมพ์ใช้ได้จริง', async () => {
