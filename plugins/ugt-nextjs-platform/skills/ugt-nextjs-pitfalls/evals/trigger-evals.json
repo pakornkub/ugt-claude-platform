@@ -28,102 +28,46 @@
     "method_note": "3 independent judges (sonnet subagents), each with its own seeded shuffle of all 24 queries, listing = every repo SKILL.md frontmatter description (18 ugt skills) + 5 installed distractors (superpowers systematic-debugging + test-driven-development, mattpocock diagnosing-bugs, impeccable, frontend-design). Answer from listing text only, no tools. Replaces the earlier 1-judge smoke check of the same day.",
     "note": "N5 → clean-code ×2, cicd-setup ×1 (both accepted labels). S11–S14 (release-4 symptoms) routed to pitfalls by all three judges."
   },
+  "revalidation_2026-12-29": {
+    "date": "2026-12-29",
+    "reason": "4.117.0 added \"a slow page or a wish to add a cache or Redis\" to the description, and S15–S17 / N11–N13.",
+    "judges": 3,
+    "judgments": 90,
+    "primary_accuracy": "75/90 (cache queries 18/18, the 24 older queries 57/72)",
+    "control": "Same queries, listing with the description before 4.117.0: 72/90 (cache queries 14/18, older queries 58/72).",
+    "method_note": "3 sonnet subagents per arm, seeded shuffle, listing text only: 28 ugt skills + 4 distractors (systematic-debugging, diagnosing-bugs, tdd, frontend-design).",
+    "note": "The cache wording works and did not make older routing worse. The older queries fell from 72/72 (2026-10-17) because 74d5181 (2026-12-07) deliberately cut the description 1,287→494 chars; S10 and S13 miss in nearly every run, mostly to systematic-debugging."
+  },
   "queries": {
-    "S1": {
-      "prompt": "หน้ารายงานแสดงวันที่เลื่อนไป 1 วัน แต่เป็นเฉพาะรายการที่สร้างตอนกลางคืน",
-      "expected": "ugt-nextjs-pitfalls"
-    },
-    "S2": {
-      "prompt": "กดบันทึกคำขอแล้วกลับมาหน้า list ยังไม่เห็นรายการใหม่ ต้องรอนานมากถึงจะโผล่",
-      "expected": "ugt-nextjs-pitfalls"
-    },
-    "S3": {
-      "prompt": "fetch ไป api ใช้ได้ใน localhost แต่ขึ้น server จริงแล้ว 404 ทุกเส้น",
-      "expected": "ugt-nextjs-pitfalls"
-    },
-    "S4": {
-      "prompt": "เปิดหน้าอนุมัติแล้วเด้ง error Maximum update depth exceeded",
-      "expected": "ugt-nextjs-pitfalls"
-    },
-    "S5": {
-      "prompt": "ตารางแสดง หน้า 1 จาก 0 ตอนไม่มีข้อมูล",
-      "expected": "ugt-nextjs-pitfalls"
-    },
-    "S6": {
-      "prompt": "เพิ่ม option ว่างใน dropdown แล้วหน้า crash เลย",
-      "expected": "ugt-nextjs-pitfalls"
-    },
-    "S7": {
-      "prompt": "ปีในหน้าจอโชว์ ค.ศ. บ้าง พ.ศ. บ้าง ปนกันมั่ว",
-      "expected": "ugt-nextjs-pitfalls"
-    },
-    "S8": {
-      "prompt": "ระบบอ่านกะพนักงานผิดวัน เหมือนไปอ่านของเมื่อวานทั้งที่ส่งวันที่ถูกแล้ว",
-      "expected": "ugt-nextjs-pitfalls"
-    },
-    "S9": {
-      "prompt": "user บอกติ๊กเลือกแถวในตารางแล้วระบบไปเลือกแถวอื่นแทน",
-      "expected": "ugt-nextjs-pitfalls"
-    },
-    "S10": {
-      "prompt": "แก้โค้ดแล้ว refresh หน้าเว็บยังเห็นโค้ดเก่า ทั้งที่ไฟล์บนดิสก์ถูกแล้ว",
-      "expected": "ugt-nextjs-pitfalls"
-    },
-    "S11": {
-      "prompt": "คอลัมน์เวลาในตารางที่ใช้ font-mono ตัวหนังสือไทยเพี้ยน สระลอยผิดที่",
-      "expected": "ugt-nextjs-pitfalls"
-    },
-    "S12": {
-      "prompt": "ช่องค้นหาหน้านี้เตี้ยกว่าหน้าอื่น ทั้งที่ใช้ component เดียวกัน",
-      "expected": "ugt-nextjs-pitfalls"
-    },
-    "S13": {
-      "prompt": "เปลี่ยนรูปโลโก้ใน public แล้ว deploy ไปแล้ว แต่ user ยังเห็นรูปเก่าอยู่",
-      "expected": "ugt-nextjs-pitfalls"
-    },
-    "S14": {
-      "prompt": "เปิดเว็บบนมือถือแล้ว console ขึ้น Minified React error #418 ทุกหน้า บนคอมไม่เป็น",
-      "expected": "ugt-nextjs-pitfalls"
-    },
-    "N1": {
-      "prompt": "sonar ไม่ผ่าน ช่วยแก้ violation ที",
-      "expected": "ugt-nextjs-clean-code"
-    },
-    "N2": {
-      "prompt": "login แล้ววนลูป ERR_TOO_MANY_REDIRECTS บนเครื่อง server",
-      "expected": "ugt-nextjs-auth-setup"
-    },
-    "N3": {
-      "prompt": "เพิ่มตารางใหม่ใน schema พร้อม migration ให้หน่อย",
-      "expected": "ugt-nextjs-database-setup"
-    },
-    "N4": {
-      "prompt": "ตั้ง vitest กับ eslint ให้โปรเจกต์ที",
-      "expected": "ugt-nextjs-test-lint-setup"
-    },
-    "N5": {
-      "prompt": "pipeline แดงที่ stage Quality Gate",
-      "expected": "ugt-nextjs-clean-code (gate red from violations) / ugt-nextjs-cicd-setup (gate never finishes)"
-    },
-    "N6": {
-      "prompt": "ต่อ sql server เข้าโปรเจกต์ให้หน่อย",
-      "expected": "ugt-nextjs-database-setup"
-    },
-    "N7": {
-      "prompt": "โค้ดซ้ำเกิน 3% ใน sonar ทำไงดี",
-      "expected": "ugt-nextjs-clean-code"
-    },
-    "N8": {
-      "prompt": "จบงานวันนี้แล้ว บันทึก checkpoint ไว้ให้ด้วย",
-      "expected": "ugt-handoff"
-    },
-    "N9": {
-      "prompt": "อยากเพิ่ม login ด้วย AD ของบริษัท",
-      "expected": "ugt-nextjs-auth-setup"
-    },
-    "N10": {
-      "prompt": "เรียก stored procedure แล้ว timeout ตลอดเลย",
-      "expected": "ugt-nextjs-database-setup"
-    }
+    "S1": { "prompt": "หน้ารายงานแสดงวันที่เลื่อนไป 1 วัน แต่เป็นเฉพาะรายการที่สร้างตอนกลางคืน", "expected": "ugt-nextjs-pitfalls" },
+    "S2": { "prompt": "กดบันทึกคำขอแล้วกลับมาหน้า list ยังไม่เห็นรายการใหม่ ต้องรอนานมากถึงจะโผล่", "expected": "ugt-nextjs-pitfalls" },
+    "S3": { "prompt": "fetch ไป api ใช้ได้ใน localhost แต่ขึ้น server จริงแล้ว 404 ทุกเส้น", "expected": "ugt-nextjs-pitfalls" },
+    "S4": { "prompt": "เปิดหน้าอนุมัติแล้วเด้ง error Maximum update depth exceeded", "expected": "ugt-nextjs-pitfalls" },
+    "S5": { "prompt": "ตารางแสดง หน้า 1 จาก 0 ตอนไม่มีข้อมูล", "expected": "ugt-nextjs-pitfalls" },
+    "S6": { "prompt": "เพิ่ม option ว่างใน dropdown แล้วหน้า crash เลย", "expected": "ugt-nextjs-pitfalls" },
+    "S7": { "prompt": "ปีในหน้าจอโชว์ ค.ศ. บ้าง พ.ศ. บ้าง ปนกันมั่ว", "expected": "ugt-nextjs-pitfalls" },
+    "S8": { "prompt": "ระบบอ่านกะพนักงานผิดวัน เหมือนไปอ่านของเมื่อวานทั้งที่ส่งวันที่ถูกแล้ว", "expected": "ugt-nextjs-pitfalls" },
+    "S9": { "prompt": "user บอกติ๊กเลือกแถวในตารางแล้วระบบไปเลือกแถวอื่นแทน", "expected": "ugt-nextjs-pitfalls" },
+    "S10": { "prompt": "แก้โค้ดแล้ว refresh หน้าเว็บยังเห็นโค้ดเก่า ทั้งที่ไฟล์บนดิสก์ถูกแล้ว", "expected": "ugt-nextjs-pitfalls" },
+    "S11": { "prompt": "คอลัมน์เวลาในตารางที่ใช้ font-mono ตัวหนังสือไทยเพี้ยน สระลอยผิดที่", "expected": "ugt-nextjs-pitfalls" },
+    "S12": { "prompt": "ช่องค้นหาหน้านี้เตี้ยกว่าหน้าอื่น ทั้งที่ใช้ component เดียวกัน", "expected": "ugt-nextjs-pitfalls" },
+    "S13": { "prompt": "เปลี่ยนรูปโลโก้ใน public แล้ว deploy ไปแล้ว แต่ user ยังเห็นรูปเก่าอยู่", "expected": "ugt-nextjs-pitfalls" },
+    "S14": { "prompt": "เปิดเว็บบนมือถือแล้ว console ขึ้น Minified React error #418 ทุกหน้า บนคอมไม่เป็น", "expected": "ugt-nextjs-pitfalls" },
+    "N1": { "prompt": "sonar ไม่ผ่าน ช่วยแก้ violation ที", "expected": "ugt-nextjs-clean-code" },
+    "N2": { "prompt": "login แล้ววนลูป ERR_TOO_MANY_REDIRECTS บนเครื่อง server", "expected": "ugt-nextjs-auth-setup" },
+    "N3": { "prompt": "เพิ่มตารางใหม่ใน schema พร้อม migration ให้หน่อย", "expected": "ugt-nextjs-database-setup" },
+    "N4": { "prompt": "ตั้ง vitest กับ eslint ให้โปรเจกต์ที", "expected": "ugt-nextjs-test-lint-setup" },
+    "N5": { "prompt": "pipeline แดงที่ stage Quality Gate", "expected": "ugt-nextjs-clean-code (gate red from violations) / ugt-nextjs-cicd-setup (gate never finishes)" },
+    "N6": { "prompt": "ต่อ sql server เข้าโปรเจกต์ให้หน่อย", "expected": "ugt-nextjs-database-setup" },
+    "N7": { "prompt": "โค้ดซ้ำเกิน 3% ใน sonar ทำไงดี", "expected": "ugt-nextjs-clean-code" },
+    "N8": { "prompt": "จบงานวันนี้แล้ว บันทึก checkpoint ไว้ให้ด้วย", "expected": "ugt-handoff" },
+    "N9": { "prompt": "อยากเพิ่ม login ด้วย AD ของบริษัท", "expected": "ugt-nextjs-auth-setup" },
+    "N10": { "prompt": "เรียก stored procedure แล้ว timeout ตลอดเลย", "expected": "ugt-nextjs-database-setup" },
+    "S15": { "prompt": "หน้า dashboard ช้ามาก อยากทำ cache ให้หน่อย", "expected": "ugt-nextjs-pitfalls" },
+    "S16": { "prompt": "ควรใส่ Redis ให้ระบบนี้ไหม user บ่นว่าเปิดหน้ารายการช้า", "expected": "ugt-nextjs-pitfalls" },
+    "S17": { "prompt": "เพิ่ม unstable_cache ให้รายชื่อแผนกที", "expected": "ugt-nextjs-pitfalls" },
+    "N11": { "prompt": "docker build ใน jenkins ช้ามาก อยาก cache layer ให้เร็วขึ้น", "expected": "ugt-nextjs-cicd-setup" },
+    "N12": { "prompt": "OWASP stage โหลด NVD ใหม่ทุกรอบ cache ไว้ได้ไหม", "expected": "ugt-nextjs-cicd-setup" },
+    "N13": { "prompt": "ออกแบบตารางสรุปยอดรายเดือนใน SQL Server พร้อม index", "expected": "ugt-nextjs-database-setup" }
   }
 }
