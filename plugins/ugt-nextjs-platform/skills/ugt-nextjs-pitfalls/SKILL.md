@@ -5,8 +5,8 @@ description: >
   forms, tables or React Query on the org Next.js stack — every rule is a
   shipped incident. Also when the symptom is a date off by one day
   ("วันที่เลื่อน"), a filter returning every row, a save that doesn't refresh
-  the page ("บันทึกแล้วหน้าไม่อัปเดต"), or a build/runtime error in feature
-  code; the symptom table inside lists the rest. Not for SonarQube
+  the page ("บันทึกแล้วหน้าไม่อัปเดต"), a slow page or a wish to add a cache or
+  Redis ("หน้าช้า อยากทำ cache"), or a build/runtime error in feature code; the symptom table inside lists the rest. Not for SonarQube
   violations (→ ugt-nextjs-clean-code).
 paths:
   - "app/**/*.{ts,tsx}"
@@ -18,7 +18,7 @@ paths:
 # UGT Pitfalls — production-bug lessons for feature code
 
 Every rule in this skill traces to a real incident that shipped and was
-debugged in an org project. The cheapest bug is the one not re-shipped — read
+debugged in an org project (`server-cache` is the exception: a decision). The cheapest bug is the one not re-shipped — read
 the matching reference **before** writing the code, not after the symptom
 appears.
 
@@ -31,6 +31,8 @@ appears.
 | Year on screen off by ~543 ("ปีเป็น พ.ศ.") | BE conversion somewhere — org rule is ค.ศ. always, no BE path | dates-timezones |
 | Data not refreshing after a save ("บันทึกแล้วหน้าไม่อัปเดต"), stale list until reload | React Query invalidated with a specific key instead of a prefix | data-fetching |
 | Button stops spinning and the dialog closes, but the list stays old for seconds ("กดแล้วไม่มี loading") | `router.refresh()` after an `await` runs outside the transition · `invalidateQueries` not awaited before clearing busy | data-fetching |
+| Thinking of adding a cache or Redis because a page is slow ("หน้าช้า อยากทำ cache") | usually a query, index or cold pool — measure first, then the ladder | server-cache §1 |
+| `getTime is not a function` / a date breaks only from the second load on | `unstable_cache` returns a `Date` as a string once it is cached | server-cache §2 |
 | A fetch that 404s only in production | client fetch missing the basePath | data-fetching |
 | "Maximum update depth exceeded" pointing at a UI-primitive component (Base UI now, Radix in legacy projects) | `useEffect` + `setState` reset pattern | data-fetching |
 | Pagination shows "หน้า 1 จาก 0" | `getPageCount()` / `totalPages` rendered raw on empty data | Quick Rules (below) |
@@ -65,6 +67,7 @@ appears.
 | --- | --- |
 | Bind a date/time into `$queryRaw`/an SP, format a DB date, show a Thai year | `references/dates-timezones.md` |
 | Fetch or mutate data shown in a table/list, add a filter, call an API or a Server Action from the client | `references/data-fetching.md` |
+| Add any server cache, or answer "should we use Redis" | `references/server-cache.md` |
 | Write a form's submit handler / Server Action error path (a page left open across a deploy) | `references/version-skew.md` |
 | Guard a route/action, build a batch/cron job, shape a DTO, pre-fill an edit form | `references/hardening.md` |
 | Write a Prisma `where` (optional filter, "empty or X") or a status-guarded / `updateMany` write | `references/prisma-queries.md` |

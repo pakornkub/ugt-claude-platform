@@ -1,5 +1,10 @@
 # Changelog — ugt-nextjs-platform
 
+## 4.117.0 (2026-12-29)
+
+- **pitfalls: แนวทาง cache** (`references/server-cache.md`) — หน้าช้าให้วัดก่อน แล้วไล่ทีละขั้น: แก้ query → `staleTime` → `unstable_cache` → ตารางสรุป → Redis · Redis ไม่ใช่มาตรฐาน ต้องมีมติของโปรเจค
+- ห้าม cache ข้อมูลรายคนหรือตามสิทธิ์แบบใช้ร่วมกัน · `Date` ที่ออกจาก cache เป็นข้อความตั้งแต่ครั้งที่สอง · หลังบันทึกใช้ `updateTag` (`revalidateTag(…, 'max')` ยังคืนค่าเก่าอีกครั้ง) — ลองจริงบน Next.js 16.5.3
+
 ## 4.116.0 (2026-12-29)
 
 - **cicd-setup: Node 22 → Node 26 LTS** ทั้ง Dockerfile (`node:26-alpine`) และ Jenkinsfile (`NodeJS-26`) — Node 22 หมดอายุ 2027-04-30, Node 26 ถึง 2029-04-30
