@@ -3,7 +3,7 @@
 Last updated: 2026-12-29 · รายละเอียดเต็มก่อนย่อ: `.claude/state/archive/handoff-2026-12-25.md`
 
 ## In progress
-- Nothing in progress (nextjs 4.117.0 merge แล้วที่ `0c29cf3` **ยังไม่ติด tag** · 4.116.0 tag ที่ `db88306`)
+- Nothing in progress (nextjs 4.117.0 merge และติด tag แล้วที่ `0c29cf3` · core 2.33.1 ที่ `c8ad556`)
 
 ## Next
 - **ลอง Node 26 กับ Jenkins + Docker จริง** (nextjs 4.116.0): ผู้ใช้แจ้งว่าเพิ่ม tool `NodeJS-26` แล้ว · ยังไม่เคย build image `node:26-alpine` ให้เริ่มที่ job dev
