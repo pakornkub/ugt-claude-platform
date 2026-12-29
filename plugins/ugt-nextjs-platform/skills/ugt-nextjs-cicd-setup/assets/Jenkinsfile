@@ -39,7 +39,7 @@ pipeline {
     }
 
     tools {
-        nodejs 'NodeJS-22'   // must match Manage Jenkins → Tools → NodeJS name
+        nodejs 'NodeJS-26'   // must match Manage Jenkins → Tools → NodeJS name
     }
 
     environment {

@@ -119,7 +119,9 @@ RENDER RULES (delete this comment block in the rendered file):
 | Script Path | `Jenkinsfile` | `Jenkinsfile` |
 | Lightweight checkout | **ปิด** (เปิดไว้ stage แรกพัง) | **ปิด** |
 
-> **เช็คทุกโปรเจค ก่อน Build Now:** Manage Jenkins → System → Global properties ต้องมี `NOTIFY_FROM` และมีค่า (อีเมลผู้ส่งแจ้งผล build) ไม่มี = เมลมาจาก `Jenkins CI <null>` · server ที่ตั้งไว้ก่อนอาจมีแค่ชื่อเดิม `SMTP_FROM` ให้เพิ่ม `NOTIFY_FROM` ด้วยค่าเดียวกัน
+> **เช็คทุกโปรเจค ก่อน Build Now:** Manage Jenkins → Tools ต้องมี NodeJS ชื่อ `NodeJS-26` (26.x) — server ที่เคยตั้งไว้มีแค่ `NodeJS-22` ให้**เพิ่มตัวใหม่** อย่าแก้ชื่อตัวเดิม เพราะโปรเจคเก่ายังใช้อยู่
+>
+> Manage Jenkins → System → Global properties ต้องมี `NOTIFY_FROM` และมีค่า (อีเมลผู้ส่งแจ้งผล build) ไม่มี = เมลมาจาก `Jenkins CI <null>` · server ที่ตั้งไว้ก่อนอาจมีแค่ชื่อเดิม `SMTP_FROM` ให้เพิ่ม `NOTIFY_FROM` ด้วยค่าเดียวกัน
 >
 > ทำตาราง C และ H เสร็จแล้วค่อยกด **Build Now** ที่ job **dev ก่อน** ทดสอบผ่านแล้วค่อย Enable + Build Now ที่ prod (= deploy ขึ้น prod จริง) — GitHub hook trigger เริ่มทำงานหลัง job รันครั้งแรกเท่านั้น
 >
@@ -203,7 +205,7 @@ Admin สร้าง reverse proxy ของโปรเจคตามรู�
 | ที่ | ทำอะไร | ใส่ค่า (ชื่อต้องตรงเป๊ะ) |
 | --- | --- | --- |
 | Manage Jenkins → Plugins | ติดตั้ง plugin | NodeJS · SonarQube Scanner · OWASP Dependency-Check · JUnit · HTML Publisher · Email Extension · Pipeline · Git |
-| Manage Jenkins → Tools | เพิ่ม tool | NodeJS `NodeJS-22` (22.x) · SonarQube Scanner `SonarQube-Scanner` · Dependency-Check `Dependency-Check` (Install automatically) |
+| Manage Jenkins → Tools | เพิ่ม tool | NodeJS `NodeJS-26` (26.x) · SonarQube Scanner `SonarQube-Scanner` · Dependency-Check `Dependency-Check` (Install automatically) |
 | Manage Jenkins → System → SonarQube servers | เพิ่ม server | Name `SonarQube` + token |
 | Manage Jenkins → System → Global properties | env var | `NOTIFY_EMAIL` · `NOTIFY_FROM` |
 | SonarQube → Quality Gates → Create | เงื่อนไข (On New Code) | `UGT way` (prod): `new_violations` ≤ 10 · `new_duplicated_lines_density` ≤ 5% · `new_coverage` ≥ 0% · `new_security_hotspots_reviewed` = 100% — `UGT develop way` (dev): ≤ 50 · ≤ 100% · ≥ 0% · = 100% |

@@ -21,6 +21,7 @@ description: >
 
 | Symptom | Cause | Where |
 | --- | --- | --- |
+| Build stops before Checkout: `Tool type "nodejs" does not have an install of "NodeJS-26" configured` | the server still has only `NodeJS-22` — add `NodeJS-26`, keep the old one | `references/jenkins-one-time-setup.md` §A2 |
 | Quality Gate stage never finishes | SonarQube → Jenkins webhook missing | `references/jenkins-one-time-setup.md` |
 | OWASP stage times out | NVD download on first run — 90-min timeout + cached data dir | `references/jenkins-one-time-setup.md` |
 | Container never reaches `healthy` | `/api/health` route missing or healthcheck path lacks the basePath | `references/docker-deploy.md` |
@@ -360,7 +361,7 @@ not a style nit.
 
 ### 4.6 Server side — hand the list to the admin
 
-- Jenkins: plugins, tools (`NodeJS-22` / `SonarQube-Scanner` /
+- Jenkins: plugins, tools (`NodeJS-26` / `SonarQube-Scanner` /
   `Dependency-Check` — names must match exactly), credentials, global env vars,
   webhook, disable Lightweight checkout →
   **`references/jenkins-one-time-setup.md`** (server) ·
@@ -459,7 +460,7 @@ server side still needs admin confirmation.
 **Server side (admin confirms) — `references/external-config-handoff.md` filled
 in and handed over covers this list by exact project name; the items:**
 
-- [ ] Jenkins tools named exactly: `NodeJS-22`, `SonarQube-Scanner`,
+- [ ] Jenkins tools named exactly: `NodeJS-26`, `SonarQube-Scanner`,
       `Dependency-Check` · SonarQube server named `SonarQube`
 - [ ] Credentials present: `nvd`, `env-<project>`, `env-<project>-dev`
       (+ `sentry-dsn-<project>` if used)

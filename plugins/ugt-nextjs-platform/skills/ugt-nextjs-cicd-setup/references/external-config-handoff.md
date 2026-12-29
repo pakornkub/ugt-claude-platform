@@ -9,7 +9,7 @@ to find one project's exact names. **Fill in every `__PLACEHOLDER__` with this
 project's real substituted values before handing it over** — same values
 already used when copying the Jenkinsfile/sonar-project.properties (§4.2).
 
-Server-level Jenkins setup (plugins, tools, the `NodeJS-22`/`SonarQube-Scanner`/
+Server-level Jenkins setup (plugins, tools, the `NodeJS-26`/`SonarQube-Scanner`/
 `Dependency-Check` tool names, the `nvd` credential, global `NOTIFY_EMAIL`/
 `NOTIFY_FROM`) is **done once per Jenkins instance**, not per project — if this
 is not the first project on this server, skip straight to the project-level
