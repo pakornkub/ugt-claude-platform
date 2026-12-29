@@ -1,11 +1,13 @@
 # Handoff
 
-Last updated: 2026-12-25 · รายละเอียดเต็มก่อนย่อ: `.claude/state/archive/handoff-2026-12-25.md`
+Last updated: 2026-12-29 · รายละเอียดเต็มก่อนย่อ: `.claude/state/archive/handoff-2026-12-25.md`
 
 ## In progress
-- Nothing in progress (core 2.33.1 + nextjs 4.115.2 merge และติด tag แล้วที่ `c8ad556`)
+- Nothing in progress (nextjs 4.116.0 merge และติด tag แล้วที่ `db88306` · core 2.33.1 ที่ `c8ad556`)
 
 ## Next
+- **ลอง Node 26 กับ Jenkins + Docker จริง** (nextjs 4.116.0): ผู้ใช้แจ้งว่าเพิ่ม tool `NodeJS-26` แล้ว · ยังไม่เคย build image `node:26-alpine` ให้เริ่มที่ job dev
+- แนวทาง cache (วัด query → `staleTime` → cache ของ Next → ตารางสรุป → Redis) ลง `ugt-nextjs-pitfalls`: เสนอแล้ว ผู้ใช้ยังไม่ตอบ
 - **ลองของจริง core 2.33.1**: `/ugt-provision` กับ server จริง (รอบแรกไม่ใส่ `--apply`) โปรเจคแรก `ugt-claim-extract-api` ด้วย `--no-dev` (Python, credential + webhook มีแล้ว เหลือ SonarQube + Jenkins job · nginx ใช้ block ใน `docs/admin-handoff.md` ของโปรเจคนั้น เพราะต้องตัด prefix) ถัดไป `ugt-wits-lead-finder` · `/ugt-map` ในแอปจริง · ทีมต้องใช้ Claude Code 2.1.352+ (รุ่นเก่ากว่ายังไม่เคยลอง)
 - **ลอง `--update-env dev` กับ Jenkins จริง** (ทดสอบแค่กับ server จำลอง): บัญชีต้องมีสิทธิ์ Credentials/Update แล้วดูว่า build ถัดไปได้ค่าใหม่ · เก็บสำเนา `.env.dev` ที่ใช้ได้ไว้ก่อน เพราะทับแล้วกู้ไม่ได้
 - **hook `keep-merge-button` แบบ deny**: ดูใน session ที่โหลด core 2.33.1 ตอนเปิด PR ว่า Claude เรียกใหม่ด้วย "Merge เลย" เอง (ปุ่มแบบตอบกดได้จริงแล้วใน #196)
@@ -32,6 +34,7 @@ Last updated: 2026-12-25 · รายละเอียดเต็มก่อ�
 - AI Studio อาการ 3: รอค่า `tailwindcss` + 3 บรรทัดแรก `app/globals.css` จากน้อง
 
 ## Done (newest first — keep only 10; older history lives in git and board.md)
+- 2026-12-29 **nextjs 4.116.0** (#198, #199) Node 22 → 26 LTS ใน Dockerfile + Jenkinsfile · โปรเจคเดิมไม่เปลี่ยนเอง คง `NodeJS-22` ไว้ใน Jenkins · เว็บมีภาพระบบตอนรันจริง + ตาราง package + โลโก้ · eval `cicd-cron-service` ผ่าน 8/8
 - 2026-12-25 **core 2.33.1** (#196) ปุ่ม merge หาย: hook เปลี่ยนจากแก้ค่า (`updatedInput`) เป็น `deny` เพราะแก้ค่าแล้วบนจอไม่เปลี่ยน · `/ugt-help` บอกว่า `/ugt-map` เปิดเองเมื่อไร
 - 2026-12-25 **core 2.33.0 + nextjs 4.115.2 + python 0.11.2 + php 0.9.2** (#195) provision `--update-env dev|prod` ทับ credential ใน Jenkins แทนการอัปโหลดเอง · ต้องระบุ environment เพราะ Jenkins ไม่ให้อ่านไฟล์เดิม · ไม่เก็บ fingerprint ของไฟล์ไว้ใน Jenkins เพราะคำนวณจาก secret
 - 2026-12-25 **core 2.32.0–2.32.1 + nextjs 4.115.1 + python 0.11.1 + php 0.9.1** (#192, #193) โปรเจคที่ไม่มี dev: `provision.mjs --no-dev` + บรรทัด `[NODEV]` ใน admin-handoff ที่ `verify.mjs` 3 ภาษาอ่าน · ไม่เดาจากไฟล์ที่ขาด เพราะโปรเจคที่ลืมทำ dev จะขึ้น prod เลย
@@ -41,4 +44,3 @@ Last updated: 2026-12-25 · รายละเอียดเต็มก่อ�
 - 2026-12-25 **core 2.30.2–2.30.3** (#186, #188) ข้อความ provision 10 ข้อ, `--build` รอ nginx
 - 2026-12-25 **core 2.30.1 + devops-mcp 0.2.1** (#184, #185) mail ใน provision, เฝ้า build หลัง push/merge
 - 2026-12-24 **core 2.30.0 + nextjs 4.114.0** (#183) ปิดงานเป็นชุด
-- 2026-12-24 **core 2.29.11 + nextjs 4.113.3** (#182) `NOTIFY_FROM`
