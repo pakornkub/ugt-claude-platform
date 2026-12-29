@@ -1,5 +1,11 @@
 # Changelog — ugt-nextjs-platform
 
+## 4.116.0 (2026-12-29)
+
+- **cicd-setup: Node 22 → Node 26 LTS** ทั้ง Dockerfile (`node:26-alpine`) และ Jenkinsfile (`NodeJS-26`) — Node 22 หมดอายุ 2027-04-30, Node 26 ถึง 2029-04-30
+- ⚠ **ก่อนใช้:** admin เพิ่ม tool ชื่อ `NodeJS-26` (26.x) ใน Manage Jenkins → Tools ก่อน ไม่งั้น build หยุดตั้งแต่ก่อน Checkout · คง `NodeJS-22` ไว้ให้โปรเจคเก่า
+- โปรเจคเดิม: ไม่ต้องรีบเปลี่ยน · ตอนเปลี่ยนให้แก้ `FROM` ทั้ง 3 บรรทัดใน `Dockerfile` กับชื่อ tool ใน `Jenkinsfile` ใน PR เดียวกัน แล้วลองบน dev ก่อน
+
 ## 4.115.2 (2026-12-25)
 
 - rule CI: แก้ `.env` / `.env.dev` แล้วให้ใช้ `/ugt-provision` อัปเดต credential แทนการบอกให้อัปโหลดเองใน Jenkins (ต้องใช้ ugt-core 2.33.0+)

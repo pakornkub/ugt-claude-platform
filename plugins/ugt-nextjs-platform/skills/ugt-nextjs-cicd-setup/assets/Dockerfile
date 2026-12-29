@@ -1,4 +1,4 @@
-# Org-standard 3-stage Next.js Dockerfile (Node 22 / Alpine)
+# Org-standard 3-stage Next.js Dockerfile (Node 26 LTS / Alpine)
 # Stage names matter: the Jenkinsfile builds `--target builder` as a separate
 # image used for `prisma migrate deploy` at deploy time.
 #
@@ -6,7 +6,7 @@
 # [DB] lines are optional — delete if the project has no Prisma/database.
 
 # ─── Stage 1: Install dependencies ───────────────────────────────────────────
-FROM node:22-alpine AS deps
+FROM node:26-alpine AS deps
 WORKDIR /app
 
 # libc compatibility for native modules (e.g. mssql) — keep unless proven unneeded
@@ -21,7 +21,7 @@ RUN npm ci --include=optional
 
 
 # ─── Stage 2: Build ───────────────────────────────────────────────────────────
-FROM node:22-alpine AS builder
+FROM node:26-alpine AS builder
 WORKDIR /app
 
 COPY --from=deps /app/node_modules ./node_modules
@@ -59,7 +59,7 @@ RUN npx prisma generate && npm run build
 
 
 # ─── Stage 3: Production runner ───────────────────────────────────────────────
-FROM node:22-alpine AS runner
+FROM node:26-alpine AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production \

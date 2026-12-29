@@ -19,7 +19,7 @@ Manage Jenkins → Plugins → Available:
 
 | Plugin | Used by |
 | --- | --- |
-| NodeJS Plugin | `tools { nodejs 'NodeJS-22' }` |
+| NodeJS Plugin | `tools { nodejs 'NodeJS-26' }` |
 | SonarQube Scanner | `withSonarQubeEnv` + `waitForQualityGate` |
 | OWASP Dependency-Check | `dependencyCheck` + `dependencyCheckPublisher` |
 | JUnit Plugin | publishing `test-results/junit.xml` |
@@ -34,9 +34,12 @@ Manage Jenkins → Tools:
 
 | Tool type | Name (exact) | Version |
 | --- | --- | --- |
-| NodeJS | `NodeJS-22` | Node 22.x |
+| NodeJS | `NodeJS-26` | Node 26.x |
 | SonarQube Scanner | `SonarQube-Scanner` | Latest |
 | Dependency-Check | `Dependency-Check` | Latest (Install automatically) |
+
+> Server set up before 2026-12-29 has only `NodeJS-22`: **add** `NodeJS-26` next to it, never rename it —
+> older projects still name `NodeJS-22` in their Jenkinsfile. Remove it when none does (Node 22 ends 2027-04-30).
 
 > A mis-capitalized tool name = `sonar-scanner: command not found` / the
 > dependencyCheck step can't find its installation.
