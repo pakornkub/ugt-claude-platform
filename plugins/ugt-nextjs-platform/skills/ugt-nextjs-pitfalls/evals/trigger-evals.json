@@ -38,6 +38,15 @@
     "method_note": "3 sonnet subagents per arm, seeded shuffle, listing text only: 28 ugt skills + 4 distractors (systematic-debugging, diagnosing-bugs, tdd, frontend-design).",
     "note": "The cache wording works and did not make older routing worse. The older queries fell from 72/72 (2026-10-17) because 74d5181 (2026-12-07) deliberately cut the description 1,287→494 chars; S10 and S13 miss in nearly every run, mostly to systematic-debugging."
   },
+  "revalidation_2026-12-29b": {
+    "date": "2026-12-29",
+    "reason": "4.117.1 put two symptoms back in the description: code edits not showing (S10), replaced image still old (S13). 536→651 chars.",
+    "judges": 3,
+    "judgments": 90,
+    "primary_accuracy": "87/90 (S10+S13 6/6, cache queries 18/18, the 24 older queries 69/72)",
+    "method_note": "Same listing, shuffles and judge model as revalidation_2026-12-29; only this description changed.",
+    "note": "Left: S12 (control shorter than on other pages) 2 misses, S9 (wrong row selected) 1 miss to ugt-case."
+  },
   "queries": {
     "S1": { "prompt": "หน้ารายงานแสดงวันที่เลื่อนไป 1 วัน แต่เป็นเฉพาะรายการที่สร้างตอนกลางคืน", "expected": "ugt-nextjs-pitfalls" },
     "S2": { "prompt": "กดบันทึกคำขอแล้วกลับมาหน้า list ยังไม่เห็นรายการใหม่ ต้องรอนานมากถึงจะโผล่", "expected": "ugt-nextjs-pitfalls" },

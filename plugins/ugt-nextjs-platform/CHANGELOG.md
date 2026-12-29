@@ -1,5 +1,9 @@
 # Changelog — ugt-nextjs-platform
 
+## 4.117.1 (2026-12-29)
+
+- **pitfalls: เติม 2 อาการกลับเข้า description** — "แก้โค้ดแล้วหน้าไม่เปลี่ยน" และ "เปลี่ยนรูปแล้วยังเห็นรูปเก่า" หลุดไปตอนย่อคำอธิบาย ทำให้ Claude ไปเรียก skill debug ทั่วไปแทน · eval 30 ข้อ × 3: 75 → 87 จาก 90
+
 ## 4.117.0 (2026-12-29)
 
 - **pitfalls: แนวทาง cache** (`references/server-cache.md`) — หน้าช้าให้วัดก่อน แล้วไล่ทีละขั้น: แก้ query → `staleTime` → `unstable_cache` → ตารางสรุป → Redis · Redis ไม่ใช่มาตรฐาน ต้องมีมติของโปรเจค

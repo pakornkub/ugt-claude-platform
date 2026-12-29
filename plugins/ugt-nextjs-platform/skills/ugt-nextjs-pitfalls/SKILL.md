@@ -5,9 +5,12 @@ description: >
   forms, tables or React Query on the org Next.js stack — every rule is a
   shipped incident. Also when the symptom is a date off by one day
   ("วันที่เลื่อน"), a filter returning every row, a save that doesn't refresh
-  the page ("บันทึกแล้วหน้าไม่อัปเดต"), a slow page or a wish to add a cache or
-  Redis ("หน้าช้า อยากทำ cache"), or a build/runtime error in feature code; the symptom table inside lists the rest. Not for SonarQube
-  violations (→ ugt-nextjs-clean-code).
+  the page ("บันทึกแล้วหน้าไม่อัปเดต"), code edits not showing
+  ("แก้โค้ดแล้วหน้าไม่เปลี่ยน"), a replaced image still old
+  ("เปลี่ยนรูปแล้วยังเห็นรูปเก่า"), a slow page or a wish to add a cache or
+  Redis ("หน้าช้า อยากทำ cache"), or a build/runtime error in feature code;
+  the symptom table inside lists the rest. Not for SonarQube violations
+  (→ ugt-nextjs-clean-code).
 paths:
   - "app/**/*.{ts,tsx}"
   - "components/**/*.{ts,tsx}"
