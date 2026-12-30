@@ -186,7 +186,7 @@ export const derive = (f: Facts, given: Marks): View => {
     const result = d.test[group]
     if (!d.noDev && result === 'skip') return node(id, t, 'skip', false, 'ไม่ได้ติดตั้ง')
     if (failed.includes(id)) return node(id, t, 'unknown', false, `ไม่ผ่าน ${d.testDate}`.trim())
-    // Some lines cannot be tried on a live dev (SMTP down, first login on an empty DB): the person decides.
+    // Something could not be tested (an account or a service was missing): the person decides.
     if (!d.noDev && result === 'blocked') return node(id, t, 'unknown', true, `มีข้อที่ทดสอบไม่ได้ ${d.testDate}`.trim())
     return recorded(id, t, result === 'pass', d.testDate, d.noDev)
   })

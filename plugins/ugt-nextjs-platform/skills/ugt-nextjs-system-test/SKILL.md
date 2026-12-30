@@ -226,7 +226,9 @@ report again.
   `login` = the Auth section · `files` = Mail + Upload · `data` = **everything
   else** (Every project, Database, CI / deploy, the project's own flows).
   Any FAIL → `fail` · no FAIL but a BLOCKED → `blocked` · every line PASS → `pass` ·
-  module not installed → `skip`. Results and the date only — never a URL, host or
+  module not installed → `skip`. Two lines a live dev cannot do by nature do not count when
+  they are BLOCKED (the report still shows them): SMTP down, and first login on an empty DB
+  when an admin already exists. Results and the date only — never a URL, host or
   account name. It goes into the next ordinary commit: a push of its own starts a build.
 - A FAIL that is true for every project on the stack (a kit bug) →
   `/ugt-contribute` after the fix, not a silent local patch.
