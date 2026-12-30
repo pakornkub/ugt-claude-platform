@@ -10,7 +10,8 @@ export type State = 'done' | 'now' | 'todo' | 'unknown' | 'skip'
 // isMarked: the state comes from the person's tick, not from a file.
 export type Node = { id: string; title: string; state: State; note: string; canMark: boolean; isMarked: boolean }
 export type Stage = Node & { kids: Node[]; more: number; share: number }
-export type View = { stages: Stage[]; percent: number; where: string; todo: string; command: string; handoff: string }
+// backfill: the command that fills deploy-status.json from past evidence; '' = not needed.
+export type View = { stages: Stage[]; percent: number; where: string; todo: string; command: string; handoff: string; backfill: string }
 
 const PARTS: [string, string][] = [
   ['db', 'Database'], ['test', 'Test และ lint'], ['design', 'Design'],
@@ -92,7 +93,8 @@ export const parseBoard = (text: string): Feature[] => {
   })
 }
 
-// Written by provision.mjs (server), /ugt-nextjs-system-test (test) and /ugt-provision (backup).
+// Written by provision.mjs (server), /ugt-nextjs-system-test (test), /ugt-provision (backup) and,
+// once for a project deployed earlier, /ugt-handoff (all three).
 // Anything unreadable counts as "not recorded": the person can still tick.
 export const parseDeploy = (text: string): Deploy => {
   let all: any
@@ -105,6 +107,7 @@ export const parseDeploy = (text: string): Deploy => {
   }
   const step = all?.server?.step
   return {
+    isRecorded: all !== null && typeof all === 'object' && !Array.isArray(all),
     step: Number.isInteger(step) && step >= 1 && step <= 10 ? step : 0, noDev: all?.server?.noDev === true, date: day(all?.server?.date),
     test, testDate: day(all?.test?.date), backupDate: day(all?.backup?.date),
   }
@@ -236,7 +239,7 @@ export const derive = (f: Facts, given: Marks): View => {
     github: ['Push โปรเจคขึ้น GitHub', 'push โปรเจคนี้ขึ้น GitHub'],
     features: !feature ? ['เลือก feature ถัดไป', '/ugt-help']
       : feature.state === 'blocked' ? [`รออยู่: ${short(feature.name)}`, '/ugt-help'] : [`สร้าง feature: ${short(feature.name)}`, build],
-    server: isShipping ? ['ส่งงานติดตั้งเข้า develop ก่อนตั้งค่า server', '/ugt-help'] : [first('server')?.title ?? 'ตั้งค่า server', '/ugt-provision'],
+    server: isShipping ? [`ส่งงานติดตั้งเข้า ${d.noDev ? 'main' : 'develop'} ก่อนตั้งค่า server`, '/ugt-help'] : [first('server')?.title ?? 'ตั้งค่า server', '/ugt-provision'],
     test: ['ทดสอบทั้งระบบบน dev', '/ugt-nextjs-system-test'],
     prod: [first('prod')?.title ?? 'ขึ้น prod', '/ugt-provision'],
   }
@@ -246,6 +249,9 @@ export const derive = (f: Facts, given: Marks): View => {
     ship !== '' && !isSent && 'server', feature !== undefined && feature.state !== 'blocked' && 'features',
     f.next.includes('/ugt-nextjs-system-test') && 'test', ...stages.map(s => s.id),
   ].filter((x): x is string => typeof x === 'string')
+  // Deployed before the file existed: the evidence is in handoff and Jenkins, which only Claude can read.
+  const isOld = isApp && f.isSetup && f.parts.cicd === true && f.parts.context === true && !d.isRecorded && !isUnmerged && f.remote !== 'no'
+  const backfill = isOld && ['server', 'test', 'prod'].some(isOpen) ? '/ugt-handoff เติมสถานะแผนที่' : ''
   const nowId = order.find(isOpen)
   const now = stages.find(s => s.id === nowId)
   if (now) {
@@ -258,6 +264,6 @@ export const derive = (f: Facts, given: Marks): View => {
   const [todo, command] = now ? action[now.id]! : ['ครบทุก stage แล้ว', '']
   return {
     stages, percent, where: now ? `Stage ${stages.indexOf(now) + 1} จาก ${stages.length} · ${now.title}` : 'เสร็จแล้ว',
-    todo, command, handoff: f.inProgress,
+    todo, command, handoff: f.inProgress, backfill,
   }
 }

@@ -7,7 +7,8 @@ description: >
   of any work chunk, even when the same person continues tomorrow — "บันทึกไว้",
   "บันทึกมติ", "จบงานแล้ว", "save state", "handoff", "checkpoint" — when a feature
   just finished, when a bug was just diagnosed and the fix is worth recording, or
-  when the handoff file looks stale or contradicts the code. These files are the
+  when the handoff file looks stale or contradicts the code. Also fills
+  `/ugt-map` once for a project deployed earlier ("เติมสถานะแผนที่"). These files are the
   TEAM's committed memory, separate from Claude's auto memory. Not for DESIGN
   decisions ("บันทึกมติ design" → the stack's design skill), installing (→
   ugt-<stack>-full-setup), the first docs/project-context/ (→ ugt-context), or a
@@ -28,6 +29,10 @@ team must share lives in these committed files — **on conflict, committed
 files win**.
 
 ## Workflow
+
+**"เติมสถานะแผนที่"** (the `/ugt-map` button, or server/test/prod on the map stay
+"ยังไม่ยืนยัน" on a project already deployed) → follow
+[references/status-backfill.md](references/status-backfill.md) instead of the steps below.
 
 ### Step 1 — update the handoff file (every run)
 
@@ -77,7 +82,7 @@ on every task, and nothing else ever shrinks it:
 
 | What happened this chunk | Write to | How |
 | --- | --- | --- |
-| A feature's status changed | `docs/project-context/board.md` | update **only** the สถานะ column (`☐` `🔨` `⏳ — <รออะไร>` `✅`). This skill is the board's only writer after row creation |
+| A feature's status changed | `docs/project-context/board.md` | update **only** the สถานะ column (`☐` `🔨` `⏳ — <รออะไร>` `✅`). This skill is the board's only writer after row creation (rows are added only by "เติมสถานะแผนที่" on an empty board) |
 | A feature reached `✅ done` | `docs/project-context/business-rules.md` | summarize the **as-built** rules (including what changed from the brief along the way) under its domain, each rule pointing at `path:function`. The feature's brief in `docs/requirements-brief/` is now frozen history |
 | Structure changed (new module, table, flow) | `docs/project-context/architecture.md` | update the affected section — pointers, not prose; deviations get `⚠ deviation:` + reason + date |
 | Endpoint added/changed/removed | `docs/project-context/api.md` | keep the table current |
@@ -110,7 +115,7 @@ extend under a new name (e.g. `.claude/skills/<project>-payroll-rules/`).
 | Done ≤ 10 and file ≤ 8 KB — measure after writing | Let the always-loaded file grow unbounded |
 | Decisions append-only, with reason + rejected alternative | Editing/deleting old decisions, or a bare "decided X" |
 | Design decision → `DESIGN.md` §10 · everything else → `decisions.md` | A third home, or the same decision in two homes |
-| Board: touch only the สถานะ column | Rewrite board rows (they belong to /ugt-requirements) |
+| Board: touch only the สถานะ column | Rewrite board rows (they belong to /ugt-requirements; an empty board may be filled by "เติมสถานะแผนที่") |
 | Board + handoff = feature level | Copy ticket-level state in from the pipeline's own files (`.scratch/<feature>/`, `.superpowers/sdd/`) — or write into them |
 | Feature done → as-built summary into business-rules.md | Leave the knowledge only in the frozen brief |
 | Reference real file/function names | Vague "improved the user page" |

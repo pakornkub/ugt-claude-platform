@@ -7,7 +7,7 @@ import type { Fs, Node, State } from './stages'
 
 const PANE = 'ugt-map'
 const EMPTY: MapState = { facts: null, marks: {}, open: '' }
-const map = atom({ plugin: 'ugt-core', key: 'map' } as const, EMPTY, { shape: 'map-3' })
+const map = atom({ plugin: 'ugt-core', key: 'map' } as const, EMPTY, { shape: 'map-4' })
 
 const COLOR: Record<State, string> = { done: '#22a06b', now: '#3b82f6', todo: '#8b929c', unknown: '#c98a1b', skip: '#8b929c' }
 const GLYPH: Record<State, string> = { done: '✓', now: '●', todo: '○', unknown: '?', skip: '–' }
@@ -119,8 +119,8 @@ export const register: Register = on => {
     }
     const view = derive(facts, marks)
     // Another project's command must not run in this session's folder: ask for a session there.
-    const text = facts.isHere ? view.command : `เปิด session ใหม่ที่ ${facts.root} แล้วสั่ง ${view.command}`
-    const press = async () => {
+    const press = async (command: string) => {
+      const text = facts.isHere ? command : `เปิด session ใหม่ที่ ${facts.root} แล้วสั่ง ${command}`
       const box = await $.prompt.read()
       // Only an empty box or this button's own unsent text may be replaced, never the person's draft.
       const isFree = !box.text.trim() || box.text.trim() === filled
@@ -156,8 +156,15 @@ export const register: Register = on => {
 
         {view.command !== '' && (
           <Box flexDirection="column" gap="sm" alignItems="flex-start">
-            <Button key="go" variant="primary" label={`${facts.isHere ? 'ใส่คำสั่ง' : 'เปิด session แล้วสั่ง'}: ${view.command}`} onPress={press} />
+            <Button key="go" variant="primary" label={`${facts.isHere ? 'ใส่คำสั่ง' : 'เปิด session แล้วสั่ง'}: ${view.command}`} onPress={() => press(view.command)} />
             <Text size="footnote" dimColor>ข้อความจะไปอยู่ในช่องแชต กด Enter เพื่อส่ง</Text>
+          </Box>
+        )}
+
+        {view.backfill !== '' && (
+          <Box flexDirection="column" gap="sm" alignItems="flex-start">
+            <Text size="footnote" dimColor>เคย deploy แล้ว? ให้ Claude หาหลักฐานจาก handoff และผล build แล้วติ๊กให้</Text>
+            <Button key="backfill" label="เติมสถานะจากงานที่ผ่านมา" onPress={() => press(view.backfill)} />
           </Box>
         )}
 

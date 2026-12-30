@@ -98,16 +98,30 @@ test('a line that could not be tried on dev → the person may tick it', async (
 
 test('setup not merged yet → provision steps do not hide it; a green dev build does', async () => {
   const files = { '.claude/state/handoff.md': '## Next\n- Ship the setup: PR into develop, then /ugt-provision\n' }
-  for (const s of [undefined, server(5), server(7), server(9, true)]) assert.match((await view(s, { files })).todo, /ส่งงานติดตั้งเข้า develop/)
+  for (const s of [undefined, server(5), server(7)]) assert.match((await view(s, { files })).todo, /ส่งงานติดตั้งเข้า develop/)
+  assert.match((await view(server(9, true), { files })).todo, /ส่งงานติดตั้งเข้า main/)
   assert.equal((await view(server(6), { files, marks: { 'server/1': 'done' } })).todo, 'วาง nginx')
   for (const s of [server(8), server(10, true)]) assert.equal((await view(s, { files })).of('server').state, 'done')
 })
 
-test('the example in the system-test and provision skills is what the map reads', async () => {
+test('deployed before the file existed → offers the backfill until the file is there', async () => {
+  const ask = '/ugt-handoff เติมสถานะแผนที่'
+  assert.equal((await view()).backfill, ask)
+  assert.equal((await view('{')).backfill, ask)
+  for (const s of ['{}', server(8)]) assert.equal((await view(s)).backfill, '')
+  assert.equal((await view(undefined, { marks: { server: 'skip', test: 'skip', prod: 'skip' } })).backfill, '')
+  assert.equal((await view(undefined, { files: { 'CLAUDE.md': '' } })).backfill, '')
+  assert.equal((await view(undefined, { files: { '.git/config': '[core]' } })).backfill, '')
+  assert.equal((await view(undefined, { files: { '.claude/state/handoff.md': '## Next\n- Ship the setup: PR into develop\n' } })).backfill, '')
+})
+
+test('the example in the system-test, provision and handoff skills is what the map reads', async () => {
   const { readFileSync } = await import('node:fs')
   const block = f => readFileSync(new URL(f, import.meta.url), 'utf8').match(/```json\r?\n([\s\S]*?)```/)?.[1] ?? ''
   const d = parseDeploy(block('../../../ugt-nextjs-platform/skills/ugt-nextjs-system-test/SKILL.md'))
   assert.deepEqual(d.test, { login: 'pass', data: 'fail', files: 'skip' })
   assert.ok(d.testDate)
   assert.ok(parseDeploy(block('../../skills/ugt-provision/SKILL.md')).backupDate)
+  const old = parseDeploy(block('../../skills/ugt-handoff/references/status-backfill.md'))
+  assert.deepEqual([old.step, old.noDev, old.date, old.backupDate], [10, false, '2026-12-25', '2026-12-26'])
 })

@@ -35,6 +35,7 @@ Read-only: look at files, write nothing, start no setup. If the user answers
 | `Jenkinsfile` | CI/CD done |
 | `prisma/schema.prisma` · `better-auth` in deps, or `middleware.ts` / `proxy.ts` · `vitest` in deps · what the pages save and where | the Database / Login / Test rows of §3 |
 | `docs/project-context/board.md` | feature status |
+| `docs/project-context/deploy-status.json` | server, dev test and prod steps already done (§2) |
 | `ONBOARDING.md` | the team's start-here guide exists |
 
 Pipeline (Next.js), first match wins: the `ugt:start` block in `CLAUDE.md` —
@@ -53,6 +54,10 @@ commands (`/grill-with-docs`, `/to-spec`, `/to-tickets`, `/implement`,
 `mattpocock-skills:*` skill in it means they are installed.
 
 ## 2. Pick the next step — first row that matches wins
+
+`docs/project-context/deploy-status.json` beats a leftover line under Next: `server.step` 8 or more = the setup
+is merged and the server side done, so the "Ship the setup" and `/ugt-provision` rows do not match · `test` with
+`login`, `data` and `files` all `pass` or `skip` = the `/ugt-nextjs-system-test` rows do not match.
 
 | State | Next step |
 |---|---|
@@ -203,7 +208,7 @@ when the user says so.
   project beside this one). Opens by itself at session start only while a Next.js project has no org
   setup yet; an open pane rereads the files after every turn. Server, dev test and prod come from
   `docs/project-context/deploy-status.json` (written by `/ugt-provision` and `/ugt-nextjs-system-test`); no
-  record → the person ticks. Skip / done ticks are per person and not visible here.
+  record → the person ticks, or `/ugt-handoff เติมสถานะแผนที่` fills it once on a project already deployed. Skip / done ticks are per person and not visible here.
 - `/ugt-handoff` — end of every work chunk ("จบงานแล้ว", "บันทึกไว้"). Skipping
   it means the next session starts blind.
 - `/ugt-nextjs-kit-sync` — after every `/plugin update`.

@@ -1,0 +1,4 @@
+{
+  "server": { "step": 10, "noDev": false, "date": "2026-12-22" },
+  "test": { "login": "pass", "data": "pass", "files": "skip", "date": "2026-12-21" }
+}

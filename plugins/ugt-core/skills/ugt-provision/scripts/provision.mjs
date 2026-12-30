@@ -187,7 +187,9 @@ export function deployStatus(text, { step, noDev, date }) {
   const all = text.trim() ? JSON.parse(text) : {};
   if (all === null || typeof all !== 'object' || Array.isArray(all)) throw new Error('ไม่ใช่ JSON object');
   const old = all.server;
-  if (old?.noDev === noDev && old.step >= step) return undefined;
+  // เลขที่แผนที่อ่านไม่ได้ (แก้มือผิด เช่น "10" หรือ 99) = ไม่เคยจด ไม่งั้นค่าเสียจะกันการจดตลอดไป
+  const isValid = Number.isInteger(old?.step) && old.step >= 1 && old.step <= GUIDE.length;
+  if (isValid && old.noDev === noDev && old.step >= step) return undefined;
   return `${JSON.stringify({ ...all, server: { step, noDev, date } }, null, 2)}\n`;
 }
 
