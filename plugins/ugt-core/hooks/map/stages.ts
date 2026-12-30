@@ -1,4 +1,4 @@
-import type { Facts, Feature, Marks } from '../../types'
+import type { Deploy, Facts, Feature, Marks, TestGroup } from '../../types'
 
 export type Fs = {
   exists: (path: string) => Promise<boolean>
@@ -7,7 +7,8 @@ export type Fs = {
 }
 export type State = 'done' | 'now' | 'todo' | 'unknown' | 'skip'
 // canMark: files cannot prove this one, so the person may tick it.
-export type Node = { id: string; title: string; state: State; note: string; canMark: boolean }
+// isMarked: the state comes from the person's tick, not from a file.
+export type Node = { id: string; title: string; state: State; note: string; canMark: boolean; isMarked: boolean }
 export type Stage = Node & { kids: Node[]; more: number; share: number }
 export type View = { stages: Stage[]; percent: number; where: string; todo: string; command: string; handoff: string }
 
@@ -17,8 +18,7 @@ const PARTS: [string, string][] = [
 ]
 // The first 7 of GUIDE in skills/ugt-provision/scripts/provision.mjs: provision.test.mjs compares them.
 const SERVER = ['ไฟล์และ branch พร้อม', 'กรอก provision.env', 'สร้าง database', 'กรอก .env', 'รัน script', 'วาง nginx', 'Build dev']
-const TESTS = ['Login และสิทธิ์', 'ข้อมูล', 'Mail และไฟล์แนบ']
-const PROD = ['Build prod', 'ตั้ง backup']
+const TESTS: [TestGroup, string][] = [['login', 'Login และสิทธิ์'], ['data', 'ข้อมูลและ flow หลัก'], ['files', 'Mail และไฟล์แนบ']]
 const MAX_KIDS = 8
 
 export const section = (text: string, title: string): string => {
@@ -92,6 +92,24 @@ export const parseBoard = (text: string): Feature[] => {
   })
 }
 
+// Written by provision.mjs (server), /ugt-nextjs-system-test (test) and /ugt-provision (backup).
+// Anything unreadable counts as "not recorded": the person can still tick.
+export const parseDeploy = (text: string): Deploy => {
+  let all: any
+  try { all = JSON.parse(text) } catch { all = null }
+  const day = (v: unknown) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ''
+  const test: Deploy['test'] = {}
+  for (const [group] of TESTS) {
+    const result = all?.test?.[group]
+    if (result === 'pass' || result === 'fail' || result === 'blocked' || result === 'skip') test[group] = result
+  }
+  const step = all?.server?.step
+  return {
+    step: Number.isInteger(step) && step >= 1 && step <= 10 ? step : 0, noDev: all?.server?.noDev === true, date: day(all?.server?.date),
+    test, testDate: day(all?.test?.date), backupDate: day(all?.backup?.date),
+  }
+}
+
 export const scan = async (fs: Fs, root: string, isHere: boolean): Promise<Facts> => {
   const at = (path: string) => `${root}/${path}`
   const has = (path: string) => fs.exists(at(path)).catch(() => false)
@@ -112,6 +130,7 @@ export const scan = async (fs: Fs, root: string, isHere: boolean): Promise<Facts
     read('CLAUDE.md'), read('docs/project-context/board.md'), read('.claude/state/handoff.md'),
     has('docs/agents/issue-tracker.md'), fs.read(`${gitBase}/.git/config`).catch(() => ''),
   ])
+  const deploy = parseDeploy(await read('docs/project-context/deploy-status.json'))
   const [db, design, guard, cicd, context] = await Promise.all([
     any('prisma/schema.prisma', `${dir}prisma/schema.prisma`), any('docs/DESIGN.md', `${dir}docs/DESIGN.md`),
     any(`${dir}middleware.ts`, `${dir}proxy.ts`, `${dir}src/middleware.ts`, `${dir}src/proxy.ts`),
@@ -127,17 +146,21 @@ export const scan = async (fs: Fs, root: string, isHere: boolean): Promise<Facts
     pipeline: claude.includes('### Merging a feature branch (mattpocock)') ? 'mattpocock'
       : claude.includes('### Sizing a feature/bug before the pipeline') ? 'superpowers' : '',
     hasTracker, features: parseBoard(board),
-    inProgress: firstItem(section(handoff, 'In progress')), next: section(handoff, 'Next'),
+    inProgress: firstItem(section(handoff, 'In progress')), next: section(handoff, 'Next'), deploy,
   }
 }
 
 export const short = (name: string) => name.length > 60 ? `${name.slice(0, 60).trimEnd()}…` : name
 
-export const derive = (f: Facts, marks: Marks): View => {
+export const derive = (f: Facts, given: Marks): View => {
+  const d = f.deploy
+  const failed = TESTS.flatMap(([group], i) => !d.noDev && d.test[group] === 'fail' ? [`test/${i + 1}`] : [])
+  // A recorded failure beats a "done" tick, on its row and on the stage: an old tick must not hide it.
+  const marks: Marks = Object.fromEntries(Object.entries(given).filter(([id, m]) => m !== 'done' || !(failed.includes(id) || (id === 'test' && failed.length > 0))))
   const node = (id: string, title: string, proof: State, canMark = false, note = ''): Node => {
     const state = proof === 'done' ? 'done' : (marks[id] ?? proof)
     const isAuto = proof === 'skip' && !marks[id]
-    return { id, title, state, canMark, note: state === 'skip' ? (isAuto ? note : 'ข้าม') : state === 'done' && proof !== 'done' ? 'ติ๊กเอง' : note }
+    return { id, title, state, canMark, isMarked: proof !== 'done' && marks[id] !== undefined, note: state === 'skip' ? (isAuto ? note : 'ข้าม') : state === 'done' && proof !== 'done' ? 'ติ๊กเอง' : note }
   }
   const isDone = (n: Node) => n.state === 'done' || n.state === 'skip'
   const stage = (id: string, title: string, proof: State, all: Node[] = [], canMark = false, note = ''): Stage => {
@@ -149,7 +172,26 @@ export const derive = (f: Facts, marks: Marks): View => {
     if (isClosed && (proof !== 'todo' || id === 'features')) return { ...node(id, title, all.some(k => k.state === 'done') ? 'done' : 'skip', false, ''), kids, more, share }
     return { ...node(id, title, proof, canMark, note), kids, more, share }
   }
-  const manual = (id: string, names: string[]) => names.map((n, i) => node(`${id}/${i + 1}`, n, 'unknown', true, 'ยังไม่ยืนยัน'))
+  // "Ship the setup" stays under Next until the setup is merged; sent to the admin = nothing left here.
+  const ship = f.next.split('\n').find(l => /\/ugt-provision|ship the setup/i.test(l)) ?? ''
+  const isSent = /ส่ง.*(admin|ผู้ดูแล)(\/DBA)?\s*(แล้ว|✅|\d{4}-)|sent to (the )?admin/i.test(ship)
+  // Provision never checks that the setup is merged; only a green build proves it.
+  const isUnmerged = !isSent && /ship the setup/i.test(ship) && d.step < (d.noDev ? 10 : 8)
+  // Provision says "next is step n": the ones before it are behind the project. No record = the person ticks.
+  const recorded = (id: string, title: string, isDone: boolean, date: string, isUnused = false): Node =>
+    isUnused ? node(id, title, 'skip', false, 'ไม่มี dev') : isDone ? node(id, title, 'done', false, date) : node(id, title, 'unknown', true, 'ยังไม่ยืนยัน')
+  const server = SERVER.map((t, i) => recorded(`server/${i + 1}`, t, d.step > i + 1 && !(i === 0 && isUnmerged), '', d.noDev && i === 6))
+  const tests = TESTS.map(([group, t], i) => {
+    const id = `test/${i + 1}`
+    const result = d.test[group]
+    if (!d.noDev && result === 'skip') return node(id, t, 'skip', false, 'ไม่ได้ติดตั้ง')
+    if (failed.includes(id)) return node(id, t, 'unknown', false, `ไม่ผ่าน ${d.testDate}`.trim())
+    // Something could not be tested (an account or a service was missing): the person decides.
+    if (!d.noDev && result === 'blocked') return node(id, t, 'unknown', true, `มีข้อที่ทดสอบไม่ได้ ${d.testDate}`.trim())
+    return recorded(id, t, result === 'pass', d.testDate, d.noDev)
+  })
+  // Step 9 only says a prod build exists; step 10 says it is green.
+  const prod = [recorded('prod/1', 'Build prod', d.step >= 10, ''), recorded('prod/2', 'ตั้ง backup', d.backupDate !== '', d.backupDate)]
   const isApp = f.kind === 'app'
 
   const RANK = { doing: 0, todo: 1, blocked: 2, done: 3 }
@@ -173,9 +215,9 @@ export const derive = (f: Facts, marks: Marks): View => {
     stage('features', 'สร้าง feature ทีละตัว', f.features.length === 0 ? (isApp ? 'unknown' : 'todo') : left.length === 0 ? 'done' : 'todo',
       features,
       f.features.length === 0 && isApp, f.features.length === 0 ? (isApp ? 'ไม่มีข้อมูลใน board' : '') : `${done}/${f.features.length} เสร็จ`),
-    stage('server', 'ตั้งค่า server', 'unknown', manual('server', SERVER), true, 'ยังไม่ยืนยัน'),
-    stage('test', 'ทดสอบบน dev', 'unknown', manual('test', TESTS), true, 'ยังไม่ยืนยัน'),
-    stage('prod', 'ขึ้น prod', 'unknown', manual('prod', PROD), true, 'ยังไม่ยืนยัน'),
+    stage('server', 'ตั้งค่า server', 'unknown', server, true, d.step ? `provision ${d.date}`.trim() : 'ยังไม่ยืนยัน'),
+    stage('test', 'ทดสอบบน dev', 'unknown', tests, failed.length === 0, failed.length ? `ไม่ผ่าน ${failed.length} หมวด` : 'ยังไม่ยืนยัน'),
+    stage('prod', 'ขึ้น prod', 'unknown', prod, true, 'ยังไม่ยืนยัน'),
   ]
   const isOpen = (id: string) => { const s = stages.find(x => x.id === id)!; return s.state !== 'done' && s.state !== 'skip' }
   const missing = (id: string) => f.isSetup ? stages[2]!.kids.find(k => k.id === id && !isDone(k)) : undefined
@@ -184,10 +226,7 @@ export const derive = (f: Facts, marks: Marks): View => {
   const first = (id: string) => (id === 'setup' && (context ?? tracker)) || stages.find(s => s.id === id)!.kids.find(k => !isDone(k))
   const feature = f.features.find(x => x.id === first('features')?.id)
   const build = !feature ? '' : f.pipeline === 'mattpocock' ? `/grill-with-docs ${feature.name}` : `สร้าง feature ${feature.name}${feature.brief ? ` ตาม ${feature.brief}` : ''}`
-  // "Ship the setup" stays under Next until the setup is merged; sent to the admin = nothing left here.
-  const ship = f.next.split('\n').find(l => /\/ugt-provision|ship the setup/i.test(l)) ?? ''
-  const isSent = /ส่ง.*(admin|ผู้ดูแล)(\/DBA)?\s*(แล้ว|✅|\d{4}-)|sent to (the )?admin/i.test(ship)
-  const isShipping = !isSent && /ship the setup/i.test(ship) && first('server')?.id === 'server/1'
+  const isShipping = isUnmerged && first('server')?.id === 'server/1'
   const action: { [id: string]: [string, string] } = {
     req: ['เขียนสิ่งที่อยากสร้างก่อน', '/ugt-help'],
     brief: ['สรุป requirement เป็นรายการ feature', '/ugt-requirements'],

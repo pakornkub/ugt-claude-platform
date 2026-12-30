@@ -201,7 +201,9 @@ when the user says so.
 
 - `/ugt-map` — a pane with the project's stages as a clickable diagram (Next.js; `/ugt-map <name>` for a
   project beside this one). Opens by itself at session start only while a Next.js project has no org
-  setup yet; an open pane rereads the files after every turn. Its skip / done ticks are per person and not visible here.
+  setup yet; an open pane rereads the files after every turn. Server, dev test and prod come from
+  `docs/project-context/deploy-status.json` (written by `/ugt-provision` and `/ugt-nextjs-system-test`); no
+  record → the person ticks. Skip / done ticks are per person and not visible here.
 - `/ugt-handoff` — end of every work chunk ("จบงานแล้ว", "บันทึกไว้"). Skipping
   it means the next session starts blind.
 - `/ugt-nextjs-kit-sync` — after every `/plugin update`.

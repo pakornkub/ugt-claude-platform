@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { busyPorts, getEnv, jobXml, nginxPlan, portOpen, sameDb, setEnv, unfilled, usesSa, nextStep } from './provision.mjs';
+import { busyPorts, deployStatus, getEnv, jobXml, nginxPlan, portOpen, sameDb, setEnv, unfilled, usesSa, nextStep } from './provision.mjs';
 
 test('setEnv แทนเฉพาะบรรทัดของตัวเอง คง CRLF และไม่ตีความ $', () => {
   assert.equal(setEnv('A=1\r\nB=2\r\n', 'A', "x$&$'"), "A=x$&$'\r\nB=2\r\n");
@@ -97,7 +97,7 @@ test('portOpen แยกมีแอป / ว่าง', async () => {
 const HOOK = { name: 'jenkins', url: 'http://ci:8080/jenkins/sonarqube-webhook/', hasSecret: false };
 // ห้ามเรียก gh จริงจาก test
 const GH_STUB = `--import=data:text/javascript,${encodeURIComponent("import cp from 'node:child_process';import{syncBuiltinESMExports}from'node:module';cp.execFileSync=()=>process.env.GH_HOOKS;syncBuiltinESMExports()")}`;
-async function run({ prod, dev, local, twin, smtpHost = '', gitCredential = '', args = [], credentialExists = false, credentialDenied = false, jenkinsDown = false, ready = false, health = 200, origin, dockerHost = '', located = false, noBlock = false, handoff, oldClient = false, jobs = {}, hooks = { ref: [HOOK], 'ref-dev': [HOOK] } }) {
+async function run({ prod, dev, local, twin, smtpHost = '', gitCredential = '', args = [], credentialExists = false, credentialDenied = false, jenkinsDown = false, ready = false, health = 200, origin, dockerHost = '', located = false, noBlock = false, handoff, status, oldClient = false, jobs = {}, hooks = { ref: [HOOK], 'ref-dev': [HOOK] } }) {
   const posts = [];
   const bodies = [];
   const server = createServer((req, res) => {
@@ -137,6 +137,8 @@ async function run({ prod, dev, local, twin, smtpHost = '', gitCredential = '', 
   handoff ??= args.includes('--no-dev') && '**มี environment เดียว (prod) ไม่มี dev**';
   if (handoff) { mkdirSync(join(dir, 'docs')); writeFileSync(join(dir, 'docs', 'admin-handoff.md'), handoff); }
   if (local) writeFileSync(join(dir, '.env.local'), local);
+  const statusFile = join(dir, 'docs', 'project-context', 'deploy-status.json');
+  if (status !== undefined) { mkdirSync(join(dir, 'docs', 'project-context'), { recursive: true }); writeFileSync(statusFile, status); }
   writeFileSync(join(dir, 'nginx.conf'), located ? `${conf}\nlocation /new { proxy_pass http://10.0.0.1:3062/new; }\nlocation /new-dev { proxy_pass http://10.0.0.1:3063/new-dev; }` : conf);
   if (ready && !noBlock) writeFileSync(join(dir, 'nginx-new.conf'), `${nginxPlan(conf, { slug: 'new', like: 'ref', own: dev === undefined ? [3062] : [3062, 3063], noDev: dev === undefined }).map((p) => p.block).join('\n\n')}\n`);
   const gh = JSON.stringify([{ id: 1, active: true, config: { url: `${base}/jenkins/github-webhook/`, content_type: 'json', insecure_ssl: '1' } }]);
@@ -148,7 +150,7 @@ async function run({ prod, dev, local, twin, smtpHost = '', gitCredential = '', 
     child.stdout.on('data', (d) => { out += d; });
     child.stderr.on('data', (d) => { out += d; });
     const code = await new Promise((r) => child.on('close', r));
-    return { code, out, posts, bodies, prodAfter: readFileSync(join(dir, '.env'), 'utf8'), devAfter: dev && readFileSync(join(dir, '.env.dev'), 'utf8'), blocks: existsSync(join(dir, 'nginx-new.conf')) ? readFileSync(join(dir, 'nginx-new.conf'), 'utf8') : undefined, localAfter: local && readFileSync(join(dir, '.env.local'), 'utf8') };
+    return { code, out, status: existsSync(statusFile) ? readFileSync(statusFile, 'utf8') : undefined, posts, bodies, prodAfter: readFileSync(join(dir, '.env'), 'utf8'), devAfter: dev && readFileSync(join(dir, '.env.dev'), 'utf8'), blocks: existsSync(join(dir, 'nginx-new.conf')) ? readFileSync(join(dir, 'nginx-new.conf'), 'utf8') : undefined, localAfter: local && readFileSync(join(dir, '.env.local'), 'utf8') };
   } finally {
     server.close();
     rmSync(root, { recursive: true, force: true });
@@ -394,6 +396,36 @@ test('รันครบทุกส่วน: ข้อที่บอกตร
     assert.equal(r.code, code, at);
     assert.equal(r.posts.length, posts, at);
   }
+});
+
+test('deployStatus: ไม่ถอยหลัง คงผลของ skill อื่น และเริ่มใหม่เมื่อมีหรือไม่มี dev เปลี่ยน', () => {
+  const at = (step, noDev = false) => ({ step, noDev, date: '2026-12-30' });
+  const first = deployStatus('', at(6));
+  assert.deepEqual(JSON.parse(first), { server: at(6) });
+  assert.equal(deployStatus(first, at(6)), undefined);
+  assert.equal(deployStatus(first, at(5)), undefined);
+  assert.deepEqual(JSON.parse(deployStatus('{"test":{"login":"pass"},"server":{"step":6,"noDev":false}}', at(8))), { test: { login: 'pass' }, server: at(8) });
+  assert.equal(JSON.parse(deployStatus('{"server":{"step":10,"noDev":true}}', at(7))).server.step, 7);
+  assert.throws(() => deployStatus('[]', at(6)));
+  assert.throws(() => deployStatus('{', at(6)));
+});
+
+test('จดสถานะให้ /ugt-map เฉพาะรอบที่ตรวจครบและไม่มี 🔴', async () => {
+  const go = (extra = {}, ...args) => run({
+    prod: envFile('p', 3062, ''), dev: envFile('d', 3063, ''), ready: true, credentialExists: true,
+    jobs: { new: { branch: 'main', disabled: true }, 'new-dev': { branch: 'develop', built: true, green: true } },
+    hooks: { ref: [HOOK], 'ref-dev': [HOOK], new: [HOOK], 'new-dev': [HOOK] }, args: ['--nginx-conf', 'NGINX', ...args], ...extra,
+  });
+  const ok = await go();
+  assert.equal(JSON.parse(ok.status).server.step, 8);
+  assert.match(ok.out, /จดสถานะ.*ข้อ 8/);
+  assert.deepEqual(Object.keys(JSON.parse(ok.status).server), ['step', 'noDev', 'date']); // ห้ามมี host, port หรือ URL: repo อาจ public
+  assert.equal(JSON.parse((await go({ health: 404 })).status).server.step, 6);
+  for (const r of await Promise.all([go({ origin: '' }), go({}, '--only', 'jobs'), go({}, '--update-env', 'dev', '--apply')])) assert.equal(r.status, undefined, r.out);
+  const broken = await go({ status: '{' });
+  assert.equal(broken.status, '{');
+  assert.equal(broken.code, 0);
+  assert.match(broken.out, /จดสถานะให้ \/ugt-map ไม่ได้/);
 });
 
 test('ข้อ 6 บอกให้เปิดไฟล์ nginx เฉพาะเมื่อมีไฟล์นั้นจริง', async () => {

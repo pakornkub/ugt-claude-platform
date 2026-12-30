@@ -1,0 +1,4 @@
+{
+  "name": "supply-requisition",
+  "dependencies": { "next": "16.5.3" }
+}
