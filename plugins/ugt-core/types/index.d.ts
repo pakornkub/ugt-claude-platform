@@ -1,6 +1,17 @@
 export type Mark = 'skip' | 'done'
 export type Marks = { [id: string]: Mark }
 export type Feature = { id: string; name: string; brief: string; state: 'done' | 'doing' | 'blocked' | 'todo' }
+export type TestGroup = 'login' | 'data' | 'files'
+/** docs/project-context/deploy-status.json: what provision, system-test and the backup owner confirmed. */
+export type Deploy = {
+  /** Provision's next step (1-10); 0 = never recorded. */
+  step: number
+  noDev: boolean
+  date: string
+  test: { [group in TestGroup]?: 'pass' | 'fail' | 'blocked' | 'skip' }
+  testDate: string
+  backupDate: string
+}
 export type Facts = {
   root: string
   /** The main repo when root is a git worktree, else root: marks belong to the project. */
@@ -19,6 +30,7 @@ export type Facts = {
   features: Feature[]
   inProgress: string
   next: string
+  deploy: Deploy
 }
 export type MapState = { facts: Facts | null; marks: Marks; open: string }
 

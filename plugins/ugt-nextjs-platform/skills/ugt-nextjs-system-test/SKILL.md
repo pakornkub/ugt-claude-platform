@@ -212,6 +212,22 @@ report again.
   walked the whole checklist also removes the full-setup line
   "… → `/ugt-nextjs-system-test` (live)" from Next — that step is done
   (`ugt-help` routes here while the line is there).
+- **Live run that walked the whole checklist** (not container, not a one-change
+  check): record it in `docs/project-context/deploy-status.json`, which `/ugt-map`
+  reads. Set only the `test` key, keep every other key, create the file if missing;
+  after a re-run, update it:
+
+  ```json
+  {
+    "test": { "login": "pass", "data": "fail", "files": "skip", "date": "2026-12-30" }
+  }
+  ```
+
+  `login` = the Auth section · `files` = Mail + Upload · `data` = **everything
+  else** (Every project, Database, CI / deploy, the project's own flows).
+  Any FAIL → `fail` · no FAIL but a BLOCKED → `blocked` · every line PASS → `pass` ·
+  module not installed → `skip`. Results and the date only — never a URL, host or
+  account name. It goes into the next ordinary commit: a push of its own starts a build.
 - A FAIL that is true for every project on the stack (a kit bug) →
   `/ugt-contribute` after the fix, not a silent local patch.
 - Live mode: delete the `[TEST]` records you created, through the UI.
@@ -239,3 +255,4 @@ report again.
 - [ ] The report went to the user before the first fix
 - [ ] Container stack torn down (or the user told how); live `[TEST]` records removed
 - [ ] `handoff.md` carries the result and the open items
+- [ ] Whole-checklist live run: `deploy-status.json` has the `test` key, other keys untouched

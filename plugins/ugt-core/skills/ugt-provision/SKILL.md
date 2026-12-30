@@ -46,6 +46,10 @@ table D), before step 7 on every project.
 - Always dry run → the user looks at the `+` lines → `--apply` → dry run again = 0.
 - **`sa` is refused.** `--allow-sa` exists for one case: the user says, in their own words
   and for this project, that `sa` is intended. Never offer it, never carry it to another project.
+- `docs/project-context/deploy-status.json` in the project is the step record `/ugt-map` reads. The script
+  writes `server` itself, dry run included, after a full run with no 🔴 (never with `--only` / `--update-env`);
+  it never goes back a step. It holds a step number and a date, no host or secret. It goes into the next
+  ordinary commit, never a push of its own (that starts a build).
 - One step per reply, in the shape below. The script ends every run with
   `👉 ทำต่อ: ข้อ n/10 …` — follow it; do not invent another order.
   It cannot see a test result, so it stays on step 8 until prod is green: the user says dev passes → give step 9.
@@ -111,6 +115,15 @@ Command for step 5 — fill in the real absolute path of this skill's folder and
 
 ```powershell
 node --env-file=C:\secure\provision.env <skill-dir>\scripts\provision.mjs --project my-app --name "My App" --like ugt-hrms --dir D:\Projects\my-app
+```
+
+**Step 10, after the user says the backup is set** → add `backup` to `docs/project-context/deploy-status.json`
+with today's date, keep every other key:
+
+```json
+{
+  "backup": { "date": "2026-12-30" }
+}
 ```
 
 **No dev** — `docs/admin-handoff.md` says `มี environment เดียว (prod) ไม่มี dev` → add `--no-dev` to every

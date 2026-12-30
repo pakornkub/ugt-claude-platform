@@ -2,7 +2,7 @@
 // ตั้งค่า Jenkins / SonarQube / Keycloak / GitHub ให้โปรเจคใหม่ แทนการทำมือตาม docs/admin-handoff.md
 // ค่าเริ่มต้นเป็น dry run · รันซ้ำได้ (ของที่มีแล้วไม่แตะ ยกเว้น credential ที่สั่งด้วย --update-env) · ไม่พิมพ์ token/secret ออกจอ · วิธีใช้: ../SKILL.md
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { connect } from 'node:net';
 import { basename, dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -178,6 +178,17 @@ export async function nextStep({ slug, noDev, blockFile, apply, build, only, pro
   if (await hasBuild(slug)) return [9, [`Jenkins → ${slug} → ดูผล build ล่าสุด`, 'ไม่เขียว → แก้แล้ว build ใหม่'], 'build เป็นสีเขียว (เหลืองยังไม่ผ่าน)', noDev ? undefined : 'ยังไม่ได้ทดสอบ dev → ทำข้อ 8 ก่อน'];
   if (noDev) return [9, [notify, `Jenkins → ${slug} → Enable → Build Now`], 'build เป็นสีเขียว (เหลืองยังไม่ผ่าน)', 'build นี้ขึ้น prod ทันที ไม่มี dev ให้ลองก่อน'];
   return [8, ['login และทดสอบที่ dev (Next.js: /ugt-nextjs-system-test)'], `dev ใช้งานได้จริง → ไป${title(9)}`];
+}
+
+// ---------- สถานะให้แผง /ugt-map ----------
+// คืนเนื้อไฟล์ใหม่ หรือ undefined ถ้าไม่ต้องเขียน · คง test / backup ที่ skill อื่นจดไว้
+// ไม่ถอยหลัง: dry run ที่มีรายการใหม่บนโปรเจคที่ขึ้น prod แล้วได้ข้อ 5 ทั้งที่ของเดิมยังเสร็จอยู่ · จดผิดจริง → ลบ "server" ในไฟล์แล้วรันใหม่
+export function deployStatus(text, { step, noDev, date }) {
+  const all = text.trim() ? JSON.parse(text) : {};
+  if (all === null || typeof all !== 'object' || Array.isArray(all)) throw new Error('ไม่ใช่ JSON object');
+  const old = all.server;
+  if (old?.noDev === noDev && old.step >= step) return undefined;
+  return `${JSON.stringify({ ...all, server: { step, noDev, date } }, null, 2)}\n`;
 }
 
 // ---------- main ----------
@@ -592,6 +603,18 @@ async function main() {
     hasBuild: (app) => builds(app, 'lastBuild'),
   });
   console.log(`\n👉 ทำต่อ: ${title(n)}\n${todo.map((t, i) => `  ${i + 1}. ${t}`).join('\n')}\n✅ เสร็จเมื่อ: ${done}${careful ? `\n⚠️  ระวัง: ${careful}` : ''}`);
+  // มี 🔴 หรือรันไม่ครบทุกส่วน = เลขข้อไม่ได้แปลว่าข้อก่อนหน้าเสร็จ จึงไม่จด · จดใน dry run ด้วย เพราะข้อ 6 ขึ้นไปรู้จากการรันซ้ำ
+  if (!problems.length && !o.only && !updateEnv.length) {
+    const file = join(o.dir, 'docs', 'project-context', 'deploy-status.json');
+    try {
+      const text = deployStatus(existsSync(file) ? readFileSync(file, 'utf8') : '', { step: n, noDev, date: new Date().toLocaleDateString('sv-SE') });
+      if (text) {
+        mkdirSync(dirname(file), { recursive: true });
+        writeFileSync(file, text);
+        console.log(`\n📝 จดสถานะให้ /ugt-map: docs/project-context/deploy-status.json → ข้อ ${n}`);
+      }
+    } catch (err) { console.log(`\n⚠️  จดสถานะให้ /ugt-map ไม่ได้ (${err.message}) — ไม่กระทบการตั้งค่า`); }
+  }
   if (problems.length) process.exitCode = 1;
 }
 

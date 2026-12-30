@@ -7,7 +7,7 @@ import type { Fs, Node, State } from './stages'
 
 const PANE = 'ugt-map'
 const EMPTY: MapState = { facts: null, marks: {}, open: '' }
-const map = atom({ plugin: 'ugt-core', key: 'map' } as const, EMPTY, { shape: 'map-2' })
+const map = atom({ plugin: 'ugt-core', key: 'map' } as const, EMPTY, { shape: 'map-3' })
 
 const COLOR: Record<State, string> = { done: '#22a06b', now: '#3b82f6', todo: '#8b929c', unknown: '#c98a1b', skip: '#8b929c' }
 const GLYPH: Record<State, string> = { done: '✓', now: '●', todo: '○', unknown: '?', skip: '–' }
@@ -128,7 +128,7 @@ export const register: Register = on => {
       if (!isFree || !(await $.prompt.fill({ text })).isFilled) $.ui.toast(`พิมพ์ในแชต: ${text}`)
     }
     const actions = (n: Node) => {
-      if (marks[n.id] && (n.state === 'skip' || n.state === 'done')) {
+      if (n.isMarked && (n.state === 'skip' || n.state === 'done')) {
         return <Button key={`undo:${n.id}`} label={n.state === 'skip' ? 'เลิกข้าม' : 'ยกเลิกติ๊ก'} dimColor onPress={() => setMark($, n.id, null)} />
       }
       if (n.state === 'done' || n.state === 'skip') return null
