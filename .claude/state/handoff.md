@@ -1,11 +1,12 @@
 # Handoff
 
-Last updated: 2026-12-29 · รายละเอียดเต็มก่อนย่อ: `.claude/state/archive/handoff-2026-12-25.md`
+Last updated: 2026-12-30 · รายละเอียดเต็มก่อนย่อ: `.claude/state/archive/handoff-2026-12-25.md`
 
 ## In progress
-- Nothing in progress (nextjs 4.117.1 merge และติด tag แล้วที่ `10d7a47` · core 2.33.1 ที่ `c8ad556`)
+- Nothing in progress (core 2.34.0 + nextjs 4.118.0 merge และติด tag แล้วที่ `f8e6d68`)
 
 ## Next
+- **ลองแผง `/ugt-map` 2.34.0 บนจอจริง**: provision dry run ให้ได้ 0 รายการ → ดูว่าขั้น server ติ๊กเองจาก `deploy-status.json`
 - **ลอง Node 26 กับ Jenkins + Docker จริง** (nextjs 4.116.0): ผู้ใช้แจ้งว่าเพิ่ม tool `NodeJS-26` แล้ว · ยังไม่เคย build image `node:26-alpine` ให้เริ่มที่ job dev
 - **ลองของจริง core 2.33.1**: `/ugt-provision` กับ server จริง (รอบแรกไม่ใส่ `--apply`) โปรเจคแรก `ugt-claim-extract-api` ด้วย `--no-dev` (Python, credential + webhook มีแล้ว เหลือ SonarQube + Jenkins job · nginx ใช้ block ใน `docs/admin-handoff.md` ของโปรเจคนั้น เพราะต้องตัด prefix) ถัดไป `ugt-wits-lead-finder` · `/ugt-map` ในแอปจริง · ทีมต้องใช้ Claude Code 2.1.352+ (รุ่นเก่ากว่ายังไม่เคยลอง)
 - **ลอง `--update-env dev` กับ Jenkins จริง** (ทดสอบแค่กับ server จำลอง): บัญชีต้องมีสิทธิ์ Credentials/Update แล้วดูว่า build ถัดไปได้ค่าใหม่ · เก็บสำเนา `.env.dev` ที่ใช้ได้ไว้ก่อน เพราะทับแล้วกู้ไม่ได้
@@ -33,6 +34,7 @@ Last updated: 2026-12-29 · รายละเอียดเต็มก่อ�
 - AI Studio อาการ 3: รอค่า `tailwindcss` + 3 บรรทัดแรก `app/globals.css` จากน้อง
 
 ## Done (newest first — keep only 10; older history lives in git and board.md)
+- 2026-12-30 **core 2.34.0 + nextjs 4.118.0** (#204) `/ugt-map` ติ๊ก server/ทดสอบ/prod เองจาก `docs/project-context/deploy-status.json` ที่ provision และ system-test จด · eval 10/10 · `system-test-live-gates` ไม่ได้รัน (ต้องใช้ shell)
 - 2026-12-29 **nextjs 4.117.1** เติม 2 อาการกลับเข้า description ของ pitfalls (หลุดตอนย่อเมื่อ 74d5181) · trigger eval 75 → 87/90 · เหลือ S12 ช่องเตี้ยกว่าหน้าอื่น พลาด 2/3
 - 2026-12-29 **nextjs 4.117.0** (#200) แนวทาง cache ใน pitfalls (`server-cache.md`) Redis เป็นขั้นสุดท้าย ต้องมีมติโปรเจค · trigger eval ข้อ cache 18/18 (ก่อนแก้ 14/18)
 - 2026-12-29 **nextjs 4.116.0** (#198, #199) Node 22 → 26 LTS ใน Dockerfile + Jenkinsfile · โปรเจคเดิมไม่เปลี่ยนเอง คง `NodeJS-22` ไว้ใน Jenkins · เว็บมีภาพระบบตอนรันจริง + ตาราง package + โลโก้ · eval `cicd-cron-service` ผ่าน 8/8
@@ -42,4 +44,3 @@ Last updated: 2026-12-29 · รายละเอียดเต็มก่อ�
 - 2026-12-25 **core 2.31.3** (#191) provision ข้อ 6 ไม่บอกเปิดไฟล์ที่ไม่มี
 - 2026-12-25 **core 2.31.2** (#190) แก้ `routed is not defined` · บทเรียน: review ทั้ง script และรัน test ทางไม่มี `--nginx-conf`
 - 2026-12-25 **core 2.31.0–2.31.1** (#187, #189) แผง `/ugt-map` (`plugins/ugt-core/hooks/map/`)
-- 2026-12-25 **core 2.30.2–2.30.3** (#186, #188) ข้อความ provision 10 ข้อ, `--build` รอ nginx
