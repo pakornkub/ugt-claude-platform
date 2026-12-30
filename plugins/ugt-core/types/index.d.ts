@@ -4,6 +4,8 @@ export type Feature = { id: string; name: string; brief: string; state: 'done' |
 export type TestGroup = 'login' | 'data' | 'files'
 /** docs/project-context/deploy-status.json: what provision, system-test and the backup owner confirmed. */
 export type Deploy = {
+  /** The file is there and readable, even when it proves nothing yet. */
+  isRecorded: boolean
   /** Provision's next step (1-10); 0 = never recorded. */
   step: number
   noDev: boolean

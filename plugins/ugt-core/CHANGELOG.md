@@ -1,5 +1,11 @@
 # Changelog — ugt-core
 
+## 2.35.0 (2026-12-30)
+
+- `/ugt-map`: โปรเจคที่ deploy ก่อนมี `deploy-status.json` มีปุ่ม "เติมสถานะจากงานที่ผ่านมา" → `/ugt-handoff เติมสถานะแผนที่`
+- `/ugt-handoff`: ขั้นใหม่ `references/status-backfill.md` หาหลักฐานจาก handoff, board และผล build ใน Jenkins แล้วให้ยืนยันตารางเดียวก่อนเขียนไฟล์ · board ว่างก็ร่างแถวให้ · ไม่เดาจาก git เพราะมี `Jenkinsfile` ใน `main` แล้วไม่ได้แปลว่าขึ้น prod และ build เขียวอย่างเดียวไม่ได้แปลว่าวาง nginx แล้ว
+- แก้: เลขข้อผิดช่วงใน `deploy-status.json` เคยทำให้ provision ไม่จดอีกเลย · โปรเจคไม่มี dev เคยถูกบอกให้ส่งงานเข้า `develop` · `/ugt-help` อ่าน `deploy-status.json` แล้ว จึงแนะนำตรงกับแผนที่
+
 ## 2.34.0 (2026-12-30)
 
 - `/ugt-map`: ขั้นตั้งค่า server, ทดสอบบน dev และขึ้น prod ติ๊กให้เองจาก `docs/project-context/deploy-status.json` เดิมต้องกด "ทำแล้ว" ทีละข้อ · ไม่มีไฟล์นี้ยังกดเองได้เหมือนเดิม · ไม่มี dev → ข้าม Build dev และทดสอบให้เอง · ผลทดสอบที่ไม่ผ่านชนะติ๊กเก่า

@@ -48,7 +48,9 @@ table D), before step 7 on every project.
   and for this project, that `sa` is intended. Never offer it, never carry it to another project.
 - `docs/project-context/deploy-status.json` in the project is the step record `/ugt-map` reads. The script
   writes `server` itself, dry run included, after a full run with no 🔴 (never with `--only` / `--update-env`);
-  it never goes back a step. It holds a step number and a date, no host or secret. It goes into the next
+  it never goes back a step. A project deployed before the file existed: `/ugt-handoff เติมสถานะแผนที่` fills it
+  once from past evidence. An admin ran the script in their own clone → they send the file back with the
+  "ส่งกลับ" table and the project team commits it. It holds a step number and a date, no host or secret. It goes into the next
   ordinary commit, never a push of its own (that starts a build).
 - One step per reply, in the shape below. The script ends every run with
   `👉 ทำต่อ: ข้อ n/10 …` — follow it; do not invent another order.

@@ -406,6 +406,7 @@ test('deployStatus: ไม่ถอยหลัง คงผลของ skill �
   assert.equal(deployStatus(first, at(5)), undefined);
   assert.deepEqual(JSON.parse(deployStatus('{"test":{"login":"pass"},"server":{"step":6,"noDev":false}}', at(8))), { test: { login: 'pass' }, server: at(8) });
   assert.equal(JSON.parse(deployStatus('{"server":{"step":10,"noDev":true}}', at(7))).server.step, 7);
+  for (const bad of ['99', '"10"', '0', 'null']) assert.equal(JSON.parse(deployStatus(`{"server":{"step":${bad},"noDev":false}}`, at(6))).server.step, 6, bad);
   assert.throws(() => deployStatus('[]', at(6)));
   assert.throws(() => deployStatus('{', at(6)));
 });
